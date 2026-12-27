@@ -1,0 +1,583 @@
+"""End-to-end verification suite for scp2lua.
+
+Covers:
+1. #scp binary parser & 30-bit value round-trip invariants
+2. Authoritative 28-group command registry & VS Code meta / runtime validation
+3. Lua 5.4 syntax & §3.3.4 goto/label/local-scope negative & positive checks
+4. Full real game .dat -> .lua Lua 5.4 syntax + goto-visibility gate (when SORA1ST_GAME_DIR & exported dir exist)
+5. Trace equivalence (ScpVm raw #scp bytecode vs LuaInterpreter on sora_runtime.lua + decompiled .lua)
+   across real game scripts covering switch ladders, while/break, default args, globals,
+   varout SetArgument ref-boxes, user-defined varout functions, CallScript, GotoScript, and r0/r1.
+"""
+
+from __future__ import annotations
+
+import glob
+import io
+import json
+import math
+import os
+import struct
+import unittest
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from ..cli import DEFAULT_GAME_DIR, DEFAULT_REGISTRY_PATH, DEFAULT_RUNTIME_DIR, decompile_bytes
+from ..command_registry import COMMAND_GROUPS, CommandRegistry
+from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
+from ..scp_parser import (
+    VALUE_PAYLOAD_MASK,
+    decode_float30,
+    encode_float30,
+    format_float30,
+    parse_scp,
+    sign_extend_30,
+)
+from .diff_verify import run_differential_suite
+from .lua_checker import (
+    LuaInterpreter,
+    LuaSyntaxError,
+    LuaTable,
+    check_lua54_source,
+    check_with_luac_if_available,
+)
+from .scp_vm import ScpVm, TraceEvent
+
+
+PKG_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+GAME_DIR = DEFAULT_GAME_DIR
+REGISTRY_PATH = DEFAULT_REGISTRY_PATH
+RUNTIME_DIR = DEFAULT_RUNTIME_DIR
+SCP_OUT_DIR = os.path.join(PKG_DIR, "scp")
+BATCH_OUT_DIR = os.environ.get("SCP2LUA_OUT_DIR", "") or SCP_OUT_DIR
+
+
+def _load_pac_bytes(rel_path: str) -> Optional[bytes]:
+    if not GAME_DIR or not os.path.isdir(GAME_DIR):
+        return None
+    return read_pac_file(GAME_DIR, rel_path)
+
+
+def _values_equiv(a: Any, b: Any) -> bool:
+    if isinstance(a, bool):
+        a = 1 if a else 0
+    if isinstance(b, bool):
+        b = 1 if b else 0
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if math.isnan(a) and math.isnan(b):
+            return True
+        # 30-bit float has 21-bit mantissa (~1e-6 relative precision)
+        return math.isclose(float(a), float(b), rel_tol=1e-5, abs_tol=1e-5)
+    return a == b
+
+
+def _assert_traces_equal(tc: unittest.TestCase, vm_trace: List[TraceEvent], lua_trace: List[TraceEvent], ctx: str) -> None:
+    tc.assertEqual(
+        len(vm_trace),
+        len(lua_trace),
+        f"{ctx}: trace length mismatch (vm={len(vm_trace)}, lua={len(lua_trace)})\n"
+        f"  VM : {vm_trace[:15]}\n"
+        f"  LUA: {lua_trace[:15]}",
+    )
+    for idx, (ev_v, ev_l) in enumerate(zip(vm_trace, lua_trace)):
+        tc.assertEqual(ev_v.kind, ev_l.kind, f"{ctx}[{idx}]: kind mismatch {ev_v} vs {ev_l}")
+        tc.assertEqual(ev_v.target, ev_l.target, f"{ctx}[{idx}]: target mismatch {ev_v} vs {ev_l}")
+        tc.assertEqual(len(ev_v.args), len(ev_l.args), f"{ctx}[{idx}]: argc mismatch {ev_v} vs {ev_l}")
+        for ai, (av, al) in enumerate(zip(ev_v.args, ev_l.args)):
+            tc.assertTrue(
+                _values_equiv(av, al),
+                f"{ctx}[{idx}] arg[{ai}] mismatch: vm={av!r} vs lua={al!r}\n  VM={ev_v}\n  LUA={ev_l}",
+            )
+
+
+class TestParserAndRegistry(unittest.TestCase):
+    def test_pac_reader_standard_and_large_entries(self) -> None:
+        # Synthetic standard (16B entry) FPAC
+        name_bytes = b"script_sc/test.dat\x00"
+        payload = b"#scpDATA"
+        dir_size = 0x10 + 0x10 + len(name_bytes)
+        hdr = struct.pack("<4sIII", FPAC_MAGIC, 1, dir_size, 0)
+        entry = struct.pack("<IIII", 0x12345678, 0x20, len(payload), dir_size)
+        buf = io.BytesIO(hdr + entry + name_bytes + payload)
+        entries = read_pac_directory(buf)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].name, "script_sc/test.dat")
+        self.assertEqual(entries[0].size, len(payload))
+        self.assertEqual(entries[0].data_offset, dir_size)
+
+        # Synthetic large (32B entry) FPAC
+        dir_size_l = 0x10 + 0x20 + len(name_bytes)
+        hdr_l = struct.pack("<4sIII", FPAC_MAGIC, 1, dir_size_l, FLAG_LARGE_ENTRIES)
+        entry_l = struct.pack("<I4xQQQ", 0x87654321, 0x30, len(payload), dir_size_l)
+        buf_l = io.BytesIO(hdr_l + entry_l + name_bytes + payload)
+        entries_l = read_pac_directory(buf_l)
+        self.assertEqual(len(entries_l), 1)
+        self.assertEqual(entries_l[0].name, "script_sc/test.dat")
+        self.assertEqual(entries_l[0].size, len(payload))
+        self.assertEqual(entries_l[0].data_offset, dir_size_l)
+
+    def test_int30_sign_extend(self) -> None:
+        self.assertEqual(sign_extend_30(0), 0)
+        self.assertEqual(sign_extend_30(1), 1)
+        self.assertEqual(sign_extend_30(0x1FFFFFFF), 536870911)
+        self.assertEqual(sign_extend_30(0x20000000), -536870912)
+        self.assertEqual(sign_extend_30(0x3FFFFFFF), -1)
+
+    def test_float30_round_trip(self) -> None:
+        samples = [0.0, -0.0, 0.25, 1.25, 200.0, 3.141592, -150.6, 0.017453, 1e-5, 1e8, -0.00125]
+        for val in samples:
+            raw = encode_float30(val)
+            decoded = decode_float30(raw)
+            lit = format_float30(decoded, raw)
+            rt_raw = encode_float30(float(lit))
+            self.assertEqual(
+                rt_raw & VALUE_PAYLOAD_MASK,
+                raw & VALUE_PAYLOAD_MASK,
+                f"Float30 round-trip failed for {val}: lit={lit}",
+            )
+        # Ensure clean fixed-point formatting for moderate numbers like 200.0
+        raw200 = encode_float30(200.0)
+        self.assertEqual(format_float30(decode_float30(raw200), raw200), "200.0")
+
+    def test_registry_integrity_and_meta(self) -> None:
+        reg = CommandRegistry.load(REGISTRY_PATH)
+        self.assertEqual(len(reg.capacities), len(COMMAND_GROUPS))
+        # Regression check: chrstatus/mapjump must not overwrite chr/map capacities
+        self.assertGreaterEqual(reg.capacities[1], 200)
+        self.assertGreaterEqual(reg.capacities[11], 100)
+        self.assertGreaterEqual(len(reg.entries), 750)
+        # No foreign ui_* wrapper contamination in group 23 (quest)
+        for e in reg.entries:
+            if e.group == 23:
+                self.assertFalse(e.wrapper_name.startswith("ui_"), f"Foreign wrapper in group 23: {e}")
+        # 0-arg wrappers must be registered for folding (e.g. mes_reset_coordinate -> (5, 11))
+        self.assertIsNotNone(reg.lookup_wrapper(5, 11, []))
+
+        # C++-verified command semantics invariants (Fail-Closed & orthogonal return_type / is_readonly)
+        self.assertEqual(reg.get_return_type(0, 0), "bool")
+        self.assertTrue(reg.is_readonly(0, 0))
+        self.assertEqual(reg.get_return_type(13, 14), "int")
+        self.assertFalse(reg.is_readonly(13, 14))  # btl.check_hit rolls RNG & mutates cache
+        self.assertEqual(reg.get_return_type(1, 30), "any")
+        self.assertTrue(reg.is_readonly(1, 30))    # chr.info can return float
+        self.assertEqual(reg.get_return_type(0, 12), "any")
+        self.assertTrue(reg.is_readonly(0, 12))    # sys.global_work holds raw tagged value
+        self.assertEqual(reg.get_return_type(0, 63), "any")
+        self.assertTrue(reg.is_readonly(0, 63))    # sys.info can return float MoveX/MoveY
+
+        # Runtime & meta files must parse cleanly as Lua 5.4 and use sora.is_true (never sora.truthy)
+        rt_path = os.path.join(RUNTIME_DIR, "sora_runtime.lua")
+        meta_path = os.path.join(RUNTIME_DIR, "sora.meta.lua")
+        luarc_path = os.path.join(RUNTIME_DIR, ".luarc.json")
+        with open(rt_path, "r", encoding="utf-8") as fh:
+            rt_src = fh.read()
+        check_lua54_source(rt_src, rt_path)
+        self.assertIn("function sora.is_true(", rt_src)
+        self.assertNotIn("sora.truthy", rt_src)
+        with open(meta_path, "r", encoding="utf-8") as fh:
+            meta_src = fh.read()
+        check_lua54_source(meta_src, meta_path)
+        self.assertIn("function sora.is_true(", meta_src)
+        self.assertNotIn("sora.truthy", meta_src)
+        with open(luarc_path, "r", encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        self.assertEqual(cfg["runtime.version"], "Lua 5.4")
+
+
+class TestLua54Validator(unittest.TestCase):
+    def test_rejects_goto_into_nested_block(self) -> None:
+        bad = """
+function f(x)
+    if x == 1 then
+        ::inner::
+        return 1
+    end
+    goto inner
+end
+"""
+        with self.assertRaises(LuaSyntaxError):
+            check_lua54_source(bad, "bad_nested_goto.lua")
+
+    def test_rejects_goto_into_local_scope(self) -> None:
+        bad = """
+function f()
+    goto skip
+    local x = 1
+    ::skip::
+    return x
+end
+"""
+        with self.assertRaises(LuaSyntaxError):
+            check_lua54_source(bad, "bad_local_goto.lua")
+
+    def test_allows_goto_to_outer_scope_and_trailing_label(self) -> None:
+        good = """
+function f(x)
+    local y = 0
+    if x == 1 then
+        goto done
+    end
+    y = 2
+    ::done::
+    return y
+end
+"""
+        check_lua54_source(good, "good_goto.lua")
+
+    def test_rejects_break_outside_loop(self) -> None:
+        with self.assertRaises(LuaSyntaxError):
+            check_lua54_source("function f() break end", "bad_break.lua")
+
+    def test_rejects_stmt_after_return(self) -> None:
+        with self.assertRaises(LuaSyntaxError):
+            check_lua54_source("function f() return 1 local x = 2 end", "bad_return.lua")
+
+
+class TestAll789DecompiledScriptsSyntax(unittest.TestCase):
+    def test_all_exported_lua_files_valid_lua54(self) -> None:
+        if not os.path.isdir(BATCH_OUT_DIR):
+            self.skipTest(f"Batch output dir missing: {BATCH_OUT_DIR}")
+        lua_files = sorted(glob.glob(os.path.join(BATCH_OUT_DIR, "**", "*.lua"), recursive=True))
+        self.assertEqual(len(lua_files), 789, f"Expected 789 exported .lua files, found {len(lua_files)}")
+        errors: List[str] = []
+        for path in lua_files:
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    check_lua54_source(fh.read(), os.path.relpath(path, BATCH_OUT_DIR))
+            except Exception as exc:
+                errors.append(f"{os.path.relpath(path, BATCH_OUT_DIR)}: {exc}")
+                if len(errors) >= 10:
+                    break
+        self.assertEqual(errors, [], f"Lua 5.4 syntax/scope errors:\n" + "\n".join(errors))
+
+    def test_all_exported_lua_files_pass_official_luac54(self) -> None:
+        if not os.path.isdir(BATCH_OUT_DIR):
+            self.skipTest(f"Batch output dir missing: {BATCH_OUT_DIR}")
+        probe = check_with_luac_if_available(os.path.join(RUNTIME_DIR, "sora_runtime.lua"))
+        if probe is None:
+            self.skipTest("Official luac5.4 binary not installed")
+        self.assertEqual(probe, "", f"sora_runtime.lua failed luac5.4: {probe}")
+        meta_err = check_with_luac_if_available(os.path.join(RUNTIME_DIR, "sora.meta.lua"))
+        self.assertEqual(meta_err, "", f"sora.meta.lua failed luac5.4: {meta_err}")
+
+        lua_files = sorted(glob.glob(os.path.join(BATCH_OUT_DIR, "**", "*.lua"), recursive=True))
+        self.assertEqual(len(lua_files), 789)
+        errors: List[str] = []
+        for path in lua_files:
+            err = check_with_luac_if_available(path)
+            if err:
+                errors.append(f"{os.path.relpath(path, BATCH_OUT_DIR)}: {err}")
+                if len(errors) >= 10:
+                    break
+        self.assertEqual(errors, [], "Official luac5.4 errors:\n" + "\n".join(errors))
+
+    def test_official_lua54_differential_high_risk_suite(self) -> None:
+        if not os.path.isdir(BATCH_OUT_DIR) or not GAME_DIR or not os.path.isdir(GAME_DIR):
+            self.skipTest("Game PAC or exported Lua dir missing")
+        if check_with_luac_if_available(os.path.join(RUNTIME_DIR, "sora_runtime.lua")) is None:
+            self.skipTest("Official lua5.4 binary not installed")
+        funcs, runs, mismatches, _cats = run_differential_suite(
+            game_dir=GAME_DIR,
+            lua_dir=BATCH_OUT_DIR,
+            breadth_per_file=1,
+            verbose=False,
+        )
+        self.assertGreaterEqual(funcs, 1500)
+        self.assertGreaterEqual(runs, 4000)
+        self.assertEqual(mismatches, [], "Real lua5.4 differential mismatches:\n" + "\n".join(mismatches[:10]))
+
+
+class TestTraceEquivalence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.reg = CommandRegistry.load(REGISTRY_PATH)
+        with open(os.path.join(RUNTIME_DIR, "sora_runtime.lua"), "r", encoding="utf-8") as fh:
+            cls.runtime_src = fh.read()
+        cls.dat_cache: Dict[str, Tuple[bytes, str]] = {}
+
+    def _get_script(self, rel_dat: str) -> Tuple[bytes, str]:
+        if rel_dat not in self.dat_cache:
+            raw = _load_pac_bytes(rel_dat)
+            if raw is None:
+                self.skipTest(f"Game PAC not found for {rel_dat}")
+            lua_src, _nfuncs, _folded = decompile_bytes(raw, rel_dat, self.reg)
+            self.dat_cache[rel_dat] = (raw, lua_src)
+        return self.dat_cache[rel_dat]
+
+    def _run_both_and_compare(
+        self,
+        rel_dat: str,
+        func_name: str,
+        args: List[Any],
+        mock_cmd: Callable[[int, int, List[Any], Callable[[int, Any], None]], Any],
+        mock_call: Optional[Callable[[str, str, List[Any]], Any]] = None,
+        mock_goto: Optional[Callable[[str, str, List[Any]], Any]] = None,
+        label: str = "",
+    ) -> Tuple[Any, Any, List[TraceEvent]]:
+        raw, lua_src = self._get_script(rel_dat)
+        prog = parse_scp(raw, rel_dat)
+
+        # 1. Run raw #scp bytecode in ScpVm
+        def vm_cmd(vm: ScpVm, g: int, c: int, cargs: List[Any]) -> Any:
+            return mock_cmd(g, c, cargs, vm.set_argument)
+
+        def vm_call(_vm: ScpVm, s: str, f: str, cargs: List[Any]) -> Any:
+            return mock_call(s, f, cargs) if mock_call else None
+
+        def vm_goto(_vm: ScpVm, s: str, f: str, cargs: List[Any]) -> Any:
+            return mock_goto(s, f, cargs) if mock_goto else None
+
+        vm = ScpVm(prog, cmd_handler=vm_cmd, script_call_handler=vm_call, goto_script_handler=vm_goto)
+        vm_ret = vm.call_function(func_name, list(args))
+
+        # 2. Run sora_runtime.lua + decompiled .lua in LuaInterpreter
+        interp = LuaInterpreter()
+        sora_tbl = interp.exec_source(self.runtime_src, "sora_runtime.lua")
+        interp.globals.set("sora", sora_tbl)
+        lua_trace: List[TraceEvent] = []
+
+        def lua_cmd_hook(group: int, cmd: int, *raw_args: Any) -> Any:
+            cargs_list = list(raw_args)
+
+            def set_arg(idx: int, val: Any) -> None:
+                box = cargs_list[idx]
+                if isinstance(box, LuaTable) and box.get("__sora_ref"):
+                    box.set("v", val)
+
+            # Record unwrapped values (for ref-boxes, record placeholder int 0? Wait:
+            # in ScpVm, raw address int is recorded for ref slots; normalize ref slots below!)
+            recorded = [
+                "<ref>" if (isinstance(a, LuaTable) and a.get("__sora_ref")) else a
+                for a in cargs_list
+            ]
+            lua_trace.append(TraceEvent("cmd", (group, cmd), tuple(recorded)))
+            return mock_cmd(group, cmd, cargs_list, set_arg)
+
+        def lua_call_hook(sname: str, fname: str, *cargs: Any) -> Any:
+            lua_trace.append(TraceEvent("call_script", (sname, fname), tuple(cargs)))
+            return mock_call(sname, fname, list(cargs)) if mock_call else None
+
+        def lua_goto_hook(sname: str, fname: str, *cargs: Any) -> Any:
+            lua_trace.append(TraceEvent("goto_script", (sname, fname), tuple(cargs)))
+            return mock_goto(sname, fname, list(cargs)) if mock_goto else None
+
+        sora_tbl.set("cmd", lua_cmd_hook)
+        sora_tbl.set("call", lua_call_hook)
+        sora_tbl.set("goto_script", lua_goto_hook)
+        interp.exec_source(lua_src, rel_dat + ".lua")
+        lua_ret = interp.call_global(func_name, list(args))
+
+        # Compare side-effecting traces (excluding verified readonly queries which may short-circuit)
+        eff_vm_trace = [
+            ev for ev in vm.trace
+            if not (ev.kind == "cmd" and self.reg.is_readonly(ev.target[0], ev.target[1]))
+        ]
+        eff_lua_trace = [
+            ev for ev in lua_trace
+            if not (ev.kind == "cmd" and self.reg.is_readonly(ev.target[0], ev.target[1]))
+        ]
+
+        # Normalize ref-slot args on VM trace wherever Lua trace passed a ref-box
+        norm_vm_trace: List[TraceEvent] = []
+        for idx, ev in enumerate(eff_vm_trace):
+            if idx < len(eff_lua_trace) and ev.kind == "cmd" and eff_lua_trace[idx].kind == "cmd":
+                new_args = tuple(
+                    "<ref>" if (ai < len(eff_lua_trace[idx].args) and eff_lua_trace[idx].args[ai] == "<ref>") else av
+                    for ai, av in enumerate(ev.args)
+                )
+                norm_vm_trace.append(TraceEvent(ev.kind, ev.target, new_args))
+            else:
+                norm_vm_trace.append(ev)
+
+        _assert_traces_equal(self, norm_vm_trace, eff_lua_trace, label or f"{rel_dat}:{func_name}({args})")
+        return vm_ret, lua_ret, eff_lua_trace
+
+    def test_system_battle_trial_switch_ladder(self) -> None:
+        for menu_choice in (0, 1, 2):
+            def mock_cmd(g: int, c: int, _args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+                if (g, c) == (15, 4):  # menu_wait
+                    return menu_choice
+                return 0
+
+            _vm_r, _lua_r, trace = self._run_both_and_compare(
+                "script_sc/scena/system.dat",
+                "BattleTrial20241220",
+                [],
+                mock_cmd,
+                label=f"BattleTrial20241220(choice={menu_choice})",
+            )
+            self.assertGreater(len(trace), 10)
+
+    def test_system_brave_attack_rush_voice(self) -> None:
+        for attacker in (0, 1):
+            for partner in (1, 3, 4):
+                if attacker == partner:
+                    continue
+                for rand_val in (0, 1):
+                    def mock_cmd(g: int, c: int, _args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+                        if (g, c) in ((0, 19), (0, 47)):  # rand
+                            return rand_val
+                        if (g, c) == (0, 0):  # flag
+                            return 1
+                        return 0
+
+                    self._run_both_and_compare(
+                        "script_sc/scena/system.dat",
+                        "BraveAttackRushVoice",
+                        [attacker, partner, 0.5],
+                        mock_cmd,
+                        label=f"BraveAttackRushVoice({attacker},{partner},r={rand_val})",
+                    )
+
+    def test_btlcom_targets_set_around_while_and_div(self) -> None:
+        for remain_init in (0, 1, 3):
+            state = {"rem": remain_init}
+
+            def make_mock() -> Callable[[int, int, List[Any], Callable[[int, Any], None]], Any]:
+                rem = remain_init
+
+                def mock_cmd(g: int, c: int, args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+                    nonlocal rem
+                    if (g, c) == (13, 3):  # btl_get_remain_target
+                        return rem
+                    if (g, c) == (13, 2):  # btl_next_target
+                        rem = max(0, rem - 1)
+                        return 0
+                    if (g, c) in ((0, 20), (0, 48)):  # math_sin
+                        return math.sin(float(args[0]))
+                    if (g, c) in ((0, 21), (0, 49)):  # math_cos
+                        return math.cos(float(args[0]))
+                    return 0
+
+                return mock_cmd
+
+            # Run both with fresh identical state closures
+            raw, lua_src = self._get_script("script_sc/ani/btlcom.dat")
+            prog = parse_scp(raw, "script_sc/ani/btlcom.dat")
+            m_vm = make_mock()
+            vm = ScpVm(prog, cmd_handler=lambda v, g, c, a: m_vm(g, c, a, v.set_argument))
+            vm.call_function("TargetsSetAround", [0, 4, 1.5, 0.0, -2.5])
+
+            m_lua = make_mock()
+            interp = LuaInterpreter()
+            sora_tbl = interp.exec_source(self.runtime_src, "sora_runtime.lua")
+            interp.globals.set("sora", sora_tbl)
+            lua_trace: List[TraceEvent] = []
+
+            def lua_cmd(g: int, c: int, *raw_args: Any) -> Any:
+                lua_trace.append(TraceEvent("cmd", (g, c), tuple(raw_args)))
+                return m_lua(g, c, list(raw_args), lambda _i, _v: None)
+
+            sora_tbl.set("cmd", lua_cmd)
+            interp.exec_source(lua_src, "btlcom.lua")
+            interp.call_global("TargetsSetAround", [0, 4, 1.5, 0.0, -2.5])
+            _assert_traces_equal(self, vm.trace, lua_trace, f"TargetsSetAround(rem={remain_init})")
+
+    def test_btlcom_varout_set_argument_writeback(self) -> None:
+        """AniBtlConditionDeath calls chr_get_joint_pos (SetArgument on args 2,3,4) then passes written values to effect.attach_chr."""
+        def mock_cmd(g: int, c: int, _args: List[Any], set_arg: Callable[[int, Any], None]) -> Any:
+            if (g, c) == (1, 145):  # chr_get_joint_pos
+                set_arg(2, 12.5)
+                set_arg(3, -3.25)
+                set_arg(4, 7.75)
+                return 0
+            return 0
+
+        _vm_r, _lua_r, trace = self._run_both_and_compare(
+            "script_sc/ani/btlcom.dat",
+            "AniBtlConditionDeath",
+            [65534, 1],
+            mock_cmd,
+            label="AniBtlConditionDeath(varout)",
+        )
+        # Confirm attach_chr (group 14, cmd 7) actually received the written-back coordinates 12.5, -3.25, 7.75
+        attach_events = [ev for ev in trace if ev.kind == "cmd" and ev.target == (14, 7)]
+        self.assertEqual(len(attach_events), 1)
+        self.assertAlmostEqual(attach_events[0].args[3], 12.5, places=4)
+        self.assertAlmostEqual(attach_events[0].args[4], -3.25, places=4)
+        self.assertAlmostEqual(attach_events[0].args[5], 7.75, places=4)
+
+    def test_btlcom_varout_user_function_sort_full_burst(self) -> None:
+        """AniBtlBraveAttackFullBurst calls user-defined varout SortFullBurstChr (while + break + 4 ref-boxes)."""
+        for rand_val in (0, 1):
+            def mock_cmd(g: int, c: int, _args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+                if (g, c) in ((0, 19), (0, 47)):  # rand
+                    return rand_val
+                return 0
+
+            _vm_r, _lua_r, trace = self._run_both_and_compare(
+                "script_sc/ani/btlcom.dat",
+                "AniBtlBraveAttackFullBurst",
+                [2, 0, 1, 3],
+                mock_cmd,
+                label=f"AniBtlBraveAttackFullBurst(r={rand_val})",
+            )
+            self.assertGreater(len(trace), 10)
+
+    def test_btlcom_ani_big_mons_dead_effect(self) -> None:
+        for info11 in (1, 2):
+            def mock_cmd(g: int, c: int, args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+                if (g, c) == (1, 30):  # chr_info
+                    if len(args) >= 2 and args[1] == 11:
+                        return info11
+                    if len(args) >= 2 and args[1] == 4:
+                        return 8
+                    return 0
+                if (g, c) == (13, 0):  # btl_is_battle
+                    return 1
+                if (g, c) in ((0, 19), (0, 47)):
+                    return 0.5
+                return 0
+
+            self._run_both_and_compare(
+                "script_sc/ani/btlcom.dat",
+                "AniBigMonsDeadEffect",
+                [0.25],  # exercises 7 default args!
+                mock_cmd,
+                label=f"AniBigMonsDeadEffect(info11={info11})",
+            )
+
+    def test_mon9994_goto_script_and_r1(self) -> None:
+        """AniBtlKnockDown & AniFieldAttack exercise GotoScript, globals, default args, and register r1."""
+        def mock_cmd(_g: int, _c: int, _args: List[Any], _set_arg: Callable[[int, Any], None]) -> Any:
+            return 0
+
+        _vm_r, _lua_r, trace1 = self._run_both_and_compare(
+            "script_sc/ani/mon9994.dat",
+            "AniBtlKnockDown",
+            [],
+            mock_cmd,
+            label="mon9994:AniBtlKnockDown",
+        )
+        self.assertEqual(trace1[-1].kind, "goto_script")
+        self.assertEqual(trace1[-1].target, ("", "AniBtlKnockDownLoop"))
+
+        _vm_r2, _lua_r2, trace2 = self._run_both_and_compare(
+            "script_sc/ani/mon9994.dat",
+            "AniFieldAttack",
+            [0.2, 1.0, 64],
+            mock_cmd,
+            label="mon9994:AniFieldAttack(r1+goto_script)",
+        )
+        self.assertEqual(trace2[-1].kind, "goto_script")
+        self.assertEqual(trace2[-1].target, ("", "AniWait"))
+        self.assertAlmostEqual(trace2[-1].args[0], 0.2, places=4)
+
+    def test_bool_readability_and_side_effect_guards(self) -> None:
+        """Verify bool queries emit bare conditions, wrap value contexts in b2i, and never short-circuit btl.check_hit."""
+        _, sys_lua = self._get_script("script_sc/scena/system.dat")
+        self.assertNotIn("sora.truthy(", sys_lua)
+        self.assertNotIn("sora.is_true(sora.sys.flag(", sys_lua)
+        self.assertIn("if sora.sys.flag(", sys_lua)
+
+        _, door_lua = self._get_script("script_sc/obj/door.dat")
+        self.assertNotIn("sora.lor(", door_lua)
+        self.assertIn("sora.map.obj_check_asset_name(", door_lua)
+
+        # Ensure btl.check_hit is never short-circuited on RHS of `and`/`or` in btlcom.dat
+        _, btl_lua = self._get_script("script_sc/ani/btlcom.dat")
+        self.assertNotIn("sora.truthy(", btl_lua)
+        self.assertNotRegex(btl_lua, r"\b(?:and|or)\s+sora\.btl\.check_hit\(")
+
+
+if __name__ == "__main__":
+    unittest.main()
