@@ -30,6 +30,89 @@ python3 -m scp2lua gen-registry --game-dir /path/to/game
 python3 -m scp2lua gen-meta
 ```
 
+## Decompiled Lua Samples
+
+### 1. Boolean Flag Queries & Multi-line Short-Circuit Logic
+
+```lua
+function GetNowLoadingType()
+    if sora.sys.flag(10121) and not sora.sys.flag(11001)
+        or sora.sys.flag(12043) and not sora.sys.flag(12047)
+        or sora.sys.flag(12093) and not sora.sys.flag(12095)
+        or sora.sys.flag(13064) and not sora.sys.flag(13066)
+        or sora.sys.flag(13072) and not sora.sys.flag(13073)
+        or sora.sys.flag(13074) and not sora.sys.flag(13076)
+        or sora.sys.flag(14190) and not sora.sys.flag(14194) then
+        return 1
+    else
+        return 0
+    end
+end
+```
+
+### 2. `varout` Reference Parameters, Bitwise Flags & Cross-Script Calls
+
+```lua
+function AniBtlConditionDeath(arg0, arg1)
+    local v0 = sora.ref(0)
+    local v1 = sora.ref(0)
+    local v2 = sora.ref(0)
+
+    AniBtlAriaEndHook()
+
+    if sora.is_true(arg1) then
+        v2.v = 0
+        v1.v = 0
+        v0.v = 0
+        sora.chr.get_joint_pos(arg0, "Center_Point", v0, v1, v2, 0)
+        sora.effect.play(sora.chara.NONE, 275, -2, 128, 0.0, -1)
+        sora.effect.attach_chr(sora.chara.NONE, -2, arg0, v0.v, v1.v, v2.v, 0, 0, 0, 1.5, 1.5, 1.5, "", 3 | 256)
+        sora.call("sound_ani", "SeBattleConditionDeath", arg1)
+    end
+end
+```
+
+### 3. Default Arguments, Early Returns & Structured `while` Loops
+
+```lua
+function TargetsSetAround(arg0, arg1, arg2, arg3, arg4)
+    if arg0 == nil then arg0 = 0 end
+    if arg1 == nil then arg1 = 3 end
+    if arg2 == nil then arg2 = 0 end
+    if arg3 == nil then arg3 = 0 end
+    if arg4 == nil then arg4 = 0 end
+
+    local v4, v5, v6, v7
+
+    sora.btl.sort_target(arg0, 0)
+    local v0 = sora.btl.get_remain_target(arg0)
+
+    if v0 == 0 then
+        return
+    end
+
+    if v0 == 1 then
+        sora.chr.set_pos(sora.chara.BATTLE_ACTION_TARGET, arg2, arg3, arg4, 0)
+
+        return
+    end
+
+    local v1 = 0.017453 * sora.div(360, v0)
+    local v2 = 3.141592
+    local v3 = 0
+
+    while v3 < v0 do
+        v4 = v1 * v3
+        v5 = sora.sys.math_cos(v4) * arg1 + arg2
+        v6 = arg3
+        v7 = sora.sys.math_sin(v4) * arg1 + arg4
+        sora.chr.set_pos(sora.chara.BATTLE_ACTION_TARGET, v5, v6, v7, 0)
+        v3 = v3 + 1
+        sora.btl.next_target(arg0)
+    end
+end
+```
+
 ## VS Code Autocomplete
 
 Install the [Lua Language Server (`sumneko.lua`)](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) extension and add `runtime/` to `Lua.workspace.library` (or open a workspace using `runtime/.luarc.json`).
