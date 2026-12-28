@@ -468,7 +468,7 @@ def _emit_stmt(
             and stmt.value.op in (Opcode.LOGICAL_OR, Opcode.LOGICAL_AND)
         ):
             terms = _flatten_eager_logic(stmt.value, stmt.value.op)
-            if len(terms) >= 3:
+            if len(terms) >= 2:
                 fn_name = "sora.lor" if stmt.value.op == Opcode.LOGICAL_OR else "sora.land"
                 cont_indent = indent + "    "
                 out = [f"{indent}{prefix}{lhs} = {fn_name}("]
@@ -586,13 +586,17 @@ def _flatten_shortcircuit_terms(expr: Expr, op: Opcode) -> Optional[List[Expr]]:
             terms.append(e)
 
     walk(expr)
-    return terms if len(terms) >= 3 else None
+    return terms if len(terms) >= 2 else None
 
 
-def _emit_cond_header(indent: str, keyword: str, cond: Expr) -> List[str]:
-    """Emit `if <cond> then` or `elseif <cond> then`, wrapping long multi-or / multi-and / variadic logic chains cleanly."""
+def _emit_cond_header(indent: str, keyword: str, cond: Expr, suffix: str = "then") -> List[str]:
+    """Emit `if <cond> then`, `elseif <cond> then`, or `while <cond> do`.
+
+    Keeps the header on a single line up to 112 chars; when wrapping a multi-term
+    `or`/`and` or eager `sora.lor`/`sora.land` chain, puts every term on its own line.
+    """
     cond_s = emit_expr(cond, 0, True)
-    single = f"{indent}{keyword} {cond_s} then"
+    single = f"{indent}{keyword} {cond_s} {suffix}"
     if len(single) <= 112:
         return [single]
 
@@ -613,32 +617,26 @@ def _emit_cond_header(indent: str, keyword: str, cond: Expr) -> List[str]:
 
     if target_bin is not None:
         terms = _flatten_eager_logic(target_bin, target_bin.op)
-        if len(terms) >= 3:
+        if len(terms) >= 2:
             fn_name = "sora.lor" if target_bin.op == Opcode.LOGICAL_OR else "sora.land"
             cont_indent = indent + "    "
             out = [f"{indent}{keyword} {fn_name}("]
             for idx_t, t in enumerate(terms):
                 comma = "," if idx_t + 1 < len(terms) else ""
                 out.append(f"{cont_indent}{emit_expr(t, 0, False, allow_lua_bool=True)}{comma}")
-            out.append(f"{indent}){cmp_suffix} then")
+            out.append(f"{indent}){cmp_suffix} {suffix}")
             return out
 
-    # Case 2: long short-circuit `a or b or c ...` or `a and b and c ...` chain
+    # Case 2: long short-circuit `a or b ...` or `a and b ...` chain (strictly one term per line)
     for op, kw_op in ((Opcode.LOGICAL_OR, "or"), (Opcode.LOGICAL_AND, "and")):
         terms_sc = _flatten_shortcircuit_terms(cond, op)
         if terms_sc:
             term_strs = [emit_expr(t, PREC[op], True) for t in terms_sc]
-            out = []
             cont_indent = indent + "    "
-            cur = f"{indent}{keyword} {term_strs[0]}"
-            for ts in term_strs[1:]:
-                piece = f" {kw_op} {ts}"
-                if len(cur) + len(piece) > 106:
-                    out.append(cur)
-                    cur = f"{cont_indent}{kw_op} {ts}"
-                else:
-                    cur += piece
-            out.append(cur + " then")
+            out = [f"{indent}{keyword} {term_strs[0]}"]
+            for ts in term_strs[1:-1]:
+                out.append(f"{cont_indent}{kw_op} {ts}")
+            out.append(f"{cont_indent}{kw_op} {term_strs[-1]} {suffix}")
             return out
 
     return [single]
@@ -1174,8 +1172,10 @@ def _emit_nodes(
         elif isinstance(node, WhileNode):
             if prev_kind not in (None, "label"):
                 _append_blank(lines)
-            cond_s = "true" if node.cond is None else emit_expr(node.cond, 0, True)
-            lines.append(f"{indent}while {cond_s} do")
+            if node.cond is None:
+                lines.append(f"{indent}while true do")
+            else:
+                lines.extend(_emit_cond_header(indent, "while", node.cond, suffix="do"))
             lines.extend(_emit_nodes(node.body, level + 1, capture_r0))
             lines.append(f"{indent}end")
             prev_kind = "block"

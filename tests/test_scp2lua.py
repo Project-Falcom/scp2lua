@@ -29,6 +29,7 @@ from ..cli import (
     DEFAULT_RUNTIME_DIR,
     decompile_bytes,
 )
+from ..cfg_structurer import structure_function
 from ..command_registry import ArgSlotSpec, CommandEntry, CommandRegistry
 from ..game_profile import (
     CharaConstant,
@@ -40,10 +41,29 @@ from ..game_profile import (
     load_signatures,
     validate_game_data,
 )
+from ..ir_builder import (
+    AssignStmt,
+    BasicBlock,
+    BinaryExpr,
+    BranchStmt,
+    CallExpr,
+    EvalCallStmt,
+    IrFunction,
+    JumpStmt,
+    LiteralExpr,
+    ReturnStmt,
+    VarExpr,
+    _fold_cfg_leftmost_temps,
+)
+from ..lua_codegen import _emit_cond_header, generate_lua_function
 from ..meta_gen import write_runtime_and_meta
 from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
 from ..scp_parser import (
     VALUE_PAYLOAD_MASK,
+    Opcode,
+    ScpFunction,
+    TaggedValue,
+    ValueType,
     decode_float30,
     encode_float30,
     format_float30,
@@ -314,6 +334,307 @@ class TestParserAndRegistry(unittest.TestCase):
             forbid_generic_args=True,
         )
         self.assertEqual(errs, [], "Validation errors:\n" + "\n".join(errs[:20]))
+
+
+class TestLoopStructuringAndFormatting(unittest.TestCase):
+    @staticmethod
+    def _int_lit(val: int) -> LiteralExpr:
+        return LiteralExpr(TaggedValue(kind=ValueType.INT, raw=0, int_val=val))
+
+    @staticmethod
+    def _dummy_scp_fn(name: str = "TestFn") -> ScpFunction:
+        return ScpFunction(
+            index=0,
+            name=name,
+            code_offset=0,
+            code_end=0x40,
+            param_count=0,
+            keep_name=False,
+            default_count=0,
+            defaults=[],
+            param_flags=[],
+            statement_count=0,
+            name_hash=0,
+            instructions=[],
+        )
+
+    def test_cfg_leftmost_temp_fold_recovers_while_and_preserves_live_out(self) -> None:
+        # Case 1: dead multi-step leftmost spill in loop header folds into clean `while`
+        get_mode = CallExpr(kind="sora", target="sora.event.get_mode", args=(), is_readonly=False)
+        flag58 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(58),), return_type="bool", is_readonly=True)
+        flag62 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(62),), return_type="bool", is_readonly=True)
+        wait_call = CallExpr(kind="sora", target="sora.sys.wait_f", args=(self._int_lit(300),), is_readonly=False)
+
+        b_hdr = BasicBlock(
+            start_pc=0x10,
+            end_pc=0x20,
+            sp_in=0,
+            stmts=[
+                AssignStmt("v0", BinaryExpr(Opcode.NOT_EQUAL, get_mode, self._int_lit(0))),
+                AssignStmt("v0", BinaryExpr(Opcode.LOGICAL_OR, VarExpr("v0"), flag58)),
+                BranchStmt(
+                    cond=BinaryExpr(Opcode.LOGICAL_OR, VarExpr("v0"), flag62),
+                    jump_if_true=False,
+                    true_pc=0x20,
+                    false_pc=0x30,
+                ),
+            ],
+            succs=[0x20, 0x30],
+            preds=[0x20],
+        )
+        b_body = BasicBlock(
+            start_pc=0x20,
+            end_pc=0x30,
+            sp_in=0,
+            stmts=[EvalCallStmt(wait_call), JumpStmt(0x10)],
+            succs=[0x10],
+            preds=[0x10],
+        )
+        b_exit = BasicBlock(start_pc=0x30, end_pc=0x40, sp_in=0, stmts=[ReturnStmt(None)], succs=[], preds=[0x10])
+        ir_fn = IrFunction(
+            scp=self._dummy_scp_fn("LoopSpill"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0x10: b_hdr, 0x20: b_body, 0x30: b_exit},
+            block_order=[0x10, 0x20, 0x30],
+            entry_pc=0x10,
+        )
+        _fold_cfg_leftmost_temps(ir_fn)
+        src = "\n".join(generate_lua_function(ir_fn))
+        check_lua54_source(src, "loop_spill.lua")
+        self.assertIn("while sora.event.get_mode() ~= 0 or sora.sys.flag(58) or sora.sys.flag(62) do", src)
+        self.assertNotIn("goto ", src)
+        self.assertNotIn("local v0", src)
+
+        # Case 2: live-out header statement (`v0 = v0 + 1`) must NOT be folded, but still becomes `while true do`
+        b_init = BasicBlock(
+            start_pc=0x00,
+            end_pc=0x10,
+            sp_in=0,
+            stmts=[AssignStmt("v0", self._int_lit(0)), JumpStmt(0x10)],
+            succs=[0x10],
+            preds=[],
+        )
+        b_hdr2 = BasicBlock(
+            start_pc=0x10,
+            end_pc=0x20,
+            sp_in=0,
+            stmts=[
+                AssignStmt("v0", BinaryExpr(Opcode.ADD, VarExpr("v0"), self._int_lit(1))),
+                BranchStmt(
+                    cond=BinaryExpr(Opcode.LESS, VarExpr("v0"), self._int_lit(10)),
+                    jump_if_true=False,
+                    true_pc=0x20,
+                    false_pc=0x30,
+                ),
+            ],
+            succs=[0x20, 0x30],
+            preds=[0x00, 0x20],
+        )
+        b_body2 = BasicBlock(
+            start_pc=0x20,
+            end_pc=0x30,
+            sp_in=0,
+            stmts=[EvalCallStmt(wait_call), JumpStmt(0x10)],
+            succs=[0x10],
+            preds=[0x10],
+        )
+        b_exit2 = BasicBlock(start_pc=0x30, end_pc=0x40, sp_in=0, stmts=[ReturnStmt(VarExpr("v0"))], succs=[], preds=[0x10])
+        ir_fn2 = IrFunction(
+            scp=self._dummy_scp_fn("LoopLivePre"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0x00: b_init, 0x10: b_hdr2, 0x20: b_body2, 0x30: b_exit2},
+            block_order=[0x00, 0x10, 0x20, 0x30],
+            entry_pc=0x00,
+        )
+        _fold_cfg_leftmost_temps(ir_fn2)
+        src2 = "\n".join(generate_lua_function(ir_fn2))
+        check_lua54_source(src2, "loop_live_pre.lua")
+        self.assertIn("while true do", src2)
+        self.assertIn("v0 = v0 + 1", src2)
+        self.assertIn("break", src2)
+        self.assertNotIn("goto ", src2)
+
+    def test_while_with_early_return_recovers_loop_without_goto(self) -> None:
+        rem_call = CallExpr(kind="sora", target="sora.btl.chr_list_get_remain", args=(), return_type="int", is_readonly=True)
+        chk_call = CallExpr(kind="sora", target="sora.btl.check_condition", args=(), return_type="int", is_readonly=True)
+        nxt_call = CallExpr(kind="sora", target="sora.btl.chr_list_next", args=(), is_readonly=False)
+
+        b_hdr = BasicBlock(
+            start_pc=0x10,
+            end_pc=0x20,
+            sp_in=0,
+            stmts=[
+                BranchStmt(
+                    cond=BinaryExpr(Opcode.GREATER, rem_call, self._int_lit(0)),
+                    jump_if_true=False,
+                    true_pc=0x20,
+                    false_pc=0x50,
+                )
+            ],
+            succs=[0x20, 0x50],
+            preds=[0x40],
+        )
+        b_chk = BasicBlock(
+            start_pc=0x20,
+            end_pc=0x30,
+            sp_in=0,
+            stmts=[
+                BranchStmt(
+                    cond=BinaryExpr(Opcode.EQUAL, chk_call, self._int_lit(0)),
+                    jump_if_true=False,
+                    true_pc=0x30,
+                    false_pc=0x40,
+                )
+            ],
+            succs=[0x30, 0x40],
+            preds=[0x10],
+        )
+        b_ret1 = BasicBlock(start_pc=0x30, end_pc=0x40, sp_in=0, stmts=[ReturnStmt(self._int_lit(1))], succs=[], preds=[0x20])
+        b_step = BasicBlock(start_pc=0x40, end_pc=0x50, sp_in=0, stmts=[EvalCallStmt(nxt_call), JumpStmt(0x10)], succs=[0x10], preds=[0x20])
+        b_ret0 = BasicBlock(start_pc=0x50, end_pc=0x60, sp_in=0, stmts=[ReturnStmt(self._int_lit(0))], succs=[], preds=[0x10])
+
+        ir_fn = IrFunction(
+            scp=self._dummy_scp_fn("EarlyRetLoop"),
+            params=[],
+            varout_params=set(),
+            local_vars=[],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0x10: b_hdr, 0x20: b_chk, 0x30: b_ret1, 0x40: b_step, 0x50: b_ret0},
+            block_order=[0x10, 0x20, 0x30, 0x40, 0x50],
+            entry_pc=0x10,
+        )
+        src = "\n".join(generate_lua_function(ir_fn))
+        check_lua54_source(src, "early_ret_loop.lua")
+        self.assertIn("while sora.btl.chr_list_get_remain() > 0 do", src)
+        self.assertIn("return 1", src)
+        self.assertIn("return 0", src)
+        self.assertNotIn("goto ", src)
+
+    def test_while_orphan_block_does_not_receive_fallthrough_from_earlier_branch(self) -> None:
+        # Regression test: when an orphan merge block inside a while loop (e.g. shared step `v0 = v0 + 1`)
+        # is appended after an if/else whose then-branch already looped back to header, an explicit back-edge
+        # must guard the fallthrough so the then-branch does not execute the orphan block twice.
+        check_a = CallExpr(kind="sora", target="sora.chr.is_exist", args=(VarExpr("v0"),), return_type="bool", is_readonly=True)
+        check_b = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(1),), return_type="bool", is_readonly=True)
+        check_c = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(2),), return_type="bool", is_readonly=True)
+
+        b_init = BasicBlock(0x00, 0x10, 0, [AssignStmt("v0", self._int_lit(0)), JumpStmt(0x10)], [0x10], [])
+        b_hdr = BasicBlock(
+            0x10, 0x20, 0,
+            [BranchStmt(BinaryExpr(Opcode.LESS, VarExpr("v0"), self._int_lit(4)), False, 0x20, 0x80)],
+            [0x20, 0x80], [0x00, 0x30, 0x70],
+        )
+        b_if1 = BasicBlock(0x20, 0x30, 0, [BranchStmt(check_a, False, 0x30, 0x40)], [0x30, 0x40], [0x10])
+        b_then = BasicBlock(
+            0x30, 0x40, 0,
+            [AssignStmt("v0", BinaryExpr(Opcode.ADD, VarExpr("v0"), self._int_lit(1))), JumpStmt(0x10)],
+            [0x10], [0x20],
+        )
+        b_else1 = BasicBlock(0x40, 0x50, 0, [BranchStmt(check_b, False, 0x70, 0x50)], [0x70, 0x50], [0x20])
+        b_else2 = BasicBlock(0x50, 0x60, 0, [BranchStmt(check_c, False, 0x60, 0x70)], [0x60, 0x70], [0x40])
+        b_ret0 = BasicBlock(0x60, 0x70, 0, [ReturnStmt(self._int_lit(0))], [], [0x50])
+        b_step = BasicBlock(
+            0x70, 0x80, 0,
+            [AssignStmt("v0", BinaryExpr(Opcode.ADD, VarExpr("v0"), self._int_lit(1))), JumpStmt(0x10)],
+            [0x10], [0x40, 0x50],
+        )
+        b_ret1 = BasicBlock(0x80, 0x90, 0, [ReturnStmt(self._int_lit(1))], [], [0x10])
+
+        ir_fn = IrFunction(
+            scp=self._dummy_scp_fn("OrphanStepLoop"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={
+                0x00: b_init, 0x10: b_hdr, 0x20: b_if1, 0x30: b_then,
+                0x40: b_else1, 0x50: b_else2, 0x60: b_ret0, 0x70: b_step, 0x80: b_ret1,
+            },
+            block_order=[0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80],
+            entry_pc=0x00,
+        )
+        src = "\n".join(generate_lua_function(ir_fn))
+        check_lua54_source(src, "orphan_step_loop.lua")
+        self.assertIn("while v0 < 4 do", src)
+        # Must guard fallthrough into ::L_000070:: with `goto L_000010`
+        self.assertIn("goto L_000010", src)
+        self.assertLess(src.index("goto L_000010"), src.index("::L_000070::"))
+
+    def test_cond_header_uniform_wrapping_for_if_elseif_and_while(self) -> None:
+        # Short chain stays on a single line
+        short_or = BinaryExpr(
+            Opcode.LOGICAL_OR,
+            BinaryExpr(Opcode.EQUAL, VarExpr("v0"), self._int_lit(1)),
+            BinaryExpr(Opcode.EQUAL, VarExpr("v1"), self._int_lit(2)),
+        )
+        self.assertEqual(
+            _emit_cond_header("    ", "if", short_or),
+            ["    if v0 == 1 or v1 == 2 then"],
+        )
+
+        # Long 2-term `and` wraps strictly 1 term per line
+        long_call_a = CallExpr(
+            kind="sora",
+            target="sora.chr.is_play_animeclip",
+            args=(self._int_lit(65534), LiteralExpr(TaggedValue(ValueType.STRING, 0, str_val="btl_weak_long_clip_a")), self._int_lit(0)),
+            return_type="bool",
+            is_readonly=True,
+        )
+        long_call_b = CallExpr(
+            kind="sora",
+            target="sora.chr.is_play_animeclip",
+            args=(self._int_lit(65534), LiteralExpr(TaggedValue(ValueType.STRING, 0, str_val="btl_weak_long_clip_b")), self._int_lit(0)),
+            return_type="bool",
+            is_readonly=True,
+        )
+        two_and = BinaryExpr(Opcode.LOGICAL_AND, long_call_a, long_call_b)
+        wrapped_2 = _emit_cond_header("    ", "if", two_and)
+        self.assertEqual(len(wrapped_2), 2)
+        self.assertNotIn(" and ", wrapped_2[0])
+        self.assertTrue(wrapped_2[1].startswith("        and "))
+        self.assertTrue(wrapped_2[1].endswith(" then"))
+
+        # Long 4-term `or` in `while` wraps strictly 1 term per line (never greedy-packed)
+        t0 = BinaryExpr(Opcode.NOT_EQUAL, CallExpr(kind="sora", target="sora.event.get_mode", args=(), is_readonly=False), self._int_lit(0))
+        t1 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(58),), return_type="bool", is_readonly=True)
+        t2 = CallExpr(kind="sora", target="sora.party.is_join", args=(self._int_lit(65534), self._int_lit(-1)), return_type="bool", is_readonly=True)
+        t3 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(62),), return_type="bool", is_readonly=True)
+        four_or = BinaryExpr(Opcode.LOGICAL_OR, BinaryExpr(Opcode.LOGICAL_OR, BinaryExpr(Opcode.LOGICAL_OR, t0, t1), t2), t3)
+        wrapped_w = _emit_cond_header("        ", "while", four_or, suffix="do")
+        self.assertEqual(len(wrapped_w), 4)
+        self.assertNotIn(" or ", wrapped_w[0])
+        self.assertTrue(wrapped_w[1].startswith("            or "))
+        self.assertTrue(wrapped_w[2].startswith("            or "))
+        self.assertTrue(wrapped_w[3].startswith("            or ") and wrapped_w[3].endswith(" do"))
+
+        # Long 2-term eager `sora.lor` wraps cleanly one arg per line
+        impure_a = CallExpr(
+            kind="sora",
+            target="sora.chr.get_animeclip_frame_ratio",
+            args=(self._int_lit(65534), self._int_lit(0)),
+            is_readonly=False,
+        )
+        impure_b = CallExpr(
+            kind="sora",
+            target="sora.chr.is_other_chr_nearby",
+            args=(self._int_lit(65534), self._int_lit(1), self._int_lit(-1)),
+            is_readonly=False,
+        )
+        two_eager = BinaryExpr(Opcode.LOGICAL_OR, impure_a, impure_b)
+        wrapped_eager = _emit_cond_header("        ", "while", two_eager, suffix="do")
+        self.assertEqual(len(wrapped_eager), 4)
+        self.assertEqual(wrapped_eager[0], "        while sora.lor(")
+        self.assertEqual(wrapped_eager[-1], "        ) ~= 0 do")
 
 
 class TestLua54Validator(unittest.TestCase):

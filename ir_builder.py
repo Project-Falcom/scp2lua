@@ -946,7 +946,7 @@ def build_ir_function(
     # Sort locals numerically (v0, v1, v2, ...)
     sorted_locals = sorted(local_var_set, key=lambda s: int(s[1:]) if s.startswith("v") and s[1:].isdigit() else 99999)
 
-    return IrFunction(
+    ir_fn = IrFunction(
         scp=fn,
         params=[f"arg{i}" for i in range(fn.param_count)],
         varout_params=varout_set,
@@ -957,6 +957,193 @@ def build_ir_function(
         block_order=sorted_starts,
         entry_pc=sorted_starts[0],
     )
+    _fold_cfg_leftmost_temps(ir_fn)
+    return ir_fn
+
+
+def _collect_expr_vars(expr: Expr, out: Set[str]) -> None:
+    if isinstance(expr, (VarExpr, AddrOfExpr)):
+        out.add(expr.name)
+    elif isinstance(expr, DerefExpr):
+        _collect_expr_vars(expr.target, out)
+    elif isinstance(expr, UnaryExpr):
+        _collect_expr_vars(expr.operand, out)
+    elif isinstance(expr, BinaryExpr):
+        _collect_expr_vars(expr.left, out)
+        _collect_expr_vars(expr.right, out)
+    elif isinstance(expr, CallExpr):
+        for arg in expr.args:
+            _collect_expr_vars(arg, out)
+
+
+def _count_expr_var_uses(expr: Expr, vname: str) -> int:
+    if isinstance(expr, (VarExpr, AddrOfExpr)):
+        return 1 if expr.name == vname else 0
+    if isinstance(expr, DerefExpr):
+        return _count_expr_var_uses(expr.target, vname)
+    if isinstance(expr, UnaryExpr):
+        return _count_expr_var_uses(expr.operand, vname)
+    if isinstance(expr, BinaryExpr):
+        return _count_expr_var_uses(expr.left, vname) + _count_expr_var_uses(expr.right, vname)
+    if isinstance(expr, CallExpr):
+        return sum(_count_expr_var_uses(arg, vname) for arg in expr.args)
+    return 0
+
+
+def _is_leftmost_expr_var_use(expr: Expr, vname: str) -> bool:
+    """Return True iff `VarExpr(vname)` is the very first evaluated subexpression of `expr`."""
+    if isinstance(expr, VarExpr):
+        return expr.name == vname and not expr.is_ref_box
+    if isinstance(expr, UnaryExpr):
+        return _is_leftmost_expr_var_use(expr.operand, vname)
+    if isinstance(expr, BinaryExpr):
+        return _is_leftmost_expr_var_use(expr.left, vname)
+    return False
+
+
+def _subst_leftmost_expr_var(expr: Expr, vname: str, replacement: Expr) -> Expr:
+    if isinstance(expr, VarExpr) and expr.name == vname and not expr.is_ref_box:
+        return replacement
+    if isinstance(expr, UnaryExpr):
+        return UnaryExpr(expr.op, _subst_leftmost_expr_var(expr.operand, vname, replacement))
+    if isinstance(expr, BinaryExpr):
+        return BinaryExpr(expr.op, _subst_leftmost_expr_var(expr.left, vname, replacement), expr.right)
+    return expr
+
+
+def _fold_cfg_leftmost_temps(ir_fn: IrFunction) -> None:
+    """Fold dead intra-block leftmost temporary spills before CFG structuring using exact CFG liveness."""
+    plain_locals = {v for v in ir_fn.local_vars if v not in ir_fn.ref_box_vars}
+    if not plain_locals or not ir_fn.blocks or not ir_fn.block_order:
+        return
+
+    blocks = ir_fn.blocks
+    block_use: Dict[int, Set[str]] = {}
+    block_def: Dict[int, Set[str]] = {}
+    for bpc, bb in blocks.items():
+        use_b: Set[str] = set()
+        def_b: Set[str] = set()
+        for st in bb.stmts:
+            reads: Set[str] = set()
+            if isinstance(st, AssignStmt):
+                _collect_expr_vars(st.value, reads)
+                if st.is_ref_box:
+                    reads.add(st.target)
+                use_b |= reads - def_b
+                if not st.is_ref_box:
+                    def_b.add(st.target)
+            elif isinstance(st, GlobalAssignStmt):
+                _collect_expr_vars(st.value, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, DerefAssignStmt):
+                _collect_expr_vars(st.target, reads)
+                _collect_expr_vars(st.value, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, RegAssignStmt):
+                _collect_expr_vars(st.value, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, EvalCallStmt):
+                _collect_expr_vars(st.call, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, ReturnStmt):
+                if st.value is not None:
+                    _collect_expr_vars(st.value, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, GotoScriptStmt):
+                for arg in st.args:
+                    _collect_expr_vars(arg, reads)
+                use_b |= reads - def_b
+            elif isinstance(st, BranchStmt):
+                _collect_expr_vars(st.cond, reads)
+                use_b |= reads - def_b
+        block_use[bpc] = use_b
+        block_def[bpc] = def_b
+
+    live_in: Dict[int, Set[str]] = {bpc: set() for bpc in blocks}
+    live_out: Dict[int, Set[str]] = {bpc: set() for bpc in blocks}
+    changed = True
+    while changed:
+        changed = False
+        for bpc in reversed(ir_fn.block_order):
+            out_s: Set[str] = set()
+            for spc in blocks[bpc].succs:
+                if spc in live_in:
+                    out_s |= live_in[spc]
+            in_s = block_use[bpc] | (out_s - block_def[bpc])
+            if out_s != live_out[bpc] or in_s != live_in[bpc]:
+                live_out[bpc] = out_s
+                live_in[bpc] = in_s
+                changed = True
+
+    for bpc in ir_fn.block_order:
+        bb = blocks[bpc]
+        if not bb.stmts:
+            continue
+        folded_any = True
+        while folded_any:
+            folded_any = False
+            # Step A: fold adjacent same-target `v = E1; v = op(v, E2)` (skipping LineStmt)
+            stmts = bb.stmts
+            new_stmts: List[Stmt] = []
+            prev_code_idx: Optional[int] = None
+            for st in stmts:
+                if isinstance(st, LineStmt):
+                    new_stmts.append(st)
+                    continue
+                if (
+                    prev_code_idx is not None
+                    and isinstance(st, AssignStmt)
+                    and not st.is_ref_box
+                    and st.target in plain_locals
+                ):
+                    prev_st = new_stmts[prev_code_idx]
+                    if (
+                        isinstance(prev_st, AssignStmt)
+                        and not prev_st.is_ref_box
+                        and prev_st.target == st.target
+                        and _count_expr_var_uses(st.value, st.target) == 1
+                        and _is_leftmost_expr_var_use(st.value, st.target)
+                    ):
+                        merged = AssignStmt(
+                            st.target,
+                            _subst_leftmost_expr_var(st.value, st.target, prev_st.value),
+                            is_ref_box=False,
+                        )
+                        new_stmts.pop(prev_code_idx)
+                        new_stmts.append(merged)
+                        prev_code_idx = len(new_stmts) - 1
+                        folded_any = True
+                        continue
+                new_stmts.append(st)
+                prev_code_idx = len(new_stmts) - 1
+            bb.stmts = new_stmts
+
+            # Step B: fold last non-LineStmt `v = E1` directly into terminal `BranchStmt(op(v, E2))` when v is dead out
+            if bb.stmts and isinstance(bb.stmts[-1], BranchStmt):
+                branch = bb.stmts[-1]
+                last_code_idx = -1
+                for idx in range(len(bb.stmts) - 2, -1, -1):
+                    if not isinstance(bb.stmts[idx], LineStmt):
+                        last_code_idx = idx
+                        break
+                if last_code_idx >= 0:
+                    last_st = bb.stmts[last_code_idx]
+                    if (
+                        isinstance(last_st, AssignStmt)
+                        and not last_st.is_ref_box
+                        and last_st.target in plain_locals
+                        and last_st.target not in live_out[bpc]
+                        and _count_expr_var_uses(branch.cond, last_st.target) == 1
+                        and _is_leftmost_expr_var_use(branch.cond, last_st.target)
+                    ):
+                        bb.stmts[-1] = BranchStmt(
+                            cond=_subst_leftmost_expr_var(branch.cond, last_st.target, last_st.value),
+                            jump_if_true=branch.jump_if_true,
+                            true_pc=branch.true_pc,
+                            false_pc=branch.false_pc,
+                        )
+                        bb.stmts.pop(last_code_idx)
+                        folded_any = True
 
 
 def _find_slot_index(stack: List[_StackSlot], addr: int) -> Optional[int]:

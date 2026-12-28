@@ -139,6 +139,10 @@ def _natural_loop_nodes(blocks: Dict[int, BasicBlock], header: int, back_preds: 
     return loop
 
 
+def _is_terminal_block(bb: BasicBlock) -> bool:
+    return bool(bb.stmts) and isinstance(bb.stmts[-1], (ReturnStmt, GotoScriptStmt))
+
+
 def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
     """Convert an IrFunction's basic-block CFG into structured Lua AST nodes with lossless goto fallback."""
     if not ir_fn.blocks or not ir_fn.block_order:
@@ -164,6 +168,18 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
                 if s not in lnodes:
                     exits.add(s)
         exit_pc = next(iter(exits)) if len(exits) == 1 else ipdom.get(h)
+        if exit_pc is None:
+            hterm = blocks[h].stmts[-1] if blocks[h].stmts else None
+            if isinstance(hterm, BranchStmt):
+                h_exit: Optional[int] = None
+                if hterm.true_pc in lnodes and hterm.false_pc not in lnodes:
+                    h_exit = hterm.false_pc
+                elif hterm.false_pc in lnodes and hterm.true_pc not in lnodes:
+                    h_exit = hterm.true_pc
+                if h_exit is not None and all(
+                    s == h_exit or (s in blocks and _is_terminal_block(blocks[s])) for s in exits
+                ):
+                    exit_pc = h_exit
         # Also include break-tail blocks dominated by header h that sit before exit_pc
         # (e.g., switch/if arms inside a while loop that run cleanup then break to exit_pc)
         if exit_pc is not None:
@@ -333,8 +349,7 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
                     term = bb.stmts[-1] if bb.stmts else None
                     pre = body_stmts(bb)
                     if (
-                        not pre
-                        and isinstance(term, BranchStmt)
+                        isinstance(term, BranchStmt)
                         and lexit is not None
                         and not (lnodes & forbidden_inline)
                         and (
@@ -354,8 +369,19 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
                         wbody = emit_region(wbody_start, cur, inner_allowed, cur, lexit, depth + 1)
                         for lpc in order:
                             if lpc in inner_allowed and lpc not in emitted:
+                                if wbody and not _always_terminates(wbody):
+                                    needed_labels.add(cur)
+                                    wbody.append(GotoNode(cur))
                                 wbody.extend(emit_region(lpc, cur, inner_allowed, cur, lexit, depth + 1))
-                        out.append(WhileNode(cond=wcond, body=wbody))
+                        if not pre:
+                            out.append(WhileNode(cond=wcond, body=wbody))
+                        else:
+                            guarded_body: List[CfgNode] = [
+                                StmtsNode(pre),
+                                IfNode(cond=_negate_cond(wcond), then_body=[BreakNode()]),
+                            ]
+                            guarded_body.extend(wbody)
+                            out.append(WhileNode(cond=None, body=guarded_body))
                         cur = lexit
                         continue
 
