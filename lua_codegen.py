@@ -17,7 +17,17 @@ from .cfg_structurer import (
     WhileNode,
     structure_function,
 )
-from .game_profile import CommandSignature, EnumSpec, GameProfile, LUA_KEYWORDS
+from .game_profile import (
+    CommandSignature,
+    EnumSpec,
+    FORBIDDEN_PARAM_NAMES,
+    GameProfile,
+    LUA_KEYWORDS,
+    PARAM_IDENT_RE,
+    RESERVED_LOCAL_RE,
+    ScriptFunctionSignature,
+    ScriptParamSpec,
+)
 from .ir_builder import (
     AddrOfExpr,
     AssignStmt,
@@ -122,6 +132,138 @@ _ACTIVE_NO_CHARA_SYMBOL_CALLS: ContextVar[FrozenSet[str]] = ContextVar(
 _ACTIVE_SIGNATURES: ContextVar[Dict[str, CommandSignature]] = ContextVar("_ACTIVE_SIGNATURES", default={})
 _ACTIVE_ENUMS: ContextVar[Dict[str, EnumSpec]] = ContextVar("_ACTIVE_ENUMS", default={})
 _ACTIVE_ITEM_NAMES: ContextVar[Dict[int, str]] = ContextVar("_ACTIVE_ITEM_NAMES", default={})
+_ACTIVE_SCRIPT_DIR: ContextVar[Optional[str]] = ContextVar("_ACTIVE_SCRIPT_DIR", default=None)
+_ACTIVE_SCRIPT_FUNCTIONS: ContextVar[Dict[Tuple[str, str, int], ScriptFunctionSignature]] = ContextVar(
+    "_ACTIVE_SCRIPT_FUNCTIONS", default={}
+)
+_ACTIVE_LOCAL_FN_ARITIES: ContextVar[Dict[str, int]] = ContextVar("_ACTIVE_LOCAL_FN_ARITIES", default={})
+_ACTIVE_PARAM_MAP: ContextVar[Dict[str, str]] = ContextVar("_ACTIVE_PARAM_MAP", default={})
+
+
+def _map_var_name(name: str) -> str:
+    pmap = _ACTIVE_PARAM_MAP.get()
+    return pmap.get(name, name) if pmap else name
+
+
+def _resolve_script_function_sig(
+    script_dir: Optional[str],
+    func_name: str,
+    param_count: int,
+) -> Optional[ScriptFunctionSignature]:
+    sfuncs = _ACTIVE_SCRIPT_FUNCTIONS.get()
+    if not sfuncs:
+        return None
+    if script_dir is not None:
+        sig = sfuncs.get((script_dir, func_name, param_count))
+        if sig is not None:
+            return sig
+    return sfuncs.get(("*", func_name, param_count))
+
+
+def _build_param_rename_map(ir_fn: IrFunction, sibling_fn_names: FrozenSet[str]) -> Dict[str, str]:
+    sig = _resolve_script_function_sig(_ACTIVE_SCRIPT_DIR.get(), ir_fn.scp.name, ir_fn.scp.param_count)
+    if sig is None:
+        return {}
+    rename_map: Dict[str, str] = {}
+    used_names: Set[str] = set()
+    for idx, pspec in enumerate(sig.params):
+        cand = pspec.name
+        if cand is None:
+            continue
+        if (
+            not PARAM_IDENT_RE.match(cand)
+            or cand in FORBIDDEN_PARAM_NAMES
+            or RESERVED_LOCAL_RE.match(cand)
+            or cand in sibling_fn_names
+            or cand in used_names
+        ):
+            continue
+        rename_map[f"arg{idx}"] = cand
+        used_names.add(cand)
+    return rename_map
+
+
+def _resolve_callsite_script_params(
+    kind: str,
+    script: str,
+    func_name: str,
+    arg_count: int,
+) -> Optional[Tuple[ScriptParamSpec, ...]]:
+    """Resolve consensus parameter specs for a script/local function call site.
+
+    Fail-closed: if multiple matching signatures disagree on enum or table_comment at slot i,
+    that slot's enum/table_comment becomes None.
+    """
+    sfuncs = _ACTIVE_SCRIPT_FUNCTIONS.get()
+    if not sfuncs or arg_count <= 0:
+        return None
+
+    cur_dir = _ACTIVE_SCRIPT_DIR.get()
+    is_local_or_this = kind == "func" or (kind == "script" and script == "this")
+
+    candidates: List[ScriptFunctionSignature] = []
+    if is_local_or_this:
+        exact_pc = _ACTIVE_LOCAL_FN_ARITIES.get().get(func_name)
+        if exact_pc is not None and arg_count <= exact_pc:
+            exact_sig = _resolve_script_function_sig(cur_dir, func_name, exact_pc)
+            if exact_sig is not None:
+                candidates.append(exact_sig)
+        else:
+            # Collect per-arity with cur_dir shadowing '*'
+            by_pc: Dict[int, ScriptFunctionSignature] = {}
+            for (sdir, fn, pc), sig in sfuncs.items():
+                if fn != func_name or pc < arg_count:
+                    continue
+                if cur_dir is not None and sdir == cur_dir:
+                    by_pc[pc] = sig
+                elif sdir == "*" and pc not in by_pc:
+                    by_pc[pc] = sig
+            candidates = list(by_pc.values())
+    else:
+        for (_sdir, fn, pc), sig in sfuncs.items():
+            if fn == func_name and pc >= arg_count:
+                candidates.append(sig)
+
+    if not candidates:
+        return None
+
+    out: List[ScriptParamSpec] = []
+    for idx in range(arg_count):
+        enum_vals = {c.params[idx].enum for c in candidates}
+        tcmt_vals = {c.params[idx].table_comment for c in candidates}
+        agreed_enum = next(iter(enum_vals)) if len(enum_vals) == 1 else None
+        agreed_tcmt = next(iter(tcmt_vals)) if len(tcmt_vals) == 1 else None
+        out.append(ScriptParamSpec(name=None, enum=agreed_enum, table_comment=agreed_tcmt))
+    return tuple(out)
+
+
+def _emit_script_call_args(kind: str, script: str, func_name: str, args: List[Expr]) -> List[str]:
+    enums = _ACTIVE_ENUMS.get()
+    pspecs = _resolve_callsite_script_params(kind, script, func_name, len(args))
+    if pspecs is None:
+        return [emit_expr(a, 0, False, symbolize_ids=True) for a in args]
+
+    out_args: List[str] = []
+    for idx, a in enumerate(args):
+        pspec = pspecs[idx]
+        if pspec.enum and pspec.enum != "chara" and enums:
+            espec = enums.get(pspec.enum)
+            if espec is not None and espec.is_flags:
+                folded = _format_flag_expr(a, pspec.enum, enums)
+                if folded is not None:
+                    out_args.append(folded)
+                    continue
+            else:
+                iv = _extract_int_literal(a)
+                if iv is not None:
+                    folded = _format_enum_literal(iv, pspec.enum, enums)
+                    if folded is not None:
+                        out_args.append(folded)
+                        continue
+            out_args.append(emit_expr(a, 0, False, symbolize_ids=False))
+        else:
+            out_args.append(emit_expr(a, 0, False, symbolize_ids=True))
+    return out_args
 
 
 def _extract_int_literal(expr: Expr) -> Optional[int]:
@@ -290,6 +432,12 @@ def _collect_item_comments(expr: Optional[Expr]) -> List[str]:
                                         expect_item = True
                                     elif iv in cwa:
                                         skip_other = True
+            elif e.kind in ("func", "script"):
+                pspecs = _resolve_callsite_script_params(e.kind, e.script, e.target, len(e.args))
+                if pspecs is not None:
+                    for idx, a in enumerate(e.args):
+                        if pspecs[idx].table_comment == "item":
+                            add_id(_extract_int_literal(a))
             for a in e.args:
                 walk(a)
         elif isinstance(e, BinaryExpr):
@@ -431,11 +579,12 @@ def emit_expr(
         return format_tagged_literal(expr.value, symbolize_ids=symbolize_ids)
 
     if isinstance(expr, VarExpr):
-        code = f"{expr.name}.v" if expr.is_ref_box else expr.name
+        vname = _map_var_name(expr.name)
+        code = f"{vname}.v" if expr.is_ref_box else vname
         return f"sora.is_true({code})" if as_bool_cond else code
 
     if isinstance(expr, AddrOfExpr):
-        code = expr.name
+        code = _map_var_name(expr.name)
         return f"sora.is_true({code})" if as_bool_cond else code
 
     if isinstance(expr, GlobalExpr):
@@ -462,12 +611,12 @@ def emit_expr(
             parts = [str(expr.group), str(expr.command)] + [emit_expr(a, 0, False, symbolize_ids=True) for a in expr.args]
             code = f"sora.cmd({', '.join(parts)})"
         elif expr.kind == "script":
-            parts = [escape_lua_string(expr.script), escape_lua_string(expr.target)] + [
-                emit_expr(a, 0, False, symbolize_ids=True) for a in expr.args
-            ]
+            parts = [escape_lua_string(expr.script), escape_lua_string(expr.target)] + _emit_script_call_args(
+                "script", expr.script, expr.target, expr.args
+            )
             code = f"sora.call({', '.join(parts)})"
         else:
-            args_s = ", ".join(emit_expr(a, 0, False, symbolize_ids=True) for a in expr.args)
+            args_s = ", ".join(_emit_script_call_args("func", "", expr.target, expr.args))
             code = f"{sanitize_ident(expr.target)}({args_s})"
 
         if _is_lua_bool_call(expr):
@@ -650,7 +799,8 @@ def _emit_stmt(
     if isinstance(stmt, LineStmt):
         return [f"{indent}-- @line {stmt.line}"]
     if isinstance(stmt, AssignStmt):
-        lhs = f"{stmt.target}.v" if stmt.is_ref_box else stmt.target
+        tname = _map_var_name(stmt.target)
+        lhs = f"{tname}.v" if stmt.is_ref_box else tname
         prefix = "local " if (declare_local and not stmt.is_ref_box) else ""
         rhs_s = emit_expr(stmt.value, 0, False)
         single = f"{indent}{prefix}{lhs} = {rhs_s}"
@@ -702,11 +852,27 @@ def _emit_stmt(
             ret_s = f"return {emit_expr(stmt.value, 0, False)}"
         return [f"{indent}{ret_s}" if is_last_in_block else f"{indent}do {ret_s} end"]
     if isinstance(stmt, GotoScriptStmt):
-        parts = [escape_lua_string(stmt.script), escape_lua_string(stmt.func)] + [
-            emit_expr(a, 0, False) for a in stmt.args
-        ]
+        parts = [escape_lua_string(stmt.script), escape_lua_string(stmt.func)] + _emit_script_call_args(
+            "script", stmt.script, stmt.func, stmt.args
+        )
         ret_s = f"return sora.goto_script({', '.join(parts)})"
-        return [f"{indent}{ret_s}" if is_last_in_block else f"{indent}do {ret_s} end"]
+        out_line = f"{indent}{ret_s}" if is_last_in_block else f"{indent}do {ret_s} end"
+        # Collect item comments from GotoScript args if curated
+        item_names = _ACTIVE_ITEM_NAMES.get()
+        found_items: List[str] = []
+        if item_names and stmt.args:
+            pspecs = _resolve_callsite_script_params("script", stmt.script, stmt.func, len(stmt.args))
+            if pspecs is not None:
+                for idx, a in enumerate(stmt.args):
+                    if pspecs[idx].table_comment == "item":
+                        iv = _extract_int_literal(a)
+                        if iv is not None and iv in item_names and item_names[iv] not in found_items:
+                            found_items.append(item_names[iv])
+            for a in stmt.args:
+                for nm in _collect_item_comments(a):
+                    if nm not in found_items:
+                        found_items.append(nm)
+        return _append_item_comment([out_line], found_items)
     return []
 
 
@@ -1518,71 +1684,82 @@ def _emit_nodes(
     return lines
 
 
-def generate_lua_function(ir_fn: IrFunction) -> List[str]:
+def generate_lua_function(
+    ir_fn: IrFunction,
+    *,
+    sibling_fn_names: FrozenSet[str] = frozenset(),
+) -> List[str]:
     fn = ir_fn.scp
-    params_s = ", ".join(ir_fn.params)
-    lines: List[str] = [f"function {sanitize_ident(fn.name)}({params_s})"]
+    param_map = _build_param_rename_map(ir_fn, sibling_fn_names)
+    tok_pmap = _ACTIVE_PARAM_MAP.set(param_map)
+    try:
+        params_s = ", ".join(_map_var_name(p) for p in ir_fn.params)
+        lines: List[str] = [f"function {sanitize_ident(fn.name)}({params_s})"]
 
-    # Default parameters (aligned to trailing parameters)
-    default_lines: List[str] = []
-    if fn.default_count > 0:
-        first_def = fn.param_count - fn.default_count
-        for di, tv in enumerate(fn.defaults):
-            pidx = first_def + di
-            if 0 <= pidx < fn.param_count:
-                lit = format_tagged_literal(tv)
-                default_lines.append(f"    if arg{pidx} == nil then arg{pidx} = {lit} end")
+        # Default parameters (aligned to trailing parameters; keep raw literals for C++ signature scanner)
+        default_lines: List[str] = []
+        if fn.default_count > 0:
+            first_def = fn.param_count - fn.default_count
+            for di, tv in enumerate(fn.defaults):
+                pidx = first_def + di
+                if 0 <= pidx < fn.param_count:
+                    pname = _map_var_name(f"arg{pidx}")
+                    lit = format_tagged_literal(tv, symbolize_ids=False)
+                    default_lines.append(f"    if {pname} == nil then {pname} = {lit} end")
 
-    # Wrap non-varout parameters whose address is taken inside this function
-    for pidx in range(fn.param_count):
-        pname = f"arg{pidx}"
-        if pname in ir_fn.ref_box_vars and pidx not in ir_fn.varout_params:
-            default_lines.append(f"    {pname} = sora.ref({pname})")
+        # Wrap non-varout parameters whose address is taken inside this function
+        for pidx in range(fn.param_count):
+            orig_name = f"arg{pidx}"
+            if orig_name in ir_fn.ref_box_vars and pidx not in ir_fn.varout_params:
+                out_name = _map_var_name(orig_name)
+                default_lines.append(f"    {out_name} = sora.ref({out_name})")
 
-    nodes = structure_function(ir_fn)
-    capture_r0 = _needs_call_r0_capture(ir_fn)
-    nodes = _fold_switch_r0(nodes, capture_r0, live_out=False)
-    plain_local_candidates = {v for v in ir_fn.local_vars if v not in ir_fn.ref_box_vars}
-    nodes = _fold_leftmost_temps(nodes, plain_local_candidates, live_out=False)
+        nodes = structure_function(ir_fn)
+        capture_r0 = _needs_call_r0_capture(ir_fn)
+        nodes = _fold_switch_r0(nodes, capture_r0, live_out=False)
+        plain_local_candidates = {v for v in ir_fn.local_vars if v not in ir_fn.ref_box_vars}
+        nodes = _fold_leftmost_temps(nodes, plain_local_candidates, live_out=False)
 
-    # Hoist remaining locals and used registers to top of function (guarantees Lua 5.4 goto scope validity)
-    decl_lines: List[str] = []
-    emitted_regs = _collect_emitted_regs(nodes, capture_r0)
-    for r in sorted(emitted_regs):
-        decl_lines.append(f"    local _r{r} = 0")
+        # Hoist remaining locals and used registers to top of function (guarantees Lua 5.4 goto scope validity)
+        decl_lines: List[str] = []
+        emitted_regs = _collect_emitted_regs(nodes, capture_r0)
+        for r in sorted(emitted_regs):
+            decl_lines.append(f"    local _r{r} = 0")
 
-    used_vars: Set[str] = set()
-    _collect_vars_in_nodes(nodes, used_vars)
-    plain_locals = [v for v in ir_fn.local_vars if v not in ir_fn.ref_box_vars and v in used_vars]
-    ref_locals = [v for v in ir_fn.local_vars if v in ir_fn.ref_box_vars and v in used_vars]
+        used_vars: Set[str] = set()
+        _collect_vars_in_nodes(nodes, used_vars)
+        plain_locals = [v for v in ir_fn.local_vars if v not in ir_fn.ref_box_vars and v in used_vars]
+        ref_locals = [v for v in ir_fn.local_vars if v in ir_fn.ref_box_vars and v in used_vars]
 
-    hoisted_plain, inline_local_sites = _plan_inline_locals(nodes, plain_locals)
-    if hoisted_plain:
-        # Declare in chunks of 12 for readability
-        for pos in range(0, len(hoisted_plain), 12):
-            chunk = hoisted_plain[pos:pos + 12]
-            decl_lines.append("    local " + ", ".join(chunk))
-    for rv in ref_locals:
-        decl_lines.append(f"    local {rv} = sora.ref(0)")
+        hoisted_plain, inline_local_sites = _plan_inline_locals(nodes, plain_locals)
+        if hoisted_plain:
+            # Declare in chunks of 12 for readability
+            for pos in range(0, len(hoisted_plain), 12):
+                chunk = hoisted_plain[pos:pos + 12]
+                decl_lines.append("    local " + ", ".join(chunk))
+        for rv in ref_locals:
+            decl_lines.append(f"    local {rv} = sora.ref(0)")
 
-    label_names = _assign_label_names(ir_fn, nodes)
-    body_lines = _emit_nodes(
-        nodes,
-        1,
-        capture_r0,
-        is_fn_top=True,
-        inline_local_sites=inline_local_sites,
-        label_names=label_names,
-    )
+        label_names = _assign_label_names(ir_fn, nodes)
+        body_lines = _emit_nodes(
+            nodes,
+            1,
+            capture_r0,
+            is_fn_top=True,
+            inline_local_sites=inline_local_sites,
+            label_names=label_names,
+        )
 
-    sections = [s for s in (default_lines, decl_lines, body_lines) if s]
-    for s_idx, sec in enumerate(sections):
-        if s_idx > 0:
-            lines.append("")
-        lines.extend(sec)
+        sections = [s for s in (default_lines, decl_lines, body_lines) if s]
+        for s_idx, sec in enumerate(sections):
+            if s_idx > 0:
+                lines.append("")
+            lines.extend(sec)
 
-    lines.append("end")
-    return lines
+        lines.append("end")
+        return lines
+    finally:
+        _ACTIVE_PARAM_MAP.reset(tok_pmap)
 
 
 def _collect_emitted_regs(nodes: List[CfgNode], capture_r0: bool) -> Set[int]:
@@ -1646,7 +1823,11 @@ def generate_lua_program(
     signatures: Optional[Dict[str, CommandSignature]] = None,
     enums: Optional[Dict[str, EnumSpec]] = None,
     item_names: Optional[Dict[int, str]] = None,
+    script_dir: Optional[str] = None,
+    script_functions: Optional[Dict[Tuple[str, str, int], ScriptFunctionSignature]] = None,
 ) -> str:
+    sibling_fn_names = frozenset(sanitize_ident(f.name) for f in prog.functions)
+    local_fn_arities = {f.name: f.param_count for f in prog.functions}
     tok_ids = _ACTIVE_CHARA_ID_TO_NAME.set(profile.chara_id_to_name if profile is not None else {})
     tok_nosym = _ACTIVE_NO_CHARA_SYMBOL_CALLS.set(
         profile.no_chara_symbol_calls if profile is not None else frozenset()
@@ -1654,6 +1835,9 @@ def generate_lua_program(
     tok_sigs = _ACTIVE_SIGNATURES.set(signatures or {})
     tok_enums = _ACTIVE_ENUMS.set(enums or {})
     tok_items = _ACTIVE_ITEM_NAMES.set(item_names or {})
+    tok_sdir = _ACTIVE_SCRIPT_DIR.set(script_dir)
+    tok_sfuncs = _ACTIVE_SCRIPT_FUNCTIONS.set(script_functions or {})
+    tok_arities = _ACTIVE_LOCAL_FN_ARITIES.set(local_fn_arities)
     try:
         lines: List[str] = [
             f"-- Decompiled by scp2lua from {prog.name}",
@@ -1671,7 +1855,7 @@ def generate_lua_program(
         for ir_fn in ir_funcs:
             if ir_fn.is_folded_wrapper:
                 continue
-            lines.extend(generate_lua_function(ir_fn))
+            lines.extend(generate_lua_function(ir_fn, sibling_fn_names=sibling_fn_names))
             lines.append("")
             emitted_count += 1
 
@@ -1686,3 +1870,6 @@ def generate_lua_program(
         _ACTIVE_SIGNATURES.reset(tok_sigs)
         _ACTIVE_ENUMS.reset(tok_enums)
         _ACTIVE_ITEM_NAMES.reset(tok_items)
+        _ACTIVE_SCRIPT_DIR.reset(tok_sdir)
+        _ACTIVE_SCRIPT_FUNCTIONS.reset(tok_sfuncs)
+        _ACTIVE_LOCAL_FN_ARITIES.reset(tok_arities)

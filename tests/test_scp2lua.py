@@ -39,18 +39,27 @@ from ..game_profile import (
     GameProfile,
     LocaleBundle,
     ParamSpec,
+    ScriptFunctionSignature,
+    ScriptParamSpec,
+    extract_script_dir,
     load_enums,
     load_locales,
+    load_script_functions,
+    load_script_functions_list,
     load_signatures,
     validate_game_data,
 )
 from ..ir_builder import (
+    AddrOfExpr,
     AssignStmt,
     BasicBlock,
     BinaryExpr,
     BranchStmt,
     CallExpr,
+    DerefAssignStmt,
+    DerefExpr,
     EvalCallStmt,
+    GotoScriptStmt,
     IrFunction,
     JumpStmt,
     LiteralExpr,
@@ -996,6 +1005,255 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
             'sora.mes.message(10031, sora.mes_code.VOICE, 10, "获得", sora.mes_code.ITEM, 342, sora.mes_code.NEWLINE, "完") -- 红耀石·第１卷',
             src,
         )
+
+    def test_extract_script_dir_and_validation(self) -> None:
+        self.assertEqual(extract_script_dir("script_sc/ani/chr0000.dat"), "ani")
+        self.assertEqual(extract_script_dir("ani/chr0000.dat"), "ani")
+        self.assertEqual(extract_script_dir(r"script_sc\scena\system.dat"), "scena")
+        self.assertEqual(extract_script_dir("/abs/path/script_tc/battle/btlsys.dat"), "battle")
+        self.assertIsNone(extract_script_dir("chr0000.dat"))
+        self.assertIsNone(extract_script_dir("unknown_dir/foo.dat"))
+        self.assertIsNone(extract_script_dir(""))
+        self.assertIsNone(extract_script_dir(None))
+
+        profile = GameProfile(
+            game_id="test",
+            display_name="Test",
+            default_script_prefix="script_sc/",
+            groups={0: "sys"},
+            capacities={0: 1},
+            chara_constants=[CharaConstant("SELF", 65535)],
+        )
+        enums = {"fade_mode": EnumSpec(name="fade_mode", is_flags=False, values=(EnumValue("BLACK", 1),))}
+        valid_sfs = [
+            ScriptFunctionSignature(
+                script_dir="ani",
+                func="AniBtlDead",
+                params=(
+                    ScriptParamSpec("blend"),
+                    ScriptParamSpec("speed"),
+                    ScriptParamSpec(None),
+                    ScriptParamSpec("keep_pose"),
+                ),
+            ),
+            ScriptFunctionSignature(
+                script_dir="*",
+                func="GiveReward",
+                params=(
+                    ScriptParamSpec("chara", enum="chara"),
+                    ScriptParamSpec("item_id", table_comment="item"),
+                    ScriptParamSpec("fade", enum="fade_mode"),
+                ),
+            ),
+        ]
+        self.assertEqual(
+            validate_game_data(profile, [], {}, {}, enums=enums, script_functions=valid_sfs, require_complete=False),
+            [],
+        )
+
+        # Duplicate, invalid dir, reserved local name, keyword, unknown enum, all-null entry
+        bad_sfs = [
+            ScriptFunctionSignature("bad_dir", "Foo", (ScriptParamSpec("x"),)),
+            ScriptFunctionSignature("ani", "Dup", (ScriptParamSpec("v0"),)),
+            ScriptFunctionSignature("ani", "Dup", (ScriptParamSpec("arg0"),)),
+            ScriptFunctionSignature("ani", "Kw", (ScriptParamSpec("end"), ScriptParamSpec("x", enum="nope"))),
+            ScriptFunctionSignature("ani", "AllNull", (ScriptParamSpec(None),)),
+        ]
+        errs = validate_game_data(profile, [], {}, {}, enums=enums, script_functions=bad_sfs, require_complete=False)
+        joined = "\n".join(errs)
+        self.assertIn("invalid script_dir 'bad_dir'", joined)
+        self.assertIn("reserved name 'v0'", joined)
+        self.assertIn("duplicate entry 'ani/Dup(1)'", joined)
+        self.assertIn("reserved name 'arg0'", joined)
+        self.assertIn("forbidden name 'end'", joined)
+        self.assertIn("unknown enum 'nope'", joined)
+        self.assertIn("no parameter names or metadata", joined)
+
+    def test_script_function_renaming_precedence_guards_and_callsite_folding(self) -> None:
+        profile = GameProfile(
+            game_id="test",
+            display_name="Test",
+            default_script_prefix="script_sc/",
+            groups={0: "sys"},
+            capacities={0: 1},
+            chara_constants=[CharaConstant("OWNER", 65534), CharaConstant("SELF", 65535)],
+        )
+        enums = {
+            "fade_mode": EnumSpec(name="fade_mode", is_flags=False, values=(EnumValue("BLACK", 1),)),
+            "chr_flag": EnumSpec(
+                name="chr_flag",
+                is_flags=True,
+                values=(EnumValue("HIDDEN", 0x1), EnumValue("NO_COLLISION", 0x2)),
+            ),
+        }
+        items = {342: "红耀石·第１卷"}
+
+        # Curated entries:
+        # 1. ani/MyCallback(4) shadows */MyCallback(4); slot 2 is null (stays arg2)
+        # 2. */SharedHelper(3) matches even bare path (script_dir=None), has item + enum + chara
+        # 3. ani/Ambig(2) and scena/Ambig(2) disagree on slot 0 enum (fail-closed for cross-script call!)
+        # 4. ani/ShadowTest(2) has param 'helper' colliding with sibling function name 'helper'
+        sfs_list = [
+            ScriptFunctionSignature(
+                "ani",
+                "MyCallback",
+                (
+                    ScriptParamSpec("chara", enum="chara"),
+                    ScriptParamSpec("flags", enum="chr_flag"),
+                    ScriptParamSpec(None),
+                    ScriptParamSpec("out_val"),
+                ),
+            ),
+            ScriptFunctionSignature(
+                "*",
+                "MyCallback",
+                (
+                    ScriptParamSpec("wrong_a"),
+                    ScriptParamSpec("wrong_b"),
+                    ScriptParamSpec("wrong_c"),
+                    ScriptParamSpec("wrong_d"),
+                ),
+            ),
+            ScriptFunctionSignature(
+                "*",
+                "SharedHelper",
+                (
+                    ScriptParamSpec("chara", enum="chara"),
+                    ScriptParamSpec("item_id", table_comment="item"),
+                    ScriptParamSpec("fade", enum="fade_mode"),
+                ),
+            ),
+            ScriptFunctionSignature("ani", "Ambig", (ScriptParamSpec("mode", enum="fade_mode"), ScriptParamSpec("x"))),
+            ScriptFunctionSignature("scena", "Ambig", (ScriptParamSpec("flags", enum="chr_flag"), ScriptParamSpec("x"))),
+            ScriptFunctionSignature("ani", "ShadowTest", (ScriptParamSpec("helper"), ScriptParamSpec("speed"))),
+        ]
+        sfs = {s.key: s for s in sfs_list}
+
+        # Function 1: MyCallback(arg0, arg1, arg2, arg3) with default arg0=65534 (MUST remain raw 65534!),
+        # arg2=10, arg1 ref-boxed (non-varout), arg3 varout, calls SharedHelper (omitting trailing default!),
+        # calls Ambig cross-script (must NOT fold conflicting enum), and GotoScript to SharedHelper.
+        fn1_scp = ScpFunction(
+            index=0,
+            name="MyCallback",
+            code_offset=0,
+            code_end=0x40,
+            param_count=4,
+            keep_name=False,
+            default_count=2,
+            defaults=[
+                TaggedValue(ValueType.INT, 0, int_val=65534),
+                TaggedValue(ValueType.INT, 0, int_val=0),
+            ],
+            param_flags=[0, 0, 0, 1],
+            statement_count=0,
+            name_hash=0,
+            instructions=[],
+        )
+        fn1_stmts = [
+            AssignStmt("arg1", BinaryExpr(Opcode.ADD, VarExpr("arg1", is_ref_box=True), self._int_lit(1)), is_ref_box=True),
+            DerefAssignStmt(VarExpr("arg3"), AddrOfExpr("arg1")),
+            EvalCallStmt(CallExpr("func", "SharedHelper", (self._int_lit(65534), self._int_lit(342)))),
+            EvalCallStmt(CallExpr("script", "Ambig", (self._int_lit(1), self._int_lit(2)), script="other")),
+            EvalCallStmt(CallExpr("script", "MyCallback", (self._int_lit(65534), self._int_lit(3), self._int_lit(0)), script="this")),
+            GotoScriptStmt("system", "SharedHelper", [self._int_lit(65535), self._int_lit(342), self._int_lit(1)]),
+        ]
+        ir_fn1 = IrFunction(
+            scp=fn1_scp,
+            params=["arg0", "arg1", "arg2", "arg3"],
+            varout_params={3},
+            local_vars=[],
+            ref_box_vars={"arg1"},
+            used_regs=set(),
+            blocks={0: BasicBlock(0, 0x20, 0, fn1_stmts, [], [])},
+            block_order=[0],
+            entry_pc=0,
+        )
+
+        # Function 2: ShadowTest(arg0, arg1) where sibling function 'helper' exists
+        fn2_scp = ScpFunction(
+            index=1,
+            name="ShadowTest",
+            code_offset=0,
+            code_end=0x20,
+            param_count=2,
+            keep_name=False,
+            default_count=0,
+            defaults=[],
+            param_flags=[0, 0],
+            statement_count=0,
+            name_hash=0,
+            instructions=[],
+        )
+        ir_fn2 = IrFunction(
+            scp=fn2_scp,
+            params=["arg0", "arg1"],
+            varout_params=set(),
+            local_vars=[],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0: BasicBlock(0, 0x10, 0, [EvalCallStmt(CallExpr("func", "helper", (VarExpr("arg0"), VarExpr("arg1")))), ReturnStmt(None)], [], [])},
+            block_order=[0],
+            entry_pc=0,
+        )
+        # Sibling function named 'helper'
+        fn3_scp = self._dummy_scp_fn("helper")
+        ir_fn3 = IrFunction(
+            scp=fn3_scp,
+            params=[],
+            varout_params=set(),
+            local_vars=[],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0: BasicBlock(0, 0x10, 0, [ReturnStmt(None)], [], [])},
+            block_order=[0],
+            entry_pc=0,
+        )
+
+        prog = ScpProgram("script_sc/ani/test.dat", b"", 0, 0, [fn1_scp, fn2_scp, fn3_scp], [])
+        src_ani = generate_lua_program(
+            prog,
+            [ir_fn1, ir_fn2, ir_fn3],
+            profile=profile,
+            enums=enums,
+            item_names=items,
+            script_dir="ani",
+            script_functions=sfs,
+        )
+        check_lua54_source(src_ani, "script_func_ani.lua")
+        # ani/MyCallback(4) wins over */MyCallback(4); null slot 2 stays arg2
+        self.assertIn("function MyCallback(chara, flags, arg2, out_val)", src_ani)
+        # Default guards keep raw literals (65534, NOT sora.chara.OWNER) for C++ signature scanner
+        self.assertIn("if arg2 == nil then arg2 = 65534 end", src_ani)
+        self.assertIn("if out_val == nil then out_val = 0 end", src_ani)
+        # Non-varout ref_box wrap & body references use renamed identifier 'flags' and 'out_val'
+        self.assertIn("flags = sora.ref(flags)", src_ani)
+        self.assertIn("flags.v = flags.v + 1", src_ani)
+        self.assertIn("out_val.v = flags", src_ani)
+        # Local call with omitted trailing default still gets chara + item comment
+        self.assertIn("SharedHelper(sora.chara.OWNER, 342) -- 红耀石·第１卷", src_ani)
+        # Cross-script Ambig fails closed (1 is NOT folded to fade_mode.BLACK or chr_flag.HIDDEN)
+        self.assertIn('sora.call("other", "Ambig", 1, 2)', src_ani)
+        # "this" call to local MyCallback folds chr_flag bitmask (3 -> HIDDEN | NO_COLLISION)
+        self.assertIn('sora.call("this", "MyCallback", sora.chara.OWNER, sora.chr_flag.HIDDEN | sora.chr_flag.NO_COLLISION, 0)', src_ani)
+        # GotoScript folds fade_mode + item comment
+        self.assertIn('return sora.goto_script("system", "SharedHelper", sora.chara.SELF, 342, sora.fade_mode.BLACK) -- 红耀石·第１卷', src_ani)
+        # Sibling function shadowing guard: 'helper' falls back to arg0, while 'speed' still renames
+        self.assertIn("function ShadowTest(arg0, speed)", src_ani)
+        self.assertIn("helper(arg0, speed)", src_ani)
+
+        # Bare path (script_dir=None) matches ONLY '*' entries (NOT ani/ShadowTest)
+        src_bare = generate_lua_program(
+            prog,
+            [ir_fn1, ir_fn2, ir_fn3],
+            profile=profile,
+            enums=enums,
+            item_names=items,
+            script_dir=None,
+            script_functions=sfs,
+        )
+        check_lua54_source(src_bare, "script_func_bare.lua")
+        self.assertIn("function MyCallback(wrong_a, wrong_b, wrong_c, wrong_d)", src_bare)
+        self.assertIn("function ShadowTest(arg0, arg1)", src_bare)
 
 
 class TestLua54Validator(unittest.TestCase):

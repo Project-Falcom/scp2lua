@@ -23,6 +23,9 @@ LUA_KEYWORDS: FrozenSet[str] = frozenset({
 FORBIDDEN_PARAM_NAMES: FrozenSet[str] = LUA_KEYWORDS | frozenset({"sora", "globals"})
 PARAM_IDENT_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
 GENERIC_ARG_RE = re.compile(r"^arg\d+$")
+RESERVED_LOCAL_RE = re.compile(r"^(?:v\d+|_r[0-3]|arg\d+)$")
+VALID_SCRIPT_DIRS: FrozenSet[str] = frozenset({"*", "ai", "ani", "battle", "minigame", "obj", "scena"})
+VALID_TABLE_COMMENTS: FrozenSet[str] = frozenset({"item"})
 
 
 @dataclass(frozen=True)
@@ -232,6 +235,86 @@ class CommandSignature:
         return out
 
 
+@dataclass(frozen=True)
+class ScriptParamSpec:
+    name: Optional[str] = None
+    enum: Optional[str] = None
+    table_comment: Optional[str] = None
+
+    @staticmethod
+    def from_value(v: Any) -> "ScriptParamSpec":
+        if v is None:
+            return ScriptParamSpec()
+        if isinstance(v, str):
+            return ScriptParamSpec(name=v)
+        if isinstance(v, dict):
+            name = v.get("name")
+            enm = v.get("enum")
+            tcmt = v.get("table_comment")
+            return ScriptParamSpec(
+                name=str(name) if name is not None else None,
+                enum=str(enm) if enm is not None else None,
+                table_comment=str(tcmt) if tcmt is not None else None,
+            )
+        raise TypeError(f"Unsupported script param entry: {type(v).__name__}")
+
+    def to_value(self) -> Any:
+        if self.enum is None and self.table_comment is None:
+            return self.name
+        out: Dict[str, Any] = {}
+        if self.name is not None:
+            out["name"] = self.name
+        if self.enum is not None:
+            out["enum"] = self.enum
+        if self.table_comment is not None:
+            out["table_comment"] = self.table_comment
+        return out
+
+
+@dataclass(frozen=True)
+class ScriptFunctionSignature:
+    script_dir: str
+    func: str
+    params: Tuple[ScriptParamSpec, ...] = ()
+
+    @property
+    def key(self) -> Tuple[str, str, int]:
+        return (self.script_dir, self.func, len(self.params))
+
+    @staticmethod
+    def from_dict(d: Dict[str, Any]) -> "ScriptFunctionSignature":
+        return ScriptFunctionSignature(
+            script_dir=str(d["script_dir"]),
+            func=str(d["func"]),
+            params=tuple(ScriptParamSpec.from_value(p) for p in d.get("params", [])),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "script_dir": self.script_dir,
+            "func": self.func,
+            "params": [p.to_value() for p in self.params],
+        }
+
+
+def extract_script_dir(rel_path: Optional[str]) -> Optional[str]:
+    """Extract canonical script subdirectory from a path such as 'script_sc/ani/chr0000.dat'.
+
+    Returns None for bare filenames or paths without a recognized script directory segment.
+    """
+    if not rel_path:
+        return None
+    norm = rel_path.replace("\\", "/")
+    parts = [p for p in norm.split("/") if p]
+    if len(parts) < 2:
+        return None
+    for seg in reversed(parts[:-1]):
+        low = seg.lower()
+        if low in VALID_SCRIPT_DIRS and low != "*":
+            return low
+    return None
+
+
 @dataclass
 class LocaleBundle:
     lang: str
@@ -302,6 +385,21 @@ def load_enums(path: str) -> Dict[str, EnumSpec]:
     return {str(k): EnumSpec.from_dict(str(k), v) for k, v in raw.items()}
 
 
+def load_script_functions_list(path: str) -> List[ScriptFunctionSignature]:
+    if not os.path.isfile(path):
+        return []
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    raw = data.get("functions", []) if isinstance(data, dict) else data
+    if not isinstance(raw, list):
+        return []
+    return [ScriptFunctionSignature.from_dict(item) for item in raw]
+
+
+def load_script_functions(path: str) -> Dict[Tuple[str, str, int], ScriptFunctionSignature]:
+    return {sig.key: sig for sig in load_script_functions_list(path)}
+
+
 def load_locales(i18n_dir: str) -> Dict[str, LocaleBundle]:
     out: Dict[str, LocaleBundle] = {}
     if not os.path.isdir(i18n_dir):
@@ -321,6 +419,7 @@ def validate_game_data(
     locales: Dict[str, LocaleBundle],
     *,
     enums: Optional[Dict[str, EnumSpec]] = None,
+    script_functions: Optional[Any] = None,
     require_complete: bool = True,
     forbid_generic_args: bool = True,
     require_return_docs: bool = False,
@@ -441,5 +540,50 @@ def validate_game_data(
                         )
                         if has_ret and not str(cdoc.get("return_doc", "")).strip():
                             errors.append(f"i18n/{lang}.json: '{e.full_name}' missing return_doc")
+
+    if script_functions is not None:
+        sf_items: Sequence[ScriptFunctionSignature] = (
+            list(script_functions.values()) if isinstance(script_functions, dict) else script_functions
+        )
+        seen_sf_keys: set[Tuple[str, str, int]] = set()
+        for sf in sf_items:
+            label = f"{sf.script_dir}/{sf.func}({len(sf.params)})"
+            if sf.script_dir not in VALID_SCRIPT_DIRS:
+                errors.append(f"script_functions.json: '{label}' invalid script_dir '{sf.script_dir}'")
+            if not sf.func or not sf.func.strip():
+                errors.append(f"script_functions.json: '{label}' empty func name")
+            if len(sf.params) == 0:
+                errors.append(f"script_functions.json: '{label}' must have at least 1 param")
+            if sf.key in seen_sf_keys:
+                errors.append(f"script_functions.json: duplicate entry '{label}'")
+            seen_sf_keys.add(sf.key)
+            has_any_metadata = False
+            seen_pnames: set[str] = set()
+            for idx, sp in enumerate(sf.params):
+                if sp.name is not None:
+                    has_any_metadata = True
+                    if not PARAM_IDENT_RE.match(sp.name):
+                        errors.append(f"script_functions.json: '{label}' param #{idx} invalid name '{sp.name}'")
+                    if sp.name in FORBIDDEN_PARAM_NAMES:
+                        errors.append(f"script_functions.json: '{label}' param #{idx} forbidden name '{sp.name}'")
+                    if RESERVED_LOCAL_RE.match(sp.name):
+                        errors.append(f"script_functions.json: '{label}' param #{idx} reserved name '{sp.name}'")
+                    if sp.name in seen_pnames:
+                        errors.append(f"script_functions.json: '{label}' duplicate param name '{sp.name}'")
+                    seen_pnames.add(sp.name)
+                if sp.enum is not None:
+                    has_any_metadata = True
+                    if sp.enum not in valid_enum_refs:
+                        errors.append(
+                            f"script_functions.json: '{label}' param #{idx} references unknown enum '{sp.enum}'"
+                        )
+                if sp.table_comment is not None:
+                    has_any_metadata = True
+                    if sp.table_comment not in VALID_TABLE_COMMENTS:
+                        errors.append(
+                            f"script_functions.json: '{label}' param #{idx} unknown table_comment '{sp.table_comment}'"
+                        )
+            if sf.params and not has_any_metadata:
+                errors.append(f"script_functions.json: '{label}' has no parameter names or metadata")
 
     return errors

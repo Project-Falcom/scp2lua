@@ -322,26 +322,37 @@ class Lua54Worker:
         self.proc.wait(timeout=5)
 
 
-_STR_CMP_RE = re.compile(r'\b(arg\d+|v\d+)\s*(?:==|~=)\s*"([^"\\]*)"')
-_VAR_COPY_ARG_RE = re.compile(r'\b(v\d+)\s*=\s*arg(\d+)\b')
+_FN_HEADER_RE = re.compile(r"^function\s+[A-Za-z_][A-Za-z0-9_]*\(([^)]*)\)")
+_STR_CMP_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:==|~=)\s*"([^"\\]*)"')
+_VAR_COPY_RE = re.compile(r"\b(v\d+)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\b")
 
 
 def _extract_case_args(fn: ScpFunction, lua_body: str = "", max_imms: int = 3) -> List[List[Any]]:
     """Build representative input argument vectors for a callable (non-varout) function."""
     req = max(0, fn.param_count - fn.default_count)
 
-    # Track single-hop local aliases like `v7 = arg4` / `v7 = arg5` so `v7 ~= ""` marks all aliased args as string-typed
+    # Map actual parameter names from `function Name(p0, p1, ...)` to 0-based parameter indices
+    param_to_idx: Dict[str, int] = {f"arg{i}": i for i in range(fn.param_count)}
+    hm = _FN_HEADER_RE.match(lua_body.lstrip())
+    if hm:
+        plist = [p.strip() for p in hm.group(1).split(",") if p.strip()]
+        for idx, pname in enumerate(plist):
+            param_to_idx[pname] = idx
+
+    # Track single-hop local aliases like `v7 = arg4` / `v7 = anim_name` so `v7 ~= ""` marks all aliased args as string-typed
     local_to_args: Dict[str, Set[int]] = {}
-    for m in _VAR_COPY_ARG_RE.finditer(lua_body):
-        local_to_args.setdefault(m.group(1), set()).add(int(m.group(2)))
+    for m in _VAR_COPY_RE.finditer(lua_body):
+        src_name = m.group(2)
+        if src_name in param_to_idx:
+            local_to_args.setdefault(m.group(1), set()).add(param_to_idx[src_name])
 
     # Detect parameters compared against string literals so we feed type-consistent string args
     str_params: Dict[int, List[str]] = {}
     for m in _STR_CMP_RE.finditer(lua_body):
         vname = m.group(1)
         sval = m.group(2)
-        if vname.startswith("arg"):
-            pidxs = [int(vname[3:])]
+        if vname in param_to_idx:
+            pidxs = [param_to_idx[vname]]
         elif vname in local_to_args:
             pidxs = sorted(local_to_args[vname])
         else:

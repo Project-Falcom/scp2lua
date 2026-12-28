@@ -162,6 +162,23 @@ sora.mes.message(sora.id.chara["伊莉莎"], "<#E_0#M_0#B_0>", "Hello!")
 
 Re-run `gen-tables` whenever game tables or table mods change; no engine rebuild is required.
 
+## Curated Metadata & Script Function Builders
+
+All `sora1st` metadata JSON files (`enums.json`, `signatures.json`, `i18n/{en,zh-CN}.json`, `script_functions.json`) are assembled and validated by self-contained scripts under `games/sora1st/builders/`:
+
+```bash
+# Rebuild enums.json, signature enum/table bindings, and i18n/{en,zh-CN}.json
+python3 games/sora1st/builders/build_i18n.py
+
+# Rebuild games/sora1st/script_functions.json (pass --vanilla-dir to cross-check against decompiled scripts)
+python3 games/sora1st/builders/build_script_funcs.py
+
+# Regenerate sora_runtime.lua and runtime/meta/<lang>/sora.meta.lua with full schema validation
+python3 -m scp2lua gen-meta --game sora1st --default-lang zh-CN --validate
+```
+
+`games/sora1st/script_functions.json` restores verified parameter names (and call-site enum / `t_item.tbl` comment folding) for common system scripts, engine callbacks, and animation template libraries, matched strictly by `(script_dir, func_name, param_count)` with `"*"` wildcard fallback. Slots without verified semantics remain `null` (`argN`).
+
 ## Tests
 
 ```bash

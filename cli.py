@@ -17,9 +17,12 @@ from .game_profile import (
     PACKAGE_DIR,
     CommandSignature,
     EnumSpec,
+    extract_script_dir,
     load_enums,
     load_game_profile,
     load_locales,
+    load_script_functions,
+    load_script_functions_list,
     load_signatures,
     resolve_game_dir,
     validate_game_data,
@@ -61,9 +64,17 @@ def decompile_bytes(
     signatures: Optional[dict] = None,
     enums: Optional[dict] = None,
     item_names: Optional[dict] = None,
+    script_dir: Optional[str] = None,
+    script_functions: Optional[dict] = None,
 ) -> Tuple[str, int, int]:
-    if signatures is None and enums is None and registry.profile is not None and registry.profile.profile_dir:
-        signatures, _locales, enums = _load_profile_assets(registry.profile.profile_dir)
+    if registry.profile is not None and registry.profile.profile_dir:
+        if signatures is None and enums is None:
+            signatures, _locales, enums = _load_profile_assets(registry.profile.profile_dir)
+        if script_functions is None:
+            script_functions = load_script_functions(
+                os.path.join(registry.profile.profile_dir, "script_functions.json")
+            )
+    resolved_dir = script_dir if script_dir is not None else extract_script_dir(name)
     prog = parse_scp(raw, name)
     ir_funcs = build_ir_program(prog, registry, emit_lines=emit_lines)
     lua_src = generate_lua_program(
@@ -73,6 +84,8 @@ def decompile_bytes(
         signatures=signatures,
         enums=enums,
         item_names=item_names,
+        script_dir=resolved_dir,
+        script_functions=script_functions,
     )
     folded = sum(1 for f in ir_funcs if f.is_folded_wrapper)
     return lua_src, len(ir_funcs), folded
@@ -126,6 +139,8 @@ def cmd_gen_meta(args: argparse.Namespace) -> int:
     profile = load_game_profile(game_id, GAMES_DIR)
     reg = CommandRegistry.load(reg_path, profile=profile)
     signatures, locales, enums = _load_profile_assets(profile_dir)
+    sf_path = os.path.join(profile_dir, "script_functions.json")
+    script_functions_list = load_script_functions_list(sf_path) if os.path.isfile(sf_path) else None
     if args.validate:
         errors = validate_game_data(
             profile,
@@ -133,6 +148,7 @@ def cmd_gen_meta(args: argparse.Namespace) -> int:
             signatures,
             locales,
             enums=enums,
+            script_functions=script_functions_list,
             require_complete=True,
             forbid_generic_args=True,
         )
@@ -158,6 +174,7 @@ def cmd_convert(args: argparse.Namespace) -> int:
     profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
     reg = CommandRegistry.load(reg_path, profile=profile)
     signatures, _locales, enums = _load_profile_assets(profile_dir)
+    script_functions = load_script_functions(os.path.join(profile_dir, "script_functions.json"))
     prefix = reg.profile.default_script_prefix if reg.profile is not None else "script_sc/"
     item_names = load_item_names_from_game_dir(getattr(args, "game_dir", None), script_prefix=prefix)
     with open(args.input, "rb") as fh:
@@ -170,6 +187,8 @@ def cmd_convert(args: argparse.Namespace) -> int:
         signatures=signatures,
         enums=enums,
         item_names=item_names,
+        script_dir=extract_script_dir(args.input),
+        script_functions=script_functions,
     )
     if args.output:
         os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
@@ -189,6 +208,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
     profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
     reg = CommandRegistry.load(reg_path, profile=profile)
     signatures, _locales, enums = _load_profile_assets(profile_dir)
+    script_functions = load_script_functions(os.path.join(profile_dir, "script_functions.json"))
     prefix = reg.profile.default_script_prefix if reg.profile is not None else "script_sc/"
     item_names = load_item_names_from_game_dir(args.game_dir, script_prefix=prefix)
     source = iter_dir_scripts(args.dat_dir) if args.dat_dir else iter_pac_scripts(args.game_dir, prefix=prefix)
@@ -211,6 +231,8 @@ def cmd_batch(args: argparse.Namespace) -> int:
                 signatures=signatures,
                 enums=enums,
                 item_names=item_names,
+                script_dir=extract_script_dir(rel),
+                script_functions=script_functions,
             )
             total_funcs += fn_cnt
             total_folded += fld_cnt
