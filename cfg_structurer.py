@@ -446,14 +446,17 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
                     f_ok = can_nest and can_inline_branch(f_pc, merge, allowed)
                     if t_ok and f_ok:
                         t_body = emit_region(t_pc, merge, allowed, loop_header, loop_exit, depth + 1)
-                        # Preserve depth for else-branch when it collapses into flat `elseif` chain
+                        # Preserve depth for else-branch when it collapses into flat `elseif` chain,
+                        # while keeping depth >= 1 so forbidden_inline labels are never emitted inside else_body.
                         f_is_elif = (
                             f_pc in blocks
                             and not body_stmts(blocks[f_pc])
                             and bool(blocks[f_pc].stmts)
                             and isinstance(blocks[f_pc].stmts[-1], BranchStmt)
                         )
-                        f_body = emit_region(f_pc, merge, allowed, loop_header, loop_exit, depth if f_is_elif else depth + 1)
+                        f_body = emit_region(
+                            f_pc, merge, allowed, loop_header, loop_exit, max(1, depth) if f_is_elif else depth + 1
+                        )
                         out.append(_make_if_node(br_cond, t_body, f_body))
                         cur = merge
                         continue
@@ -746,12 +749,19 @@ def _trim_unreachable(nodes: List[CfgNode]) -> List[CfgNode]:
 
 
 def _finalize_cfg_nodes(nodes: List[CfgNode], blocks: Dict[int, BasicBlock]) -> List[CfgNode]:
-    nodes = _eliminate_fallthrough_gotos(nodes, None)
+    def settle(seq: List[CfgNode]) -> List[CfgNode]:
+        for _ in range(8):
+            prev = seq
+            seq = _eliminate_fallthrough_gotos(seq, None)
+            seq = _prune_labels(seq, _collect_goto_targets(seq))
+            seq = _trim_unreachable(seq)
+            if seq == prev:
+                break
+        return seq
+
+    nodes = settle(nodes)
     nodes = _inline_single_exit_gotos(nodes, blocks)
-    nodes = _prune_labels(nodes, _collect_goto_targets(nodes))
-    nodes = _trim_unreachable(nodes)
-    nodes = _eliminate_fallthrough_gotos(nodes, None)
-    return _prune_labels(nodes, _collect_goto_targets(nodes))
+    return settle(nodes)
 
 
 def _prune_labels(nodes: List[CfgNode], needed: Set[int]) -> List[CfgNode]:

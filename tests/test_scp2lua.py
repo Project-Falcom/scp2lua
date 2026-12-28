@@ -645,6 +645,45 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
         self.assertEqual(src_c.count("TALK_END()"), 1)
         self.assertNotIn("L_0000", src_c)
 
+    def test_top_level_elseif_chain_with_early_return_and_shared_epilogue_avoids_flat_fallback(self) -> None:
+        # Regression test for TK_OVID/TK_SOLENO/TK_LOGIC: top-level `if / elseif` chain where
+        # one arm has an early `return` (making ipdom=None) and other arms jump to a shared
+        # multi-stmt epilogue (`TALK_END(); return`). Must stay structured with 0 gotos, not flat fallback.
+        flag1 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(1),), return_type="bool", is_readonly=True)
+        flag2 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(2),), return_type="bool", is_readonly=True)
+        flag3 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(3),), return_type="bool", is_readonly=True)
+        flag4 = CallExpr(kind="sora", target="sora.sys.flag", args=(self._int_lit(4),), return_type="bool", is_readonly=True)
+        ev_next = CallExpr(kind="func", target="EVENT_NEXT", args=(), is_readonly=False)
+        talk_body = CallExpr(kind="func", target="TALK_BODY", args=(), is_readonly=False)
+        talk_end = CallExpr(kind="func", target="TALK_END", args=(), is_readonly=False)
+
+        b0 = BasicBlock(0x00, 0x10, 0, [BranchStmt(flag1, False, 0x10, 0x20)], [0x10, 0x20], [])
+        b1 = BasicBlock(0x10, 0x20, 0, [JumpStmt(0x80)], [0x80], [0x00])
+        b2 = BasicBlock(0x20, 0x30, 0, [BranchStmt(flag2, False, 0x30, 0x60)], [0x30, 0x60], [0x00])
+        b3 = BasicBlock(0x30, 0x40, 0, [BranchStmt(flag3, False, 0x40, 0x50)], [0x40, 0x50], [0x20])
+        b4 = BasicBlock(0x40, 0x50, 0, [EvalCallStmt(ev_next), ReturnStmt(None)], [], [0x30])
+        b5 = BasicBlock(0x50, 0x60, 0, [EvalCallStmt(talk_body), JumpStmt(0x80)], [0x80], [0x30])
+        b6 = BasicBlock(0x60, 0x70, 0, [BranchStmt(flag4, False, 0x70, 0x80)], [0x70, 0x80], [0x20])
+        b7 = BasicBlock(0x70, 0x80, 0, [JumpStmt(0x80)], [0x80], [0x60])
+        b8 = BasicBlock(0x80, 0x90, 0, [EvalCallStmt(talk_end), ReturnStmt(None)], [], [0x10, 0x50, 0x60, 0x70])
+
+        ir_fn = IrFunction(
+            scp=self._dummy_scp_fn("TopElifSharedEpilogue"),
+            params=[],
+            varout_params=set(),
+            local_vars=[],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0x00: b0, 0x10: b1, 0x20: b2, 0x30: b3, 0x40: b4, 0x50: b5, 0x60: b6, 0x70: b7, 0x80: b8},
+            block_order=[0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80],
+            entry_pc=0x00,
+        )
+        src = "\n".join(generate_lua_function(ir_fn))
+        check_lua54_source(src, "top_elif_shared_epilogue.lua")
+        self.assertIn("elseif sora.sys.flag(2) then", src)
+        self.assertNotIn("goto ", src)
+        self.assertEqual(src.count("TALK_END()"), 1)
+
     def test_cond_header_uniform_wrapping_for_if_elseif_and_while(self) -> None:
         # Short chain stays on a single line
         short_or = BinaryExpr(
