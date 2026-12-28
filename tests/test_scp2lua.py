@@ -208,6 +208,8 @@ class TestParserAndRegistry(unittest.TestCase):
             cfg = json.load(fh)
         self.assertEqual(cfg["runtime.version"], "Lua 5.4")
         self.assertIn("meta", cfg.get("workspace.ignoreDir", []))
+        self.assertGreaterEqual(cfg.get("workspace.preloadFileSize", 0), 2000)
+        self.assertGreaterEqual(cfg.get("workspace.maxPreload", 0), 2000)
         libs = cfg["workspace.library"]
         self.assertEqual(len(libs), 1)
         self.assertTrue(libs[0].startswith("meta/"), f"Expected single locale subdir in .luarc.json, got {libs}")
@@ -289,6 +291,8 @@ class TestParserAndRegistry(unittest.TestCase):
                 luarc = json.load(fh)
             self.assertEqual(luarc["workspace.ignoreDir"], [".vscode", "meta"])
             self.assertEqual(luarc["workspace.library"], ["meta/zh-CN"])
+            self.assertEqual(luarc["workspace.preloadFileSize"], 2000)
+            self.assertEqual(luarc["workspace.maxPreload"], 2000)
 
     def test_sora1st_signatures_and_i18n_complete_when_present(self) -> None:
         sig_path = os.path.join(DEFAULT_GAME_PROFILE_DIR, "signatures.json")

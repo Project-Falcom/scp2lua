@@ -12,6 +12,8 @@
   "workspace.library": [
     "meta/zh-CN"
   ],
+  "workspace.preloadFileSize": 2000,
+  "workspace.maxPreload": 2000,
   "workspace.checkThirdParty": false,
   "completion.callSnippet": "Replace"
 }

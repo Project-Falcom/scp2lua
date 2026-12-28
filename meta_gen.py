@@ -608,6 +608,8 @@ def generate_luarc_json(
         "diagnostics.globals": ["sora", "globals"],
         "workspace.ignoreDir": ignore_dirs,
         "workspace.library": [library_path],
+        "workspace.preloadFileSize": 2000,
+        "workspace.maxPreload": 2000,
         "workspace.checkThirdParty": False,
         "completion.callSnippet": "Replace",
     }
