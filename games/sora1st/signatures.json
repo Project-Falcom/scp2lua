@@ -33,7 +33,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "thread_slot",
@@ -51,7 +52,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "thread_slot",
@@ -64,7 +66,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "thread_slot",
@@ -140,7 +143,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "async_mode"
         }
       ],
       "return_type": "void"
@@ -161,7 +165,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "index",
@@ -287,7 +292,8 @@
       "params": [
         {
           "name": "info_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sys_info"
         }
       ],
       "return_type": "integer|number"
@@ -344,7 +350,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "async_mode"
         }
       ],
       "return_type": "void"
@@ -365,7 +372,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "index",
@@ -499,7 +507,8 @@
       "params": [
         {
           "name": "info_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sys_info"
         }
       ],
       "return_type": "integer|number"
@@ -521,7 +530,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -547,7 +557,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -572,7 +583,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -593,11 +605,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -606,11 +620,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -619,7 +635,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "angle_a",
@@ -640,11 +657,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -657,7 +676,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -682,7 +702,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "angle",
@@ -699,7 +720,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -712,7 +734,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -732,11 +755,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -745,7 +770,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "distance",
@@ -757,11 +783,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -770,7 +798,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -779,7 +808,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "blend_time",
@@ -792,7 +822,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -809,7 +840,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "yaw",
@@ -821,11 +853,13 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_turn_flag"
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -834,11 +868,13 @@
       "params": [
         {
           "name": "group",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -846,11 +882,13 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_turn_flag"
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -859,7 +897,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -868,7 +907,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -877,7 +917,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -898,7 +939,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -906,11 +948,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -919,7 +963,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "red",
@@ -939,7 +984,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "index",
@@ -956,7 +1002,8 @@
       "params": [
         {
           "name": "group",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "alpha",
@@ -968,7 +1015,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -977,7 +1025,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "red",
@@ -997,7 +1046,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "index",
@@ -1014,7 +1064,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "clip_name",
@@ -1039,7 +1090,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "fade_time",
@@ -1056,7 +1108,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -1069,7 +1122,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "frame",
@@ -1086,7 +1140,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "frame",
@@ -1107,7 +1162,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -1124,7 +1180,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "model",
@@ -1136,7 +1193,8 @@
         },
         {
           "name": "state_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -1145,7 +1203,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -1154,11 +1213,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "info_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_info"
         }
       ],
       "return_type": "integer|number"
@@ -1167,11 +1228,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mask",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "integer"
@@ -1205,7 +1268,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "file",
@@ -1230,7 +1294,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1243,7 +1308,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "group",
@@ -1256,7 +1322,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "group",
@@ -1269,7 +1336,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "func_name",
@@ -1282,7 +1350,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "func_name",
@@ -1295,7 +1364,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "frame",
@@ -1312,7 +1382,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -1325,7 +1396,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "progress",
@@ -1342,7 +1414,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -1355,7 +1428,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1372,11 +1446,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "layer",
@@ -1389,7 +1465,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mode",
@@ -1406,7 +1483,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -1419,7 +1497,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "thread_slot",
@@ -1437,7 +1516,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -1454,7 +1534,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "enabled",
@@ -1471,7 +1552,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1492,7 +1574,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1525,7 +1608,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1542,7 +1626,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1567,7 +1652,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -1576,7 +1662,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1601,7 +1688,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1625,7 +1713,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -1634,7 +1723,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1647,7 +1737,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -1664,7 +1755,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "weight",
@@ -1681,7 +1773,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -1698,11 +1791,13 @@
       "params": [
         {
           "name": "group",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -1714,11 +1809,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -1727,11 +1824,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -1751,11 +1850,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -1764,7 +1865,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -1773,7 +1875,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "center_x",
@@ -1797,11 +1900,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -1810,7 +1915,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "radius",
@@ -1822,11 +1928,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -1835,7 +1943,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -1856,7 +1965,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -1869,7 +1979,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -1890,7 +2001,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -1903,7 +2015,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "unused_1",
@@ -1920,7 +2033,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -1949,7 +2063,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -1966,7 +2081,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -1987,7 +2103,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -2008,7 +2125,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -2032,7 +2150,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2041,7 +2160,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -2057,7 +2177,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2066,7 +2187,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -2090,7 +2212,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2099,7 +2222,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -2115,7 +2239,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2124,7 +2249,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -2140,7 +2266,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2149,7 +2276,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -2198,7 +2326,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "text",
@@ -2211,7 +2340,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2236,7 +2366,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "enabled",
@@ -2253,7 +2384,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "level",
@@ -2270,7 +2402,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2283,7 +2416,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -2299,7 +2433,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "view",
@@ -2312,7 +2447,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -2328,7 +2464,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2337,7 +2474,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "view",
@@ -2350,7 +2488,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -2359,7 +2498,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "homing_angle_deg",
@@ -2376,7 +2516,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "enabled",
@@ -2389,7 +2530,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "turn_limit_deg",
@@ -2402,7 +2544,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "cancel_mask",
@@ -2415,7 +2558,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "input",
@@ -2428,7 +2572,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -2441,7 +2586,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2454,7 +2600,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2467,7 +2614,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "weight",
@@ -2488,7 +2636,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2500,7 +2649,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "index",
@@ -2517,7 +2667,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2529,7 +2680,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2538,7 +2690,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "script_name",
@@ -2555,7 +2708,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -2568,7 +2722,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -2581,11 +2736,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "number"
@@ -2594,15 +2751,18 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "state_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -2611,7 +2771,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -2635,11 +2796,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -2648,11 +2811,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "spacing",
@@ -2668,11 +2833,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -2681,7 +2848,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "number"
@@ -2690,7 +2858,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "frame",
@@ -2719,7 +2888,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -2728,7 +2898,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -2741,11 +2912,13 @@
       "params": [
         {
           "name": "first_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "second_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "power",
@@ -2757,7 +2930,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "ratio",
@@ -2770,7 +2944,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -2795,7 +2970,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2811,7 +2987,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2820,7 +2997,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "key",
@@ -2837,7 +3015,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2850,7 +3029,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -2862,7 +3042,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2871,7 +3052,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -2879,7 +3061,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2888,7 +3071,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -2897,7 +3081,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -2910,7 +3095,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -2922,7 +3108,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -2931,7 +3118,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -2955,7 +3143,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "flags",
@@ -2968,7 +3157,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -2992,7 +3182,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "flags",
@@ -3005,7 +3196,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -3029,7 +3221,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "flags",
@@ -3042,7 +3235,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -3058,11 +3252,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         }
       ],
       "return_type": "void"
@@ -3071,7 +3267,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
@@ -3084,7 +3281,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "path_name",
@@ -3100,11 +3298,13 @@
         },
         {
           "name": "gait",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_gait"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_move_flag"
         },
         {
           "name": "turn_rate",
@@ -3125,7 +3325,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -3154,7 +3355,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3163,7 +3365,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3172,7 +3375,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -3180,7 +3384,8 @@
         },
         {
           "name": "other_chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -3201,11 +3406,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "chara_id_2",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3214,7 +3421,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mode",
@@ -3227,7 +3435,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "center_x",
@@ -3268,7 +3477,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "stand_type",
@@ -3289,7 +3499,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -3318,7 +3529,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -3331,11 +3543,13 @@
       "params": [
         {
           "name": "group",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset",
@@ -3347,11 +3561,13 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_turn_flag"
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -3360,7 +3576,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -3373,7 +3590,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -3386,7 +3604,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -3395,7 +3614,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "skin",
@@ -3412,7 +3632,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "integer"
@@ -3421,7 +3642,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "object_name",
@@ -3450,7 +3672,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3459,7 +3682,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -3471,7 +3695,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -3480,7 +3705,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "min_move_speed",
@@ -3505,7 +3731,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "turn_angle",
@@ -3530,7 +3757,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "min_x",
@@ -3563,7 +3791,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3572,7 +3801,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -3589,7 +3819,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "script_name",
@@ -3610,7 +3841,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "model_name",
@@ -3627,7 +3859,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -3644,7 +3877,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "entry",
@@ -3657,7 +3891,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -3674,7 +3909,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -3687,7 +3923,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "layer",
@@ -3700,7 +3937,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "range",
@@ -3717,7 +3955,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -3762,7 +4001,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -3775,7 +4015,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "pause",
@@ -3809,7 +4050,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -3821,7 +4063,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -3830,7 +4073,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -3842,7 +4086,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "offset",
@@ -3854,11 +4099,13 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_turn_flag"
         },
         {
           "name": "curve_2",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -3867,7 +4114,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "use_value",
@@ -3884,7 +4132,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "range_x",
@@ -3909,7 +4158,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -3918,7 +4168,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -3956,7 +4207,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -3969,7 +4221,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -3990,7 +4243,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4007,7 +4261,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4028,7 +4283,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -4044,7 +4300,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -4053,7 +4310,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4078,7 +4336,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -4091,7 +4350,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -4108,7 +4368,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -4137,7 +4398,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "index",
@@ -4150,7 +4412,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "index",
@@ -4167,7 +4430,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -4179,7 +4443,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -4188,7 +4453,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -4213,7 +4479,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "func_name",
@@ -4227,7 +4494,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "frame",
@@ -4244,7 +4512,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -4256,7 +4525,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -4265,11 +4535,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "source_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -4282,11 +4554,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "unsigned_angle",
@@ -4299,7 +4573,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -4329,7 +4604,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -4338,7 +4614,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4355,7 +4632,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4368,7 +4646,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4381,7 +4660,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -4394,7 +4674,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -4419,11 +4700,13 @@
       "params": [
         {
           "name": "first_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "second_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -4432,7 +4715,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -4461,7 +4745,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4490,7 +4775,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4519,7 +4805,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4540,7 +4827,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4561,7 +4849,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4574,7 +4863,8 @@
       "params": [
         {
           "name": "part_mask",
-          "type": "integer"
+          "type": "integer",
+          "enum": "camera_part"
         },
         {
           "name": "camera_id",
@@ -4604,7 +4894,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4659,7 +4950,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4688,7 +4980,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4709,7 +5002,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4735,7 +5029,8 @@
       "params": [
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -4759,7 +5054,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4772,7 +5068,8 @@
       "params": [
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -4796,7 +5093,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4809,7 +5107,8 @@
       "params": [
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "rot_x",
@@ -4829,7 +5128,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -4851,7 +5151,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "radius",
@@ -4889,7 +5190,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -4906,7 +5208,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -4960,7 +5263,8 @@
       "params": [
         {
           "name": "parts",
-          "type": "integer"
+          "type": "integer",
+          "enum": "camera_part"
         },
         {
           "name": "duration",
@@ -4968,7 +5272,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -4985,7 +5290,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -5019,7 +5325,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -5032,7 +5339,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -5086,7 +5394,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -5099,7 +5408,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -5153,7 +5463,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "pitch",
@@ -5165,7 +5476,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera",
@@ -5178,7 +5490,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "pitch",
@@ -5194,7 +5507,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera",
@@ -5207,7 +5521,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -5235,7 +5550,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "camera_id",
@@ -5257,7 +5573,8 @@
       "params": [
         {
           "name": "requested",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_mode"
         },
         {
           "name": "id",
@@ -5270,7 +5587,8 @@
       "params": [
         {
           "name": "requested",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_mode"
         }
       ],
       "return_type": "void"
@@ -5327,7 +5645,8 @@
       "params": [
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -5412,7 +5731,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -5429,7 +5749,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "index",
@@ -5497,7 +5818,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "set_flags",
@@ -5514,7 +5836,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -5531,7 +5854,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "bits",
@@ -5544,7 +5868,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mask",
@@ -5583,7 +5908,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -5650,7 +5976,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "fade_mode"
         },
         {
           "name": "alpha",
@@ -5680,10 +6007,12 @@
       "params": [
         {
           "name": "speaker_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "variadic_type": "integer|number|string",
+      "variadic_enum": "mes_code",
       "return_type": "void"
     },
     "sora.mes.wait_prompt": {
@@ -5694,7 +6023,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -5703,7 +6033,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mode",
@@ -5733,17 +6064,20 @@
       "params": [
         {
           "name": "speaker_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "variadic_type": "integer|number|string",
+      "variadic_enum": "mes_code",
       "return_type": "void"
     },
     "sora.mes.subtitle_close_wait": {
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -5752,17 +6086,20 @@
       "params": [
         {
           "name": "speaker_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "variadic_type": "integer|number|string",
+      "variadic_enum": "mes_code",
       "return_type": "void"
     },
     "sora.mes.close_wait": {
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -5791,7 +6128,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -5813,7 +6151,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "preset",
@@ -6124,7 +6463,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "volume_offset",
@@ -6366,7 +6706,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "voice_id",
@@ -6399,7 +6740,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "voice_id",
@@ -6448,7 +6790,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "variadic_type": "integer",
@@ -6458,7 +6801,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -6484,7 +6828,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "voice_id",
@@ -6553,7 +6898,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "voice_id",
@@ -6599,7 +6945,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "movie_flag"
         }
       ],
       "return_type": "void"
@@ -6754,7 +7101,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -6884,7 +7232,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -6973,7 +7322,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -7059,7 +7409,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -7084,7 +7435,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -7129,7 +7481,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -7142,7 +7495,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -7167,7 +7521,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "unused_flag",
@@ -7468,7 +7823,8 @@
       "params": [
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "type",
@@ -7632,7 +7988,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -7666,7 +8023,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -7684,7 +8042,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7701,7 +8060,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7714,7 +8074,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7736,7 +8097,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7780,7 +8142,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7793,7 +8156,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7806,7 +8170,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "party_index",
@@ -7819,7 +8184,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "position",
@@ -7840,7 +8206,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "hidden",
@@ -7857,7 +8224,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flag_mask",
@@ -7905,11 +8273,13 @@
       "params": [
         {
           "name": "targets",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "source_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "record_flags",
@@ -7926,11 +8296,13 @@
       "params": [
         {
           "name": "targets",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "source_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -7939,11 +8311,13 @@
       "params": [
         {
           "name": "targets",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "source_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "record_flags",
@@ -7956,7 +8330,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "multiplier",
@@ -7969,7 +8344,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -7986,7 +8362,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "sort_mode",
@@ -7999,7 +8376,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "integer"
@@ -8008,7 +8386,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8017,11 +8396,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "chara_id_2",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -8030,7 +8411,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -8043,7 +8425,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -8065,7 +8448,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "threshold",
@@ -8078,11 +8462,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "integer"
@@ -8091,7 +8477,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8100,7 +8487,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "status_name",
@@ -8138,7 +8526,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "mode",
@@ -8146,11 +8535,13 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "center_target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "spacing",
@@ -8167,7 +8558,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "flags",
@@ -8198,11 +8590,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -8223,11 +8617,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_chr_info"
         }
       ],
       "return_type": "integer|number"
@@ -8236,7 +8632,8 @@
       "params": [
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_sys_info"
         }
       ],
       "return_type": "integer"
@@ -8245,7 +8642,8 @@
       "params": [
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_mode"
         }
       ],
       "return_type": "boolean"
@@ -8254,7 +8652,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "height",
@@ -8279,7 +8678,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8288,7 +8688,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8512,7 +8913,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "silent",
@@ -8525,7 +8927,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8534,7 +8937,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "model",
@@ -8546,7 +8950,8 @@
         },
         {
           "name": "state_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -8555,15 +8960,18 @@
       "params": [
         {
           "name": "parent_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "clone_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "state_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         },
         {
           "name": "allow_create",
@@ -8576,7 +8984,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8585,11 +8994,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "number"
@@ -8598,11 +9009,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -8610,7 +9023,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "invert",
@@ -8623,7 +9037,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "distance",
@@ -8636,7 +9051,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "angle",
@@ -8653,11 +9069,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "start_radius",
@@ -8690,7 +9108,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "index",
@@ -8714,7 +9133,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -8723,7 +9143,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "turn_start_time",
@@ -8744,11 +9165,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "center_target",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -8777,7 +9200,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "key",
@@ -8814,7 +9238,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "condition_key",
@@ -8831,7 +9256,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -8844,7 +9270,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "unused_name",
@@ -8861,7 +9288,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
@@ -8878,7 +9306,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "filter",
@@ -8891,7 +9320,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8900,7 +9330,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -8909,7 +9340,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "integer"
@@ -8918,7 +9350,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -8931,11 +9364,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "chara_id_2",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -8944,7 +9379,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "boolean"
@@ -8953,7 +9389,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "bits",
@@ -8966,7 +9403,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "bits",
@@ -8979,7 +9417,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "bits",
@@ -8992,7 +9431,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
@@ -9005,7 +9445,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
@@ -9022,7 +9463,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "spacing",
@@ -9051,7 +9493,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -9091,7 +9534,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -9104,7 +9548,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -9113,7 +9558,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -9139,7 +9585,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -9148,7 +9595,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -9165,7 +9613,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -9202,7 +9651,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -9228,7 +9678,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "ability_id",
@@ -9241,7 +9692,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "ability_id",
@@ -9258,7 +9710,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "key",
@@ -9271,11 +9724,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "distance",
@@ -9300,7 +9755,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -9317,7 +9773,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "skill_id",
@@ -9343,7 +9800,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
@@ -9356,7 +9814,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "bonus_id",
@@ -9373,7 +9832,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "ability_id",
@@ -9381,7 +9841,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "force_protect",
@@ -9428,7 +9889,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "x",
@@ -9449,7 +9911,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "amount",
@@ -9462,7 +9925,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -9484,7 +9948,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -9497,7 +9962,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -9509,7 +9975,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_load"
         }
       ],
       "return_type": "void"
@@ -9518,7 +9985,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -9535,7 +10003,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -9564,7 +10033,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -9585,7 +10055,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9634,7 +10105,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9642,7 +10114,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -9695,7 +10168,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9703,7 +10177,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -9760,7 +10235,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9768,7 +10244,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -9821,7 +10298,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9829,7 +10307,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "attach_id",
@@ -9886,7 +10365,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9947,7 +10427,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -9955,7 +10436,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_x",
@@ -10008,7 +10490,8 @@
       "params": [
         {
           "name": "chara_a_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10016,7 +10499,8 @@
         },
         {
           "name": "chara_b_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "offset_a_x",
@@ -10093,7 +10577,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -10142,7 +10627,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10150,7 +10636,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "height",
@@ -10187,7 +10674,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10195,7 +10683,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "speed",
@@ -10252,7 +10741,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10260,7 +10750,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "duration",
@@ -10280,7 +10771,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "offset_x",
@@ -10309,7 +10801,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10322,7 +10815,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10346,7 +10840,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10355,7 +10850,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10371,7 +10867,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10380,7 +10877,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10404,7 +10902,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10413,7 +10912,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10437,7 +10937,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10446,7 +10947,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10459,7 +10961,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10472,7 +10975,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10489,7 +10993,8 @@
       "params": [
         {
           "name": "owner_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "effect_id",
@@ -10497,7 +11002,8 @@
         },
         {
           "name": "target_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "lower_angle",
@@ -10514,7 +11020,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10527,7 +11034,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10548,7 +11056,8 @@
       "params": [
         {
           "name": "owner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "id",
@@ -10564,7 +11073,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10729,7 +11239,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         },
         {
           "name": "count",
@@ -10746,7 +11257,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         },
         {
           "name": "count",
@@ -10759,7 +11271,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "integer"
@@ -10790,7 +11303,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "void"
@@ -10799,7 +11313,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "integer"
@@ -10808,7 +11323,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "integer"
@@ -10923,7 +11439,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10944,7 +11461,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -10978,7 +11496,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11003,7 +11522,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11132,7 +11652,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "name",
@@ -11219,7 +11740,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11232,7 +11754,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11241,7 +11764,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "node_name",
@@ -11269,7 +11793,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11294,7 +11819,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11315,7 +11841,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11332,7 +11859,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11383,7 +11911,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11400,7 +11929,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11430,7 +11960,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11456,7 +11987,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11473,7 +12005,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11733,7 +12266,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11746,7 +12280,8 @@
         },
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -11797,7 +12332,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11864,7 +12400,8 @@
         },
         {
           "name": "curve",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         }
       ],
       "return_type": "void"
@@ -11980,7 +12517,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "quest_state"
         }
       ],
       "return_type": "void"
@@ -12006,7 +12544,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "quest_state"
         }
       ],
       "return_type": "integer"
@@ -12071,11 +12610,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chrstatus_kind"
         },
         {
           "name": "value",
@@ -12088,7 +12629,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -12097,7 +12639,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "craft_id",
@@ -12110,7 +12653,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"
@@ -12119,7 +12663,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "item_id",
@@ -12132,7 +12677,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -12140,7 +12686,8 @@
         },
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         },
         {
           "name": "free",
@@ -12153,7 +12700,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -12166,11 +12714,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "boolean"
@@ -12179,7 +12729,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -12187,7 +12738,8 @@
         },
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         },
         {
           "name": "free",
@@ -12200,7 +12752,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -12213,11 +12766,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "value",
-          "type": "integer"
+          "type": "integer",
+          "table_comment": "item"
         }
       ],
       "return_type": "boolean"
@@ -12226,7 +12781,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "slot",
@@ -12247,7 +12803,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "index",
@@ -12260,7 +12817,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "force",
@@ -12273,11 +12831,13 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chrstatus_kind"
         }
       ],
       "return_type": "integer"
@@ -12286,7 +12846,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         },
         {
           "name": "skill_id",
@@ -12450,7 +13011,8 @@
       "params": [
         {
           "name": "chara_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chara"
         }
       ],
       "return_type": "void"

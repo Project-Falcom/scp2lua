@@ -157,6 +157,289 @@ sora.chara = {
     BATTLE_TURN = 65518, -- Turn-owner battle character (65518)
 }
 
+-- Script asynchronous block execution modes for sys.begin_async
+sora.async_mode = {
+    NONE = 0, -- Synchronous (non-async)
+    NORMAL = 1, -- Normal asynchronous execution
+    LOADING = 2, -- Loading-phase asynchronous execution
+}
+
+-- Battle character runtime info query IDs for btl.get_chr_info
+sora.btl_chr_info = {
+    SKILL_ID = 2, -- Active skill ID
+    SKILL_KIND = 3, -- Active skill category
+    SKILL_TYPE = 4, -- Active skill heal/support classification (1 = heal, 2 = support/buff)
+    ARTS_RANGE_BONUS = 5, -- Orbment arts AoE range bonus
+    SUMMONER = 12, -- Summoner character ID (65535 if none)
+    IN_SBREAK = 13, -- Whether currently acting via S-Break
+    SKILL_ATTRIBUTE = 14, -- Active skill elemental affinity ID
+    PULLER = 15, -- Puller source character ID (65535 if none)
+    UNLOCKED_RECIPE_ITEM_ID = 16, -- Unlocked recipe item ID
+}
+
+-- Combat mode bitmask for btl.is_battle
+sora.btl_mode = {
+    TURN_BATTLE = 0x1, -- Command turn-based battle
+    FIELD_ACTION = 0x2, -- Field action combat
+}
+
+-- Global battle system info query IDs for btl.get_sys_info
+sora.btl_sys_info = {
+    BATTLE_FLAGS_BITS = 1, -- Battle start status flag bits (flags & 0x6)
+    CURRENT_CHARA = 2, -- Active acting character ID
+    PREVIOUS_ACTIVE_CHARA = 3, -- Previously active character ID
+    BATTLE_FLAGS = 5, -- Full battle manager flags
+    TURN_FLOW_RESULT = 6, -- Current turn-flow result code
+    ACTION_TURN_COUNT = 7, -- Elapsed action turn count
+    DEFEATED_ENEMY_COUNT = 8, -- Number of defeated enemies
+    PENDING_COMBO = 9, -- Whether a combo/link follow-up is pending
+    TURN_ACTIVE = 10, -- Whether a battle turn is currently active
+    MOVE_SKILL_REACHABLE = 11, -- Whether target is reachable after skill approach
+}
+
+-- Camera channel bitmask for camera.wait and camera.pop_status
+sora.camera_part = {
+    TARGET = 0x1, -- Look-at target position
+    EYE = 0x2, -- Camera eye position
+    ROTATION = 0x4, -- Camera rotation
+    DISTANCE = 0x8, -- Camera distance
+    FOV = 0x10, -- Camera field of view
+}
+
+-- Character actor state flag bits
+sora.chr_flag = {
+    SILENT = 0x1, -- Mute voices, skip update, hide VFX and balloons
+    HIDDEN = 0x2, -- Hide character model
+    NO_COLLISION = 0x4, -- Disable character collision
+    FREE_Y = 0x8, -- Allow free vertical Y movement without ground snap
+    NO_DISTANCE_FADE = 0x10, -- Disable distance-based alpha fading
+    EVENT_ENTRY = 0x20, -- Mark as event participant (skip frustum cull and ground snap)
+    NO_SHADOW = 0x40, -- Disable shadow casting
+    NO_ACTOR_COLLISION = 0x80, -- Disable actor-to-actor collision
+    AUTO_LOOK_PLAYER = 0x100, -- Enable automatic Look IK toward player
+    NO_TALK_LOOK = 0x200, -- Do not look at talk partner during conversation
+    NO_TALK_TURN = 0x400, -- Do not turn toward talk partner during conversation
+    IGNORE_GAME_SPEED = 0x800, -- Ignore global script speed scale
+    KEEP_SUSPENDED = 0x1000, -- Keep suspended state when popping state snapshot
+    WAIT_EVENT_TURN = 0x2000, -- Wait for event turn completion
+    LOOK_SPINE = 0x4000, -- Include spine joint in Look IK solver
+    DISTANCE_CULL = 0x8000, -- Enable distance culling
+    FIXED_POSITION = 0x10000, -- Keep fixed position without battle formation placement
+    DISABLE_LOD = 0x20000, -- Disable model LOD reduction (force highest detail)
+    BATTLE_HIDDEN = 0x40000, -- Hide character during battle
+    SHOP_DISABLED = 0x80000, -- Disable shop interaction
+    RELOAD_NPC = 0x100000, -- Reload NPC state after event reset
+    KEEP_FACE = 0x200000, -- Preserve facial expression when popping state snapshot
+    SKIP_TALKED = 0x800000, -- Skip this character when batch-marking talked flags
+    NO_ACTOR_PUSH = 0x4000000, -- Disable actor-to-actor push separation
+    DISABLE_SUB_COLLIDER = 0x8000000, -- Disable secondary character collider
+}
+
+-- Character movement gait animation types
+sora.chr_gait = {
+    NONE = -1, -- None (keep current motion)
+    NO_ANIMATION = 0, -- No gait animation
+    WALK = 1, -- Walk
+    RUN = 2, -- Run
+    DASH = 3, -- Dash
+    SPRINT = 4, -- Sprint
+    WALK_BACK = 5, -- Walk backward
+    AUTO = 6, -- Automatically select gait from movement speed
+}
+
+-- Character runtime property query IDs for chr.info
+sora.chr_info = {
+    CHARA_ID = 0, -- Character ID
+    POS_X = 1, -- Current world X position
+    POS_Y = 2, -- Current world Y position
+    POS_Z = 3, -- Current world Z position
+    BATTLE_STATE = 4, -- Battle state flags (low HP, defending, stunned)
+    USING_ORBMENT_SKILL = 5, -- Whether currently casting an orbment art
+    IS_PLAYER = 6, -- Whether this is the controlled player character
+    RADIUS = 7, -- Character collision radius
+    HEIGHT = 8, -- Character height
+    YAW = 9, -- Current horizontal facing yaw in degrees
+    HP_RATIO = 10, -- Current HP ratio (0.0 to 1.0)
+    STATUS_SPECIES = 11, -- Status table species/category ID
+    IS_STUNNED = 14, -- Whether currently stunned
+    IS_KNOCKED_DOWN = 15, -- Whether currently knocked down
+    IS_ALLY = 16, -- Whether on the allied side
+    IS_FRONT_MEMBER = 17, -- Whether in the active front-line party
+    IS_RESERVE_MEMBER = 18, -- Whether in the reserve party
+    IS_GUEST = 19, -- Whether a guest/follower character
+    IS_ENEMY = 20, -- Whether an enemy character
+    MUTE_ACTIVE_VOICE = 21, -- Whether Active Voice is muted
+    MONSTER_EVENT_ID = 22, -- Associated monster event ID
+    HAS_PARENT = 23, -- Whether currently attached to a parent object/node
+    IS_OPPOSED = 24, -- Whether hostile
+    IS_SUB_UNIT = 25, -- Whether a summoned sub-unit
+    VOICE_ID = 26, -- Character voice group ID
+    HAS_OPTION = 28, -- Whether owning an option/familiar controller
+    IS_NPC = 29, -- Whether a field NPC
+    PATH_POSITION = 30, -- Current progress position along movement path
+    IS_MOVING = 31, -- Whether currently moving
+    IS_MENU = 32, -- Whether a menu preview actor
+    RESIDENT_EFFECT_LOADED = 34, -- Whether resident VFX are loaded
+    IS_INCAPACITATED = 35, -- Whether incapacitated / knocked out
+    HAS_FOOT_IK = 36, -- Whether foot IK is enabled
+    IS_TURN_INVOLVED = 37, -- Whether participating in turn-based battle
+    HAS_LOOK_IK = 38, -- Whether Look IK is enabled
+    IS_LOADED = 40, -- Whether character model assets are loaded
+}
+
+-- Character movement controller behavior flags
+sora.chr_move_flag = {
+    TARGET = 0x1, -- Move toward target position
+    PATH = 0x2, -- Move along path spline
+    NO_ARRIVE = 0x4, -- Stop directly at path end without arrival animation
+    HIT_ACCUMULATE_ONLY = 0x8, -- Accumulate collision push without stopping
+    STOP_ON_HIT = 0x10, -- Stop movement on collision hit
+    PATH_DIRECT = 0x20, -- Place directly along path curve without physics
+    NO_ROTATE = 0x40, -- Keep facing direction without turning toward velocity
+    NO_ACCELERATE = 0x80, -- Disable acceleration/deceleration ramp
+    JUMP = 0x100, -- Parabolic jump trajectory
+    JUMP_GROUND = 0x200, -- Probe ground along jump arc to adjust apex height
+    BACKWARD = 0x400, -- Face opposite to movement direction
+    INTERPOLATE = 0x800, -- Use direct position interpolation
+    PAUSE_ON_FADE = 0x1000, -- Pause and play idle when speed fades to zero
+    DIRECTION = 0x2000, -- Move continuously along direction vector
+    DECELERATE = 0x4000, -- Enable deceleration ramp
+    PAUSED = 0x8000, -- Pause movement update
+    NO_RADIUS = 0x10000, -- Do not add character radii to stopping distance
+    MOTION_SPEED_RANGE = 0x20000, -- Scale gait animation speed from movement speed range
+    TURN_ON_STOP = 0x40000, -- Perform end-of-movement turn on stop
+    FOLLOW = 0x80000, -- Continuously follow target character
+    CHECK_MOVED = 0x100000, -- End stop-wait immediately if displaced from stop point
+    SNAP_GROUND = 0x200000, -- Snap to walkable ground slopes while moving
+    NO_END_STAMP = 0x400000, -- Suppress foot-stamp animation on stop
+    KEEP_END_ANIMATION = 0x800000, -- Do not interrupt active stop-end animation on start
+    APPROACH_DISTANCE = 0x1000000, -- Compute approach stop point directly by distance
+    FORWARD_TARGET = 0x2000000, -- Compute target along forward deceleration distance
+    NO_WALK_START = 0x4000000, -- Skip walk-start and walk-turn animations
+    NO_END_ANIMATION = 0x8000000, -- Skip stop-end animation on arrival
+    GRAVITY_SNAP = 0x10000000, -- Always snap to ground under gravity
+}
+
+-- Character turn controller behavior flags
+sora.chr_turn_flag = {
+    ACTIVE = 0x1, -- Turn active flag
+    NO_ANIMATION = 0x2, -- Turn without playing turn animation
+    FOLLOW = 0x4, -- Continuously track target facing
+    ADD_YAW = 0x8, -- Add relative yaw delta to current yaw
+    SECOND_THREAD = 0x10, -- Play turn animation on thread slot 3 instead of 2
+    YAW = 0x20, -- Turn via yaw angle interpolation
+    KEEP_ANIMATION = 0x80, -- Do not return to idle animation after turn completes
+}
+
+-- Character stat/effect kinds for chrstatus.set and chrstatus.get
+sora.chrstatus_kind = {
+    LEVEL_UP_TO = 0, -- Raise level up to target (reads current level on get)
+    RESTORE_HP = 1, -- Restore HP
+    RESTORE_EP = 2, -- Restore EP
+    RESTORE_CP = 3, -- Restore CP
+    RESTORE_ALL = 4, -- Fully restore HP, EP, and CP
+    RESTORE_HP_EP = 5, -- Restore both HP and EP
+    RESTORE_HP_CP = 6, -- Restore both HP and CP
+    SET_HP = 7, -- Set current HP (reads current HP on get)
+    ADD_HP = 8, -- Add delta to current HP
+    SET_EP = 9, -- Set current EP (reads current EP on get)
+    ADD_EP = 10, -- Add delta to current EP
+    SET_CP = 11, -- Set current CP (reads current CP on get)
+    ADD_CP = 12, -- Add delta to current CP
+    SET_HP_PERCENT = 13, -- Set HP by percentage (reads HP% on get)
+    SET_LEVEL = 14, -- Force-set character level
+    SET_STUN_PERCENT = 15, -- Set stun gauge by percentage
+    SUPPORT_LEVEL_UP_TO = 16, -- Raise support level up to target
+    SET_SUPPORT_LEVEL = 17, -- Force-set support level
+    ADD_SUPPORT_POINTS = 18, -- Add support points
+    ADD_SUPPORT_POINTS_INLINE = 40, -- Add support points (inline variant)
+}
+
+-- Interpolation easing curve types
+sora.curve = {
+    LINEAR = 0, -- Linear interpolation
+    EASE_IN = 1, -- Ease-in (slow start)
+    EASE_OUT = 2, -- Ease-out (slow finish)
+    COSINE_IN_OUT = 3, -- Cosine ease-in-out
+    SINE_IN_OUT = 4, -- Sine ease-in-out
+    STEP = 5, -- Step (instant jump)
+    HERMITE = 6, -- Hermite curve (camera keyframe path)
+    SPLINE = 7, -- Spline curve (camera keyframe path)
+}
+
+-- VFX resource slot load modes for effect.load
+sora.effect_load = {
+    NORMAL = 0, -- Normal load
+    REPLACE = 1, -- Force unload existing slot and replace
+    WAIT_FREE = 2, -- Wait until slot is free before loading
+}
+
+-- Scripted event and talk modes
+sora.event_mode = {
+    EVENT = 1, -- Standard cutscene event mode
+    TALK = 2, -- Standard NPC talk mode
+    TALK_CAMERA = 3, -- Talk mode with dialogue camera
+    EVENT_KEEP_PARTY = 100, -- Cutscene event mode keeping active party visible
+}
+
+-- Screen fade style modes
+sora.fade_mode = {
+    BLACK = 0, -- Fade to/from black
+    WHITE = 1, -- Fade to/from white
+    TARGET = 2, -- Cross-fade using captured screen target
+}
+
+-- Inline message control codes for sora.mes.message / talk / popup variadic arguments
+sora.mes_code = {
+    SUBTITLE_WHITE_OUTLINE = 7, -- Enable white outline on subtitles
+    NO_AUTO_CLOSE = 8, -- Disable automatic window closing
+    SILENT = 9, -- Mute text typewriter sound effect
+    NEWLINE = 10, -- Insert line break (\n)
+    VOICE = 11, -- Play 2D voice clip (consumes next integer: voice_id)
+    VOICE_3D = 12, -- Play 3D spatialized voice clip (consumes next integer: voice_id)
+    SILENT_DECIDE = 13, -- Mute confirm/advance sound effect
+    HIDE_POPUP = 14, -- Hide popup bubble frame (or subtitle closing flag)
+    HIDE_NAME = 15, -- Hide speaker name plate
+    INSTANT = 16, -- Display entire text immediately without typewriter reveal
+    ITEM = 17, -- Insert formatted item icon and name (consumes next integer: item_id)
+    NUMBER = 18, -- Insert half-width decimal number (consumes next integer: value)
+    WHITE_OUTLINE = 19, -- Enable white text outline in main message window
+    MONO_FACE = 20, -- Monochrome popup portrait (or alternate subtitle frame)
+    SKILL = 21, -- Insert formatted skill/arts icon and name (consumes next integer: skill_id)
+    NO_LOG = 22, -- Do not record this line in the message log
+    FULLWIDTH_NUMBER = 23, -- Insert full-width decimal number except Korean (consumes next integer: value)
+    CENTERED = 24, -- Center-align message text
+    OPEN_CLOSE = 25, -- Popup open/close transition flag
+    FRAME_ALT = 26, -- Alternate frame style 1 (white popup text; subsequent ITEM uses color 6)
+    KEEP_ICON = 27, -- Keep overhead icon after popup closes
+    FRAME_ALT2 = 28, -- Alternate frame style 2 (disables auto-advance; subsequent ITEM uses color 6)
+}
+
+-- Cutscene movie playback option flags for movie.play
+sora.movie_flag = {
+    NO_WINDOW = 0x4, -- Decode without opening the fullscreen movie window
+}
+
+-- Quest state flag bits for quest.set_state and quest.check_state
+sora.quest_state = {
+    ACTIVE = 0x2, -- Quest active / in progress
+    DONE = 0x4, -- Quest completed
+    FAILED = 0x8, -- Quest failed / expired
+    SHOWN = 0x10, -- Viewed on the quest notice board
+    STARTED = 0x20, -- Quest started / accepted
+}
+
+-- System state and input query IDs for sys.info
+sora.sys_info = {
+    NONE = 0, -- No query (always returns 0)
+    MOVING = 1, -- Whether player movement input is active
+    MOVE_X = 2, -- Player movement horizontal input X
+    MOVE_Y = 3, -- Player movement vertical input Y
+    VOICE_LANGUAGE = 4, -- Current voice language setting ID
+    APPLY_COSTUME = 5, -- Current costume application setting
+    TEXT_LANGUAGE = 6, -- Text language category ID (used for subtitle timing)
+}
+
 sora.sys = {}
 sora.chr = {}
 sora.camera = {}

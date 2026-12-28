@@ -7,7 +7,7 @@ import os
 from typing import Any, Dict, List, Optional, Tuple
 
 from .command_registry import CommandEntry, CommandRegistry
-from .game_profile import BASE_LOCALE, CommandSignature, GameProfile, LocaleBundle
+from .game_profile import BASE_LOCALE, CommandSignature, EnumSpec, GameProfile, LocaleBundle
 from .lua_codegen import escape_lua_string
 
 
@@ -191,9 +191,80 @@ def _get_ui_text(key: str, locale: Optional[LocaleBundle], fallback: Optional[Lo
     return DEFAULT_EN_UI.get(key, key)
 
 
+def _format_enum_val(val: int, is_flags: bool) -> str:
+    if is_flags and val > 0:
+        return f"0x{val:X}"
+    return str(val)
+
+
+def _format_enum_int(val: int, enum_name: str, enums: Optional[Dict[str, EnumSpec]]) -> Optional[str]:
+    if not enums or enum_name not in enums:
+        return None
+    espec = enums[enum_name]
+    if not espec.is_flags:
+        m = espec.value_to_name.get(val)
+        return f"sora.{enum_name}.{m}" if m is not None else None
+    if val <= 0:
+        return None
+    rem = val
+    parts: List[str] = []
+    for ev in espec.values:
+        if ev.value > 0 and (ev.value & (ev.value - 1)) == 0 and (rem & ev.value) == ev.value:
+            parts.append(f"sora.{enum_name}.{ev.name}")
+            rem &= ~ev.value
+    if parts and rem == 0:
+        return " | ".join(parts)
+    return None
+
+
+def _lua_default_literal_with_enum(
+    d: Dict[str, Any],
+    chara_id_to_name: Dict[int, str],
+    enum_name: Optional[str],
+    enums: Optional[Dict[str, EnumSpec]],
+) -> str:
+    if d.get("kind") == "int" and enum_name:
+        v = int(d["value"])
+        if enum_name == "chara":
+            if v in chara_id_to_name:
+                return f"sora.chara.{chara_id_to_name[v]}"
+            return str(v)
+        sym = _format_enum_int(v, enum_name, enums)
+        if sym is not None:
+            return sym
+    return _lua_default_literal(d, chara_id_to_name)
+
+
+def _apply_enum_type(base_type: str, enum_name: Optional[str]) -> str:
+    if not enum_name:
+        return base_type
+    et = f"sora.{enum_name}"
+    if et in base_type.split("|"):
+        return base_type
+    return f"{et}|{base_type}"
+
+
+def _lookup_enum_doc(
+    enum_name: str,
+    locale: Optional[LocaleBundle],
+    fallback: Optional[LocaleBundle],
+) -> Tuple[str, Dict[str, str]]:
+    loc_e = locale.enums.get(enum_name, {}) if locale is not None else {}
+    fb_e = fallback.enums.get(enum_name, {}) if fallback is not None else {}
+    doc = str(loc_e.get("doc") or fb_e.get("doc") or "")
+    vdocs: Dict[str, str] = {}
+    for src in (fb_e.get("values", {}), loc_e.get("values", {})):
+        if isinstance(src, dict):
+            for k, v in src.items():
+                if v:
+                    vdocs[str(k)] = str(v)
+    return doc, vdocs
+
+
 def generate_sora_runtime_lua(
     registry: CommandRegistry,
     en_locale: Optional[LocaleBundle] = None,
+    enums: Optional[Dict[str, EnumSpec]] = None,
 ) -> str:
     """Generate runnable Lua 5.4 runtime contract (sora_runtime.lua)."""
     profile: Optional[GameProfile] = registry.profile
@@ -345,6 +416,23 @@ def generate_sora_runtime_lua(
     lines.append("}")
     lines.append("")
 
+    if enums:
+        for ename in sorted(enums):
+            espec = enums[ename]
+            edoc, vdocs = _lookup_enum_doc(ename, en_locale, None)
+            if edoc:
+                lines.append(f"-- {edoc}")
+            lines.append(f"sora.{ename} = {{")
+            for ev in espec.values:
+                vlit = _format_enum_val(ev.value, espec.is_flags)
+                vdoc = vdocs.get(ev.name, "")
+                if vdoc:
+                    lines.append(f"    {ev.name} = {vlit}, -- {vdoc}")
+                else:
+                    lines.append(f"    {ev.name} = {vlit},")
+            lines.append("}")
+            lines.append("")
+
     for gid in sorted(groups):
         gname = groups[gid]
         lines.append(f"sora.{gname} = {{}}")
@@ -442,6 +530,7 @@ def generate_sora_meta_lua(
     signatures: Optional[Dict[str, CommandSignature]] = None,
     locale: Optional[LocaleBundle] = None,
     fallback_locale: Optional[LocaleBundle] = None,
+    enums: Optional[Dict[str, EnumSpec]] = None,
 ) -> str:
     """Generate LuaLS (sumneko.lua) ---@meta declaration file for a specific locale."""
     profile: Optional[GameProfile] = registry.profile
@@ -450,6 +539,7 @@ def generate_sora_meta_lua(
     chara_id_to_name = profile.chara_id_to_name if profile is not None else {}
     game_label = profile.display_name if profile is not None else "scp2lua"
     lang_id = locale.lang if locale is not None else BASE_LOCALE
+    enum_map = enums or {}
 
     wrapper_meta_fmt = _get_ui_text("wrapper_meta_fmt", locale, fallback_locale)
     raw_meta_fmt = _get_ui_text("raw_meta_fmt", locale, fallback_locale)
@@ -483,17 +573,7 @@ def generate_sora_meta_lua(
         "---@class SoraRef<T>",
         "---@field v any",
         "",
-        "---@class sora.chara",
     ]
-    for cc in chara_constants:
-        cdoc = ""
-        if locale is not None and cc.name in locale.chara:
-            cdoc = locale.chara[cc.name]
-        elif fallback_locale is not None and cc.name in fallback_locale.chara:
-            cdoc = fallback_locale.chara[cc.name]
-        suffix = f" {cdoc}" if cdoc else ""
-        lines.append(f"---@field {cc.name} integer{suffix}")
-    lines.append("")
 
     by_group: Dict[int, List[CommandEntry]] = {gid: [] for gid in groups}
     for e in registry.entries:
@@ -534,10 +614,13 @@ def generate_sora_meta_lua(
                 if sig is not None and sig.params:
                     for p in sig.params:
                         leading_names.append(p.name)
+                        ptype = _apply_enum_type(p.type, p.enum)
                         pdesc = pdocs.get(p.name, "")
                         suffix = f" {pdesc}" if pdesc else ""
-                        lines.append(f"---@param {p.name} {p.type}{suffix}")
+                        lines.append(f"---@param {p.name} {ptype}{suffix}")
                 vtype = sig.variadic_type if (sig is not None and sig.variadic_type) else "integer|number|string|SoraRef"
+                if sig is not None and sig.variadic_enum:
+                    vtype = _apply_enum_type(vtype, sig.variadic_enum)
                 vsuffix = f" {var_doc}" if var_doc else ""
                 lines.append(f"---@param ... {vtype}{vsuffix}")
                 if meta_ret:
@@ -551,11 +634,14 @@ def generate_sora_meta_lua(
                 params: List[str] = []
                 for pi in range(e.param_count):
                     if sig is not None and pi < len(sig.params):
-                        pname = sig.params[pi].name
-                        sig_type = sig.params[pi].type
+                        pspec = sig.params[pi]
+                        pname = pspec.name
+                        sig_type = pspec.type
+                        penum = pspec.enum
                     else:
                         pname = f"arg{pi}"
                         sig_type = None
+                        penum = None
                     params.append(pname)
                     is_opt = pi >= first_def and (pi - first_def) < len(e.defaults)
                     if pi in varout_set:
@@ -567,8 +653,8 @@ def generate_sora_meta_lua(
                             pdesc = varout_label
                     elif is_opt:
                         d = e.defaults[pi - first_def]
-                        ptype = sig_type or _meta_type_of_default(d)
-                        def_lit = _lua_default_literal(d, chara_id_to_name)
+                        ptype = _apply_enum_type(sig_type or _meta_type_of_default(d), penum)
+                        def_lit = _lua_default_literal_with_enum(d, chara_id_to_name, penum, enum_map)
                         base_desc = pdocs.get(pname, "")
                         if base_desc:
                             pdesc = (
@@ -579,7 +665,7 @@ def generate_sora_meta_lua(
                         else:
                             pdesc = f"{default_label} {def_lit}"
                     else:
-                        ptype = sig_type or "integer|number|string"
+                        ptype = _apply_enum_type(sig_type or "integer|number|string", penum)
                         pdesc = pdocs.get(pname, "")
                     opt = "?" if is_opt else ""
                     suffix = f" {pdesc}" if pdesc else ""
@@ -592,6 +678,10 @@ def generate_sora_meta_lua(
 
     lines.append("---@class sora")
     lines.append(f"---@field chara sora.chara {chara_table_doc}")
+    for ename in sorted(enum_map):
+        edoc, _ = _lookup_enum_doc(ename, locale, fallback_locale)
+        esuffix = f" {edoc}" if edoc else ""
+        lines.append(f"---@field {ename} sora.{ename}{esuffix}")
     for gid in sorted(groups):
         gname = groups[gid]
         gdoc = ""
@@ -604,6 +694,37 @@ def generate_sora_meta_lua(
         lines.append(f"---@field {gname} sora.{gname} {gdoc}")
     lines.append("sora = {}")
     lines.append("")
+
+    lines.append(f"---{chara_table_doc}")
+    lines.append("---@enum sora.chara")
+    lines.append("sora.chara = {")
+    for cc in chara_constants:
+        cdoc = ""
+        if locale is not None and cc.name in locale.chara:
+            cdoc = locale.chara[cc.name]
+        elif fallback_locale is not None and cc.name in fallback_locale.chara:
+            cdoc = fallback_locale.chara[cc.name]
+        if cdoc:
+            lines.append(f"    ---{cdoc}")
+        lines.append(f"    {cc.name} = {cc.value},")
+    lines.append("}")
+    lines.append("")
+
+    for ename in sorted(enum_map):
+        espec = enum_map[ename]
+        edoc, vdocs = _lookup_enum_doc(ename, locale, fallback_locale)
+        if edoc:
+            lines.append(f"---{edoc}")
+        lines.append(f"---@enum sora.{ename}")
+        lines.append(f"sora.{ename} = {{")
+        for ev in espec.values:
+            vdoc = vdocs.get(ev.name, "")
+            vlit = _format_enum_val(ev.value, espec.is_flags)
+            if vdoc:
+                lines.append(f"    ---{vdoc}")
+            lines.append(f"    {ev.name} = {vlit},")
+        lines.append("}")
+        lines.append("")
 
     for item in DEFAULT_BUILTINS_EN:
         bname = item["name"]
@@ -659,6 +780,7 @@ def write_runtime_and_meta(
     *,
     signatures: Optional[Dict[str, CommandSignature]] = None,
     locales: Optional[Dict[str, LocaleBundle]] = None,
+    enums: Optional[Dict[str, EnumSpec]] = None,
     default_lang: str = BASE_LOCALE,
 ) -> List[str]:
     """Write sora_runtime.lua, meta/<lang>/sora.meta.lua for every locale, and .luarc.json.
@@ -674,7 +796,7 @@ def write_runtime_and_meta(
 
     en_locale = locales.get(BASE_LOCALE) if locales else None
     with open(os.path.join(runtime_dir, "sora_runtime.lua"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(generate_sora_runtime_lua(registry, en_locale=en_locale))
+        fh.write(generate_sora_runtime_lua(registry, en_locale=en_locale, enums=enums))
 
     generated_metas: List[str] = []
     if locales:
@@ -693,6 +815,7 @@ def write_runtime_and_meta(
                     signatures=signatures,
                     locale=bundle,
                     fallback_locale=en_locale if lang_id != BASE_LOCALE else None,
+                    enums=enums,
                 )
             )
         generated_metas.append(meta_path)

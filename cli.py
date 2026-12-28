@@ -15,6 +15,9 @@ from .game_profile import (
     DEFAULT_GAME,
     GAMES_DIR,
     PACKAGE_DIR,
+    CommandSignature,
+    EnumSpec,
+    load_enums,
     load_game_profile,
     load_locales,
     load_signatures,
@@ -26,6 +29,7 @@ from .lua_codegen import generate_lua_program
 from .meta_gen import write_runtime_and_meta
 from .pac_reader import iter_pac_entries
 from .scp_parser import parse_scp
+from .tbl_reader import load_item_names_from_game_dir
 
 
 DEFAULT_GAME_PROFILE_DIR = resolve_game_dir(DEFAULT_GAME, GAMES_DIR)
@@ -53,10 +57,23 @@ def decompile_bytes(
     name: str,
     registry: CommandRegistry,
     emit_lines: bool = False,
+    *,
+    signatures: Optional[dict] = None,
+    enums: Optional[dict] = None,
+    item_names: Optional[dict] = None,
 ) -> Tuple[str, int, int]:
+    if signatures is None and enums is None and registry.profile is not None and registry.profile.profile_dir:
+        signatures, _locales, enums = _load_profile_assets(registry.profile.profile_dir)
     prog = parse_scp(raw, name)
     ir_funcs = build_ir_program(prog, registry, emit_lines=emit_lines)
-    lua_src = generate_lua_program(prog, ir_funcs, profile=registry.profile)
+    lua_src = generate_lua_program(
+        prog,
+        ir_funcs,
+        profile=registry.profile,
+        signatures=signatures,
+        enums=enums,
+        item_names=item_names,
+    )
     folded = sum(1 for f in ir_funcs if f.is_folded_wrapper)
     return lua_src, len(ir_funcs), folded
 
@@ -75,10 +92,12 @@ def _resolve_paths(args: argparse.Namespace) -> Tuple[str, str, str, str]:
 
 def _load_profile_assets(profile_dir: str):
     sig_path = os.path.join(profile_dir, "signatures.json")
+    enum_path = os.path.join(profile_dir, "enums.json")
     i18n_dir = os.path.join(profile_dir, "i18n")
     signatures = load_signatures(sig_path)
     locales = load_locales(i18n_dir)
-    return signatures, locales
+    enums = load_enums(enum_path)
+    return signatures, locales, enums
 
 
 def cmd_gen_registry(args: argparse.Namespace) -> int:
@@ -88,12 +107,13 @@ def cmd_gen_registry(args: argparse.Namespace) -> int:
     profile = load_game_profile(game_id, GAMES_DIR)
     reg = build_registry(game_dir=args.game_dir, dat_dir=args.dat_dir, docs_json=args.docs_json, profile=profile)
     reg.save(out_path)
-    signatures, locales = _load_profile_assets(profile_dir)
+    signatures, locales, enums = _load_profile_assets(profile_dir)
     metas = write_runtime_and_meta(
         reg,
         runtime_dir,
         signatures=signatures,
         locales=locales,
+        enums=enums,
         default_lang=args.default_lang,
     )
     print(f"Saved {len(reg.entries)} commands to {out_path}")
@@ -105,13 +125,14 @@ def cmd_gen_meta(args: argparse.Namespace) -> int:
     game_id, profile_dir, reg_path, runtime_dir = _resolve_paths(args)
     profile = load_game_profile(game_id, GAMES_DIR)
     reg = CommandRegistry.load(reg_path, profile=profile)
-    signatures, locales = _load_profile_assets(profile_dir)
+    signatures, locales, enums = _load_profile_assets(profile_dir)
     if args.validate:
         errors = validate_game_data(
             profile,
             reg.entries,
             signatures,
             locales,
+            enums=enums,
             require_complete=True,
             forbid_generic_args=True,
         )
@@ -125,6 +146,7 @@ def cmd_gen_meta(args: argparse.Namespace) -> int:
         runtime_dir,
         signatures=signatures,
         locales=locales,
+        enums=enums,
         default_lang=args.default_lang,
     )
     print(f"Generated runtime & {len(metas)} locale meta file(s) in {runtime_dir}")
@@ -132,12 +154,23 @@ def cmd_gen_meta(args: argparse.Namespace) -> int:
 
 
 def cmd_convert(args: argparse.Namespace) -> int:
-    game_id, _profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
+    game_id, profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
     profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
     reg = CommandRegistry.load(reg_path, profile=profile)
+    signatures, _locales, enums = _load_profile_assets(profile_dir)
+    prefix = reg.profile.default_script_prefix if reg.profile is not None else "script_sc/"
+    item_names = load_item_names_from_game_dir(getattr(args, "game_dir", None), script_prefix=prefix)
     with open(args.input, "rb") as fh:
         raw = fh.read()
-    lua_src, total_fns, folded = decompile_bytes(raw, os.path.basename(args.input), reg, emit_lines=args.emit_lines)
+    lua_src, total_fns, folded = decompile_bytes(
+        raw,
+        os.path.basename(args.input),
+        reg,
+        emit_lines=args.emit_lines,
+        signatures=signatures,
+        enums=enums,
+        item_names=item_names,
+    )
     if args.output:
         os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
         with open(args.output, "w", encoding="utf-8", newline="\n") as fh:
@@ -152,10 +185,12 @@ def cmd_batch(args: argparse.Namespace) -> int:
     if not args.dat_dir and not args.game_dir:
         raise SystemExit("error: specify --game-dir (or set SORA1ST_GAME_DIR) or --dat-dir")
     t0 = time.monotonic()
-    game_id, _profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
+    game_id, profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
     profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
     reg = CommandRegistry.load(reg_path, profile=profile)
+    signatures, _locales, enums = _load_profile_assets(profile_dir)
     prefix = reg.profile.default_script_prefix if reg.profile is not None else "script_sc/"
+    item_names = load_item_names_from_game_dir(args.game_dir, script_prefix=prefix)
     source = iter_dir_scripts(args.dat_dir) if args.dat_dir else iter_pac_scripts(args.game_dir, prefix=prefix)
 
     ok_files = 0
@@ -168,7 +203,15 @@ def cmd_batch(args: argparse.Namespace) -> int:
         if len(raw) < 20 or raw[:4] != b"#scp":
             continue
         try:
-            lua_src, fn_cnt, fld_cnt = decompile_bytes(raw, rel, reg, emit_lines=args.emit_lines)
+            lua_src, fn_cnt, fld_cnt = decompile_bytes(
+                raw,
+                rel,
+                reg,
+                emit_lines=args.emit_lines,
+                signatures=signatures,
+                enums=enums,
+                item_names=item_names,
+            )
             total_funcs += fn_cnt
             total_folded += fld_cnt
             total_gotos += len(re.findall(r"(?m)^\s*goto\s+\w+", lua_src))
@@ -218,6 +261,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_conv.add_argument("input", help="Path to input .dat file")
     p_conv.add_argument("-o", "--output", default=None, help="Output .lua path (stdout if omitted)")
     p_conv.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
+    p_conv.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Optional game directory for t_item.tbl inline comments")
     p_conv.add_argument("--registry", default=None, help="Override commands.json path")
     p_conv.add_argument("--emit-lines", action="store_true")
     p_conv.set_defaults(func=cmd_convert)

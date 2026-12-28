@@ -38,6 +38,310 @@
     "BATTLE_CURRENT": "战斗当前角色 (65517)",
     "BATTLE_TURN": "战斗回合角色 (65518)"
   },
+  "enums": {
+    "mes_code": {
+      "doc": "消息文本内嵌控制码（用于 `sora.mes.message` / `talk` / `popup` 变参）",
+      "values": {
+        "SUBTITLE_WHITE_OUTLINE": "字幕启用白边描边",
+        "NO_AUTO_CLOSE": "禁止消息窗口自动关闭",
+        "SILENT": "关闭文字逐字打字音效",
+        "NEWLINE": "插入换行符 (\\n)",
+        "VOICE": "播放 2D 角色语音（消耗后 1 个整数参数: voice_id）",
+        "VOICE_3D": "播放 3D 空间角色语音（消耗后 1 个整数参数: voice_id）",
+        "SILENT_DECIDE": "关闭玩家确认翻页时的按键音效",
+        "HIDE_POPUP": "隐藏气泡框本体（或字幕关闭标记）",
+        "HIDE_NAME": "隐藏说话人名称栏",
+        "INSTANT": "瞬间显示整段文本（不逐字打出）",
+        "ITEM": "插入带图标的道具名称（消耗后 1 个整数参数: item_id）",
+        "NUMBER": "插入半角十进制数字（消耗后 1 个整数参数: value）",
+        "WHITE_OUTLINE": "主对话框启用白边描边",
+        "MONO_FACE": "气泡单色表情（或字幕备用样式框）",
+        "SKILL": "插入带图标的战技/魔法名称（消耗后 1 个整数参数: skill_id）",
+        "NO_LOG": "本条消息不记入对话履历",
+        "FULLWIDTH_NUMBER": "插入全角数字（韩文版除外；消耗后 1 个整数参数: value）",
+        "CENTERED": "文本居中对齐显示",
+        "OPEN_CLOSE": "气泡开合过渡标志",
+        "FRAME_ALT": "切换备用样式 1（气泡白字；后续 ITEM 改用颜色 6）",
+        "KEEP_ICON": "气泡关闭后保留角色头顶图标",
+        "FRAME_ALT2": "切换备用样式 2（禁用自动推进；后续 ITEM 改用颜色 6）"
+      }
+    },
+    "curve": {
+      "doc": "插值缓动曲线类型",
+      "values": {
+        "LINEAR": "线性匀速插值",
+        "EASE_IN": "缓入（先慢后快）",
+        "EASE_OUT": "缓出（先快后慢）",
+        "COSINE_IN_OUT": "余弦缓入缓出（平滑起止）",
+        "SINE_IN_OUT": "正弦缓入缓出",
+        "STEP": "阶跃跳变（无中间过渡）",
+        "HERMITE": "Hermite 曲线（相机 Keyframe 路径专用）",
+        "SPLINE": "Spline 样条曲线（相机 Keyframe 路径专用）"
+      }
+    },
+    "fade_mode": {
+      "doc": "画面 Fade 淡入淡出样式模式",
+      "values": {
+        "BLACK": "黑色遮罩淡入/淡出",
+        "WHITE": "白色遮罩淡入/淡出",
+        "TARGET": "截屏画面交叉混合渐变"
+      }
+    },
+    "camera_part": {
+      "doc": "相机通道位掩码（用于 `camera.wait` / `camera.pop_status`）",
+      "values": {
+        "TARGET": "注视目标点 (LookAt Target)",
+        "EYE": "相机视点位置 (Eye)",
+        "ROTATION": "相机旋转角 (Rotation)",
+        "DISTANCE": "相机视距 (Distance)",
+        "FOV": "相机视野角 (FOV)"
+      }
+    },
+    "event_mode": {
+      "doc": "剧情事件与对话运行模式",
+      "values": {
+        "EVENT": "标准剧情演出模式",
+        "TALK": "普通 NPC 对话模式",
+        "TALK_CAMERA": "带对话镜头的对话模式",
+        "EVENT_KEEP_PARTY": "剧情演出模式（保留当前队伍不隐藏）"
+      }
+    },
+    "async_mode": {
+      "doc": "脚本异步块执行模式（用于 `sys.begin_async`）",
+      "values": {
+        "NONE": "同步模式（无异步）",
+        "NORMAL": "常规异步执行模式",
+        "LOADING": "加载阶段异步执行模式"
+      }
+    },
+    "sys_info": {
+      "doc": "系统状态与输入查询编号（用于 `sys.info`）",
+      "values": {
+        "NONE": "无查询（固定返回 0）",
+        "MOVING": "玩家当前是否正在推摇杆/按键移动",
+        "MOVE_X": "玩家移动输入水平分量 X",
+        "MOVE_Y": "玩家移动输入垂直分量 Y",
+        "VOICE_LANGUAGE": "当前设置的语音语言编号",
+        "APPLY_COSTUME": "当前服装显示开关设置",
+        "TEXT_LANGUAGE": "文本语言区分编号（用于字幕时长微调）"
+      }
+    },
+    "chr_flag": {
+      "doc": "角色状态标志位（用于 `chr.set_flag` / `reset_flag` / `check_flag` / `create`）",
+      "values": {
+        "SILENT": "静音并跳过常规更新、隐藏特效与头顶图标",
+        "HIDDEN": "隐藏角色模型",
+        "NO_COLLISION": "禁用角色碰撞体",
+        "FREE_Y": "允许 Y 轴自由上下移动（不强制贴地）",
+        "NO_DISTANCE_FADE": "禁用远距离淡出透明",
+        "EVENT_ENTRY": "标记为剧情事件参与角色（跳过视锥剔除与常规贴地）",
+        "NO_SHADOW": "禁止角色投射阴影",
+        "NO_ACTOR_COLLISION": "禁用与其他角色之间的碰撞体阻挡",
+        "AUTO_LOOK_PLAYER": "启用自动 Look IK 注视玩家",
+        "NO_TALK_LOOK": "对话时不自动转头注视对话对象",
+        "NO_TALK_TURN": "对话时不自动转身面向对话对象",
+        "IGNORE_GAME_SPEED": "忽略全局脚本时间流速倍率缩放",
+        "KEEP_SUSPENDED": "恢复状态快照时保持挂起状态",
+        "WAIT_EVENT_TURN": "等待事件转向完成标志",
+        "LOOK_SPINE": "Look IK 启用脊柱关节参与旋转",
+        "DISTANCE_CULL": "启用远距离剔除",
+        "FIXED_POSITION": "回合战斗开战时保持原地不重排站位",
+        "DISABLE_LOD": "禁用模型 LOD 降级（强制最高精度）",
+        "BATTLE_HIDDEN": "战斗期间隐藏角色",
+        "SHOP_DISABLED": "禁用商店交互",
+        "RELOAD_NPC": "事件重置后重新载入 NPC 状态",
+        "KEEP_FACE": "恢复状态快照时保留当前面部表情",
+        "SKIP_TALKED": "批量设置已交谈标志时跳过此角色",
+        "NO_ACTOR_PUSH": "禁用与其他角色之间的推挤力",
+        "DISABLE_SUB_COLLIDER": "停用角色辅助碰撞体"
+      }
+    },
+    "chr_gait": {
+      "doc": "角色移动步态类型（用于 `chr.move_to` / `move_forward` / `jump_to` 等）",
+      "values": {
+        "NONE": "无步态（保持当前动作）",
+        "NO_ANIMATION": "不播放移动步态动画",
+        "WALK": "行走",
+        "RUN": "奔跑",
+        "DASH": "冲刺",
+        "SPRINT": "疾跑",
+        "WALK_BACK": "后退行走",
+        "AUTO": "根据移动速度自动切换走/跑步态"
+      }
+    },
+    "chr_move_flag": {
+      "doc": "角色移动行为标志位（用于 `chr.move_to` / `move_forward` / `curve_to` / `jump_to` 等）",
+      "values": {
+        "TARGET": "向目标坐标直线移动",
+        "PATH": "沿路径曲线移动",
+        "NO_ARRIVE": "路径移动到达端点直接停止且不播停步动画",
+        "HIT_ACCUMULATE_ONLY": "碰撞时仅累计推移量不中断移动",
+        "STOP_ON_HIT": "撞到障碍物时立即停止移动",
+        "PATH_DIRECT": "直接沿路径曲线坐标放置（跳过物理移动）",
+        "NO_ROTATE": "移动过程中保持原朝向不转向",
+        "NO_ACCELERATE": "禁用起步加速与减速过渡",
+        "JUMP": "按跳跃抛物线轨迹运动",
+        "JUMP_GROUND": "跳跃时沿途探测地面以修正最高高度",
+        "BACKWARD": "面朝移动方向的反方向倒退移动",
+        "INTERPOLATE": "使用直接坐标插值移动",
+        "PAUSE_ON_FADE": "速度淡出至 0 时转为暂停并切待机",
+        "DIRECTION": "沿指定方向持续移动（不判定到达）",
+        "DECELERATE": "启用减速段平滑停步",
+        "PAUSED": "暂停移动更新",
+        "NO_RADIUS": "接近目标时不额外叠加双方碰撞半径",
+        "MOTION_SPEED_RANGE": "按移动速度映射步态动画倍速范围",
+        "TURN_ON_STOP": "移动停止时自动执行收尾转向",
+        "FOLLOW": "建立持续跟随目标角色的移动模式",
+        "CHECK_MOVED": "停步等待期间若离开原点则立即结束等待",
+        "SNAP_GROUND": "移动时沿坡面自动贴合地面",
+        "NO_END_STAMP": "停步收尾动画不播放脚步顿步动作",
+        "KEEP_END_ANIMATION": "起步时不打断正在播放的停步收尾动画",
+        "APPROACH_DISTANCE": "按指定接近距离计算落点（不叠加半径）",
+        "FORWARD_TARGET": "目标点取当前朝向前方减速距离处",
+        "NO_WALK_START": "不播放起步与行走转身动画",
+        "NO_END_ANIMATION": "到达终点时不播放停步收尾动画",
+        "GRAVITY_SNAP": "移动中始终按重力吸附地面"
+      }
+    },
+    "chr_turn_flag": {
+      "doc": "角色转向行为标志位（用于 `chr.turn_to` / `turn_to_chr` / `turn_to_fit_chr`）",
+      "values": {
+        "ACTIVE": "转向进行中状态位",
+        "NO_ANIMATION": "转向时不播放转身动画",
+        "FOLLOW": "持续追踪转向目标朝向",
+        "ADD_YAW": "在当前偏航角基础上叠加相对旋转量",
+        "SECOND_THREAD": "在角色线程槽 3（而非槽 2）播放转身动画",
+        "YAW": "按偏航角插值方式转向",
+        "KEEP_ANIMATION": "转向结束后不自动切回待机动画"
+      }
+    },
+    "chr_info": {
+      "doc": "角色运行时属性查询编号（用于 `chr.info`）",
+      "values": {
+        "CHARA_ID": "角色 ID",
+        "POS_X": "当前世界坐标 X",
+        "POS_Y": "当前世界坐标 Y",
+        "POS_Z": "当前世界坐标 Z",
+        "BATTLE_STATE": "战斗状态位（低血、防御、眩晕等）",
+        "USING_ORBMENT_SKILL": "当前是否正在施放导力魔法",
+        "IS_PLAYER": "是否为当前玩家操作角色",
+        "RADIUS": "角色碰撞半径",
+        "HEIGHT": "角色身高/高度",
+        "YAW": "当前水平朝向偏航角（度）",
+        "HP_RATIO": "当前 HP 比例（0.0~1.0）",
+        "STATUS_SPECIES": "状态表种族/分类编号",
+        "IS_STUNNED": "是否处于眩晕/破防状态",
+        "IS_KNOCKED_DOWN": "是否处于倒地状态",
+        "IS_ALLY": "是否属于我方阵营",
+        "IS_FRONT_MEMBER": "是否为前排参战成员",
+        "IS_RESERVE_MEMBER": "是否为后备支援成员",
+        "IS_GUEST": "是否为客座/同行角色",
+        "IS_ENEMY": "是否属于敌方魔兽阵营",
+        "MUTE_ACTIVE_VOICE": "是否静音 Active Voice",
+        "MONSTER_EVENT_ID": "关联的魔兽事件编号",
+        "HAS_PARENT": "当前是否挂接在父节点/地图物体上",
+        "IS_OPPOSED": "是否处于敌对关系",
+        "IS_SUB_UNIT": "是否为召唤附属子单位",
+        "VOICE_ID": "角色默认语音组 ID",
+        "HAS_OPTION": "是否拥有随从/Option 子对象",
+        "IS_NPC": "是否为常规地图 NPC",
+        "PATH_POSITION": "当前沿路径移动的进度位置",
+        "IS_MOVING": "当前是否正在移动中",
+        "IS_MENU": "是否为菜单展示用角色",
+        "RESIDENT_EFFECT_LOADED": "常驻特效是否已加载完毕",
+        "IS_INCAPACITATED": "是否处于无法战斗状态",
+        "HAS_FOOT_IK": "是否启用了脚部 IK",
+        "IS_TURN_INVOLVED": "是否参与当前回合战斗",
+        "HAS_LOOK_IK": "是否启用了 Look IK",
+        "IS_LOADED": "角色模型资源是否已加载完成"
+      }
+    },
+    "btl_mode": {
+      "doc": "战斗模式位掩码（用于 `btl.is_battle`）",
+      "values": {
+        "TURN_BATTLE": "指令回合制战斗",
+        "FIELD_ACTION": "地图即时快捷战斗"
+      }
+    },
+    "btl_chr_info": {
+      "doc": "战斗角色运行时信息查询编号（用于 `btl.get_chr_info`）",
+      "values": {
+        "SKILL_ID": "当前正在使用的技能编号",
+        "SKILL_KIND": "当前技能分类（物理/魔法等）",
+        "SKILL_TYPE": "当前技能回复/增益类型（1 回复，2 支援/增益）",
+        "ARTS_RANGE_BONUS": "道具/回路带来的导力魔法范围加成",
+        "SUMMONER": "召唤者的角色 ID（无则返回 65535）",
+        "IN_SBREAK": "当前是否处于 S-Break 插队行动中",
+        "SKILL_ATTRIBUTE": "当前技能的元素属性编号",
+        "PULLER": "施加牵引效果的来源角色 ID（无则返回 65535）",
+        "UNLOCKED_RECIPE_ITEM_ID": "解锁的料理配方道具 ID"
+      }
+    },
+    "btl_sys_info": {
+      "doc": "战斗全局系统信息查询编号（用于 `btl.get_sys_info`）",
+      "values": {
+        "BATTLE_FLAGS_BITS": "战斗开局状态低位掩码（flags & 0x6）",
+        "CURRENT_CHARA": "当前行动角色 ID",
+        "PREVIOUS_ACTIVE_CHARA": "上一个行动角色 ID",
+        "BATTLE_FLAGS": "完整战斗管理器标志位",
+        "TURN_FLOW_RESULT": "当前回合流程结算结果码",
+        "ACTION_TURN_COUNT": "本场战斗已进行的行动回合数",
+        "DEFEATED_ENEMY_COUNT": "本场战斗已击倒敌人数",
+        "PENDING_COMBO": "是否存在待衔接的合体/连携技",
+        "TURN_ACTIVE": "当前回合是否处于活动状态",
+        "MOVE_SKILL_REACHABLE": "移动后技能射程是否可达"
+      }
+    },
+    "chrstatus_kind": {
+      "doc": "角色能力与状态效果种类（用于 `chrstatus.set` / `chrstatus.get`）",
+      "values": {
+        "LEVEL_UP_TO": "提升等级至目标值（get 时读取当前等级）",
+        "RESTORE_HP": "按数值回复 HP",
+        "RESTORE_EP": "按数值回复 EP",
+        "RESTORE_CP": "按数值回复 CP",
+        "RESTORE_ALL": "全回复 HP / EP / CP",
+        "RESTORE_HP_EP": "同时回复 HP 与 EP",
+        "RESTORE_HP_CP": "同时回复 HP 与 CP",
+        "SET_HP": "设置当前 HP（get 时读取当前 HP）",
+        "ADD_HP": "增减当前 HP",
+        "SET_EP": "设置当前 EP（get 时读取当前 EP）",
+        "ADD_EP": "增减当前 EP",
+        "SET_CP": "设置当前 CP（get 时读取当前 CP）",
+        "ADD_CP": "增减当前 CP",
+        "SET_HP_PERCENT": "按百分比设置 HP（get 时读取 HP 百分比）",
+        "SET_LEVEL": "直接设定等级（可降级并重算经验）",
+        "SET_STUN_PERCENT": "按百分比设置眩晕/破防值",
+        "SUPPORT_LEVEL_UP_TO": "提升支援等级至目标值",
+        "SET_SUPPORT_LEVEL": "直接设定支援等级",
+        "ADD_SUPPORT_POINTS": "增加支援点数",
+        "ADD_SUPPORT_POINTS_INLINE": "直接追加支援点数（内联模式）"
+      }
+    },
+    "quest_state": {
+      "doc": "游击士任务状态标志位（用于 `quest.set_state` / `quest.check_state`）",
+      "values": {
+        "ACTIVE": "任务进行中",
+        "DONE": "任务已完成",
+        "FAILED": "任务已失败/过期",
+        "SHOWN": "已在委托告示板查看过",
+        "STARTED": "任务已接取/触发"
+      }
+    },
+    "effect_load": {
+      "doc": "特效资源槽位加载模式（用于 `effect.load`）",
+      "values": {
+        "NORMAL": "常规加载（若槽位未就绪则等待）",
+        "REPLACE": "强制卸载旧槽位并覆盖加载",
+        "WAIT_FREE": "等待当前槽位释放后再加载"
+      }
+    },
+    "movie_flag": {
+      "doc": "过场视频播放选项标志位（用于 `movie.play`）",
+      "values": {
+        "NO_WINDOW": "仅在后台解码播放，不打开全屏影片窗"
+      }
+    }
+  },
   "groups": {
     "sys": "系统 Flag、线程、Timer、GlobalWork 与数学命令",
     "chr": "角色坐标、移动、动画、Attachment 与外观控制命令",
@@ -214,7 +518,7 @@
         "thread_slot": "线程槽编号（高 4 位非 0 时使用脚本管理器线程）",
         "func_target": "目标函数名（支持 \"脚本名.函数名\" 或当前脚本内的 \"函数名\"）"
       },
-      "variadic_doc": "传递给目标脚本函数的附加参数"
+      "variadic_doc": "按目标脚本函数参数表依次传入的实参（支持整数、浮点、字符串或 `sora.ref(...)` varout 引用；省略末尾项沿用函数默认值）"
     },
     "sora.sys.terminate": {
       "doc": "强制终止指定角色线程槽上正在运行的脚本线程。",
@@ -254,7 +558,7 @@
       "params": {
         "format_str": "格式化模板字符串"
       },
-      "variadic_doc": "对应格式化占位符的输出参数"
+      "variadic_doc": "按顺序对应 `format_str` 中格式化占位符（如 `%d`、`%f`、`%s`）的实参列表"
     },
     "sora.sys.global_work": {
       "doc": "读取指定编号的 GlobalWork 全局变量值。",
@@ -966,7 +1270,7 @@
         "thread_slot": "运行 Ani 函数的线程槽编号",
         "func_name": "Ani 函数名（如 \"AniWait\"、\"AniEv...\"）"
       },
-      "variadic_doc": "传递给 Ani 函数的可选参数（省略项沿用脚本默认值）"
+      "variadic_doc": "可选参数 `[a0[, a1[, flags]]]`：依次传入目标 Ani 函数的第 1、第 2 参数及调用标志位；省略的项自动使用该 Ani 函数声明的默认值"
     },
     "sora.chr.is_play_ani": {
       "doc": "检查角色指定线程槽当前是否正在运行指定的 Ani 函数。",
@@ -2196,7 +2500,7 @@
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "func_name": "要调用的 Ani 函数名"
       },
-      "variadic_doc": "传递给目标 Ani 函数的参数（最多 32 个）"
+      "variadic_doc": "按目标 Ani 函数签名依次传入的实参列表（最多 32 个，支持整数、浮点、字符串）"
     },
     "sora.chr.wait_animeclip_frame_from_end": {
       "doc": "挂起当前线程，直到角色指定层动画的剩余帧数不足目标帧数（30 FPS 基准）。",
@@ -2937,7 +3241,7 @@
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示无绑定角色）"
       },
-      "variadic_doc": "文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）"
+      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
     },
     "sora.mes.wait_prompt": {
       "doc": "挂起当前线程，直到当前打开的对话窗口等待玩家确认并关闭。",
@@ -2972,7 +3276,7 @@
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示旁白/无角色）"
       },
-      "variadic_doc": "文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）"
+      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
     },
     "sora.mes.subtitle_close_wait": {
       "doc": "挂起当前线程，直到指定角色的字幕显示结束并关闭。",
@@ -2985,7 +3289,7 @@
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示旁白/无角色名）"
       },
-      "variadic_doc": "文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）"
+      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
     },
     "sora.mes.close_wait": {
       "doc": "挂起当前线程，直到指定角色的主对话窗口关闭。",
@@ -3285,7 +3589,7 @@
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）"
       },
-      "variadic_doc": "候选语音编号列表（至少提供 1 个语音编号）"
+      "variadic_doc": "1 个或多个候选 voice_id 整数列表，引擎从中均匀随机抽取 1 条为目标角色播放"
     },
     "sora.sound.play_voice_cond": {
       "doc": "在指定角色位置（带最大听距限制）随机抽取候选语音播放简化版 3D 语音。",
@@ -3296,7 +3600,7 @@
         "z": "发声位置偏移 Z",
         "max_distance": "最大衰减听距"
       },
-      "variadic_doc": "候选语音编号列表"
+      "variadic_doc": "1 个或多个候选 voice_id 整数列表，引擎随机抽取 1 条在指定偏移处播放 3D 语音（音量偏移 0、音高 1.0）"
     },
     "sora.sound.wait_voice": {
       "doc": "挂起当前线程，直到指定角色的语音播放结束。",
@@ -3499,7 +3803,7 @@
         "object_name": "地图物体名称（空字符串表示当前脚本所属物体）",
         "anim_name": "地图物体动画脚本函数名"
       },
-      "variadic_doc": "传递给物体动画函数的可选参数"
+      "variadic_doc": "可选参数 `[a0[, a1[, flags]]]`：依次传入地图物体动画脚本函数；省略的项沿用脚本函数默认值"
     },
     "sora.map.obj_play_animeclip": {
       "doc": "在指定地图物体的动画控制器上播放骨骼动画片段，并记录物体状态。",
@@ -5971,7 +6275,7 @@
       "params": {
         "voice_param": "结算演出使用的语音参数编号"
       },
-      "variadic_doc": "可选的指定结算任务编号列表（省略时自动收集全部可报告任务）"
+      "variadic_doc": "0 个或多个指定结算的 quest_id 整数列表；传入时仅结算这些任务（并自动置为进行中状态），全部省略时自动收集所有已完成的可报告任务"
     },
     "sora.quest.report_wait_close": {
       "doc": "挂起当前线程，直到游击士任务报告结算界面关闭并返回结算结果。",

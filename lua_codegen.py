@@ -17,7 +17,7 @@ from .cfg_structurer import (
     WhileNode,
     structure_function,
 )
-from .game_profile import GameProfile, LUA_KEYWORDS
+from .game_profile import CommandSignature, EnumSpec, GameProfile, LUA_KEYWORDS
 from .ir_builder import (
     AddrOfExpr,
     AssignStmt,
@@ -119,6 +119,167 @@ _ACTIVE_CHARA_ID_TO_NAME: ContextVar[Dict[int, str]] = ContextVar("_ACTIVE_CHARA
 _ACTIVE_NO_CHARA_SYMBOL_CALLS: ContextVar[FrozenSet[str]] = ContextVar(
     "_ACTIVE_NO_CHARA_SYMBOL_CALLS", default=frozenset()
 )
+_ACTIVE_SIGNATURES: ContextVar[Dict[str, CommandSignature]] = ContextVar("_ACTIVE_SIGNATURES", default={})
+_ACTIVE_ENUMS: ContextVar[Dict[str, EnumSpec]] = ContextVar("_ACTIVE_ENUMS", default={})
+_ACTIVE_ITEM_NAMES: ContextVar[Dict[int, str]] = ContextVar("_ACTIVE_ITEM_NAMES", default={})
+
+
+def _extract_int_literal(expr: Expr) -> Optional[int]:
+    if isinstance(expr, LiteralExpr) and expr.value.kind == ValueType.INT:
+        return expr.value.int_val
+    if (
+        isinstance(expr, UnaryExpr)
+        and expr.op == Opcode.NEGATE
+        and isinstance(expr.operand, LiteralExpr)
+        and expr.operand.value.kind == ValueType.INT
+    ):
+        return -expr.operand.value.int_val
+    return None
+
+
+def _format_enum_literal(val: int, enum_name: str, enums: Dict[str, EnumSpec]) -> Optional[str]:
+    espec = enums.get(enum_name)
+    if espec is None:
+        return None
+    if not espec.is_flags:
+        m = espec.value_to_name.get(val)
+        return f"sora.{enum_name}.{m}" if m is not None else None
+    if val <= 0:
+        return None
+    rem = val
+    parts: List[str] = []
+    for ev in espec.values:
+        if ev.value > 0 and (ev.value & (ev.value - 1)) == 0 and (rem & ev.value) == ev.value:
+            parts.append(f"sora.{enum_name}.{ev.name}")
+            rem &= ~ev.value
+    if not parts:
+        return None
+    if rem != 0:
+        parts.append(f"0x{rem:X}")
+    return " | ".join(parts)
+
+
+def _emit_sora_call_args(target: str, args: List[Expr]) -> str:
+    sym_args = target not in _ACTIVE_NO_CHARA_SYMBOL_CALLS.get()
+    sigs = _ACTIVE_SIGNATURES.get()
+    enums = _ACTIVE_ENUMS.get()
+    sig = sigs.get(target)
+    if sig is None or not enums:
+        return ", ".join(emit_expr(a, 0, False, symbolize_ids=sym_args) for a in args)
+
+    out_args: List[str] = []
+    fixed_count = len(sig.params)
+
+    # Fixed parameters
+    for idx, a in enumerate(args[:fixed_count]):
+        pspec = sig.params[idx]
+        if pspec.enum and pspec.enum != "chara":
+            iv = _extract_int_literal(a)
+            if iv is not None:
+                folded = _format_enum_literal(iv, pspec.enum, enums)
+                if folded is not None:
+                    out_args.append(folded)
+                    continue
+            out_args.append(emit_expr(a, 0, False, symbolize_ids=False))
+        else:
+            use_sym = sym_args if pspec.enum != "chara" else True
+            out_args.append(emit_expr(a, 0, False, symbolize_ids=use_sym))
+
+    # Variadic parameters (e.g. sora.mes.message/talk/popup with sora.mes_code)
+    var_args = args[fixed_count:]
+    if var_args:
+        venum = sig.variadic_enum
+        espec = enums.get(venum) if venum else None
+        if venum and espec is not None:
+            codes_with_arg = set(espec.codes_with_arg)
+            skip_next = False
+            for a in var_args:
+                if skip_next:
+                    skip_next = False
+                    out_args.append(emit_expr(a, 0, False, symbolize_ids=False))
+                    continue
+                iv = _extract_int_literal(a)
+                if iv is not None:
+                    folded = _format_enum_literal(iv, venum, enums)
+                    if folded is not None:
+                        out_args.append(folded)
+                        if iv in codes_with_arg:
+                            skip_next = True
+                        continue
+                out_args.append(emit_expr(a, 0, False, symbolize_ids=sym_args))
+        else:
+            for a in var_args:
+                out_args.append(emit_expr(a, 0, False, symbolize_ids=sym_args))
+
+    return ", ".join(out_args)
+
+
+def _collect_item_comments(expr: Optional[Expr]) -> List[str]:
+    if expr is None:
+        return []
+    item_names = _ACTIVE_ITEM_NAMES.get()
+    if not item_names:
+        return []
+    sigs = _ACTIVE_SIGNATURES.get()
+    enums = _ACTIVE_ENUMS.get()
+    found: List[str] = []
+
+    def add_id(item_id: Optional[int]) -> None:
+        if item_id is not None and item_id in item_names:
+            name = item_names[item_id]
+            if name not in found:
+                found.append(name)
+
+    def walk(e: Expr) -> None:
+        if isinstance(e, CallExpr):
+            if e.kind == "sora":
+                sig = sigs.get(e.target)
+                if sig is not None:
+                    fixed_n = len(sig.params)
+                    for idx, a in enumerate(e.args[:fixed_n]):
+                        if sig.params[idx].table_comment == "item":
+                            add_id(_extract_int_literal(a))
+                    if sig.variadic_enum and len(e.args) > fixed_n:
+                        espec = enums.get(sig.variadic_enum)
+                        if espec is not None and espec.item_arg_codes:
+                            cwa = set(espec.codes_with_arg)
+                            item_codes = set(espec.item_arg_codes)
+                            expect_item = False
+                            skip_other = False
+                            for a in e.args[fixed_n:]:
+                                if expect_item:
+                                    expect_item = False
+                                    add_id(_extract_int_literal(a))
+                                    continue
+                                if skip_other:
+                                    skip_other = False
+                                    continue
+                                iv = _extract_int_literal(a)
+                                if iv is not None:
+                                    if iv in item_codes:
+                                        expect_item = True
+                                    elif iv in cwa:
+                                        skip_other = True
+            for a in e.args:
+                walk(a)
+        elif isinstance(e, BinaryExpr):
+            walk(e.left)
+            walk(e.right)
+        elif isinstance(e, UnaryExpr):
+            walk(e.operand)
+        elif isinstance(e, DerefExpr):
+            walk(e.target)
+
+    walk(expr)
+    return found
+
+
+def _append_item_comment(lines: List[str], names: List[str]) -> List[str]:
+    if not names or not lines:
+        return lines
+    out = list(lines)
+    out[-1] = f"{out[-1]} -- {', '.join(names)}"
+    return out
 
 
 def format_tagged_literal(
@@ -265,8 +426,7 @@ def emit_expr(
 
     if isinstance(expr, CallExpr):
         if expr.kind == "sora":
-            sym_args = expr.target not in _ACTIVE_NO_CHARA_SYMBOL_CALLS.get()
-            args_s = ", ".join(emit_expr(a, 0, False, symbolize_ids=sym_args) for a in expr.args)
+            args_s = _emit_sora_call_args(expr.target, expr.args)
             code = f"{expr.target}({args_s})"
         elif expr.kind == "cmd":
             parts = [str(expr.group), str(expr.command)] + [emit_expr(a, 0, False, symbolize_ids=True) for a in expr.args]
@@ -478,21 +638,31 @@ def _emit_stmt(
                     comma = "," if idx_t + 1 < len(terms) else ""
                     out.append(f"{cont_indent}{emit_expr(t, 0, False, allow_lua_bool=True)}{comma}")
                 out.append(f"{indent})")
-                return out
-        return [single]
+                return _append_item_comment(out, _collect_item_comments(stmt.value))
+        return _append_item_comment([single], _collect_item_comments(stmt.value))
     if isinstance(stmt, GlobalAssignStmt):
-        return [f"{indent}globals.{sanitize_ident(stmt.name)} = {emit_expr(stmt.value, 0, False)}"]
+        return _append_item_comment(
+            [f"{indent}globals.{sanitize_ident(stmt.name)} = {emit_expr(stmt.value, 0, False)}"],
+            _collect_item_comments(stmt.value),
+        )
     if isinstance(stmt, DerefAssignStmt):
         lhs = emit_expr(stmt.target, 11, False)
-        return [f"{indent}{lhs}.v = {emit_expr(stmt.value, 0, False)}"]
+        return _append_item_comment(
+            [f"{indent}{lhs}.v = {emit_expr(stmt.value, 0, False)}"],
+            _collect_item_comments(stmt.value),
+        )
     if isinstance(stmt, RegAssignStmt):
-        return [f"{indent}_r{stmt.index} = {emit_expr(stmt.value, 0, False)}"]
+        return _append_item_comment(
+            [f"{indent}_r{stmt.index} = {emit_expr(stmt.value, 0, False)}"],
+            _collect_item_comments(stmt.value),
+        )
     if isinstance(stmt, EvalCallStmt):
+        items = _collect_item_comments(stmt.call)
         if capture_r0:
             call_s = emit_expr(stmt.call, 0, False)
-            return [f"{indent}_r0 = {call_s}"]
+            return _append_item_comment([f"{indent}_r0 = {call_s}"], items)
         call_s = emit_expr(stmt.call, 0, False, allow_lua_bool=True)
-        return [f"{indent}{call_s}"]
+        return _append_item_comment([f"{indent}{call_s}"], items)
     if isinstance(stmt, ReturnStmt):
         if stmt.value is None or (
             isinstance(stmt.value, LiteralExpr) and stmt.value.value.kind == ValueType.RAW and stmt.value.value.raw == 0
@@ -591,16 +761,67 @@ def _flatten_shortcircuit_terms(expr: Expr, op: Opcode) -> Optional[List[Expr]]:
     return terms if len(terms) >= 2 else None
 
 
+def _is_shortcircuit_logic(expr: Expr) -> bool:
+    return (
+        isinstance(expr, BinaryExpr)
+        and expr.op in (Opcode.LOGICAL_OR, Opcode.LOGICAL_AND)
+        and _expr_is_readonly(expr.right)
+    )
+
+
+def _format_shortcircuit_term(
+    expr: Expr,
+    parent_op: Opcode,
+    cur_indent: str,
+    first_prefix: str,
+) -> List[str]:
+    """Recursively format a term inside a wrapped short-circuit `and`/`or` chain, one atomic term per line."""
+    # Negated nested logic: `not (a or b)`
+    if isinstance(expr, UnaryExpr) and expr.op == Opcode.NOT and _is_shortcircuit_logic(expr.operand):
+        inner = expr.operand
+        assert isinstance(inner, BinaryExpr)
+        inner_indent = cur_indent + "    "
+        inner_lines = _format_shortcircuit_chain(inner, inner_indent, inner_indent)
+        return [f"{first_prefix}not ("] + inner_lines + [f"{cur_indent})"]
+
+    if _is_shortcircuit_logic(expr):
+        assert isinstance(expr, BinaryExpr)
+        if PREC[expr.op] < PREC[parent_op]:
+            # Lower-precedence sub-expression (e.g. `or` inside `and`): wrap in parentheses
+            inner_indent = cur_indent + "    "
+            inner_lines = _format_shortcircuit_chain(expr, inner_indent, inner_indent)
+            return [f"{first_prefix}("] + inner_lines + [f"{cur_indent})"]
+        # Higher-precedence sub-expression (e.g. `and` inside `or`): inline at same level, one term per line
+        return _format_shortcircuit_chain(expr, cur_indent, first_prefix)
+
+    return [f"{first_prefix}{emit_expr(expr, PREC[parent_op], True)}"]
+
+
+def _format_shortcircuit_chain(expr: BinaryExpr, cont_indent: str, first_prefix: str) -> List[str]:
+    op = expr.op
+    kw_op = "or" if op == Opcode.LOGICAL_OR else "and"
+    terms = _flatten_shortcircuit_terms(expr, op)
+    if not terms:
+        return [f"{first_prefix}{emit_expr(expr, PREC[op], True)}"]
+    out: List[str] = []
+    for idx, t in enumerate(terms):
+        prefix = first_prefix if idx == 0 else f"{cont_indent}{kw_op} "
+        out.extend(_format_shortcircuit_term(t, op, cont_indent, prefix))
+    return out
+
+
 def _emit_cond_header(indent: str, keyword: str, cond: Expr, suffix: str = "then") -> List[str]:
     """Emit `if <cond> then`, `elseif <cond> then`, or `while <cond> do`.
 
     Keeps the header on a single line up to 112 chars; when wrapping a multi-term
-    `or`/`and` or eager `sora.lor`/`sora.land` chain, puts every term on its own line.
+    `or`/`and` (including nested parenthesized logic) or eager `sora.lor`/`sora.land`
+    chain, puts every atomic term on its own line.
     """
+    items = _collect_item_comments(cond)
     cond_s = emit_expr(cond, 0, True)
     single = f"{indent}{keyword} {cond_s} {suffix}"
     if len(single) <= 112:
-        return [single]
+        return _append_item_comment([single], items)
 
     # Case 1: long eager sora.lor(...) ~= 0 or sora.land(...) ~= 0 (or negated == 0)
     target_bin: Optional[BinaryExpr] = None
@@ -627,21 +848,25 @@ def _emit_cond_header(indent: str, keyword: str, cond: Expr, suffix: str = "then
                 comma = "," if idx_t + 1 < len(terms) else ""
                 out.append(f"{cont_indent}{emit_expr(t, 0, False, allow_lua_bool=True)}{comma}")
             out.append(f"{indent}){cmp_suffix} {suffix}")
-            return out
+            return _append_item_comment(out, items)
 
-    # Case 2: long short-circuit `a or b ...` or `a and b ...` chain (strictly one term per line)
-    for op, kw_op in ((Opcode.LOGICAL_OR, "or"), (Opcode.LOGICAL_AND, "and")):
-        terms_sc = _flatten_shortcircuit_terms(cond, op)
-        if terms_sc:
-            term_strs = [emit_expr(t, PREC[op], True) for t in terms_sc]
-            cont_indent = indent + "    "
-            out = [f"{indent}{keyword} {term_strs[0]}"]
-            for ts in term_strs[1:-1]:
-                out.append(f"{cont_indent}{kw_op} {ts}")
-            out.append(f"{cont_indent}{kw_op} {term_strs[-1]} {suffix}")
-            return out
+    # Case 2: long short-circuit `a or b ...` or `a and b ...` chain (recursively 1 atomic term per line)
+    if _is_shortcircuit_logic(cond):
+        assert isinstance(cond, BinaryExpr)
+        cont_indent = indent + "    "
+        out = _format_shortcircuit_chain(cond, cont_indent, f"{indent}{keyword} ")
+        out[-1] = f"{out[-1]} {suffix}"
+        return _append_item_comment(out, items)
 
-    return [single]
+    if isinstance(cond, UnaryExpr) and cond.op == Opcode.NOT and _is_shortcircuit_logic(cond.operand):
+        assert isinstance(cond.operand, BinaryExpr)
+        cont_indent = indent + "    "
+        inner_indent = cont_indent + "    "
+        inner_lines = _format_shortcircuit_chain(cond.operand, inner_indent, inner_indent)
+        out = [f"{indent}{keyword} not ("] + inner_lines + [f"{cont_indent}) {suffix}"]
+        return _append_item_comment(out, items)
+
+    return _append_item_comment([single], items)
 
 
 def _subst_r0(expr: Expr, replacement: Expr) -> Expr:
@@ -1388,11 +1613,17 @@ def generate_lua_program(
     prog: ScpProgram,
     ir_funcs: List[IrFunction],
     profile: Optional[GameProfile] = None,
+    signatures: Optional[Dict[str, CommandSignature]] = None,
+    enums: Optional[Dict[str, EnumSpec]] = None,
+    item_names: Optional[Dict[int, str]] = None,
 ) -> str:
     tok_ids = _ACTIVE_CHARA_ID_TO_NAME.set(profile.chara_id_to_name if profile is not None else {})
     tok_nosym = _ACTIVE_NO_CHARA_SYMBOL_CALLS.set(
         profile.no_chara_symbol_calls if profile is not None else frozenset()
     )
+    tok_sigs = _ACTIVE_SIGNATURES.set(signatures or {})
+    tok_enums = _ACTIVE_ENUMS.set(enums or {})
+    tok_items = _ACTIVE_ITEM_NAMES.set(item_names or {})
     try:
         lines: List[str] = [
             f"-- Decompiled by scp2lua from {prog.name}",
@@ -1422,3 +1653,6 @@ def generate_lua_program(
     finally:
         _ACTIVE_CHARA_ID_TO_NAME.reset(tok_ids)
         _ACTIVE_NO_CHARA_SYMBOL_CALLS.reset(tok_nosym)
+        _ACTIVE_SIGNATURES.reset(tok_sigs)
+        _ACTIVE_ENUMS.reset(tok_enums)
+        _ACTIVE_ITEM_NAMES.reset(tok_items)

@@ -31,6 +31,56 @@ class CharaConstant:
     value: int
 
 
+@dataclass(frozen=True)
+class EnumValue:
+    name: str
+    value: int
+
+
+@dataclass(frozen=True)
+class EnumSpec:
+    name: str
+    is_flags: bool = False
+    values: Tuple[EnumValue, ...] = ()
+    codes_with_arg: Tuple[int, ...] = ()
+    item_arg_codes: Tuple[int, ...] = ()
+
+    @property
+    def value_to_name(self) -> Dict[int, str]:
+        return {v.value: v.name for v in self.values}
+
+    @property
+    def bit_to_name(self) -> Dict[int, str]:
+        return {v.value: v.name for v in self.values if v.value > 0 and (v.value & (v.value - 1)) == 0}
+
+    @staticmethod
+    def from_dict(name: str, d: Dict[str, Any]) -> "EnumSpec":
+        vals = tuple(
+            EnumValue(name=str(item["name"]), value=int(item["value"]))
+            for item in d.get("values", [])
+        )
+        cwa = tuple(int(x) for x in d.get("codes_with_arg", []))
+        iac = tuple(int(x) for x in d.get("item_arg_codes", []))
+        return EnumSpec(
+            name=name,
+            is_flags=bool(d.get("is_flags", False)),
+            values=vals,
+            codes_with_arg=cwa,
+            item_arg_codes=iac,
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "is_flags": self.is_flags,
+            "values": [{"name": v.name, "value": v.value} for v in self.values],
+        }
+        if self.codes_with_arg:
+            out["codes_with_arg"] = list(self.codes_with_arg)
+        if self.item_arg_codes:
+            out["item_arg_codes"] = list(self.item_arg_codes)
+        return out
+
+
 @dataclass
 class GameProfile:
     game_id: str
@@ -122,34 +172,52 @@ class GameProfile:
 class ParamSpec:
     name: str
     type: str
+    enum: Optional[str] = None
+    table_comment: Optional[str] = None
 
 
 @dataclass(frozen=True)
 class CommandSignature:
     params: Tuple[ParamSpec, ...] = ()
     variadic_type: Optional[str] = None
+    variadic_enum: Optional[str] = None
     return_type: Optional[str] = None
 
     @staticmethod
     def from_dict(d: Dict[str, Any]) -> "CommandSignature":
         params = tuple(
-            ParamSpec(name=str(p["name"]), type=str(p["type"]))
+            ParamSpec(
+                name=str(p["name"]),
+                type=str(p["type"]),
+                enum=str(p["enum"]) if p.get("enum") is not None else None,
+                table_comment=str(p["table_comment"]) if p.get("table_comment") is not None else None,
+            )
             for p in d.get("params", [])
         )
         vtype = d.get("variadic_type")
+        venum = d.get("variadic_enum")
         rtype = d.get("return_type")
         return CommandSignature(
             params=params,
             variadic_type=str(vtype) if vtype is not None else None,
+            variadic_enum=str(venum) if venum is not None else None,
             return_type=str(rtype) if rtype is not None else None,
         )
 
     def to_dict(self) -> Dict[str, Any]:
-        out: Dict[str, Any] = {
-            "params": [{"name": p.name, "type": p.type} for p in self.params],
-        }
+        plist = []
+        for p in self.params:
+            pd: Dict[str, Any] = {"name": p.name, "type": p.type}
+            if p.enum is not None:
+                pd["enum"] = p.enum
+            if p.table_comment is not None:
+                pd["table_comment"] = p.table_comment
+            plist.append(pd)
+        out: Dict[str, Any] = {"params": plist}
         if self.variadic_type is not None:
             out["variadic_type"] = self.variadic_type
+        if self.variadic_enum is not None:
+            out["variadic_enum"] = self.variadic_enum
         if self.return_type is not None:
             out["return_type"] = self.return_type
         return out
@@ -160,6 +228,7 @@ class LocaleBundle:
     lang: str
     ui: Dict[str, str] = field(default_factory=dict)
     chara: Dict[str, str] = field(default_factory=dict)
+    enums: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     groups: Dict[str, str] = field(default_factory=dict)
     builtins: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     commands: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -170,6 +239,7 @@ class LocaleBundle:
             lang=str(lang or d.get("lang", BASE_LOCALE)),
             ui={str(k): str(v) for k, v in d.get("ui", {}).items()},
             chara={str(k): str(v) for k, v in d.get("chara", {}).items()},
+            enums=dict(d.get("enums", {})),
             groups={str(k): str(v) for k, v in d.get("groups", {}).items()},
             builtins=dict(d.get("builtins", {})),
             commands=dict(d.get("commands", {})),
@@ -214,6 +284,15 @@ def load_signatures(path: str) -> Dict[str, CommandSignature]:
     return {str(k): CommandSignature.from_dict(v) for k, v in raw.items()}
 
 
+def load_enums(path: str) -> Dict[str, EnumSpec]:
+    if not os.path.isfile(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    raw = data.get("enums", data) if isinstance(data, dict) else {}
+    return {str(k): EnumSpec.from_dict(str(k), v) for k, v in raw.items()}
+
+
 def load_locales(i18n_dir: str) -> Dict[str, LocaleBundle]:
     out: Dict[str, LocaleBundle] = {}
     if not os.path.isdir(i18n_dir):
@@ -232,11 +311,12 @@ def validate_game_data(
     signatures: Dict[str, CommandSignature],
     locales: Dict[str, LocaleBundle],
     *,
+    enums: Optional[Dict[str, EnumSpec]] = None,
     require_complete: bool = True,
     forbid_generic_args: bool = True,
     require_return_docs: bool = False,
 ) -> List[str]:
-    """Validate signatures and i18n bundles against profile and commands.
+    """Validate signatures, enums, and i18n bundles against profile and commands.
 
     Returns a list of error strings (empty list means valid).
     """
@@ -244,6 +324,8 @@ def validate_game_data(
     by_full = {e.full_name: e for e in entries}
     chara_names = {c.name for c in profile.chara_constants}
     group_names = set(profile.groups.values())
+    enum_map = enums or {}
+    valid_enum_refs = set(enum_map.keys()) | {"chara"}
 
     for fn in sorted(signatures):
         if fn not in by_full:
@@ -283,6 +365,14 @@ def validate_game_data(
                     f"signatures.json: '{e.full_name}' varout param #{idx} ('{p.name}') "
                     f"must have type 'SoraRef', got '{p.type}'"
                 )
+            if p.enum is not None and p.enum not in valid_enum_refs:
+                errors.append(
+                    f"signatures.json: '{e.full_name}' param '{p.name}' references unknown enum '{p.enum}'"
+                )
+        if sig.variadic_enum is not None and sig.variadic_enum not in valid_enum_refs:
+            errors.append(
+                f"signatures.json: '{e.full_name}' variadic_enum references unknown enum '{sig.variadic_enum}'"
+            )
 
     for lang, bundle in sorted(locales.items()):
         for cname in sorted(bundle.chara):
@@ -291,6 +381,14 @@ def validate_game_data(
         for gname in sorted(bundle.groups):
             if gname not in group_names:
                 errors.append(f"i18n/{lang}.json: unknown group '{gname}'")
+        for ename, edoc in sorted(bundle.enums.items()):
+            if ename not in enum_map:
+                errors.append(f"i18n/{lang}.json: unknown enum '{ename}'")
+                continue
+            valid_members = {v.name for v in enum_map[ename].values}
+            for mname in sorted(edoc.get("values", {})):
+                if mname not in valid_members:
+                    errors.append(f"i18n/{lang}.json: enum '{ename}' unknown member '{mname}'")
         for fn, cdoc in sorted(bundle.commands.items()):
             if fn not in by_full:
                 errors.append(f"i18n/{lang}.json: unknown command '{fn}'")
@@ -305,6 +403,15 @@ def validate_game_data(
             for c in profile.chara_constants:
                 if not bundle.chara.get(c.name, "").strip():
                     errors.append(f"i18n/{lang}.json: missing chara doc '{c.name}'")
+            for ename, espec in sorted(enum_map.items()):
+                edoc = bundle.enums.get(ename)
+                if not edoc or not str(edoc.get("doc", "")).strip():
+                    errors.append(f"i18n/{lang}.json: missing enum doc '{ename}'")
+                    continue
+                vdocs = edoc.get("values", {})
+                for v in espec.values:
+                    if not str(vdocs.get(v.name, "")).strip():
+                        errors.append(f"i18n/{lang}.json: enum '{ename}' missing member doc '{v.name}'")
             for e in entries:
                 cdoc = bundle.commands.get(e.full_name)
                 if not cdoc or not str(cdoc.get("doc", "")).strip():

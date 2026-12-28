@@ -34,9 +34,12 @@ from ..command_registry import ArgSlotSpec, CommandEntry, CommandRegistry
 from ..game_profile import (
     CharaConstant,
     CommandSignature,
+    EnumSpec,
+    EnumValue,
     GameProfile,
     LocaleBundle,
     ParamSpec,
+    load_enums,
     load_locales,
     load_signatures,
     validate_game_data,
@@ -52,16 +55,18 @@ from ..ir_builder import (
     JumpStmt,
     LiteralExpr,
     ReturnStmt,
+    UnaryExpr,
     VarExpr,
     _fold_cfg_leftmost_temps,
 )
-from ..lua_codegen import _emit_cond_header, generate_lua_function
+from ..lua_codegen import _emit_cond_header, generate_lua_function, generate_lua_program
 from ..meta_gen import generate_sora_meta_lua, write_runtime_and_meta
 from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
 from ..scp_parser import (
     VALUE_PAYLOAD_MASK,
     Opcode,
     ScpFunction,
+    ScpProgram,
     TaggedValue,
     ValueType,
     decode_float30,
@@ -316,27 +321,32 @@ class TestParserAndRegistry(unittest.TestCase):
 
     def test_sora1st_signatures_and_i18n_complete_when_present(self) -> None:
         sig_path = os.path.join(DEFAULT_GAME_PROFILE_DIR, "signatures.json")
+        enum_path = os.path.join(DEFAULT_GAME_PROFILE_DIR, "enums.json")
         i18n_dir = os.path.join(DEFAULT_GAME_PROFILE_DIR, "i18n")
         if not os.path.isfile(sig_path):
             self.skipTest("signatures.json not yet generated")
         reg = CommandRegistry.load(REGISTRY_PATH)
         assert reg.profile is not None
         sigs = load_signatures(sig_path)
+        enums = load_enums(enum_path)
         locales = load_locales(i18n_dir)
         self.assertIn("en", locales)
         self.assertIn("zh-CN", locales)
+        self.assertIn("mes_code", enums)
+        self.assertIn("curve", enums)
         errs = validate_game_data(
             reg.profile,
             reg.entries,
             sigs,
             locales,
+            enums=enums,
             require_complete=True,
             forbid_generic_args=True,
             require_return_docs=True,
         )
         self.assertEqual(errs, [], "Validation errors:\n" + "\n".join(errs[:20]))
-        meta_zh = generate_sora_meta_lua(reg, sigs, locales["zh-CN"], locales["en"])
-        meta_en = generate_sora_meta_lua(reg, sigs, locales["en"], locales["en"])
+        meta_zh = generate_sora_meta_lua(reg, sigs, locales["zh-CN"], locales["en"], enums=enums)
+        meta_en = generate_sora_meta_lua(reg, sigs, locales["en"], locales["en"], enums=enums)
         self.assertIn(
             "---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。\n"
             "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
@@ -347,6 +357,10 @@ class TestParserAndRegistry(unittest.TestCase):
             "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
             meta_en,
         )
+        self.assertIn("---@enum sora.mes_code", meta_zh)
+        self.assertIn("---@enum sora.curve", meta_zh)
+        self.assertIn("---@param mode? sora.fade_mode|integer", meta_zh)
+        self.assertIn("---@param ... sora.mes_code|integer|number|string", meta_zh)
 
 
 class TestLoopStructuringAndFormatting(unittest.TestCase):
@@ -762,6 +776,129 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
         self.assertEqual(len(wrapped_eager), 4)
         self.assertEqual(wrapped_eager[0], "        while sora.lor(")
         self.assertEqual(wrapped_eager[-1], "        ) ~= 0 do")
+
+    def test_nested_shortcircuit_and_or_recursive_wrapping(self) -> None:
+        f1 = CallExpr("sora", "sora.sys.flag", [self._int_lit(10371)], return_type="bool", is_readonly=True)
+        f2 = UnaryExpr(
+            Opcode.NOT,
+            CallExpr("sora", "sora.sys.flag", [self._int_lit(10372)], return_type="bool", is_readonly=True),
+        )
+        f3 = CallExpr("sora", "sora.sys.flag", [self._int_lit(10373)], return_type="bool", is_readonly=True)
+        f4 = UnaryExpr(
+            Opcode.NOT,
+            CallExpr("sora", "sora.sys.flag", [self._int_lit(10377)], return_type="bool", is_readonly=True),
+        )
+        inner_or = BinaryExpr(Opcode.LOGICAL_OR, BinaryExpr(Opcode.LOGICAL_AND, f1, f2), f3)
+        outer_and = BinaryExpr(Opcode.LOGICAL_AND, inner_or, f4)
+        lines = _emit_cond_header("    ", "if", outer_and, "then")
+        self.assertEqual(
+            lines,
+            [
+                "    if (",
+                "            sora.sys.flag(10371)",
+                "            and not sora.sys.flag(10372)",
+                "            or sora.sys.flag(10373)",
+                "        )",
+                "        and not sora.sys.flag(10377) then",
+            ],
+        )
+        check_lua54_source("\n".join(lines + ["    end"]), "nested_cond.lua")
+
+    def test_enum_folding_bitmask_mes_code_and_item_comments(self) -> None:
+        sigs = {
+            "sora.fade.fade_in": CommandSignature(
+                params=(
+                    ParamSpec("duration", "number"),
+                    ParamSpec("mode", "integer", enum="fade_mode"),
+                ),
+            ),
+            "sora.chr.set_flag": CommandSignature(
+                params=(
+                    ParamSpec("chara_id", "integer", enum="chara"),
+                    ParamSpec("flags", "integer", enum="chr_flag"),
+                ),
+            ),
+            "sora.item.add": CommandSignature(
+                params=(
+                    ParamSpec("id", "integer", table_comment="item"),
+                    ParamSpec("count", "integer"),
+                ),
+            ),
+            "sora.mes.message": CommandSignature(
+                params=(ParamSpec("speaker_id", "integer", enum="chara"),),
+                variadic_type="integer|number|string",
+                variadic_enum="mes_code",
+            ),
+        }
+        enums = {
+            "fade_mode": EnumSpec("fade_mode", False, (EnumValue("BLACK", 0), EnumValue("WHITE", 1))),
+            "chr_flag": EnumSpec("chr_flag", True, (EnumValue("HIDDEN", 2), EnumValue("NO_COLLISION", 4))),
+            "mes_code": EnumSpec(
+                "mes_code",
+                False,
+                (EnumValue("NEWLINE", 10), EnumValue("VOICE", 11), EnumValue("ITEM", 17)),
+                codes_with_arg=(11, 17),
+                item_arg_codes=(17,),
+            ),
+        }
+        items = {342: "红耀石·第１卷"}
+
+        def str_lit(s: str) -> LiteralExpr:
+            return LiteralExpr(TaggedValue(kind=ValueType.STRING, raw=0, str_val=s))
+
+        stmts = [
+            EvalCallStmt(CallExpr("sora", "sora.fade.fade_in", [self._int_lit(0), self._int_lit(0)])),
+            EvalCallStmt(CallExpr("sora", "sora.chr.set_flag", [self._int_lit(1), self._int_lit(6)])),
+            EvalCallStmt(CallExpr("sora", "sora.chr.set_flag", [self._int_lit(1), self._int_lit(0x40000002)])),
+            EvalCallStmt(CallExpr("sora", "sora.item.add", [self._int_lit(342), self._int_lit(1)])),
+            EvalCallStmt(
+                CallExpr(
+                    "sora",
+                    "sora.mes.message",
+                    [
+                        self._int_lit(10031),
+                        self._int_lit(11),
+                        self._int_lit(10),
+                        str_lit("获得"),
+                        self._int_lit(17),
+                        self._int_lit(342),
+                        self._int_lit(10),
+                        str_lit("完"),
+                    ],
+                )
+            ),
+            ReturnStmt(None),
+        ]
+        bb = BasicBlock(start_pc=0, end_pc=0x20, sp_in=0, stmts=stmts, succs=[], preds=[])
+        ir_fn = IrFunction(
+            scp=self._dummy_scp_fn("EnumFoldTest"),
+            params=[],
+            varout_params=set(),
+            local_vars=[],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={0: bb},
+            block_order=[0],
+            entry_pc=0,
+        )
+        dummy_prog = ScpProgram(
+            name="test.dat",
+            raw=b"",
+            function_table_offset=0,
+            global_table_offset=0,
+            functions=[ir_fn.scp],
+            globals=[],
+        )
+        src = generate_lua_program(dummy_prog, [ir_fn], signatures=sigs, enums=enums, item_names=items)
+        check_lua54_source(src, "enum_fold.lua")
+        self.assertIn("sora.fade.fade_in(0, sora.fade_mode.BLACK)", src)
+        self.assertIn("sora.chr.set_flag(1, sora.chr_flag.HIDDEN | sora.chr_flag.NO_COLLISION)", src)
+        self.assertIn("sora.chr.set_flag(1, sora.chr_flag.HIDDEN | 0x40000000)", src)
+        self.assertIn("sora.item.add(342, 1) -- 红耀石·第１卷", src)
+        self.assertIn(
+            'sora.mes.message(10031, sora.mes_code.VOICE, 10, "获得", sora.mes_code.ITEM, 342, sora.mes_code.NEWLINE, "完") -- 红耀石·第１卷',
+            src,
+        )
 
 
 class TestLua54Validator(unittest.TestCase):

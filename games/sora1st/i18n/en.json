@@ -38,6 +38,310 @@
     "BATTLE_CURRENT": "Current battle character context (65517)",
     "BATTLE_TURN": "Turn-owner battle character (65518)"
   },
+  "enums": {
+    "mes_code": {
+      "doc": "Inline message control codes for sora.mes.message / talk / popup variadic arguments",
+      "values": {
+        "SUBTITLE_WHITE_OUTLINE": "Enable white outline on subtitles",
+        "NO_AUTO_CLOSE": "Disable automatic window closing",
+        "SILENT": "Mute text typewriter sound effect",
+        "NEWLINE": "Insert line break (\\n)",
+        "VOICE": "Play 2D voice clip (consumes next integer: voice_id)",
+        "VOICE_3D": "Play 3D spatialized voice clip (consumes next integer: voice_id)",
+        "SILENT_DECIDE": "Mute confirm/advance sound effect",
+        "HIDE_POPUP": "Hide popup bubble frame (or subtitle closing flag)",
+        "HIDE_NAME": "Hide speaker name plate",
+        "INSTANT": "Display entire text immediately without typewriter reveal",
+        "ITEM": "Insert formatted item icon and name (consumes next integer: item_id)",
+        "NUMBER": "Insert half-width decimal number (consumes next integer: value)",
+        "WHITE_OUTLINE": "Enable white text outline in main message window",
+        "MONO_FACE": "Monochrome popup portrait (or alternate subtitle frame)",
+        "SKILL": "Insert formatted skill/arts icon and name (consumes next integer: skill_id)",
+        "NO_LOG": "Do not record this line in the message log",
+        "FULLWIDTH_NUMBER": "Insert full-width decimal number except Korean (consumes next integer: value)",
+        "CENTERED": "Center-align message text",
+        "OPEN_CLOSE": "Popup open/close transition flag",
+        "FRAME_ALT": "Alternate frame style 1 (white popup text; subsequent ITEM uses color 6)",
+        "KEEP_ICON": "Keep overhead icon after popup closes",
+        "FRAME_ALT2": "Alternate frame style 2 (disables auto-advance; subsequent ITEM uses color 6)"
+      }
+    },
+    "curve": {
+      "doc": "Interpolation easing curve types",
+      "values": {
+        "LINEAR": "Linear interpolation",
+        "EASE_IN": "Ease-in (slow start)",
+        "EASE_OUT": "Ease-out (slow finish)",
+        "COSINE_IN_OUT": "Cosine ease-in-out",
+        "SINE_IN_OUT": "Sine ease-in-out",
+        "STEP": "Step (instant jump)",
+        "HERMITE": "Hermite curve (camera keyframe path)",
+        "SPLINE": "Spline curve (camera keyframe path)"
+      }
+    },
+    "fade_mode": {
+      "doc": "Screen fade style modes",
+      "values": {
+        "BLACK": "Fade to/from black",
+        "WHITE": "Fade to/from white",
+        "TARGET": "Cross-fade using captured screen target"
+      }
+    },
+    "camera_part": {
+      "doc": "Camera channel bitmask for camera.wait and camera.pop_status",
+      "values": {
+        "TARGET": "Look-at target position",
+        "EYE": "Camera eye position",
+        "ROTATION": "Camera rotation",
+        "DISTANCE": "Camera distance",
+        "FOV": "Camera field of view"
+      }
+    },
+    "event_mode": {
+      "doc": "Scripted event and talk modes",
+      "values": {
+        "EVENT": "Standard cutscene event mode",
+        "TALK": "Standard NPC talk mode",
+        "TALK_CAMERA": "Talk mode with dialogue camera",
+        "EVENT_KEEP_PARTY": "Cutscene event mode keeping active party visible"
+      }
+    },
+    "async_mode": {
+      "doc": "Script asynchronous block execution modes for sys.begin_async",
+      "values": {
+        "NONE": "Synchronous (non-async)",
+        "NORMAL": "Normal asynchronous execution",
+        "LOADING": "Loading-phase asynchronous execution"
+      }
+    },
+    "sys_info": {
+      "doc": "System state and input query IDs for sys.info",
+      "values": {
+        "NONE": "No query (always returns 0)",
+        "MOVING": "Whether player movement input is active",
+        "MOVE_X": "Player movement horizontal input X",
+        "MOVE_Y": "Player movement vertical input Y",
+        "VOICE_LANGUAGE": "Current voice language setting ID",
+        "APPLY_COSTUME": "Current costume application setting",
+        "TEXT_LANGUAGE": "Text language category ID (used for subtitle timing)"
+      }
+    },
+    "chr_flag": {
+      "doc": "Character actor state flag bits",
+      "values": {
+        "SILENT": "Mute voices, skip update, hide VFX and balloons",
+        "HIDDEN": "Hide character model",
+        "NO_COLLISION": "Disable character collision",
+        "FREE_Y": "Allow free vertical Y movement without ground snap",
+        "NO_DISTANCE_FADE": "Disable distance-based alpha fading",
+        "EVENT_ENTRY": "Mark as event participant (skip frustum cull and ground snap)",
+        "NO_SHADOW": "Disable shadow casting",
+        "NO_ACTOR_COLLISION": "Disable actor-to-actor collision",
+        "AUTO_LOOK_PLAYER": "Enable automatic Look IK toward player",
+        "NO_TALK_LOOK": "Do not look at talk partner during conversation",
+        "NO_TALK_TURN": "Do not turn toward talk partner during conversation",
+        "IGNORE_GAME_SPEED": "Ignore global script speed scale",
+        "KEEP_SUSPENDED": "Keep suspended state when popping state snapshot",
+        "WAIT_EVENT_TURN": "Wait for event turn completion",
+        "LOOK_SPINE": "Include spine joint in Look IK solver",
+        "DISTANCE_CULL": "Enable distance culling",
+        "FIXED_POSITION": "Keep fixed position without battle formation placement",
+        "DISABLE_LOD": "Disable model LOD reduction (force highest detail)",
+        "BATTLE_HIDDEN": "Hide character during battle",
+        "SHOP_DISABLED": "Disable shop interaction",
+        "RELOAD_NPC": "Reload NPC state after event reset",
+        "KEEP_FACE": "Preserve facial expression when popping state snapshot",
+        "SKIP_TALKED": "Skip this character when batch-marking talked flags",
+        "NO_ACTOR_PUSH": "Disable actor-to-actor push separation",
+        "DISABLE_SUB_COLLIDER": "Disable secondary character collider"
+      }
+    },
+    "chr_gait": {
+      "doc": "Character movement gait animation types",
+      "values": {
+        "NONE": "None (keep current motion)",
+        "NO_ANIMATION": "No gait animation",
+        "WALK": "Walk",
+        "RUN": "Run",
+        "DASH": "Dash",
+        "SPRINT": "Sprint",
+        "WALK_BACK": "Walk backward",
+        "AUTO": "Automatically select gait from movement speed"
+      }
+    },
+    "chr_move_flag": {
+      "doc": "Character movement controller behavior flags",
+      "values": {
+        "TARGET": "Move toward target position",
+        "PATH": "Move along path spline",
+        "NO_ARRIVE": "Stop directly at path end without arrival animation",
+        "HIT_ACCUMULATE_ONLY": "Accumulate collision push without stopping",
+        "STOP_ON_HIT": "Stop movement on collision hit",
+        "PATH_DIRECT": "Place directly along path curve without physics",
+        "NO_ROTATE": "Keep facing direction without turning toward velocity",
+        "NO_ACCELERATE": "Disable acceleration/deceleration ramp",
+        "JUMP": "Parabolic jump trajectory",
+        "JUMP_GROUND": "Probe ground along jump arc to adjust apex height",
+        "BACKWARD": "Face opposite to movement direction",
+        "INTERPOLATE": "Use direct position interpolation",
+        "PAUSE_ON_FADE": "Pause and play idle when speed fades to zero",
+        "DIRECTION": "Move continuously along direction vector",
+        "DECELERATE": "Enable deceleration ramp",
+        "PAUSED": "Pause movement update",
+        "NO_RADIUS": "Do not add character radii to stopping distance",
+        "MOTION_SPEED_RANGE": "Scale gait animation speed from movement speed range",
+        "TURN_ON_STOP": "Perform end-of-movement turn on stop",
+        "FOLLOW": "Continuously follow target character",
+        "CHECK_MOVED": "End stop-wait immediately if displaced from stop point",
+        "SNAP_GROUND": "Snap to walkable ground slopes while moving",
+        "NO_END_STAMP": "Suppress foot-stamp animation on stop",
+        "KEEP_END_ANIMATION": "Do not interrupt active stop-end animation on start",
+        "APPROACH_DISTANCE": "Compute approach stop point directly by distance",
+        "FORWARD_TARGET": "Compute target along forward deceleration distance",
+        "NO_WALK_START": "Skip walk-start and walk-turn animations",
+        "NO_END_ANIMATION": "Skip stop-end animation on arrival",
+        "GRAVITY_SNAP": "Always snap to ground under gravity"
+      }
+    },
+    "chr_turn_flag": {
+      "doc": "Character turn controller behavior flags",
+      "values": {
+        "ACTIVE": "Turn active flag",
+        "NO_ANIMATION": "Turn without playing turn animation",
+        "FOLLOW": "Continuously track target facing",
+        "ADD_YAW": "Add relative yaw delta to current yaw",
+        "SECOND_THREAD": "Play turn animation on thread slot 3 instead of 2",
+        "YAW": "Turn via yaw angle interpolation",
+        "KEEP_ANIMATION": "Do not return to idle animation after turn completes"
+      }
+    },
+    "chr_info": {
+      "doc": "Character runtime property query IDs for chr.info",
+      "values": {
+        "CHARA_ID": "Character ID",
+        "POS_X": "Current world X position",
+        "POS_Y": "Current world Y position",
+        "POS_Z": "Current world Z position",
+        "BATTLE_STATE": "Battle state flags (low HP, defending, stunned)",
+        "USING_ORBMENT_SKILL": "Whether currently casting an orbment art",
+        "IS_PLAYER": "Whether this is the controlled player character",
+        "RADIUS": "Character collision radius",
+        "HEIGHT": "Character height",
+        "YAW": "Current horizontal facing yaw in degrees",
+        "HP_RATIO": "Current HP ratio (0.0 to 1.0)",
+        "STATUS_SPECIES": "Status table species/category ID",
+        "IS_STUNNED": "Whether currently stunned",
+        "IS_KNOCKED_DOWN": "Whether currently knocked down",
+        "IS_ALLY": "Whether on the allied side",
+        "IS_FRONT_MEMBER": "Whether in the active front-line party",
+        "IS_RESERVE_MEMBER": "Whether in the reserve party",
+        "IS_GUEST": "Whether a guest/follower character",
+        "IS_ENEMY": "Whether an enemy character",
+        "MUTE_ACTIVE_VOICE": "Whether Active Voice is muted",
+        "MONSTER_EVENT_ID": "Associated monster event ID",
+        "HAS_PARENT": "Whether currently attached to a parent object/node",
+        "IS_OPPOSED": "Whether hostile",
+        "IS_SUB_UNIT": "Whether a summoned sub-unit",
+        "VOICE_ID": "Character voice group ID",
+        "HAS_OPTION": "Whether owning an option/familiar controller",
+        "IS_NPC": "Whether a field NPC",
+        "PATH_POSITION": "Current progress position along movement path",
+        "IS_MOVING": "Whether currently moving",
+        "IS_MENU": "Whether a menu preview actor",
+        "RESIDENT_EFFECT_LOADED": "Whether resident VFX are loaded",
+        "IS_INCAPACITATED": "Whether incapacitated / knocked out",
+        "HAS_FOOT_IK": "Whether foot IK is enabled",
+        "IS_TURN_INVOLVED": "Whether participating in turn-based battle",
+        "HAS_LOOK_IK": "Whether Look IK is enabled",
+        "IS_LOADED": "Whether character model assets are loaded"
+      }
+    },
+    "btl_mode": {
+      "doc": "Combat mode bitmask for btl.is_battle",
+      "values": {
+        "TURN_BATTLE": "Command turn-based battle",
+        "FIELD_ACTION": "Field action combat"
+      }
+    },
+    "btl_chr_info": {
+      "doc": "Battle character runtime info query IDs for btl.get_chr_info",
+      "values": {
+        "SKILL_ID": "Active skill ID",
+        "SKILL_KIND": "Active skill category",
+        "SKILL_TYPE": "Active skill heal/support classification (1 = heal, 2 = support/buff)",
+        "ARTS_RANGE_BONUS": "Orbment arts AoE range bonus",
+        "SUMMONER": "Summoner character ID (65535 if none)",
+        "IN_SBREAK": "Whether currently acting via S-Break",
+        "SKILL_ATTRIBUTE": "Active skill elemental affinity ID",
+        "PULLER": "Puller source character ID (65535 if none)",
+        "UNLOCKED_RECIPE_ITEM_ID": "Unlocked recipe item ID"
+      }
+    },
+    "btl_sys_info": {
+      "doc": "Global battle system info query IDs for btl.get_sys_info",
+      "values": {
+        "BATTLE_FLAGS_BITS": "Battle start status flag bits (flags & 0x6)",
+        "CURRENT_CHARA": "Active acting character ID",
+        "PREVIOUS_ACTIVE_CHARA": "Previously active character ID",
+        "BATTLE_FLAGS": "Full battle manager flags",
+        "TURN_FLOW_RESULT": "Current turn-flow result code",
+        "ACTION_TURN_COUNT": "Elapsed action turn count",
+        "DEFEATED_ENEMY_COUNT": "Number of defeated enemies",
+        "PENDING_COMBO": "Whether a combo/link follow-up is pending",
+        "TURN_ACTIVE": "Whether a battle turn is currently active",
+        "MOVE_SKILL_REACHABLE": "Whether target is reachable after skill approach"
+      }
+    },
+    "chrstatus_kind": {
+      "doc": "Character stat/effect kinds for chrstatus.set and chrstatus.get",
+      "values": {
+        "LEVEL_UP_TO": "Raise level up to target (reads current level on get)",
+        "RESTORE_HP": "Restore HP",
+        "RESTORE_EP": "Restore EP",
+        "RESTORE_CP": "Restore CP",
+        "RESTORE_ALL": "Fully restore HP, EP, and CP",
+        "RESTORE_HP_EP": "Restore both HP and EP",
+        "RESTORE_HP_CP": "Restore both HP and CP",
+        "SET_HP": "Set current HP (reads current HP on get)",
+        "ADD_HP": "Add delta to current HP",
+        "SET_EP": "Set current EP (reads current EP on get)",
+        "ADD_EP": "Add delta to current EP",
+        "SET_CP": "Set current CP (reads current CP on get)",
+        "ADD_CP": "Add delta to current CP",
+        "SET_HP_PERCENT": "Set HP by percentage (reads HP% on get)",
+        "SET_LEVEL": "Force-set character level",
+        "SET_STUN_PERCENT": "Set stun gauge by percentage",
+        "SUPPORT_LEVEL_UP_TO": "Raise support level up to target",
+        "SET_SUPPORT_LEVEL": "Force-set support level",
+        "ADD_SUPPORT_POINTS": "Add support points",
+        "ADD_SUPPORT_POINTS_INLINE": "Add support points (inline variant)"
+      }
+    },
+    "quest_state": {
+      "doc": "Quest state flag bits for quest.set_state and quest.check_state",
+      "values": {
+        "ACTIVE": "Quest active / in progress",
+        "DONE": "Quest completed",
+        "FAILED": "Quest failed / expired",
+        "SHOWN": "Viewed on the quest notice board",
+        "STARTED": "Quest started / accepted"
+      }
+    },
+    "effect_load": {
+      "doc": "VFX resource slot load modes for effect.load",
+      "values": {
+        "NORMAL": "Normal load",
+        "REPLACE": "Force unload existing slot and replace",
+        "WAIT_FREE": "Wait until slot is free before loading"
+      }
+    },
+    "movie_flag": {
+      "doc": "Cutscene movie playback option flags for movie.play",
+      "values": {
+        "NO_WINDOW": "Decode without opening the fullscreen movie window"
+      }
+    }
+  },
   "groups": {
     "sys": "System flags, threads, timers, global work, and math commands",
     "chr": "Character transform, movement, animation, attachments, and visuals",
@@ -214,7 +518,7 @@
         "thread_slot": "Thread slot index (uses script manager thread when upper nibble is non-zero)",
         "func_target": "Target function name (\"script.func\" or local \"func\")"
       },
-      "variadic_doc": "Additional arguments passed to the target function"
+      "variadic_doc": "Positional arguments forwarded to the target script function (integer, number, string, or `sora.ref(...)` varout; omitted trailing args use defaults)"
     },
     "sora.sys.terminate": {
       "doc": "Terminate the script thread running in a character's thread slot.",
@@ -254,7 +558,7 @@
       "params": {
         "format_str": "Format string"
       },
-      "variadic_doc": "Format arguments"
+      "variadic_doc": "Positional values matching format specifiers (e.g. `%d`, `%f`, `%s`) in `format_str`"
     },
     "sora.sys.global_work": {
       "doc": "Read a global script work variable by index.",
@@ -966,7 +1270,7 @@
         "thread_slot": "Thread slot index for the Ani function",
         "func_name": "Ani function name (e.g. \"AniWait\")"
       },
-      "variadic_doc": "Optional arguments passed to the Ani function"
+      "variadic_doc": "Optional `[a0[, a1[, flags]]]`: up to two Ani function arguments plus call flags; omitted arguments use the Ani function's declared defaults"
     },
     "sora.chr.is_play_ani": {
       "doc": "Check whether a character's thread slot is currently running a specific Ani function.",
@@ -2196,7 +2500,7 @@
         "chara_id": "Target character ID (supports sora.chara.*)",
         "func_name": "Ani script function name to call"
       },
-      "variadic_doc": "Arguments passed to the Ani script function (up to 32)"
+      "variadic_doc": "Positional arguments forwarded to the target Ani function (up to 32 integer, number, or string values)"
     },
     "sora.chr.wait_animeclip_frame_from_end": {
       "doc": "Wait until fewer than the specified number of frames remain on a character's animation layer (30 FPS).",
@@ -2937,7 +3241,7 @@
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for no speaker)"
       },
-      "variadic_doc": "Text segments and inline control codes (newline, voice ID, item/craft tag, etc.)"
+      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
     },
     "sora.mes.wait_prompt": {
       "doc": "Wait until the active dialogue window finishes and closes.",
@@ -2972,7 +3276,7 @@
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for narrator)"
       },
-      "variadic_doc": "Text segments and inline control codes (newline, voice ID, item/craft tag, etc.)"
+      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
     },
     "sora.mes.subtitle_close_wait": {
       "doc": "Wait until the specified character's subtitle closes.",
@@ -2985,7 +3289,7 @@
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for narrator)"
       },
-      "variadic_doc": "Text segments and inline control codes (newline, voice ID, item/craft tag, etc.)"
+      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
     },
     "sora.mes.close_wait": {
       "doc": "Wait until the main dialogue window for the specified character closes.",
@@ -3285,7 +3589,7 @@
       "params": {
         "chara_id": "Target character ID (supports sora.chara.*)"
       },
-      "variadic_doc": "Candidate voice IDs to choose from randomly"
+      "variadic_doc": "One or more candidate integer voice IDs; one is selected uniformly at random and played for the character"
     },
     "sora.sound.play_voice_cond": {
       "doc": "Randomly select and play a simplified 3D voice line at a character's offset within max distance.",
@@ -3296,7 +3600,7 @@
         "z": "Emitter offset Z",
         "max_distance": "Maximum hearing distance"
       },
-      "variadic_doc": "Candidate voice IDs"
+      "variadic_doc": "One or more candidate integer voice IDs; one is randomly chosen and played in 3D at the given offset (default volume/pitch)"
     },
     "sora.sound.wait_voice": {
       "doc": "Wait until a character's voice playback finishes.",
@@ -3499,7 +3803,7 @@
         "object_name": "Map object name (empty string = thread's owning object)",
         "anim_name": "Map object animation function name"
       },
-      "variadic_doc": "Optional arguments passed to the object animation function"
+      "variadic_doc": "Optional `[a0[, a1[, flags]]]` forwarded to the map object animation function; omitted arguments use declared defaults"
     },
     "sora.map.obj_play_animeclip": {
       "doc": "Play a skeletal animation clip on a map object's animation controller.",
@@ -5971,7 +6275,7 @@
       "params": {
         "voice_param": "Report voice parameter ID"
       },
-      "variadic_doc": "Optional list of specific quest IDs to report (omit to auto-collect)"
+      "variadic_doc": "Zero or more integer quest IDs to report explicitly; if omitted, all completed reportable quests are collected automatically"
     },
     "sora.quest.report_wait_close": {
       "doc": "Wait until the quest report UI closes and return its result code.",
