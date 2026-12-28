@@ -131,7 +131,8 @@ Point `workspace.library` in `.luarc.json` to **one** locale directory (never th
   "workspace.ignoreDir": [".vscode", "runtime/meta"],
   "workspace.library": ["runtime/meta/zh-CN"],
   "workspace.preloadFileSize": 2000,
-  "workspace.maxPreload": 2000
+  "workspace.maxPreload": 2000,
+  "completion.maxSuggestCount": 5000
 }
 ```
 

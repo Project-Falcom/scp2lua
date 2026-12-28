@@ -251,6 +251,7 @@ class TestParserAndRegistry(unittest.TestCase):
         self.assertIn("meta", cfg.get("workspace.ignoreDir", []))
         self.assertGreaterEqual(cfg.get("workspace.preloadFileSize", 0), 2000)
         self.assertGreaterEqual(cfg.get("workspace.maxPreload", 0), 2000)
+        self.assertGreaterEqual(cfg.get("completion.maxSuggestCount", 0), 5000)
         libs = cfg["workspace.library"]
         self.assertEqual(len(libs), 1)
         self.assertTrue(libs[0].startswith("meta/"), f"Expected single locale subdir in .luarc.json, got {libs}")

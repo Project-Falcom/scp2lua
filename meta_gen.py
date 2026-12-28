@@ -825,6 +825,7 @@ def generate_luarc_json(
         "workspace.maxPreload": 2000,
         "workspace.checkThirdParty": False,
         "completion.callSnippet": "Replace",
+        "completion.maxSuggestCount": 5000,
     }
     return json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
 
