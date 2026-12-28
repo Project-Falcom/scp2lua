@@ -33,5414 +33,5414 @@
 ---@class sora.sys
 local _sys = {}
 
----CommandGroup 0 (sys) #0 (原版封装: flag)
----检查指定全局剧情标志位是否已置位。
----@param flag_id integer 剧情标志位 ID
----@return boolean
+---查询指定系统标志位是否已置位。
+---原版封装: `flag`（组 0 #0）
+---@param flag_id integer 系统标志位编号
+---@return boolean 标志位当前状态（已置位返回 true，否则返回 false）
 function _sys.flag(flag_id) end
 
----CommandGroup 0 (sys) #1 (原版封装: set_flag)
----将指定全局剧情标志位置为真。
----@param flag_id integer 剧情标志位 ID
+---将指定系统标志位置为开启状态。
+---原版封装: `set_flag`（组 0 #1）
+---@param flag_id integer 系统标志位编号
 function _sys.set_flag(flag_id) end
 
----CommandGroup 0 (sys) #2 (原版封装: reset_flag)
----清除指定全局剧情标志位。
----@param flag_id integer 剧情标志位 ID
+---清除指定系统标志位（置为关闭状态）。
+---原版封装: `reset_flag`（组 0 #2）
+---@param flag_id integer 系统标志位编号
 function _sys.reset_flag(flag_id) end
 
----CommandGroup 0 (sys) #3 (原版封装: sys_call_thread)
----在指定角色或系统线程槽上启动脚本函数。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param thread_slot integer 线程槽位索引
----@param func_target string 目标函数名或 '脚本名.函数名'
----@param ... integer|number|string|SoraRef 传递给目标函数的实参
+---在指定角色或系统线程槽上启动一个脚本函数。
+---原版封装: `sys_call_thread`（组 0 #3）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*，高 4 位非 0 的槽位使用全局线程）
+---@param thread_slot integer 线程槽编号（高 4 位非 0 时使用脚本管理器线程）
+---@param func_target string 目标函数名（支持 "脚本名.函数名" 或当前脚本内的 "函数名"）
+---@param ... integer|number|string|SoraRef 传递给目标脚本函数的附加参数
 function _sys.call_thread(chara_id, thread_slot, func_target, ...) end
 
----CommandGroup 0 (sys) #4 (原版封装: terminate)
----停止指定角色或系统槽位上正在运行的脚本线程。
+---强制终止指定角色线程槽上正在运行的脚本线程。
+---原版封装: `terminate`（组 0 #4）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param thread_slot integer 线程槽位索引
+---@param thread_slot integer 要终止的线程槽编号
 function _sys.terminate(chara_id, thread_slot) end
 
----CommandGroup 0 (sys) #5 (原版封装: wait_terminate)
----等待指定角色或系统槽位上的脚本线程结束。
+---挂起当前线程，直到目标角色指定线程槽上的脚本执行结束。
+---原版封装: `wait_terminate`（组 0 #5）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param thread_slot integer 线程槽位索引
+---@param thread_slot integer 要等待结束的线程槽编号
 function _sys.wait_terminate(chara_id, thread_slot) end
 
----CommandGroup 0 (sys) #6 (原版封装: wait)
----按游戏缩放时间等待指定秒数。
+---按线程时间等待指定秒数（受游戏倍速缩放影响）。
+---原版封装: `wait`（组 0 #6）
 ---@param seconds number 等待时长（秒）
 function _sys.wait(seconds) end
 
----CommandGroup 0 (sys) #7 (原版封装: wait_f)
----按游戏缩放时间等待指定 30 FPS 帧数。
+---按线程时间等待指定帧数（按 30 FPS 换算，受游戏倍速缩放影响）。
+---原版封装: `wait_f`（组 0 #7）
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_f(frames) end
 
----CommandGroup 0 (sys) #9 (原版封装: reset_flag_range)
----清除指定闭区间内的全部全局剧情标志位。
----@param first_flag integer 起始标志位 ID（含）
----@param last_flag integer 结束标志位 ID（含）
+---批量清除连续区间内的全部系统标志位（包含首尾编号）。
+---原版封装: `reset_flag_range`（组 0 #9）
+---@param first_flag integer 起始标志位编号（含）
+---@param last_flag integer 结束标志位编号（含）
 function _sys.reset_flag_range(first_flag, last_flag) end
 
----CommandGroup 0 (sys) #10 (原版封装: sys_printf)
----调试格式化打印（发行版为空操作）。
----@param format_str string 格式字符串
----@param ... integer|number|string 格式化参数
+---按格式化字符串输出调试日志（发行版中默认为空操作）。
+---原版封装: `sys_printf`（组 0 #10）
+---@param format_str string 格式化模板字符串
+---@param ... integer|number|string 对应格式化占位符的输出参数
 function _sys.printf(format_str, ...) end
 
----CommandGroup 0 (sys) #12 (原版封装: global_work)
----读取指定槽位的全局剧情工作变量。
----@param work_id integer 全局工作变量槽位索引
----@return integer|number|string|nil
+---读取指定编号的脚本全局工作变量值。
+---原版封装: `global_work`（组 0 #12）
+---@param work_id integer 全局工作变量编号
+---@return integer|number|string|nil 该工作变量当前保存的值
 function _sys.global_work(work_id) end
 
----CommandGroup 0 (sys) #14 (原版封装: set_end_hook_function)
----设置系统结束hook函数。
----@param name string 资源或目标名称
+---登记当前脚本线程结束时自动调用的收尾回调函数（无参）。
+---原版封装: `set_end_hook_function`（组 0 #14）
+---@param name string 收尾回调函数名
 function _sys.set_end_hook_function(name) end
 
----CommandGroup 0 (sys) #15 (原版封装: reset_end_hook_function)
----重置系统结束hook函数。
+---取消当前脚本线程最近一次登记的结束回调函数。
+---原版封装: `reset_end_hook_function`（组 0 #15）
 function _sys.reset_end_hook_function() end
 
----CommandGroup 0 (sys) #16 (原版封装: begin_async)
----开始系统async（别名）。
----@param mode? integer 模式 (默认 0)
+---同 sora.sys.begin_async。开始异步脚本块，使块内命令在不阻塞当前流程的情况下并行推进。
+---原版封装: `begin_async`（组 0 #16）
+---@param mode? integer 异步执行模式标志（默认 0）
 function _sys.begin_async_16(mode) end
 
----CommandGroup 0 (sys) #17 (原版封装: end_async)
----结束系统async（别名）。
+---同 sora.sys.end_async。结束当前异步脚本块，并在必要时同步等待块内任务完成。
+---原版封装: `end_async`（组 0 #17）
 function _sys.end_async_17() end
 
----CommandGroup 0 (sys) #18 (原版封装: set_game_speed)
----设置系统game速度（别名）。
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param index? integer 索引值 (默认 0)
+---同 sora.sys.set_game_speed。平滑调整游戏或指定通道的时间流速倍率。
+---原版封装: `set_game_speed`（组 0 #18）
+---@param value number 目标时间倍率（1.0 为正常速度，0.5 为半速）
+---@param duration? number 倍率过渡时长（秒）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param index? integer 时间倍率通道索引（默认 0）
 function _sys.set_game_speed_18(value, duration, curve, index) end
 
----CommandGroup 0 (sys) #19 (原版封装: rand)
----执行系统rand。
----@param low integer|number|string low（参数）
----@param high integer|number|string high（参数）
----@return integer|number
+---在指定区间内生成随机数（两端均为整数时返回整数，否则返回浮点数）。
+---原版封装: `rand`（组 0 #19）
+---@param low integer|number|string 随机范围下限
+---@param high integer|number|string 随机范围上限
+---@return integer|number 生成的随机整数或浮点数
 function _sys.rand(low, high) end
 
----CommandGroup 0 (sys) #20 (原版封装: math_sin)
----计算弧度角的正弦值（别名）。
----@param radians number 弧度角
----@return number
+---同 sora.sys.math_sin。计算指定弧度角的正弦值。
+---原版封装: `math_sin`（组 0 #20）
+---@param radians number 输入角度（弧度）
+---@return number 正弦结果
 function _sys.math_sin_20(radians) end
 
----CommandGroup 0 (sys) #21 (原版封装: math_cos)
----计算弧度角的余弦值（别名）。
----@param radians number 弧度角
----@return number
+---同 sora.sys.math_cos。计算指定弧度角的余弦值。
+---原版封装: `math_cos`（组 0 #21）
+---@param radians number 输入角度（弧度）
+---@return number 余弦结果
 function _sys.math_cos_21(radians) end
 
----CommandGroup 0 (sys) #23 (原版封装: math_sqrt)
----计算浮点数的平方根（别名）。
----@param value number 输入数值
----@return number
+---同 sora.sys.math_sqrt。计算非负数值的平方根。
+---原版封装: `math_sqrt`（组 0 #23）
+---@param value number 被开方数值
+---@return number 平方根结果
 function _sys.math_sqrt_23(value) end
 
----CommandGroup 0 (sys) #24 (原版封装: math_pow)
----执行系统mathpow（别名）。
----@param base number base（浮点参数）
----@param exponent number exponent（浮点参数）
----@return number
+---同 sora.sys.math_pow。计算底数的指定次幂。
+---原版封装: `math_pow`（组 0 #24）
+---@param base number 底数
+---@param exponent number 指数
+---@return number 幂运算结果
 function _sys.math_pow_24(base, exponent) end
 
----CommandGroup 0 (sys) #25 (原版封装: math_min)
----执行系统math最小。
----@param left integer|number|string left（参数）
----@param right integer|number|string right（参数）
----@return integer|number|string|nil
+---返回两个值中的较小者。
+---原版封装: `math_min`（组 0 #25）
+---@param left integer|number|string 第一个待比较值
+---@param right integer|number|string 第二个待比较值
+---@return integer|number|string|nil 两者中的较小值
 function _sys.math_min(left, right) end
 
----CommandGroup 0 (sys) #26 (原版封装: math_max)
----执行系统math最大（别名）。
----@param left integer|number|string left（参数）
----@param right integer|number|string right（参数）
----@return integer|number|string|nil
+---同 sora.sys.math_max。返回两个值中的较大者。
+---原版封装: `math_max`（组 0 #26）
+---@param left integer|number|string 第一个待比较值
+---@param right integer|number|string 第二个待比较值
+---@return integer|number|string|nil 两者中的较大值
 function _sys.math_max_26(left, right) end
 
----CommandGroup 0 (sys) #27 (原版封装: wait_i)
----按真实未缩放时间等待指定 30 FPS 帧数（别名）。
+---同 sora.sys.wait_i。按真实帧时间等待指定帧数（按 30 FPS 换算，不受游戏倍速缩放影响）。
+---原版封装: `wait_i`（组 0 #27）
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_i_27(frames) end
 
----CommandGroup 0 (sys) #28 (原版封装: start_timer)
----开始系统计时器。
+---清零并启动系统计时器。
+---原版封装: `start_timer`（组 0 #28）
 function _sys.start_timer() end
 
----CommandGroup 0 (sys) #29 (原版封装: stop_timer)
 ---停止系统计时器。
+---原版封装: `stop_timer`（组 0 #29）
 function _sys.stop_timer() end
 
----CommandGroup 0 (sys) #30 (原版封装: wait_timer)
----等待系统计时器。
----@param duration number 持续时长（秒）
+---挂起当前线程，直到系统计时器累计时间达到指定秒数。
+---原版封装: `wait_timer`（组 0 #30）
+---@param duration number 目标累计时长（秒）
 function _sys.wait_timer(duration) end
 
----CommandGroup 0 (sys) #31 (原版封装: get_timer)
----获取系统计时器。
----@return number
+---获取系统计时器当前的累计秒数。
+---原版封装: `get_timer`（组 0 #31）
+---@return number 当前累计时间（秒）
 function _sys.get_timer() end
 
----CommandGroup 0 (sys) #32 (原版封装: get_deltatime)
----获取系统帧间隔时间（别名）。
----@return number
+---同 sora.sys.get_deltatime。获取当前帧的经过时间（秒）。
+---原版封装: `get_deltatime`（组 0 #32）
+---@return number 当前帧时间步长（秒）
 function _sys.get_deltatime_32() end
 
----CommandGroup 0 (sys) #35 (原版封装: sys_info)
----按属性 ID 查询系统运行时信息（别名）。
----@param info_id integer 系统信息属性 ID
----@return integer|number
+---同 sora.sys.info。查询系统输入状态或系统设置项（如玩家移动方向、语音语言、服装应用开关等）。
+---原版封装: `sys_info`（组 0 #35）
+---@param info_id integer 查询项编号（1 移动中、2/3 移动摇杆 X/Y、4 语音语言、5 服装设置等）
+---@return integer|number 查询结果数值
 function _sys.info_35(info_id) end
 
----CommandGroup 0 (sys) #36 (原版封装: math_atan2)
----执行系统mathatan2（别名）。
----@param y number Y 坐标
----@param x number X 坐标
----@return number
+---同 sora.sys.math_atan2。计算坐标 (y, x) 对应的方位角，返回值为角度制（度）。
+---原版封装: `math_atan2`（组 0 #36）
+---@param y number 纵坐标分量 Y
+---@param x number 横坐标分量 X
+---@return number 方位角（度）
 function _sys.math_atan2_36(y, x) end
 
----CommandGroup 0 (sys) #39 (原版封装: math_abs)
----执行系统mathabs。
----@param value integer|number|string 数值或通用参数
----@return integer|number
+---计算数值的绝对值。
+---原版封装: `math_abs`（组 0 #39）
+---@param value integer|number|string 输入数值
+---@return integer|number 绝对值结果
 function _sys.math_abs(value) end
 
----CommandGroup 0 (sys) #41 (原版封装: set_global_work)
----向指定槽位的全局剧情工作变量写入值。
----@param work_id integer 全局工作变量槽位索引
----@param value integer|number|string 待写入的值
+---写入指定编号的脚本全局工作变量。
+---原版封装: `set_global_work`（组 0 #41）
+---@param work_id integer 全局工作变量编号
+---@param value integer|number|string 要写入的值
 function _sys.set_global_work(work_id, value) end
 
----CommandGroup 0 (sys) #42 (原版封装: set_end_hook_function)
----设置系统结束hook函数（别名）。
----@param name string 资源或目标名称
+---同 sora.sys.set_end_hook_function。登记当前脚本线程结束时自动调用的收尾回调函数（无参）。
+---原版封装: `set_end_hook_function`（组 0 #42）
+---@param name string 收尾回调函数名
 function _sys.set_end_hook_function_42(name) end
 
----CommandGroup 0 (sys) #43 (原版封装: reset_end_hook_function)
----重置系统结束hook函数（别名）。
+---同 sora.sys.reset_end_hook_function。取消当前脚本线程最近一次登记的结束回调函数。
+---原版封装: `reset_end_hook_function`（组 0 #43）
 function _sys.reset_end_hook_function_43() end
 
----CommandGroup 0 (sys) #44 (原版封装: begin_async)
----开始系统async。
----@param mode? integer 模式 (默认 0)
+---开始异步脚本块，使块内命令在不阻塞当前流程的情况下并行推进。
+---原版封装: `begin_async`（组 0 #44）
+---@param mode? integer 异步执行模式标志（默认 0）
 function _sys.begin_async(mode) end
 
----CommandGroup 0 (sys) #45 (原版封装: end_async)
----结束系统async。
+---结束当前异步脚本块，并在必要时同步等待块内任务完成。
+---原版封装: `end_async`（组 0 #45）
 function _sys.end_async() end
 
----CommandGroup 0 (sys) #46 (原版封装: set_game_speed)
----设置系统game速度。
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param index? integer 索引值 (默认 0)
+---平滑调整游戏或指定通道的时间流速倍率。
+---原版封装: `set_game_speed`（组 0 #46）
+---@param value number 目标时间倍率（1.0 为正常速度，0.5 为半速）
+---@param duration? number 倍率过渡时长（秒）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param index? integer 时间倍率通道索引（默认 0）
 function _sys.set_game_speed(value, duration, curve, index) end
 
----CommandGroup 0 (sys) #47 (原版封装: rand)
----执行系统rand（别名）。
----@param low integer|number|string low（参数）
----@param high integer|number|string high（参数）
----@return integer|number
+---同 sora.sys.rand。在指定区间内生成随机数（两端均为整数时返回整数，否则返回浮点数）。
+---原版封装: `rand`（组 0 #47）
+---@param low integer|number|string 随机范围下限
+---@param high integer|number|string 随机范围上限
+---@return integer|number 生成的随机整数或浮点数
 function _sys.rand_47(low, high) end
 
----CommandGroup 0 (sys) #48 (原版封装: math_sin)
----计算弧度角的正弦值。
----@param radians number 弧度角
----@return number
+---计算指定弧度角的正弦值。
+---原版封装: `math_sin`（组 0 #48）
+---@param radians number 输入角度（弧度）
+---@return number 正弦结果
 function _sys.math_sin(radians) end
 
----CommandGroup 0 (sys) #49 (原版封装: math_cos)
----计算弧度角的余弦值。
----@param radians number 弧度角
----@return number
+---计算指定弧度角的余弦值。
+---原版封装: `math_cos`（组 0 #49）
+---@param radians number 输入角度（弧度）
+---@return number 余弦结果
 function _sys.math_cos(radians) end
 
----CommandGroup 0 (sys) #51 (原版封装: math_sqrt)
----计算浮点数的平方根。
----@param value number 输入数值
----@return number
+---计算非负数值的平方根。
+---原版封装: `math_sqrt`（组 0 #51）
+---@param value number 被开方数值
+---@return number 平方根结果
 function _sys.math_sqrt(value) end
 
----CommandGroup 0 (sys) #52 (原版封装: math_pow)
----执行系统mathpow。
----@param base number base（浮点参数）
----@param exponent number exponent（浮点参数）
----@return number
+---计算底数的指定次幂。
+---原版封装: `math_pow`（组 0 #52）
+---@param base number 底数
+---@param exponent number 指数
+---@return number 幂运算结果
 function _sys.math_pow(base, exponent) end
 
----CommandGroup 0 (sys) #53 (原版封装: math_min)
----执行系统math最小（别名）。
----@param left integer|number|string left（参数）
----@param right integer|number|string right（参数）
----@return integer|number|string|nil
+---同 sora.sys.math_min。返回两个值中的较小者。
+---原版封装: `math_min`（组 0 #53）
+---@param left integer|number|string 第一个待比较值
+---@param right integer|number|string 第二个待比较值
+---@return integer|number|string|nil 两者中的较小值
 function _sys.math_min_53(left, right) end
 
----CommandGroup 0 (sys) #54 (原版封装: math_max)
----执行系统math最大。
----@param left integer|number|string left（参数）
----@param right integer|number|string right（参数）
----@return integer|number|string|nil
+---返回两个值中的较大者。
+---原版封装: `math_max`（组 0 #54）
+---@param left integer|number|string 第一个待比较值
+---@param right integer|number|string 第二个待比较值
+---@return integer|number|string|nil 两者中的较大值
 function _sys.math_max(left, right) end
 
----CommandGroup 0 (sys) #55 (原版封装: wait_i)
----按真实未缩放时间等待指定 30 FPS 帧数。
+---按真实帧时间等待指定帧数（按 30 FPS 换算，不受游戏倍速缩放影响）。
+---原版封装: `wait_i`（组 0 #55）
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_i(frames) end
 
----CommandGroup 0 (sys) #56 (原版封装: start_timer)
----开始系统计时器（别名）。
+---同 sora.sys.start_timer。清零并启动系统计时器。
+---原版封装: `start_timer`（组 0 #56）
 function _sys.start_timer_56() end
 
----CommandGroup 0 (sys) #57 (原版封装: stop_timer)
----停止系统计时器（别名）。
+---同 sora.sys.stop_timer。停止系统计时器。
+---原版封装: `stop_timer`（组 0 #57）
 function _sys.stop_timer_57() end
 
----CommandGroup 0 (sys) #58 (原版封装: wait_timer)
----等待系统计时器（别名）。
----@param duration number 持续时长（秒）
+---同 sora.sys.wait_timer。挂起当前线程，直到系统计时器累计时间达到指定秒数。
+---原版封装: `wait_timer`（组 0 #58）
+---@param duration number 目标累计时长（秒）
 function _sys.wait_timer_58(duration) end
 
----CommandGroup 0 (sys) #59 (原版封装: get_timer)
----获取系统计时器（别名）。
----@return number
+---同 sora.sys.get_timer。获取系统计时器当前的累计秒数。
+---原版封装: `get_timer`（组 0 #59）
+---@return number 当前累计时间（秒）
 function _sys.get_timer_59() end
 
----CommandGroup 0 (sys) #60 (原版封装: get_deltatime)
----获取系统帧间隔时间。
----@return number
+---获取当前帧的经过时间（秒）。
+---原版封装: `get_deltatime`（组 0 #60）
+---@return number 当前帧时间步长（秒）
 function _sys.get_deltatime() end
 
----CommandGroup 0 (sys) #61 (原版封装: show_now_loading)
----显示系统nowloading。
+---显示画面上的载入中提示（Now Loading）。
+---原版封装: `show_now_loading`（组 0 #61）
 function _sys.show_now_loading() end
 
----CommandGroup 0 (sys) #62 (原版封装: hide_now_loading)
----隐藏系统nowloading。
+---隐藏画面上的载入中提示（Now Loading）。
+---原版封装: `hide_now_loading`（组 0 #62）
 function _sys.hide_now_loading() end
 
----CommandGroup 0 (sys) #63 (原版封装: sys_info)
----按属性 ID 查询系统运行时信息（如输入状态、难度、语言等）。
----@param info_id integer 系统信息属性 ID
----@return integer|number
+---查询系统输入状态或系统设置项（如玩家移动方向、语音语言、服装应用开关等）。
+---原版封装: `sys_info`（组 0 #63）
+---@param info_id integer 查询项编号（1 移动中、2/3 移动摇杆 X/Y、4 语音语言、5 服装设置等）
+---@return integer|number 查询结果数值
 function _sys.info(info_id) end
 
----CommandGroup 0 (sys) #64 (原版封装: math_atan2)
----执行系统mathatan2。
----@param y number Y 坐标
----@param x number X 坐标
----@return number
+---计算坐标 (y, x) 对应的方位角，返回值为角度制（度）。
+---原版封装: `math_atan2`（组 0 #64）
+---@param y number 纵坐标分量 Y
+---@param x number 横坐标分量 X
+---@return number 方位角（度）
 function _sys.math_atan2(y, x) end
 
----CommandGroup 0 (sys) #65 (原版封装: is_execute)
----检查是否系统execute。
+---检查指定角色的线程槽是否正在运行脚本（提供函数名时同时校验函数名匹配）。
+---原版封装: `is_execute`（组 0 #65）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param name? string 资源或目标名称 (默认 "")
----@return boolean
+---@param slot integer 线程槽编号
+---@param name? string 要匹配的函数名（空字符串表示不限函数名）（默认 ""）
+---@return boolean 目标线程正在运行（且函数名匹配）时返回 true
 function _sys.is_execute(chara_id, slot, name) end
 
----CommandGroup 0 (sys) #66 (原版封装: wait_t)
----按真实未缩放时间等待指定秒数。
----@param seconds number 真实等待时长（秒）
+---按真实时间等待指定秒数（不受游戏倍速缩放影响）。
+---原版封装: `wait_t`（组 0 #66）
+---@param seconds number 等待时长（秒）
 function _sys.wait_t(seconds) end
 
 ---@class sora.chr
 local _chr = {}
 
----CommandGroup 1 (chr) #0 (原版封装: chr_set_pos)
----设置角色的世界 XYZ 坐标及可选朝向偏航角。
+---立即将角色传送到指定世界坐标并设置朝向角。
+---原版封装: `chr_set_pos`（组 1 #0）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param yaw number 朝向偏航角（度）
+---@param x number 世界坐标 X
+---@param y number 世界坐标 Y（高度）
+---@param z number 世界坐标 Z
+---@param yaw number 水平朝向偏航角（度）
 function _chr.set_pos(chara_id, x, y, z, yaw) end
 
----CommandGroup 1 (chr) #1 (原版封装: chr_set_rot)
----设置角色旋转。
+---立即设置角色模型的三轴欧拉旋转角（单位：度）并复位动态骨骼。
+---原版封装: `chr_set_rot`（组 1 #1）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---@param x number 绕 X 轴旋转角（度）
+---@param y number 绕 Y 轴旋转角（度）
+---@param z number 绕 Z 轴旋转角（度）
 function _chr.set_rot(chara_id, x, y, z) end
 
----CommandGroup 1 (chr) #2 (原版封装: chr_set_flag)
----设置角色标志位。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param flags integer 选项标志位
+---为角色（或角色组）置位指定的角色状态标志位。
+---原版封装: `chr_set_flag`（组 1 #2）
+---@param chara_id integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param flags integer 要置位的角色状态标志位掩码
 function _chr.set_flag(chara_id, flags) end
 
----CommandGroup 1 (chr) #3 (原版封装: chr_reset_flag)
----重置角色标志位。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param flags integer 选项标志位
+---为角色（或角色组）清除指定的角色状态标志位。
+---原版封装: `chr_reset_flag`（组 1 #3）
+---@param chara_id integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param flags integer 要清除的角色状态标志位掩码
 function _chr.reset_flag(chara_id, flags) end
 
----CommandGroup 1 (chr) #4 (原版封装: chr_look_dir)
----调整视线朝向角色dir。
+---让角色头部/视线平滑转向指定的相对水平与俯仰角度。
+---原版封装: `chr_look_dir`（组 1 #4）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param angle_a number angle a（浮点参数）
----@param angle_b number angle b（浮点参数）
----@param duration number 持续时长（秒）
+---@param angle_a number 水平偏转角（度）
+---@param angle_b number 垂直俯仰角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_dir(chara_id, angle_a, angle_b, duration) end
 
----CommandGroup 1 (chr) #5 (原版封装: chr_look_chr)
----调整视线朝向角色角色。
+---让角色的头部与视线平滑转向并注视另一名目标角色。
+---原版封装: `chr_look_chr`（组 1 #5）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_chr(chara_id, target_id, duration) end
 
----CommandGroup 1 (chr) #6 (原版封装: chr_look_pos)
----调整视线朝向角色位置。
+---让角色的头部与视线平滑转向并注视指定的世界坐标点。
+---原版封装: `chr_look_pos`（组 1 #6）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 持续时长（秒）
+---@param x number 注视点世界坐标 X
+---@param y number 注视点世界坐标 Y
+---@param z number 注视点世界坐标 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_pos(chara_id, x, y, z, duration) end
 
----CommandGroup 1 (chr) #7 (原版封装: chr_look_roll)
----调整视线朝向角色滚转角。
+---让角色头部平滑侧倾（歪头）到指定滚转角度。
+---原版封装: `chr_look_roll`（组 1 #7）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param angle number 角度（度）
----@param duration number 持续时长（秒）
+---@param angle number 头部侧倾滚转角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_roll(chara_id, angle, duration) end
 
----CommandGroup 1 (chr) #8 (原版封装: chr_look_reset)
----调整视线朝向角色重置。
+---将角色的头部与视线注视平滑复位回正面默认姿态。
+---原版封装: `chr_look_reset`（组 1 #8）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_reset(chara_id, duration) end
 
----CommandGroup 1 (chr) #9 (原版封装: chr_move_to)
----让角色移动到指定世界 XYZ 坐标。
+---命令角色向指定世界坐标直线移动。
+---原版封装: `chr_move_to`（组 1 #9）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---@param x number 目标世界坐标 X
+---@param y number 目标世界坐标 Y
+---@param z number 目标世界坐标 Z
 ---@param speed number 移动速度
----@param gait? integer 步态模式 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.move_to(chara_id, x, y, z, speed, gait, flags) end
 
----CommandGroup 1 (chr) #10 (原版封装: chr_move_forward)
----移动角色向前。
+---命令角色沿当前正面朝向前进指定距离。
+---原版封装: `chr_move_forward`（组 1 #10）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param distance number 距离
----@param speed number 移动或播放速度
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param distance number 前进距离（负值为后退）
+---@param speed number 移动速度
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.move_forward(chara_id, distance, speed, gait, flags) end
 
----CommandGroup 1 (chr) #11 (原版封装: chr_wait_move)
----等待角色移动。
+---挂起当前线程，直到角色的当前移动或跳跃动作结束。
+---原版封装: `chr_wait_move`（组 1 #11）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_move(chara_id) end
 
----CommandGroup 1 (chr) #12 (原版封装: chr_stop_move)
----停止角色移动。
+---中止角色的当前移动，并按指定时间淡出回到待机动作。
+---原版封装: `chr_stop_move`（组 1 #12）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param blend_time number 过渡混合时长（秒）
+---@param blend_time number 动作切回待机的淡出混合时间（秒）
 function _chr.stop_move(chara_id, blend_time) end
 
----CommandGroup 1 (chr) #13 (原版封装: chr_set_move_easing)
----设置角色移动easing。
+---设置角色下一次或当前移动的起步加速与到点减速时长。
+---原版封装: `chr_set_move_easing`（组 1 #13）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
----@param decel_time number decel 时长（秒）
+---@param duration number 起步加速时长（秒）
+---@param decel_time number 到点减速时长（秒）
 function _chr.set_move_easing(chara_id, duration, decel_time) end
 
----CommandGroup 1 (chr) #14 (原版封装: chr_turn_to)
----转向角色到目标。
+---让角色平滑转身到指定的绝对水平偏航角。
+---原版封装: `chr_turn_to`（组 1 #14）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param yaw number 偏航角（度）
----@param duration number 持续时长（秒）
----@param flags? integer 选项标志位 (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---@param yaw number 目标水平朝向角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param flags? integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _chr.turn_to(chara_id, yaw, duration, flags, curve) end
 
----CommandGroup 1 (chr) #15 (原版封装: chr_turn_to_chr)
----转向角色到目标角色。
----@param group integer 分组 ID
----@param target integer target（整数参数）
----@param duration number 持续时长（秒）
----@param flags? integer 选项标志位 (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---让角色（或角色组）平滑转身面向指定目标角色。
+---原版封装: `chr_turn_to_chr`（组 1 #15）
+---@param group integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param flags? integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _chr.turn_to_chr(group, target, duration, flags, curve) end
 
----CommandGroup 1 (chr) #16 (原版封装: chr_wait_turn)
----等待角色转向。
+---挂起当前线程，直到角色的转向插值完成。
+---原版封装: `chr_wait_turn`（组 1 #16）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_turn(chara_id) end
 
----CommandGroup 1 (chr) #17 (原版封装: chr_curve_reset)
----执行角色curve重置。
+---清空角色待执行的曲线路径点列表。
+---原版封装: `chr_curve_reset`（组 1 #17）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.curve_reset(chara_id) end
 
----CommandGroup 1 (chr) #18 (原版封装: chr_curve_add)
----执行角色curve添加。
+---向角色的曲线路径列表追加一个世界坐标途经点。
+---原版封装: `chr_curve_add`（组 1 #18）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---@param x number 途经点世界坐标 X
+---@param y number 途经点世界坐标 Y
+---@param z number 途经点世界坐标 Z
 function _chr.curve_add(chara_id, x, y, z) end
 
----CommandGroup 1 (chr) #19 (原版封装: chr_curve_to)
----执行角色curve到目标。
+---命令角色沿已通过 curve_add 添加的曲线路径依次移动。
+---原版封装: `chr_curve_to`（组 1 #19）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param speed number 移动或播放速度
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param speed number 沿路径移动的速度
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.curve_to(chara_id, speed, gait, flags) end
 
----CommandGroup 1 (chr) #20 (原版封装: chr_set_color)
----设置角色颜色。
+---平滑调整角色模型的颜色乘算染色通道（RGB）。
+---原版封装: `chr_set_color`（组 1 #20）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param index? integer 索引值 (默认 0)
----@param enabled? integer 非 0 启用，0 禁用 (默认 0)
+---@param red number 红色通道乘数（1.0 为原色）
+---@param green number 绿色通道乘数（1.0 为原色）
+---@param blue number 蓝色通道乘数（1.0 为原色）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param index? integer 颜色叠加槽位索引（0~3）（默认 0）
+---@param enabled? integer 是否使用备用基准组（非 0 开启）（默认 0）
 function _chr.set_color(chara_id, red, green, blue, duration, curve, index, enabled) end
 
----CommandGroup 1 (chr) #21 (原版封装: chr_set_alpha)
----设置角色不透明度。
----@param group integer 分组 ID
----@param alpha number 不透明度
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整角色（或角色组）的整体不透明度。
+---原版封装: `chr_set_alpha`（组 1 #21）
+---@param group integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_alpha(group, alpha, duration, curve) end
 
----CommandGroup 1 (chr) #22 (原版封装: chr_set_specular)
----设置角色高光。
+---平滑调整角色模型的高光/自发光附加色通道（RGB）。
+---原版封装: `chr_set_specular`（组 1 #22）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param index? integer 索引值 (默认 0)
----@param enabled? integer 非 0 启用，0 禁用 (默认 0)
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param index? integer 高光色槽位索引（0~3）（默认 0）
+---@param enabled? integer 是否使用备用基准组（非 0 开启）（默认 0）
 function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, enabled) end
 
----CommandGroup 1 (chr) #23 (原版封装: chr_play_animeclip)
----播放角色动画片段。
+---在指定动画层上播放角色的骨骼动画片段。
+---原版封装: `chr_play_animeclip`（组 1 #23）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param clip_name string 动画片段名
----@param blend_time number 过渡混合时长（秒）
----@param loop? integer 循环标志（0=单次，1=循环） (默认 0)
----@param layer? integer 动画层索引 (默认 0)
+---@param clip_name string 动画片段名称
+---@param blend_time number 与上一动作的淡入混合时长（秒）
+---@param loop? integer 播放循环标志（0 单次播放，非 0 循环等）（默认 0）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.play_animeclip(chara_id, clip_name, blend_time, loop, layer) end
 
----CommandGroup 1 (chr) #24 (原版封装: chr_stop_animeclip)
----停止角色动画片段。
+---将角色指定动画层上的动画淡出并停止。
+---原版封装: `chr_stop_animeclip`（组 1 #24）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param fade_time number 淡入/淡出时长（秒）
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param fade_time number 动画淡出混合时长（秒）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.stop_animeclip(chara_id, fade_time, layer) end
 
----CommandGroup 1 (chr) #25 (原版封装: chr_wait_animeclip)
----等待角色动画片段。
+---挂起当前线程，直到角色指定动画层的单次动画播放结束。
+---原版封装: `chr_wait_animeclip`（组 1 #25）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return integer
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return integer 等待结束时的完成状态码（1 表示正常播完）
 function _chr.wait_animeclip(chara_id, layer) end
 
----CommandGroup 1 (chr) #26 (原版封装: chr_wait_animeclip_frame)
----等待角色动画片段帧。
+---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。
+---原版封装: `chr_wait_animeclip_frame`（组 1 #26）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param frame number 帧号（30 FPS）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return integer
+---@param frame number 目标帧数（按 30 FPS 换算）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return integer 等待结果状态码（1 表示到达目标帧）
 function _chr.wait_animeclip_frame(chara_id, frame, layer) end
 
----CommandGroup 1 (chr) #26 (原版封装: chr_wait_animeclip_frame_by_name)
----等待角色上指定名称的动画片段播放到目标帧（30 FPS 基准）。
+---同 sora.chr.wait_animeclip_frame。仅当指定层当前正在播放指定名称的动画时，才等待至目标帧。
+---原版封装: `chr_wait_animeclip_frame_by_name`（组 1 #26）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param frame number 目标帧号（30 FPS）
----@param clip_name string 待匹配的动画片段名
----@param layer? integer 动画层索引 (默认 0)
+---@param frame number 目标帧数（按 30 FPS 换算）
+---@param clip_name string 要求匹配的动画片段名称（不匹配则立即返回）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.wait_animeclip_frame_by_name(chara_id, frame, clip_name, layer) end
 
----CommandGroup 1 (chr) #27 (原版封装: chr_set_animeclip_speed)
----设置角色动画片段速度。
+---设置角色指定动画层的播放速度倍率。
+---原版封装: `chr_set_animeclip_speed`（组 1 #27）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param speed number 移动或播放速度
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param speed number 动画播放倍率（1.0 为原速，0 为暂停）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_speed(chara_id, speed, layer) end
 
----CommandGroup 1 (chr) #28 (原版封装: chr_create)
----执行角色创建。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param model? string model（字符串参数） (默认 "")
----@param status_name? string status 名称 (默认 "")
----@param state_flags? integer state 标志位 (默认 0)
+---在当前场景动态创建一名角色实体，并加载其模型与状态数据。
+---原版封装: `chr_create`（组 1 #28）
+---@param chara_id integer 要分配的角色 ID
+---@param model? string 角色模型资源名（如 "chr0000"）（默认 ""）
+---@param status_name? string 角色状态表条目名（空字符串使用默认）（默认 ""）
+---@param state_flags? integer 创建时附带的初始角色状态标志位（默认 0）
 function _chr.create(chara_id, model, status_name, state_flags) end
 
----CommandGroup 1 (chr) #29 (原版封装: chr_release)
----执行角色释放。
+---从场景中销毁并释放指定角色及其关联资源。
+---原版封装: `chr_release`（组 1 #29）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.release(chara_id) end
 
----CommandGroup 1 (chr) #30 (原版封装: chr_info)
----查询角色的运行时属性（位置、朝向、动作状态、数值等）。
+---查询角色的运行时属性（坐标、朝向、半径、模型状态、AI 参数等）。
+---原版封装: `chr_info`（组 1 #30）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param info_id integer 角色属性类型 ID
----@return integer|number
+---@param info_id integer 角色属性查询编号
+---@return integer|number 对应的整数或浮点属性值
 function _chr.info(chara_id, info_id) end
 
----CommandGroup 1 (chr) #31 (原版封装: chr_check_flag)
----检查角色标志位。
+---按位掩码检测角色状态标志位（返回当前状态位与掩码的按位与结果）。
+---原版封装: `chr_check_flag`（组 1 #31）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param mask integer 位掩码
----@return integer
+---@param mask integer 要检测的状态标志位掩码
+---@return integer 按位与结果（非 0 表示对应标志已置位）
 function _chr.check_flag(chara_id, mask) end
 
----CommandGroup 1 (chr) #32 (原版封装: chr_add_animeclip_table)
----添加角色动画片段数据表。
----@param group integer 分组 ID
----@param file string file（字符串参数）
----@param name string 资源或目标名称
----@param include_node? string include node（字符串参数） (默认 "")
----@param exclude_node? string exclude node（字符串参数） (默认 "")
+---向当前脚本所属角色的动画表登记一条可按组加载的动画定义。
+---原版封装: `chr_add_animeclip_table`（组 1 #32）
+---@param group integer 动画分组编号
+---@param file string 动画文件资源路径
+---@param name string 登记后的动画片段名
+---@param include_node? string 仅应用动画的骨骼节点过滤（空串表示全部）（默认 ""）
+---@param exclude_node? string 排除动画应用的骨骼节点过滤（空串表示不排除）（默认 ""）
 function _chr.add_animeclip_table(group, file, name, include_node, exclude_node) end
 
----CommandGroup 1 (chr) #33 (原版封装: chr_load_animeclip)
----加载角色动画片段。
+---立即为指定角色异步加载一条骨骼动画资源并注册名称。
+---原版封装: `chr_load_animeclip`（组 1 #33）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param file string file（字符串参数）
----@param name string 资源或目标名称
----@param include_node? string include node（字符串参数） (默认 "")
----@param exclude_node? string exclude node（字符串参数） (默认 "")
+---@param file string 动画文件资源路径
+---@param name string 登记后的动画片段名
+---@param include_node? string 仅应用动画的骨骼节点过滤（空串表示全部）（默认 ""）
+---@param exclude_node? string 排除动画应用的骨骼节点过滤（空串表示不排除）（默认 ""）
 function _chr.load_animeclip(chara_id, file, name, include_node, exclude_node) end
 
----CommandGroup 1 (chr) #34 (原版封装: chr_release_animeclip)
----释放角色动画片段。
+---按名称卸载并释放角色已加载的单条骨骼动画。
+---原版封装: `chr_release_animeclip`（组 1 #34）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
+---@param name string 要释放的动画片段名
 function _chr.release_animeclip(chara_id, name) end
 
----CommandGroup 1 (chr) #35 (原版封装: chr_load_animeclip_group)
----加载角色动画片段分组。
+---批量加载角色动画表中属于指定分组的全部动画资源。
+---原版封装: `chr_load_animeclip_group`（组 1 #35）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param group integer 分组 ID
+---@param group integer 动画分组编号
 function _chr.load_animeclip_group(chara_id, group) end
 
----CommandGroup 1 (chr) #36 (原版封装: chr_release_animeclip_group)
----释放角色动画片段分组。
+---批量释放角色动画表中属于指定分组的全部已加载动画资源。
+---原版封装: `chr_release_animeclip_group`（组 1 #36）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param group integer 分组 ID
+---@param group integer 动画分组编号
 function _chr.release_animeclip_group(chara_id, group) end
 
----CommandGroup 1 (chr) #37 (原版封装: chr_load_animeclip_by_anifunc)
----加载角色动画片段按动画函数。
+---预加载指定角色动画脚本函数所依赖的全部动画资源。
+---原版封装: `chr_load_animeclip_by_anifunc`（组 1 #37）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param func_name string 函数名
+---@param func_name string 动画脚本函数名
 function _chr.load_animeclip_by_anifunc(chara_id, func_name) end
 
----CommandGroup 1 (chr) #38 (原版封装: chr_release_animeclip_by_anifunc)
----释放角色动画片段按动画函数。
+---释放指定角色动画脚本函数所预加载的动画资源。
+---原版封装: `chr_release_animeclip_by_anifunc`（组 1 #38）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param func_name string 函数名
+---@param func_name string 动画脚本函数名
 function _chr.release_animeclip_by_anifunc(chara_id, func_name) end
 
----CommandGroup 1 (chr) #39 (原版封装: chr_set_animeclip_frame)
----设置角色动画片段帧。
+---将角色指定动画层的播放进度直接跳转到指定帧（30 FPS 基准）。
+---原版封装: `chr_set_animeclip_frame`（组 1 #39）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param frame number 帧号（30 FPS）
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param frame number 目标帧位置（按 30 FPS 换算）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_frame(chara_id, frame, layer) end
 
----CommandGroup 1 (chr) #40 (原版封装: chr_get_animeclip_frame)
----获取角色动画片段帧。
+---获取角色指定动画层当前已播放到的帧数（30 FPS 基准）。
+---原版封装: `chr_get_animeclip_frame`（组 1 #40）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return number
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return number 当前动画帧位置（30 FPS 基准）
 function _chr.get_animeclip_frame(chara_id, layer) end
 
----CommandGroup 1 (chr) #41 (原版封装: chr_set_animeclip_frame_ratio)
----设置角色动画片段帧进度比例。
+---按归一化进度比例（0.0~1.0）跳转角色指定动画层的播放位置。
+---原版封装: `chr_set_animeclip_frame_ratio`（组 1 #41）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param progress number progress（浮点参数）
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param progress number 归一化播放进度（0.0 为开头，1.0 为结尾）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_frame_ratio(chara_id, progress, layer) end
 
----CommandGroup 1 (chr) #42 (原版封装: chr_get_animeclip_frame_ratio)
----获取角色动画片段帧进度比例。
+---获取角色指定动画层当前的归一化播放进度（0.0~1.0）。
+---原版封装: `chr_get_animeclip_frame_ratio`（组 1 #42）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return number
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return number 归一化播放进度（0.0~1.0）
 function _chr.get_animeclip_frame_ratio(chara_id, layer) end
 
----CommandGroup 1 (chr) #43 (原版封装: chr_is_play_animeclip)
----检查是否角色播放中动画片段。
+---检查角色指定动画层当前是否正在播放目标名称的动画片段。
+---原版封装: `chr_is_play_animeclip`（组 1 #43）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param layer? integer 动画或界面层索引 (默认 0)
----@return boolean
+---@param name string 要检查的动画片段名（空字符串表示检查任意动画）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return boolean 正在播放对应动画时返回 true
 function _chr.is_play_animeclip(chara_id, name, layer) end
 
----CommandGroup 1 (chr) #44 (原版封装: chr_set_animeclip_blend_easing)
----设置角色动画片段混合easing。
+---设置角色指定动画层动作过渡时的混合缓动曲线类型。
+---原版封装: `chr_set_animeclip_blend_easing`（组 1 #44）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param curve integer 插值缓动曲线类型
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param curve integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_blend_easing(chara_id, curve, layer) end
 
----CommandGroup 1 (chr) #45 (原版封装: chr_set_animeclip_blend_type)
----设置角色动画片段混合类型。
+---设置角色指定动画层的混合叠加模式（如覆盖混合、增量叠加等）。
+---原版封装: `chr_set_animeclip_blend_type`（组 1 #45）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param mode integer 模式
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param mode integer 动画层混合模式编号
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_blend_type(chara_id, mode, layer) end
 
----CommandGroup 1 (chr) #46 (原版封装: chr_wait_animeclip_loop)
----等待角色动画片段loop。
+---挂起当前线程，直到角色指定动画层的循环动画完成当前周期（循环计数增加）。
+---原版封装: `chr_wait_animeclip_loop`（组 1 #46）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.wait_animeclip_loop(chara_id, layer) end
 
----CommandGroup 1 (chr) #47 (原版封装: chr_play_anime)
----在指定角色的动画线程槽上调用动画脚本函数。
+---在角色指定线程槽上启动一条动画脚本函数。
+---原版封装: `chr_play_anime`（组 1 #47）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param thread_slot integer 角色动画线程槽位
----@param func_name string 动画脚本函数名
----@param ... integer|number|string 可选过渡时长、倍速与标志位
+---@param thread_slot integer 运行动画脚本的线程槽编号
+---@param func_name string 动画脚本函数名（如 "AniWait"、"AniEv..."）
+---@param ... integer|number|string 传递给动画脚本函数的可选参数（省略项沿用脚本默认值）
 function _chr.play_anime(chara_id, thread_slot, func_name, ...) end
 
----CommandGroup 1 (chr) #48 (原版封装: chr_is_play_ani)
----检查是否角色播放中动画。
+---检查角色指定线程槽当前是否正在执行目标名称的动画脚本函数。
+---原版封装: `chr_is_play_ani`（组 1 #48）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param name string 资源或目标名称
----@return boolean
+---@param slot integer 线程槽编号
+---@param name string 要匹配的动画脚本函数名
+---@return boolean 指定线程正在执行该函数时返回 true
 function _chr.is_play_ani(chara_id, slot, name) end
 
----CommandGroup 1 (chr) #50 (原版封装: chr_set_pointlight_enable)
----设置角色pointlight启用状态。
+---开启或关闭角色自带点光源或模型内指定名称的光源。
+---原版封装: `chr_set_pointlight_enable`（组 1 #50）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param enabled integer 非 0 启用，0 禁用
----@param name? string 资源或目标名称 (默认 "")
+---@param enabled integer 光源开关（非 0 开启，0 关闭）
+---@param name? string 光源名称（空串操作角色主光源，"*" 操作模型全部光源）（默认 ""）
 function _chr.set_pointlight_enable(chara_id, enabled, name) end
 
----CommandGroup 1 (chr) #56 (原版封装: chr_set_ik_influence)
----设置角色IKinfluence。
+---平滑调整角色指定部位反向动力学（IK）解算器的生效权重。
+---原版封装: `chr_set_ik_influence`（组 1 #56）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param weight number 混合权重
----@param duration number 持续时长（秒）
+---@param name string IK 解算器名称
+---@param weight number 目标权重（0.0 关闭，1.0 完全生效）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.set_ik_influence(chara_id, name, weight, duration) end
 
----CommandGroup 1 (chr) #57 (原版封装: chr_set_arm_ik_target_pos)
----设置角色armIK目标位置。
+---设置角色手臂/肢体 IK 的目标坐标位置并平滑过渡。
+---原版封装: `chr_set_arm_ik_target_pos`（组 1 #57）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 持续时长（秒）
----@param mode integer 模式
+---@param name string IK 解算器名称
+---@param x number 目标位置 X
+---@param y number 目标位置 Y
+---@param z number 目标位置 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param mode integer 坐标空间与定位模式
 function _chr.set_arm_ik_target_pos(chara_id, name, x, y, z, duration, mode) end
 
----CommandGroup 1 (chr) #58 (原版封装: chr_reset_arm_ik_target_pos)
----重置角色armIK目标位置。
+---平滑清除角色手臂/肢体 IK 的自定义目标位置并恢复原动画姿态。
+---原版封装: `chr_reset_arm_ik_target_pos`（组 1 #58）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param duration number 持续时长（秒）
+---@param name string IK 解算器名称
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 
----CommandGroup 1 (chr) #59 (原版封装: chr_start_constrain_move)
----开始角色constrain移动。
+---启动基于骨骼节点位移约束的角色跟随移动（常用于贴合动画位移）。
+---原版封装: `chr_start_constrain_move`（组 1 #59）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param mode? integer 模式 (默认 0)
----@param scale? number 缩放比例 (默认 1.0)
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param name string 驱动位移的基准骨骼节点名
+---@param mode? integer 约束移动模式编号（默认 0）
+---@param scale? number 位移缩放系数（默认 1.0）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.start_constrain_move(chara_id, name, mode, scale, layer) end
 
----CommandGroup 1 (chr) #60 (原版封装: chr_reset_constrain_move)
----重置角色constrain移动。
+---停止并清除角色当前的骨骼位移约束状态。
+---原版封装: `chr_reset_constrain_move`（组 1 #60）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.reset_constrain_move(chara_id) end
 
----CommandGroup 1 (chr) #61 (原版封装: chr_pin_ik)
----执行角色pinIK。
+---将角色指定 IK 末端锁定（固定）在当前世界位置或解除锁定。
+---原版封装: `chr_pin_ik`（组 1 #61）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
----@param duration? number 持续时长（秒） (默认 0.0)
----@param keep? integer keep（整数参数） (默认 1)
+---@param name string IK 解算器名称
+---@param enabled integer 锁定开关（非 0 锁定，0 解锁）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param keep? integer 解除或过渡时是否保持当前锁定姿势（非 0 保持）（默认 1）
 function _chr.pin_ik(chara_id, name, enabled, duration, keep) end
 
----CommandGroup 1 (chr) #62 (原版封装: chr_attach_ik)
----挂载或控制附加物角色IK。
+---将角色指定 IK 末端绑定到另一角色的骨骼节点加局部偏移处。
+---原版封装: `chr_attach_ik`（组 1 #62）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param node_name string 骨骼或模型节点名
----@param x? number X 坐标 (默认 0.0)
----@param y? number Y 坐标 (默认 0.0)
----@param z? number Z 坐标 (默认 0.0)
----@param target_id? integer 目标角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
+---@param name string IK 解算器名称
+---@param node_name string 目标角色上的骨骼节点名
+---@param x? number 附加局部偏移 X（默认 0.0）
+---@param y? number 附加局部偏移 Y（默认 0.0）
+---@param z? number 附加局部偏移 Z（默认 0.0）
+---@param target_id? integer 目标角色或战斗目标 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
 function _chr.attach_ik(chara_id, name, node_name, x, y, z, target_id) end
 
----CommandGroup 1 (chr) #63 (原版封装: chr_detach_ik)
----卸载/分离角色IK。
+---解除角色指定 IK 末端的节点附着绑定。
+---原版封装: `chr_detach_ik`（组 1 #63）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
+---@param name string IK 解算器名称
 function _chr.detach_ik(chara_id, name) end
 
----CommandGroup 1 (chr) #64 (原版封装: chr_set_look_ik_node_lock)
----设置角色视线IK骨骼节点锁定。
+---控制视线 IK 中指定骨骼关节是否跳过旋转（锁定不动）。
+---原版封装: `chr_set_look_ik_node_lock`（组 1 #64）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param skip integer skip（整数参数）
+---@param name string 视线 IK 关节对应的骨骼节点名
+---@param skip integer 跳过标志（非 0 锁定该关节并复位为单位旋转，0 恢复参与）
 function _chr.set_look_ik_node_lock(chara_id, name, skip) end
 
----CommandGroup 1 (chr) #65 (原版封装: chr_set_look_ik_influence)
----设置角色视线IKinfluence。
+---平滑调整角色视线（头部/眼球）IK 的整体影响权重。
+---原版封装: `chr_set_look_ik_influence`（组 1 #65）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param weight number 混合权重
----@param duration number 持续时长（秒）
+---@param weight number 目标权重（负值按默认 0.5 处理）
+---@param duration number 淡入/淡出时长（秒，非正数时权重立即置为 1.0）
 function _chr.set_look_ik_influence(chara_id, weight, duration) end
 
----CommandGroup 1 (chr) #66 (原版封装: chr_look_camera)
----调整视线朝向角色相机。
+---让角色的头部与视线平滑转向并注视当前游戏镜头。
+---原版封装: `chr_look_camera`（组 1 #66）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
----@param index? integer 索引值 (默认 -1)
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param index? integer 目标相机控制器编号（-1 为当前主相机）（默认 -1）
 function _chr.look_camera(chara_id, duration, index) end
 
----CommandGroup 1 (chr) #67 (原版封装: chr_move_to_chr)
----移动角色到目标角色。
----@param group integer 分组 ID
----@param target integer target（整数参数）
----@param speed number 移动或播放速度
----@param distance number 距离
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---命令角色（或角色组）向指定目标角色移动，停留在设定的安全间距外。
+---原版封装: `chr_move_to_chr`（组 1 #67）
+---@param group integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param speed number 移动速度
+---@param distance number 到达目标时的保留间距
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.move_to_chr(group, target, speed, distance, gait, flags) end
 
----CommandGroup 1 (chr) #68 (原版封装: chr_move_to_chr_pos)
----移动角色到目标角色位置。
+---命令角色移动到相对目标角色朝向偏移后的位置（或建立跟随移动）。
+---原版封装: `chr_move_to_chr_pos`（组 1 #68）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param speed? number 移动或播放速度 (默认 0)
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param offset_x number 相对目标朝向的局部偏移 X
+---@param offset_y number 相对目标朝向的局部偏移 Y
+---@param offset_z number 相对目标朝向的局部偏移 Z
+---@param speed? number 移动速度（默认 0）
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.move_to_chr_pos(chara_id, target_id, offset_x, offset_y, offset_z, speed, gait, flags) end
 
----CommandGroup 1 (chr) #69 (原版封装: chr_stop_turn)
----停止角色转向。
+---立即中止角色当前正在进行的转向插值。
+---原版封装: `chr_stop_turn`（组 1 #69）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_turn(chara_id) end
 
----CommandGroup 1 (chr) #70 (原版封装: chr_free_move)
----让角色在指定圆心与半径范围内随机自由移动。
+---让角色以指定世界坐标为中心、在给定半径范围内随机徘徊移动。
+---原版封装: `chr_free_move`（组 1 #70）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param center_x number 区域中心 X 坐标
----@param center_y number 区域中心 Y 坐标
----@param center_z number 区域中心 Z 坐标
----@param radius number 移动半径
+---@param center_x number 徘徊中心世界坐标 X
+---@param center_y number 徘徊中心世界坐标 Y
+---@param center_z number 徘徊中心世界坐标 Z
+---@param radius number 允许随机移动的最大半径
 ---@param speed number 移动速度
----@param gait? integer 步态模式 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.free_move(chara_id, center_x, center_y, center_z, radius, speed, gait, flags) end
 
----CommandGroup 1 (chr) #71 (原版封装: chr_free_move_base_pos)
----执行角色free移动base位置。
+---让角色以自身初始基准位置为中心、在给定半径内随机徘徊移动。
+---原版封装: `chr_free_move_base_pos`（组 1 #71）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param radius number 半径
----@param speed number 移动或播放速度
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param radius number 允许随机移动的最大半径
+---@param speed number 移动速度
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.free_move_base_pos(chara_id, radius, speed, gait, flags) end
 
----CommandGroup 1 (chr) #72 (原版封装: chr_attach_load_model)
----挂载或控制附加物角色加载模型。
+---为角色异步加载一个附加物模型（如武器、道具、饰品）并存入指定槽位。
+---原版封装: `chr_attach_load_model`（组 1 #72）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param model string model（字符串参数）
----@param flags? integer 选项标志位 (默认 0)
+---@param id integer 附加物槽位编号
+---@param model string 附加物模型资源名
+---@param flags? integer 加载与初始化选项标志位（默认 0）
 function _chr.attach_load_model(chara_id, id, model, flags) end
 
----CommandGroup 1 (chr) #73 (原版封装: chr_attach_release_obj)
----挂载或控制附加物角色释放物体。
+---删除并释放角色指定槽位的附加物模型。
+---原版封装: `chr_attach_release_obj`（组 1 #73）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
+---@param id integer 附加物槽位编号
 function _chr.attach_release_obj(chara_id, id) end
 
----CommandGroup 1 (chr) #74 (原版封装: chr_attach_obj)
----挂载或控制附加物角色物体。
+---将已加载的附加物挂载到角色的指定骨骼节点上。
+---原版封装: `chr_attach_obj`（组 1 #74）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param parent_node string parent node（字符串参数）
----@param child_node string child node（字符串参数）
+---@param id integer 附加物槽位编号
+---@param parent_node string 角色身上的父骨骼节点名
+---@param child_node string 附加物自身用于对齐的子节点名（空串表示根节点）
 function _chr.attach_obj(chara_id, id, parent_node, child_node) end
 
----CommandGroup 1 (chr) #75 (原版封装: chr_detach_obj)
----卸载/分离角色物体。
+---将角色指定槽位的附加物从骨骼上卸下（不销毁模型，保持当前世界位置）。
+---原版封装: `chr_detach_obj`（组 1 #75）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
+---@param id integer 附加物槽位编号
 function _chr.detach_obj(chara_id, id) end
 
----CommandGroup 1 (chr) #76 (原版封装: chr_attach_bind_chr_animeclip)
----保留空操作命令（附加物动画绑定）。
+---保留的附加物动画绑定接口（当前引擎版本中为空操作）。
+---原版封装: `chr_attach_bind_chr_animeclip`（组 1 #76）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param unused_1 integer|number|string 未使用参数
----@param unused_2 integer|number|string 未使用参数
+---@param unused_1 integer|number|string 保留未使用参数 1
+---@param unused_2 integer|number|string 保留未使用参数 2
 function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 
----CommandGroup 1 (chr) #77 (原版封装: chr_attach_play_animeclip)
----播放角色附加物体上的动画片段。
+---在角色指定附加物的动画层上播放骨骼动画片段。
+---原版封装: `chr_attach_play_animeclip`（组 1 #77）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param clip_name string 动画片段名
----@param blend_time number 过渡混合时长（秒）
----@param flags? integer 选项标志位 (默认 0)
----@param layer? integer 动画层索引 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param clip_name string 附加物动画片段名
+---@param blend_time number 淡入混合时长（秒）
+---@param flags? integer 播放循环与选项标志位（默认 0）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_play_animeclip(chara_id, attach_id, clip_name, blend_time, flags, layer) end
 
----CommandGroup 1 (chr) #79 (原版封装: chr_attach_wait_animeclip)
----等待角色附加物体指定层的动画播放完毕。
+---挂起当前线程，直到角色指定附加物该层的动画播放完成。
+---原版封装: `chr_attach_wait_animeclip`（组 1 #79）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param layer? integer 动画层索引 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_wait_animeclip(chara_id, attach_id, layer) end
 
----CommandGroup 1 (chr) #81 (原版封装: chr_attach_set_animeclip_frame)
----将角色附加物体的动画片段跳转到指定帧。
+---将角色指定附加物动画层的进度跳转到指定帧（30 FPS 基准）。
+---原版封装: `chr_attach_set_animeclip_frame`（组 1 #81）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param frame number 目标帧号
----@param layer? integer 动画层索引 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param frame number 目标帧位置（30 FPS 基准）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_set_animeclip_frame(chara_id, attach_id, frame, layer) end
 
----CommandGroup 1 (chr) #84 (原版封装: chr_attach_set_animeclip_speed)
----设置角色附加物体指定动画层的播放倍速。
+---设置角色指定附加物动画层的播放倍速。
+---原版封装: `chr_attach_set_animeclip_speed`（组 1 #84）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param speed number 播放倍速
----@param layer? integer 动画层索引 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param speed number 动画播放倍率（1.0 为原速）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_set_animeclip_speed(chara_id, attach_id, speed, layer) end
 
----CommandGroup 1 (chr) #88 (原版封装: chr_attach_set_color)
----挂载或控制附加物角色设置颜色。
+---平滑调整角色指定附加物的三维缩放/色彩通道乘数。
+---原版封装: `chr_attach_set_color`（组 1 #88）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param id integer 附加物槽位编号
+---@param x number X / 红色分量
+---@param y number Y / 绿色分量
+---@param z number Z / 蓝色分量
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.attach_set_color(chara_id, id, x, y, z, duration, curve) end
 
----CommandGroup 1 (chr) #89 (原版封装: chr_attach_set_alpha)
----插值修改角色附加物体的不透明度。
+---平滑调整角色指定附加物的不透明度。
+---原版封装: `chr_attach_set_alpha`（组 1 #89）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param alpha number 不透明度
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.attach_set_alpha(chara_id, attach_id, alpha, duration, curve) end
 
----CommandGroup 1 (chr) #90 (原版封装: chr_attach_set_specular)
----挂载或控制附加物角色设置高光。
+---平滑调整角色指定附加物的高光/自发光附加色（RGB）。
+---原版封装: `chr_attach_set_specular`（组 1 #90）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param id integer 附加物槽位编号
+---@param x number 高光红色分量
+---@param y number 高光绿色分量
+---@param z number 高光蓝色分量
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.attach_set_specular(chara_id, id, x, y, z, duration, curve) end
 
----CommandGroup 1 (chr) #91 (原版封装: chr_attach_set_rim_power)
----插值修改角色附加物体的轮廓光强度。
+---平滑调整角色指定附加物的边缘光强度。
+---原版封装: `chr_attach_set_rim_power`（组 1 #91）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param rim_power number 轮廓光强度
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param rim_power number 目标边缘光强度
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.attach_set_rim_power(chara_id, attach_id, rim_power, duration, curve) end
 
----CommandGroup 1 (chr) #92 (原版封装: chr_attach_set_stealth)
----插值修改角色附加物体的隐身折射强度。
+---平滑调整角色指定附加物的光学迷彩/折射隐身强度。
+---原版封装: `chr_attach_set_stealth`（组 1 #92）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param refraction number 隐身折射强度
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---@param attach_id integer 附加物槽位编号
+---@param refraction number 目标折射/隐身强度（0.0 为正常显示）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.attach_set_stealth(chara_id, attach_id, refraction, duration, curve) end
 
----CommandGroup 1 (chr) #93 (原版封装: chr_attach_set_offset)
----挂载或控制附加物角色设置偏移。
+---设置角色指定附加物相对挂接骨骼的局部平移、旋转（度）与缩放变换。
+---原版封装: `chr_attach_set_offset`（组 1 #93）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param translation_x number translation X 分量
----@param translation_y number translation Y 分量
----@param translation_z number translation Z 分量
----@param angle_x number angle X 分量
----@param angle_y number angle Y 分量
----@param angle_z number angle Z 分量
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
+---@param id integer 附加物槽位编号
+---@param translation_x number 局部平移 X
+---@param translation_y number 局部平移 Y
+---@param translation_z number 局部平移 Z
+---@param angle_x number 局部旋转 X（度）
+---@param angle_y number 局部旋转 Y（度）
+---@param angle_z number 局部旋转 Z（度）
+---@param scale_x number 局部缩放 X
+---@param scale_y number 局部缩放 Y
+---@param scale_z number 局部缩放 Z
 function _chr.attach_set_offset(chara_id, id, translation_x, translation_y, translation_z, angle_x, angle_y, angle_z, scale_x, scale_y, scale_z) end
 
----CommandGroup 1 (chr) #94 (原版封装: chr_face)
----执行角色表情。
+---通过表情指令串切换角色的面部表情、口型或眼部动作。
+---原版封装: `chr_face`（组 1 #94）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param text string 文本字符串
+---@param text string 表情控制指令字符串
 function _chr.face(chara_id, text) end
 
----CommandGroup 1 (chr) #95 (原版封装: chr_set_dynamic_bone_influence)
----设置角色动态骨骼influence。
+---平滑调整角色衣摆、头发等动态骨骼（物理摆动）的生效权重。
+---原版封装: `chr_set_dynamic_bone_influence`（组 1 #95）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param name? string 资源或目标名称 (默认 "")
----@param flags? integer 选项标志位 (默认 0)
+---@param value number 目标物理权重（0.0 冻结跟随动画，1.0 完全物理摆动）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param name? string 动态骨骼或根骨骼名称（空串表示全部）（默认 ""）
+---@param flags? integer 匹配方式标志位（位 0 按节点粒子匹配，位 1 递归子节点）（默认 0）
 function _chr.set_dynamic_bone_influence(chara_id, value, duration, name, flags) end
 
----CommandGroup 1 (chr) #96 (原版封装: chr_set_dynamic_bone_collider_enable)
----启用或禁用角色指定名称的动态骨骼碰撞体。
+---开启或关闭角色模型上指定动态骨骼碰撞体（空名称操作全部）。
+---原版封装: `chr_set_dynamic_bone_collider_enable`（组 1 #96）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param enabled number 非 0 启用，0 禁用
----@param collider_name? string 动态骨骼碰撞体名称 (默认 "")
+---@param enabled number 碰撞体开关（非 0 开启，0 禁用）
+---@param collider_name? string 碰撞体名称（空字符串表示全部碰撞体）（默认 ""）
 function _chr.set_dynamic_bone_collider_enable(chara_id, enabled, collider_name) end
 
----CommandGroup 1 (chr) #97 (原版封装: chr_reset_dynamic_bone)
----重置角色动态骨骼。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param level? integer 等级 (默认 1)
----@param frames? integer 帧数（30 FPS） (默认 1)
+---复位角色（或角色组）的动态骨骼物理状态，防止瞬移后头发衣摆穿模。
+---原版封装: `chr_reset_dynamic_bone`（组 1 #97）
+---@param chara_id integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param level? integer 复位等级（默认 1）
+---@param frames? integer 复位后稳定步进帧数（默认 1）
 function _chr.reset_dynamic_bone(chara_id, level, frames) end
 
----CommandGroup 1 (chr) #98 (原版封装: chr_set_dynamic_bone_move_sensitivity)
----设置角色动态骨骼移动sensitivity。
+---设置角色动态骨骼对角色位移的惯性响应灵敏度。
+---原版封装: `chr_set_dynamic_bone_move_sensitivity`（组 1 #98）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 惯性灵敏度系数（负值恢复默认 0.2）
 function _chr.set_dynamic_bone_move_sensitivity(chara_id, value) end
 
----CommandGroup 1 (chr) #99 (原版封装: chr_set_light_rot)
----设置角色光照旋转。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param view? integer view（整数参数） (默认 -1)
+---平滑调整角色或场景渲染器的主光照入射方向角。
+---原版封装: `chr_set_light_rot`（组 1 #99）
+---@param chara_id integer 目标角色 ID（sora.chara.NONE 表示调整场景或离屏渲染器主光）
+---@param x number 光照俯仰角 X（度）
+---@param y number 光照偏航角 Y（度）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param view? integer 离屏视图编号（仅角色为 sora.chara.NONE 时生效，-1 表示主地图场景）（默认 -1）
 function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 
----CommandGroup 1 (chr) #99 (原版封装: chr_set_light_rot)
----设置角色光照旋转（别名）。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y? number Y 坐标 (默认 0.0)
----@param duration? number 持续时长（秒） (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 -1)
+---同 sora.chr.set_light_rot。省略视图编号的 5 参数便捷重载（默认作用于主地图场景或目标角色）。
+---原版封装: `chr_set_light_rot`（组 1 #99）
+---@param chara_id integer 目标角色 ID（sora.chara.NONE 表示调整主地图场景光）
+---@param x number 光照俯仰角 X
+---@param y? number 光照偏航角 Y（默认 0.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 -1）
 function _chr.set_light_rot_99(chara_id, x, y, duration, curve) end
 
----CommandGroup 1 (chr) #100 (原版封装: chr_reset_light_rot)
----重置角色光照旋转。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param view? integer view（整数参数） (默认 -1)
+---将角色或场景渲染器的光照方向重置回默认值。
+---原版封装: `chr_reset_light_rot`（组 1 #100）
+---@param chara_id integer 目标角色 ID（sora.chara.NONE 表示重置场景或离屏渲染器主光）
+---@param view? integer 离屏视图编号（仅角色为 sora.chara.NONE 时生效，-1 表示主地图场景）（默认 -1）
 function _chr.reset_light_rot(chara_id, view) end
 
----CommandGroup 1 (chr) #100 (原版封装: chr_reset_light_rot)
----重置角色光照旋转（别名）。
----@param chara_id? integer 目标角色 ID（支持 sora.chara.*） (默认 -1)
+---同 sora.chr.reset_light_rot。省略视图编号的单参数便捷重载。
+---原版封装: `chr_reset_light_rot`（组 1 #100）
+---@param chara_id? integer 目标角色 ID（sora.chara.NONE 表示重置主地图场景光）（默认 -1）
 function _chr.reset_light_rot_100(chara_id) end
 
----CommandGroup 1 (chr) #101 (原版封装: chr_allow_attack_homing_rot)
----设置攻击自动锁敌修正角度与转向速度（度）。
+---在动作脚本中开启玩家攻击时的自动索敌追踪转向角度与转速。
+---原版封装: `chr_allow_attack_homing_rot`（组 1 #101）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param homing_angle_deg number 锁敌角度范围（度，负值表示 180°）
----@param homing_turn_speed_deg number 锁敌转向速度（度/秒）
+---@param homing_angle_deg number 最大自动索敌追踪角（度）
+---@param homing_turn_speed_deg number 追踪转向角速度（度/秒）
 function _chr.allow_attack_homing_rot(chara_id, homing_angle_deg, homing_turn_speed_deg) end
 
----CommandGroup 1 (chr) #101 (原版封装: chr_allow_attack_lever)
----启用或禁用攻击期间的摇杆方向转向。
+---在动作脚本中允许或禁止玩家在攻击期间通过摇杆微调朝向。
+---原版封装: `chr_allow_attack_lever`（组 1 #101）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param enabled number 非 0 允许方向转向
+---@param enabled number 摇杆微调开关（非 0 允许，0 禁止）
 function _chr.allow_attack_lever(chara_id, enabled) end
 
----CommandGroup 1 (chr) #101 (原版封装: chr_allow_attack_turn_rot)
----设置攻击期间允许转向的最大角度限制（度）。
+---在动作脚本中设置玩家攻击期间手动转向的最大角度限制。
+---原版封装: `chr_allow_attack_turn_rot`（组 1 #101）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param turn_limit_deg number 最大转向角度（度）
+---@param turn_limit_deg number 允许的最大转向角度（度）
 function _chr.allow_attack_turn_rot(chara_id, turn_limit_deg) end
 
----CommandGroup 1 (chr) #101 (原版封装: chr_allow_controll)
----设置动画期间允许玩家取消行动的操作掩码。
+---在动作脚本中开放玩家动作取消窗口（允许打断当前动作执行闪避、移动等）。
+---原版封装: `chr_allow_controll`（组 1 #101）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param cancel_mask? integer 允许的玩家取消操作位掩码 (默认 sora.chara.NONE)
+---@param cancel_mask? integer 允许取消的动作类型位掩码（默认 sora.chara.NONE）
 function _chr.allow_controll(chara_id, cancel_mask) end
 
----CommandGroup 1 (chr) #102 (原版封装: chr_allow_next_attack)
----设置允许状态：角色下一个攻击。
+---在动作脚本中触发或开放下一段连击动作的衔接窗口。
+---原版封装: `chr_allow_next_attack`（组 1 #102）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param input? integer input（整数参数） (默认 sora.chara.NONE)
+---@param input? integer 允许衔接的输入动作类型编号（默认 sora.chara.NONE）
 function _chr.allow_next_attack(chara_id, input) end
 
----CommandGroup 1 (chr) #103 (原版封装: chr_allow_next_attack_input)
----设置允许状态：角色下一个攻击input。
+---在动作脚本中设置玩家可预输入的后续动作类型掩码。
+---原版封装: `chr_allow_next_attack_input`（组 1 #103）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 选项标志位 (默认 sora.chara.NONE)
+---@param flags? integer 接受预输入的动作标志位掩码（默认 sora.chara.NONE）
 function _chr.allow_next_attack_input(chara_id, flags) end
 
----CommandGroup 1 (chr) #104 (原版封装: chr_set_disable_damage_time)
----设置角色禁用状态伤害时间。
+---为玩家角色设置无敌免伤持续时长（秒）。
+---原版封装: `chr_set_disable_damage_time`（组 1 #104）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 无敌持续时长（秒）
 function _chr.set_disable_damage_time(chara_id, value) end
 
----CommandGroup 1 (chr) #104 (原版封装: chr_set_super_armor_time)
----设置角色superarmor时间。
+---为玩家角色设置霸体（不受受击硬直）持续时长（秒）。
+---原版封装: `chr_set_super_armor_time`（组 1 #104）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 霸体持续时长（秒）
 function _chr.set_super_armor_time(chara_id, value) end
 
----CommandGroup 1 (chr) #105 (原版封装: chr_set_animeclip_weight)
----设置角色动画片段权重。
+---平滑调整角色指定动画层的混合权重。
+---原版封装: `chr_set_animeclip_weight`（组 1 #105）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param weight number 混合权重
----@param duration number 持续时长（秒）
----@param layer? integer 动画或界面层索引 (默认 0)
+---@param weight number 目标层权重（0.0~1.0）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_weight(chara_id, weight, duration, layer) end
 
----CommandGroup 1 (chr) #106 (原版封装: chr_set_rim_power)
----设置角色轮廓光强度。
+---平滑调整角色模型的边缘光强度通道。
+---原版封装: `chr_set_rim_power`（组 1 #106）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param index? integer 索引值 (默认 0)
----@param alternate? integer alternate（整数参数） (默认 0)
+---@param value number 目标边缘光强度
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param index? integer 边缘光槽位索引（0~3）（默认 0）
+---@param alternate? integer 是否使用备用基准组（非 0 开启）（默认 0）
 function _chr.set_rim_power(chara_id, value, duration, curve, index, alternate) end
 
----CommandGroup 1 (chr) #107 (原版封装: chr_set_stealth)
----设置角色隐身折射。
+---平滑调整角色模型的光学迷彩/折射隐身强度。
+---原版封装: `chr_set_stealth`（组 1 #107）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param value number 目标隐身折射强度（0.0 为正常显示）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_stealth(chara_id, value, duration, curve) end
 
----CommandGroup 1 (chr) #108 (原版封装: chr_set_talk_event)
----为角色绑定对话交互脚本与函数名。
+---动态修改指定角色的对话触发脚本函数与交互提示文字。
+---原版封装: `chr_set_talk_event`（组 1 #108）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param script_name string 目标脚本名
----@param func_name? string 对话处理函数名 (默认 "")
+---@param script_name string 对话脚本函数名（支持 "脚本名.函数名"）
+---@param func_name? string 角色头顶或交互气泡的提示文本（空串保留默认）（默认 ""）
 function _chr.set_talk_event(chara_id, script_name, func_name) end
 
----CommandGroup 1 (chr) #109 (原版封装: chr_check_asset_name)
----检查角色资源名称。
+---检查角色的当前模型资源名是否与指定名称一致。
+---原版封装: `chr_check_asset_name`（组 1 #109）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@return boolean
+---@param name string 待比对的模型资源名（如 "chr0000"）
+---@return boolean 模型资源名匹配时返回 true
 function _chr.check_asset_name(chara_id, name) end
 
----CommandGroup 1 (chr) #110 (原版封装: chr_check_status_id)
----检查角色状态ID。
+---检查角色的状态表条目名是否与指定名称一致。
+---原版封装: `chr_check_status_id`（组 1 #110）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@return boolean
+---@param name string 待比对的状态表条目名
+---@return boolean 状态表条目名匹配时返回 true
 function _chr.check_status_id(chara_id, name) end
 
----CommandGroup 1 (chr) #111 (原版封装: chr_get_distance)
----获取角色距离。
+---计算角色到目标角色（或战斗目标）之间扣除双方碰撞半径后的边缘距离。
+---原版封装: `chr_get_distance`（组 1 #111）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target integer target（整数参数）
----@return number
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@return number 双方边缘间距（米）
 function _chr.get_distance(chara_id, target) end
 
----CommandGroup 1 (chr) #112 (原版封装: chr_create_clone)
----创建角色clone。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param state_flags integer state 标志位
+---以已有角色为模板复制生成一名分身/克隆角色实体。
+---原版封装: `chr_create_clone`（组 1 #112）
+---@param chara_id integer 要分配给克隆体的新角色 ID
+---@param id integer 作为模板的源角色 ID
+---@param state_flags integer 克隆体的初始角色状态标志位
 function _chr.create_clone(chara_id, id, state_flags) end
 
----CommandGroup 1 (chr) #113 (原版封装: chr_jump_to)
----让角色按抛物线跳跃到目标 XYZ 坐标。
+---命令角色沿抛物线跳跃到指定的世界坐标落点。
+---原版封装: `chr_jump_to`（组 1 #113）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param height number 跳跃最高高度
----@param gravity number 重力加速度
----@param gait? integer 移动模式 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param x number 落点世界坐标 X
+---@param y number 落点世界坐标 Y
+---@param z number 落点世界坐标 Z
+---@param height number 跳跃最高点相对高度
+---@param gravity number 重力加速度参数
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.jump_to(chara_id, x, y, z, height, gravity, gait, flags) end
 
----CommandGroup 1 (chr) #115 (原版封装: chr_jump_to_chr)
----执行角色跳跃到目标角色。
+---命令角色沿抛物线跳跃到目标角色附近（保持指定间距）。
+---原版封装: `chr_jump_to_chr`（组 1 #115）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param spacing number spacing（浮点参数）
----@param height number 高度
----@param gravity number 重力加速度
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param spacing number 落地时与目标保持的边缘间距
+---@param height number 跳跃最高点相对高度
+---@param gravity number 重力加速度参数
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.jump_to_chr(chara_id, target_id, spacing, height, gravity, gait, flags) end
 
----CommandGroup 1 (chr) #117 (原版封装: chr_get_jump_max_height_time_remain)
----获取角色跳跃最大高度时间remain。
+---获取角色当前跳跃距离到达最高点还剩余的时间（秒）。
+---原版封装: `chr_get_jump_max_height_time_remain`（组 1 #117）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return number
+---@return number 距离最高点的剩余时间（秒，未跳跃或已过最高点时为 0）
 function _chr.get_jump_max_height_time_remain(chara_id) end
 
----CommandGroup 1 (chr) #118 (原版封装: chr_add_foot_step)
----添加角色脚步脚步声。
+---为角色动画注册一条帧触发的脚步声/落脚特效事件。
+---原版封装: `chr_add_foot_step`（组 1 #118）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param frame integer 帧号（30 FPS）
----@param layer integer 动画或界面层索引
----@param node_name string 骨骼或模型节点名
----@param flags? integer 选项标志位 (默认 0)
----@param kind? integer 类型/种类 ID (默认 0)
+---@param frame integer 触发帧位置（30 FPS 基准）
+---@param layer integer 动画层索引（0 为主动作层）
+---@param node_name string 对应的脚部骨骼节点名
+---@param flags? integer 脚步事件选项标志位（默认 0）
+---@param kind? integer 脚步声/特效种类编号（默认 0）
 function _chr.add_foot_step(chara_id, frame, layer, node_name, flags, kind) end
 
----CommandGroup 1 (chr) #119 (原版封装: chr_clear_foot_step)
----清除角色脚步脚步声。
+---清空角色已注册的全部动画脚步事件。
+---原版封装: `chr_clear_foot_step`（组 1 #119）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.clear_foot_step(chara_id) end
 
----CommandGroup 1 (chr) #120 (原版封装: chr_set_display_name)
----设置角色display名称。
+---临时覆盖指定角色在对话窗口与界面中显示的名称。
+---原版封装: `chr_set_display_name`（组 1 #120）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
+---@param name string 新的显示名称（空字符串恢复默认名称）
 function _chr.set_display_name(chara_id, name) end
 
----CommandGroup 1 (chr) #121 (原版封装: chr_knockback)
----执行角色knockback。
----@param first_id integer first ID
----@param second_id integer second ID
----@param power number 强度
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 2)
----@param ratio? number 归一化比例（0.0 到 1.0） (默认 1.0)
+---对目标角色施加击退位移效果（沿施力者指向目标的方向推开）。
+---原版封装: `chr_knockback`（组 1 #121）
+---@param first_id integer 受击退的目标角色 ID（支持 sora.chara.*）
+---@param second_id integer 击退来源/施力方向参考角色 ID
+---@param power number 击退总距离或力度
+---@param duration number 击退持续时长（秒）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 2）
+---@param ratio? number 击退衰减/权重比例（默认 1.0）
 function _chr.knockback(first_id, second_id, power, duration, curve, ratio) end
 
----CommandGroup 1 (chr) #122 (原版封装: chr_vibrate)
----执行角色vibrate。
+---让角色模型在原地剧烈抖动（常用于受击硬直或震惊演出）。
+---原版封装: `chr_vibrate`（组 1 #122）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 持续时长（秒）
+---@param x number X 方向抖动幅度
+---@param y number Y 方向抖动幅度
+---@param z number Z 方向抖动幅度
+---@param duration number 抖动持续时长（秒）
 function _chr.vibrate(chara_id, x, y, z, duration) end
 
----CommandGroup 1 (chr) #123 (原版封装: chr_set_speed)
----设置角色速度。
+---调整指定角色的局部时间流速倍率（支持延迟触发与平滑过渡）。
+---原版封装: `chr_set_speed`（组 1 #123）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param delay? number 延迟时长（秒） (默认 0.0)
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param value number 目标时间倍率（1.0 为原速，0.0 为静止）
+---@param delay? number 开始过渡前的延迟时间（秒）（默认 0.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_speed(chara_id, value, delay, duration, curve) end
 
----CommandGroup 1 (chr) #124 (原版封装: chr_get_ani_param)
----获取角色动画参数。
+---查询角色动画脚本运行时的参数值。
+---原版封装: `chr_get_ani_param`（组 1 #124）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param key integer 属性或查询键
----@param index integer 索引值
----@return number
+---@param key integer 动画参数类型编号
+---@param index integer 子项索引
+---@return number 查询到的浮点参数值
 function _chr.get_ani_param(chara_id, key, index) end
 
----CommandGroup 1 (chr) #125 (原版封装: chr_set_talk_distance)
----设置角色对话距离。
+---设置角色允许触发对话交互的额外距离余量。
+---原版封装: `chr_set_talk_distance`（组 1 #125）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 对话触发距离余量（非正数时恢复默认 0.75）
 function _chr.set_talk_distance(chara_id, value) end
 
----CommandGroup 1 (chr) #126 (原版封装: chr_set_collision_radius)
----设置角色碰撞半径。
+---平滑调整角色的碰撞体半径。
+---原版封装: `chr_set_collision_radius`（组 1 #126）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param value number 目标碰撞半径
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_collision_radius(chara_id, value, duration, curve) end
 
----CommandGroup 1 (chr) #127 (原版封装: chr_reset_collision_radius)
----重置角色碰撞半径。
+---将角色的碰撞体半径平滑恢复为角色默认值。
+---原版封装: `chr_reset_collision_radius`（组 1 #127）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.reset_collision_radius(chara_id, duration, curve) end
 
----CommandGroup 1 (chr) #128 (原版封装: chr_update)
----执行角色更新。
+---立即强制刷新一次角色模型与骨骼变换矩阵。
+---原版封装: `chr_update`（组 1 #128）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.update(chara_id) end
 
----CommandGroup 1 (chr) #129 (原版封装: chr_create_joint_controller)
----创建角色骨骼节点controller。
+---为角色模型的指定骨骼节点创建程序化骨骼覆盖控制器。
+---原版封装: `chr_create_joint_controller`（组 1 #129）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
+---@param name string 模型骨骼或节点名称（空字符串表示根节点）
 function _chr.create_joint_controller(chara_id, name) end
 
----CommandGroup 1 (chr) #130 (原版封装: chr_delete_joint_controller)
----删除角色骨骼节点controller。
+---淡出并删除角色指定骨骼节点的程序化覆盖控制器。
+---原版封装: `chr_delete_joint_controller`（组 1 #130）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param duration? number 权重淡出时长（秒，0 为立即移除）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.delete_joint_controller(chara_id, name, duration, curve) end
 
----CommandGroup 1 (chr) #131 (原版封装: chr_set_joint_pos)
----覆盖角色骨骼节点的局部平移向量。
+---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部平移偏移。
+---原版封装: `chr_set_joint_pos`（组 1 #131）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 0.0)
----@param flags? integer 选项标志位 (默认 0)
+---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param x number 局部平移 X
+---@param y number 局部平移 Y
+---@param z number 局部平移 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0.0）
+---@param flags? integer 保留选项标志位（默认 0）
 function _chr.set_joint_pos(chara_id, node_name, x, y, z, duration, curve, flags) end
 
----CommandGroup 1 (chr) #132 (原版封装: chr_set_joint_rot)
----覆盖角色骨骼节点的局部旋转角度。
+---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部欧拉旋转角（度）。
+---原版封装: `chr_set_joint_rot`（组 1 #132）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 0.0)
----@param flags? integer 选项标志位 (默认 0)
+---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param rot_x number 局部旋转 X（度）
+---@param rot_y number 局部旋转 Y（度）
+---@param rot_z number 局部旋转 Z（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0.0）
+---@param flags? integer 保留选项标志位（默认 0）
 function _chr.set_joint_rot(chara_id, node_name, rot_x, rot_y, rot_z, duration, curve, flags) end
 
----CommandGroup 1 (chr) #133 (原版封装: chr_set_joint_scl)
----覆盖角色骨骼节点的局部缩放向量。
+---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部缩放比例。
+---原版封装: `chr_set_joint_scl`（组 1 #133）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 0.0)
----@param flags? integer 选项标志位 (默认 0)
+---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param scale_x number 局部缩放 X
+---@param scale_y number 局部缩放 Y
+---@param scale_z number 局部缩放 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0.0）
+---@param flags? integer 保留选项标志位（默认 0）
 function _chr.set_joint_scl(chara_id, node_name, scale_x, scale_y, scale_z, duration, curve, flags) end
 
----CommandGroup 1 (chr) #134 (原版封装: chr_move_forward_accelerate)
----移动角色向前accelerate。
+---命令角色沿当前朝向带加速与减速过程向前（或向后）滑行一段距离。
+---原版封装: `chr_move_forward_accelerate`（组 1 #134）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param speed number 移动或播放速度
----@param accel_time number accel 时长（秒）
----@param decel_time number decel 时长（秒）
----@param gait? integer 移动步态/动画风格 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
+---@param speed number 峰值移动速度（负值表示沿反方向退行）
+---@param accel_time number 加速段时长（秒）
+---@param decel_time number 减速段时长（秒，负值表示持续滑行不减速）
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.move_forward_accelerate(chara_id, speed, accel_time, decel_time, gait, flags) end
 
----CommandGroup 1 (chr) #135 (原版封装: chr_wait_turn_ratio)
----等待角色转向进度比例。
+---挂起当前线程，直到角色的当前转向进度达到指定归一化比例（0.0~1.0）。
+---原版封装: `chr_wait_turn_ratio`（组 1 #135）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target number target（浮点参数）
+---@param target number 目标转向完成比例（0.0~1.0）
 function _chr.wait_turn_ratio(chara_id, target) end
 
----CommandGroup 1 (chr) #136 (原版封装: chr_move_to_path)
----让角色沿指定地图路径移动。
+---命令角色沿地图中预置的命名路径对象移动。
+---原版封装: `chr_move_to_path`（组 1 #136）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param path_name string 地图路径名称
----@param speed number 移动速度
----@param start_distance? number 路径起始距离 (默认 -1.0)
----@param gait? integer 步态模式 (默认 1)
----@param flags? integer 选项标志位 (默认 0)
----@param turn_rate? number 转向平滑速率 (默认 3.0)
----@param end_distance? number 路径终止距离 (默认 0.0)
+---@param path_name string 地图路径对象名称
+---@param speed number 沿路径移动速度
+---@param start_distance? number 路径起始进度位置（默认 -1.0）
+---@param gait? integer 移动步态类型（如 0 走、1 跑等）（默认 1）
+---@param flags? integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
+---@param turn_rate? number 路径拐弯时的转向速率（默认 3.0）
+---@param end_distance? number 跟随或终止距离余量（默认 0.0）
 function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, flags, turn_rate, end_distance) end
 
----CommandGroup 1 (chr) #137 (原版封装: chr_show_emotion)
----在角色头顶显示表情气泡图标。
----@param emotion_id integer 表情气泡 ID
+---在角色头顶弹出情绪气泡图标（如感叹号、问号、汗滴、音符等）。
+---原版封装: `chr_show_emotion`（组 1 #137）
+---@param emotion_id integer 情绪图标类型编号
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param scale? number 气泡缩放比例 (默认 1.0)
----@param flags? integer 选项标志位 (默认 0)
+---@param offset_x number 相对头顶的显示偏移 X
+---@param offset_y number 相对头顶的显示偏移 Y
+---@param offset_z number 相对头顶的显示偏移 Z
+---@param scale? number 图标缩放倍率（默认 1.0）
+---@param flags? integer 图标显示选项标志位（默认 0）
 function _chr.show_emotion(emotion_id, chara_id, offset_x, offset_y, offset_z, scale, flags) end
 
----CommandGroup 1 (chr) #138 (原版封装: chr_wait_emotion)
----等待角色表情气泡。
+---挂起当前线程，直到角色头顶当前打开的情绪图标演出结束并关闭。
+---原版封装: `chr_wait_emotion`（组 1 #138）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_emotion(chara_id) end
 
----CommandGroup 1 (chr) #139 (原版封装: chr_stop_emotion)
----停止角色表情气泡。
+---立即关闭角色头顶正在显示的情绪图标。
+---原版封装: `chr_stop_emotion`（组 1 #139）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_emotion(chara_id) end
 
----CommandGroup 1 (chr) #140 (原版封装: chr_attach_chr)
----将另一个角色挂载到父角色的指定骨骼节点上。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param other_chara_id integer 待挂载的子角色 ID
----@param offset_x? number X 偏移 (默认 0.0)
----@param offset_y? number Y 偏移 (默认 0.0)
----@param offset_z? number Z 偏移 (默认 0.0)
+---将另一名角色挂接到主角色的指定骨骼节点上随其运动。
+---原版封装: `chr_attach_chr`（组 1 #140）
+---@param chara_id integer 作为承载父级的角色 ID（支持 sora.chara.*）
+---@param node_name string 父角色上的挂接骨骼节点名
+---@param other_chara_id integer 要被挂接的子角色 ID
+---@param offset_x? number 相对挂接节点的偏移 X（默认 0.0）
+---@param offset_y? number 相对挂接节点的偏移 Y（默认 0.0）
+---@param offset_z? number 相对挂接节点的偏移 Z（默认 0.0）
 function _chr.attach_chr(chara_id, node_name, other_chara_id, offset_x, offset_y, offset_z) end
 
----CommandGroup 1 (chr) #141 (原版封装: chr_detach_chr)
----卸载/分离角色角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param chara_id_2 integer 目标角色 ID（支持 sora.chara.*） #2
+---解除两名角色之间的骨骼挂接绑定关系。
+---原版封装: `chr_detach_chr`（组 1 #141）
+---@param chara_id integer 父角色 ID（支持 sora.chara.*）
+---@param chara_id_2 integer 要解绑的子角色 ID
 function _chr.detach_chr(chara_id, chara_id_2) end
 
----CommandGroup 1 (chr) #142 (原版封装: chr_replace_material)
----执行角色replace材质。
+---切换角色的材质替换模式（如石像化、全息、特效覆盖等）。
+---原版封装: `chr_replace_material`（组 1 #142）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param mode integer 模式
+---@param mode integer 材质替换模式编号（0 恢复原材质）
 function _chr.replace_material(chara_id, mode) end
 
----CommandGroup 1 (chr) #143 (原版封装: chr_set_move_sensor)
----配置角色的移动障碍检测盒与停步/重启加速计时参数。
+---为移动中的角色配置前方障碍/避让感应区域及停顿恢复参数。
+---原版封装: `chr_set_move_sensor`（组 1 #143）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param center_x number 检测盒中心 X
----@param center_y number 检测盒中心 Y
----@param center_z number 检测盒中心 Z
----@param half_extent_x number 检测盒半宽 X
----@param half_extent_z number 检测盒半深 Z
----@param stop_fade number 停步过渡时长（秒）
----@param wait_limit number 受阻最大等待时长（秒）
----@param restart_accel_time number 恢复移动后的加速时长（秒）
+---@param center_x number 感应盒中心局部偏移 X
+---@param center_y number 感应盒中心局部偏移 Y
+---@param center_z number 感应盒中心局部偏移 Z
+---@param half_extent_x number 感应盒半宽 X
+---@param half_extent_z number 感应盒半深 Z
+---@param stop_fade number 遇到遮挡时停步的淡出时长（秒）
+---@param wait_limit number 最长等待让行时长（秒）
+---@param restart_accel_time number 恢复前进时的重新加速时长（秒）
 function _chr.set_move_sensor(chara_id, center_x, center_y, center_z, half_extent_x, half_extent_z, stop_fade, wait_limit, restart_accel_time) end
 
----CommandGroup 1 (chr) #144 (原版封装: chr_set_stand_type)
----设置角色的站姿模式及过渡参数。
+---设置角色静止站立时的避让/占位形状类型与尺寸参数。
+---原版封装: `chr_set_stand_type`（组 1 #144）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param stand_type integer 站姿模式
----@param param_a? number 站姿过渡参数 A (默认 0.0)
----@param param_b? number 站姿过渡参数 B (默认 0.0)
+---@param stand_type integer 站立占位类型编号
+---@param param_a? number 占位长度参数（默认 0.0）
+---@param param_b? number 占位宽度参数（默认 0.0）
 function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 
----CommandGroup 1 (chr) #145 (原版封装: chr_get_joint_pos)
----获取角色骨骼节点的世界或局部 XYZ 坐标并写入输出引用。
+---获取角色指定骨骼节点的三维坐标，并通过输出参数写回。
+---原版封装: `chr_get_joint_pos`（组 1 #145）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param out_x SoraRef 输出 X 坐标（浮点） (输出引用 (varout))
----@param out_y SoraRef 输出 Y 坐标（浮点） (输出引用 (varout))
----@param out_z SoraRef 输出 Z 坐标（浮点） (输出引用 (varout))
----@param flags? integer 选项标志位 (默认 0)
+---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param out_x SoraRef 输出坐标 X（输出引用）
+---@param out_y SoraRef 输出坐标 Y（输出引用）
+---@param out_z SoraRef 输出坐标 Z（输出引用）
+---@param flags? integer 坐标空间标志（位 2 世界坐标，位 0 局部平移，否则角色空间坐标）（默认 0）
 function _chr.get_joint_pos(chara_id, node_name, out_x, out_y, out_z, flags) end
 
----CommandGroup 1 (chr) #146 (原版封装: chr_merge_ani_script)
----执行角色merge动画脚本。
+---加载并合并一份附加动画脚本（ani/<名称>）到角色的可调用函数表中。
+---原版封装: `chr_merge_ani_script`（组 1 #146）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
+---@param name string 附加动画脚本名（不含目录前缀）
 function _chr.merge_ani_script(chara_id, name) end
 
----CommandGroup 1 (chr) #147 (原版封装: chr_turn_to_fit_chr)
----转向角色到目标fit角色。
----@param group integer 分组 ID
----@param target integer target（整数参数）
----@param offset? number offset（浮点参数） (默认 0)
----@param duration? number 持续时长（秒） (默认 0)
----@param flags? integer 选项标志位 (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---让角色（或角色组）平滑转身到与目标角色相同的朝向（可叠加角度偏移）。
+---原版封装: `chr_turn_to_fit_chr`（组 1 #147）
+---@param group integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param offset? number 相对目标朝向叠加的偏航角偏移（度）（默认 0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
+---@param flags? integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _chr.turn_to_fit_chr(group, target, offset, duration, flags, curve) end
 
----CommandGroup 1 (chr) #148 (原版封装: chr_get_animeclip_speed)
----获取角色动画片段速度。
+---获取角色指定动画层当前的播放速度倍率。
+---原版封装: `chr_get_animeclip_speed`（组 1 #148）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return number
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return number 当前动画播放倍率（角色不存在时返回 0.0）
 function _chr.get_animeclip_speed(chara_id, layer) end
 
----CommandGroup 1 (chr) #150 (原版封装: chr_has_ani_function)
----检查是否拥有角色动画函数。
+---检查指定角色已挂载的动画脚本中是否存在目标函数。
+---原版封装: `chr_has_ani_function`（组 1 #150）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@return boolean
+---@param name string 要查询的动画脚本函数名
+---@return boolean 存在该函数时返回 true
 function _chr.has_ani_function(chara_id, name) end
 
----CommandGroup 1 (chr) #151 (原版封装: chr_is_exist)
----检查是否角色存在。
+---检查指定 ID 的角色实体当前是否存在于场景中。
+---原版封装: `chr_is_exist`（组 1 #151）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return boolean
+---@return boolean 角色存在时返回 true
 function _chr.is_exist(chara_id) end
 
----CommandGroup 1 (chr) #158 (原版封装: chr_change_skin)
----切换/修改角色skin。
+---切换角色的模型外观/服装皮肤（支持同步或异步加载，并自动刷新战斗头像与挂件）。
+---原版封装: `chr_change_skin`（组 1 #158）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param skin? string skin（字符串参数） (默认 "")
----@param immediate? integer 非 0 立即生效 (默认 0)
+---@param skin? string 目标皮肤/模型资源名（默认 ""）
+---@param immediate? integer 是否使用后台异步任务切换（非 0 走读取线程异步加载）（默认 0）
 function _chr.change_skin(chara_id, skin, immediate) end
 
----CommandGroup 1 (chr) #159 (原版封装: chr_is_armed)
----检查是否角色armed。
+---查询角色当前是否处于拔出武器的武装状态。
+---原版封装: `chr_is_armed`（组 1 #159）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return integer
+---@return integer 武装状态值（非 0 表示已拔出武器）
 function _chr.is_armed(chara_id) end
 
----CommandGroup 1 (chr) #160 (原版封装: chr_attach_to_map_obj)
----挂载或控制附加物角色到目标地图物体。
+---将角色挂接到地图物体的指定骨骼节点上随地图物体移动（如电梯、船只、飞艇）。
+---原版封装: `chr_attach_to_map_obj`（组 1 #160）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param object_name string 地图物体名
----@param node_name string 骨骼或模型节点名
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属地图物体）
+---@param node_name string 地图物体模型上的挂接节点名
+---@param x number 相对挂接节点的局部偏移 X
+---@param y number 相对挂接节点的局部偏移 Y
+---@param z number 相对挂接节点的局部偏移 Z
 function _chr.attach_to_map_obj(chara_id, object_name, node_name, x, y, z) end
 
----CommandGroup 1 (chr) #161 (原版封装: chr_detach_from_map_obj)
----卸载/分离角色从地图物体。
+---解除角色与地图物体的挂接关系，并将当前世界坐标与朝向回写至角色。
+---原版封装: `chr_detach_from_map_obj`（组 1 #161）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.detach_from_map_obj(chara_id) end
 
----CommandGroup 1 (chr) #162 (原版封装: chr_set_wind_influence)
----设置角色风场influence。
+---平滑调整风场对角色头发、衣摆动态骨骼的影响强度。
+---原版封装: `chr_set_wind_influence`（组 1 #162）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---@param value number 目标风力影响强度
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _chr.set_wind_influence(chara_id, value, duration, curve) end
 
----CommandGroup 1 (chr) #163 (原版封装: chr_adjust_motion_speed_by_move_to_speed)
----设置角色移动速度区间到动画播放倍速区间的映射范围。
+---设置角色移动速度与步态动画播放速率之间的映射范围。
+---原版封装: `chr_adjust_motion_speed_by_move_to_speed`（组 1 #163）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param min_move_speed number 最小移动速度
----@param max_move_speed number 最大移动速度
----@param min_motion_speed number 最小动画倍速
----@param max_motion_speed number 最大动画倍速
+---@param min_move_speed number 映射下限对应的移动速度
+---@param max_move_speed number 映射上限对应的移动速度
+---@param min_motion_speed number 下限对应的最小动画倍率
+---@param max_motion_speed number 上限对应的最大动画倍率
 function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max_move_speed, min_motion_speed, max_motion_speed) end
 
----CommandGroup 1 (chr) #164 (原版封装: chr_set_move_end_turn)
----设置角色移动结束后的转身角度与速度参数。
+---设置角色移动结束停步时的自动收尾转向角度与混合参数。
+---原版封装: `chr_set_move_end_turn`（组 1 #164）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param turn_angle number 结束转身角度（度）
----@param turn_speed number 转身速度
----@param turn_mode? integer 转身模式标志 (默认 3)
----@param blend_time? number 过渡时长（秒） (默认 1)
+---@param turn_angle number 目标收尾转向角度（度）
+---@param turn_speed number 收尾转向速度/角度参数（度）
+---@param turn_mode? integer 收尾转向模式编号（默认 3）
+---@param blend_time? number 转向结束角度容差/过渡参数（默认 1）
 function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, blend_time) end
 
----CommandGroup 1 (chr) #165 (原版封装: chr_set_bounding)
----设置角色bounding。
+---手动覆盖角色模型用于视锥剔除的轴对齐包围盒。
+---原版封装: `chr_set_bounding`（组 1 #165）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param min_x number min X 分量
----@param min_y number min Y 分量
----@param min_z number min Z 分量
----@param max_x number max X 分量
----@param max_y number max Y 分量
----@param max_z number max Z 分量
+---@param min_x number 包围盒最小点 X
+---@param min_y number 包围盒最小点 Y
+---@param min_z number 包围盒最小点 Z
+---@param max_x number 包围盒最大点 X
+---@param max_y number 包围盒最大点 Y
+---@param max_z number 包围盒最大点 Z
 function _chr.set_bounding(chara_id, min_x, min_y, min_z, max_x, max_y, max_z) end
 
----CommandGroup 1 (chr) #166 (原版封装: chr_reset_bounding)
----重置角色bounding。
+---将角色模型的包围盒恢复为模型资源默认定义。
+---原版封装: `chr_reset_bounding`（组 1 #166）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.reset_bounding(chara_id) end
 
----CommandGroup 1 (chr) #169 (原版封装: chr_set_node_visible)
----设置角色骨骼节点可见性。
+---显示或隐藏角色模型中指定名称的网格节点（如武器、帽子、道具部件）。
+---原版封装: `chr_set_node_visible`（组 1 #169）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param value integer 数值或通用参数
+---@param name string 要控制显隐的网格节点名
+---@param value integer 显示开关（非 0 显示，0 隐藏）
 function _chr.set_node_visible(chara_id, name, value) end
 
----CommandGroup 1 (chr) #170 (原版封装: chr_set_shop_function)
----为角色绑定商店交互脚本函数名。
+---为角色绑定商店交互脚本与商店入口参数。
+---原版封装: `chr_set_shop_function`（组 1 #170）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param script_name string 目标脚本名
----@param func_name string 商店交互函数名
----@param extra_name? string 辅助函数名或标签 (默认 "")
+---@param script_name string 商店脚本名或函数名
+---@param func_name string 商店入口函数名
+---@param extra_name? string 附加标识或提示文本（默认 ""）
 function _chr.set_shop_function(chara_id, script_name, func_name, extra_name) end
 
----CommandGroup 1 (chr) #171 (原版封装: chr_is_attach_asset)
----检查是否角色附加物资源。
+---检查角色当前是否已挂接指定模型资源（提供父节点名时同时校验挂接位置）。
+---原版封装: `chr_is_attach_asset`（组 1 #171）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param model_name string 模型资源名
----@param node_name? string 骨骼或模型节点名 (默认 "")
----@return integer
+---@param model_name string 要检查的附加物模型资源名
+---@param node_name? string 要求匹配的父骨骼节点名（空串表示不限节点）（默认 ""）
+---@return integer 已挂接匹配模型时返回 1，否则返回 0
 function _chr.is_attach_asset(chara_id, model_name, node_name) end
 
----CommandGroup 1 (chr) #172 (原版封装: chr_load_replace_material)
----加载角色replace材质。
+---从指定模型资源加载一组材质替换方案并登记到角色的替换槽位。
+---原版封装: `chr_load_replace_material`（组 1 #172）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param model_name string 模型资源名
+---@param id integer 材质替换条目槽位编号
+---@param model_name string 提供替换材质的模型资源名
 function _chr.load_replace_material(chara_id, id, model_name) end
 
----CommandGroup 1 (chr) #173 (原版封装: chr_release_replace_material)
----释放角色replace材质。
+---卸载并移除角色指定槽位的材质替换条目。
+---原版封装: `chr_release_replace_material`（组 1 #173）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param entry integer entry（整数参数）
+---@param entry integer 要移除的材质替换条目编号
 function _chr.release_replace_material(chara_id, entry) end
 
----CommandGroup 1 (chr) #174 (原版封装: chr_set_replace_material_enable)
----设置角色replace材质启用状态。
+---启用或停用角色指定槽位的已加载材质替换效果。
+---原版封装: `chr_set_replace_material_enable`（组 1 #174）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param enabled integer 非 0 启用，0 禁用
+---@param id integer 材质替换条目槽位编号
+---@param enabled integer 启用开关（非 0 启用，0 停用）
 function _chr.set_replace_material_enable(chara_id, id, enabled) end
 
----CommandGroup 1 (chr) #175 (原版封装: chr_is_node_exist)
----检查是否角色骨骼节点存在。
+---检查角色当前加载的模型中是否存在指定名称的骨骼或网格节点。
+---原版封装: `chr_is_node_exist`（组 1 #175）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@return boolean
+---@param name string 要检查的节点名称
+---@return boolean 模型中存在该节点时返回 true
 function _chr.is_node_exist(chara_id, name) end
 
----CommandGroup 1 (chr) #176 (原版封装: chr_get_animeclip_time_length)
----获取角色动画片段时间length。
+---获取角色指定动画层当前动画片段的总时长（秒）。
+---原版封装: `chr_get_animeclip_time_length`（组 1 #176）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return number
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return number 当前动画片段总时长（秒，无动画或角色不存在时为 0.0）
 function _chr.get_animeclip_time_length(chara_id, layer) end
 
----CommandGroup 1 (chr) #177 (原版封装: chr_is_other_chr_nearby)
----检查是否角色other角色nearby。
+---检测指定角色前方视野扇区内是否存在其他活跃角色。
+---原版封装: `chr_is_other_chr_nearby`（组 1 #177）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param range number 范围距离
----@param max_angle? number max angle（浮点参数） (默认 -1)
----@return integer|number
+---@param range number 检测最大边缘距离
+---@param max_angle? number 前方视野半角（度，负值按 180 度全周检测）（默认 -1）
+---@return integer|number 检测到附近有其他角色时返回 1，否则返回 0
 function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 
----CommandGroup 1 (chr) #178 (原版封装: chr_create_dynamic_bone_collider_plane)
----创建角色动态骨骼碰撞体plane。
+---在角色模型上创建一个平面型动态骨骼碰撞体（防止衣摆穿透地面或坐椅）。
+---原版封装: `chr_create_dynamic_bone_collider_plane`（组 1 #178）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param point_x number point X 分量
----@param point_y number point Y 分量
----@param point_z number point Z 分量
----@param angle_x number angle X 分量
----@param angle_y number angle Y 分量
----@param angle_z number angle Z 分量
----@param name string 资源或目标名称
----@param flags? integer 选项标志位 (默认 0)
+---@param id integer 碰撞体编号
+---@param point_x number 平面基准点 X
+---@param point_y number 平面基准点 Y
+---@param point_z number 平面基准点 Z
+---@param angle_x number 平面法线欧拉角 X（度）
+---@param angle_y number 平面法线欧拉角 Y（度）
+---@param angle_z number 平面法线欧拉角 Z（度）
+---@param name string 附着的骨骼节点名（flags 位 0 置位时生效）
+---@param flags? integer 碰撞体选项标志位（位 0 附着至指定骨骼）（默认 0）
 function _chr.create_dynamic_bone_collider_plane(chara_id, id, point_x, point_y, point_z, angle_x, angle_y, angle_z, name, flags) end
 
----CommandGroup 1 (chr) #179 (原版封装: chr_delete_dynamic_bone_collider)
----删除角色动态骨骼碰撞体。
+---删除角色模型上指定编号的自定义动态骨骼碰撞体。
+---原版封装: `chr_delete_dynamic_bone_collider`（组 1 #179）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
+---@param id integer 要删除的碰撞体编号
 function _chr.delete_dynamic_bone_collider(chara_id, id) end
 
----CommandGroup 1 (chr) #181 (原版封装: chr_pause_move)
----暂停角色移动。
+---暂停或恢复角色当前正在执行的路径/目标移动。
+---原版封装: `chr_pause_move`（组 1 #181）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param pause integer pause（整数参数）
----@param duration number 持续时长（秒）
+---@param pause integer 暂停开关（非 0 暂停，0 恢复）
+---@param duration number 停顿或恢复动作的混合时长（秒）
 function _chr.pause_move(chara_id, pause, duration) end
 
----CommandGroup 1 (chr) #182 (原版封装: chr_set_shadow_dir)
----设置角色阴影dir。
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---设置地图场景渲染器环境光遮蔽（SSAO）的光源投影方向向量。
+---原版封装: `chr_set_shadow_dir`（组 1 #182）
+---@param x number 方向向量 X 分量
+---@param y number 方向向量 Y 分量
+---@param z number 方向向量 Z 分量
 function _chr.set_shadow_dir(x, y, z) end
 
----CommandGroup 1 (chr) #185 (原版封装: chr_turn_to_camera)
----转向角色到目标相机。
+---让角色平滑转身面向当前游戏镜头所在方向。
+---原版封装: `chr_turn_to_camera`（组 1 #185）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration? number 持续时长（秒） (默认 0)
----@param length? number 长度 (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
+---@param length? number 镜头方向参考偏移/距离参数（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _chr.turn_to_camera(chara_id, duration, length, curve) end
 
----CommandGroup 1 (chr) #185 (原版封装: chr_turn_to_safety_angle)
----转向角色到目标safety角度。
+---让角色平滑转身面向周围视野开阔、无墙体遮挡的安全方向。
+---原版封装: `chr_turn_to_safety_angle`（组 1 #185）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
----@param length number 长度
----@param curve? integer 插值缓动曲线类型 (默认 0)
----@param offset? number offset（浮点参数） (默认 0)
----@param duration_2? number 持续时长（秒） #2 (默认 0)
----@param flags? integer 选项标志位 (默认 0)
----@param curve_2? integer 插值缓动曲线类型 #2 (默认 3)
+---@param duration number 转向检测与插值主时长（秒）
+---@param length number 障碍探测射线长度
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
+---@param offset? number 附加角度偏移（度）（默认 0）
+---@param duration_2? number 辅助转向时长（秒）（默认 0）
+---@param flags? integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
+---@param curve_2? integer 辅助转向缓动曲线类型（默认 3）
 function _chr.turn_to_safety_angle(chara_id, duration, length, curve, offset, duration_2, flags, curve_2) end
 
----CommandGroup 1 (chr) #186 (原版封装: chr_get_move_distance)
----获取角色移动距离。
+---获取角色本帧实际移动的三维距离或折算后的实时移动速率。
+---原版封装: `chr_get_move_distance`（组 1 #186）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param use_value? integer use value（整数参数） (默认 1)
----@param per_second? integer per second（整数参数） (默认 1)
----@return number
+---@param use_value? integer 是否读取实际位移（非 0 读取，0 返回 0）（默认 1）
+---@param per_second? integer 是否换算为每秒速率（非 0 除以帧时间步长）（默认 1）
+---@return number 三维移动距离或瞬时速率
 function _chr.get_move_distance(chara_id, use_value, per_second) end
 
----CommandGroup 1 (chr) #188 (原版封装: chr_start_eye_dart)
----开始角色视点dart。
+---开启角色眼球的自然随机微动（扫视/眨眼抖动），增加站姿生动感。
+---原版封装: `chr_start_eye_dart`（组 1 #188）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param range_x number range X 分量
----@param range_y number range Y 分量
----@param wait_min number wait min（浮点参数）
----@param wait_max number wait max（浮点参数）
+---@param range_x number 水平眼球偏转幅度
+---@param range_y number 垂直眼球偏转幅度
+---@param wait_min number 两次眼球微动之间的最短间隔（秒）
+---@param wait_max number 两次眼球微动之间的最长间隔（秒）
 function _chr.start_eye_dart(chara_id, range_x, range_y, wait_min, wait_max) end
 
----CommandGroup 1 (chr) #188 (原版封装: chr_stop_eye_dart)
----停止角色视点dart。
+---同 sora.chr.start_eye_dart。以零幅度关闭角色的眼球随机微动。
+---原版封装: `chr_stop_eye_dart`（组 1 #188）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_eye_dart(chara_id) end
 
----CommandGroup 1 (chr) #189 (原版封装: chr_set_look_ik_interpolate_speed)
----设置角色视线IKinterpolate速度。
+---设置角色视线 IK 旋转追踪的后置插值平滑权重（0.0~1.0）。
+---原版封装: `chr_set_look_ik_interpolate_speed`（组 1 #189）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value? number 数值或通用参数 (默认 -1)
+---@param value? number 插值平滑系数（超出 0~1 范围时默认 0.1）（默认 -1）
 function _chr.set_look_ik_interpolate_speed(chara_id, value) end
 
----CommandGroup 1 (chr) #190 (原版封装: chr_replace_animeclip_table)
----执行角色replace动画片段数据表。
----@param group integer 分组 ID
----@param file string file（字符串参数）
----@param name string 资源或目标名称
----@param include_node? string include node（字符串参数） (默认 "")
----@param exclude_node? string exclude node（字符串参数） (默认 "")
+---覆盖替换当前脚本所属角色动画表中已登记的指定动画条目。
+---原版封装: `chr_replace_animeclip_table`（组 1 #190）
+---@param group integer 动画分组编号
+---@param file string 新的动画文件资源路径
+---@param name string 要替换的动画片段名
+---@param include_node? string 仅应用动画的骨骼节点过滤（空串表示全部）（默认 ""）
+---@param exclude_node? string 排除动画应用的骨骼节点过滤（空串表示不排除）（默认 ""）
 function _chr.replace_animeclip_table(group, file, name, include_node, exclude_node) end
 
----CommandGroup 1 (chr) #191 (原版封装: chr_has_animeclip)
----检查是否拥有角色动画片段。
+---检查角色的动画表或动画播放器中是否包含指定名称的动画片段。
+---原版封装: `chr_has_animeclip`（组 1 #191）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@return boolean
+---@param name string 要查询的动画片段名
+---@return boolean 角色拥有该动画片段时返回 true
 function _chr.has_animeclip(chara_id, name) end
 
----CommandGroup 1 (chr) #192 (原版封装: chr_attach_load_replace_material)
----挂载或控制附加物角色加载replace材质。
+---为角色指定附加物从模型资源加载一组材质替换方案。
+---原版封装: `chr_attach_load_replace_material`（组 1 #192）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param id integer 编号 ID
----@param model_name string 模型资源名
+---@param attach_id integer 附加物槽位编号
+---@param id integer 材质替换条目槽位编号
+---@param model_name string 提供替换材质的模型资源名
 function _chr.attach_load_replace_material(chara_id, attach_id, id, model_name) end
 
----CommandGroup 1 (chr) #193 (原版封装: chr_attach_release_replace_material)
----挂载或控制附加物角色释放replace材质。
+---移除角色指定附加物上的材质替换条目。
+---原版封装: `chr_attach_release_replace_material`（组 1 #193）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param entry integer entry（整数参数）
+---@param id integer 附加物槽位编号
+---@param entry integer 要移除的材质替换条目编号
 function _chr.attach_release_replace_material(chara_id, id, entry) end
 
----CommandGroup 1 (chr) #194 (原版封装: chr_attach_set_replace_material_enable)
----挂载或控制附加物角色设置replace材质启用状态。
+---启用或停用角色指定附加物上已加载的材质替换条目。
+---原版封装: `chr_attach_set_replace_material_enable`（组 1 #194）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param entry_id integer entry ID
----@param enabled integer 非 0 启用，0 禁用
+---@param id integer 附加物槽位编号
+---@param entry_id integer 材质替换条目槽位编号
+---@param enabled integer 启用开关（非 0 启用，0 停用）
 function _chr.attach_set_replace_material_enable(chara_id, id, entry_id, enabled) end
 
----CommandGroup 1 (chr) #195 (原版封装: chr_set_joint_weight)
----设置角色骨骼节点权重。
+---平滑调整角色指定骨骼节点程序化覆盖控制器的混合权重。
+---原版封装: `chr_set_joint_weight`（组 1 #195）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param weight number 混合权重
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param name string 模型骨骼或节点名称（空字符串表示根节点）
+---@param weight number 目标覆盖权重（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_joint_weight(chara_id, name, weight, duration, curve) end
 
----CommandGroup 1 (chr) #196 (原版封装: chr_attach_set_dynamic_bone_influence)
----挂载或控制附加物角色设置动态骨骼influence。
+---平滑调整角色指定附加物模型上动态骨骼的物理影响权重。
+---原版封装: `chr_attach_set_dynamic_bone_influence`（组 1 #196）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param name? string 资源或目标名称 (默认 "")
+---@param id integer 附加物槽位编号
+---@param value number 目标物理权重（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param name? string 动态骨骼名称（空字符串表示全部）（默认 ""）
 function _chr.attach_set_dynamic_bone_influence(chara_id, id, value, duration, name) end
 
----CommandGroup 1 (chr) #197 (原版封装: chr_set_shadow_offset)
----设置角色阴影偏移。
+---覆盖角色模型投影的阴影偏移距离，用于修正自阴影瑕疵。
+---原版封装: `chr_set_shadow_offset`（组 1 #197）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 阴影偏移距离覆盖值（不大于 -999 时恢复默认）
 function _chr.set_shadow_offset(chara_id, value) end
 
----CommandGroup 1 (chr) #201 (原版封装: chr_lock_dynamic_bone)
----执行角色锁定动态骨骼。
+---锁定或解锁角色指定动态骨骼的物理模拟状态。
+---原版封装: `chr_lock_dynamic_bone`（组 1 #201）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param state integer 状态值
+---@param name string 动态骨骼名称
+---@param state integer 锁定状态（非 0 锁定，0 恢复自由模拟）
 function _chr.lock_dynamic_bone(chara_id, name, state) end
 
----CommandGroup 1 (chr) #202 (原版封装: chr_set_look_ik_angle_limit)
----设置角色视线IK角度上限。
+---为角色视线 IK 中的指定关节设置俯仰与偏航的最大转动角度限制。
+---原版封装: `chr_set_look_ik_angle_limit`（组 1 #202）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼或模型节点名
----@param pitch_min number pitch min（浮点参数）
----@param pitch_max number pitch max（浮点参数）
----@param yaw_min number yaw min（浮点参数）
----@param yaw_max number yaw max（浮点参数）
+---@param node_name string 视线 IK 关节骨骼节点名
+---@param pitch_min number 俯仰角下限（度）
+---@param pitch_max number 俯仰角上限（度）
+---@param yaw_min number 偏航角下限（度）
+---@param yaw_max number 偏航角上限（度）
 function _chr.set_look_ik_angle_limit(chara_id, node_name, pitch_min, pitch_max, yaw_min, yaw_max) end
 
----CommandGroup 1 (chr) #205 (原版封装: chr_check_hit_event_box)
----检查角色命中事件box。
+---检测角色当前是否位于指定地图事件触发盒范围内。
+---原版封装: `chr_check_hit_event_box`（组 1 #205）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param index? integer 索引值 (默认 -1)
----@return integer
+---@param index? integer 地图事件盒索引（无效索引时检测任意入口类事件盒）（默认 -1）
+---@return integer 角色在事件盒内时返回 1，否则返回 0
 function _chr.check_hit_event_box(chara_id, index) end
 
----CommandGroup 1 (chr) #205 (原版封装: chr_check_side_event_box)
----检查角色side事件box。
+---检测角色相对于指定地图事件盒朝向参考轴处于正面一侧还是背面一侧。
+---原版封装: `chr_check_side_event_box`（组 1 #205）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param index integer 索引值
----@param angle number 角度（度）
----@return integer
+---@param index integer 地图事件盒索引
+---@param angle number 划分正反侧的水平参考角（度）
+---@return integer 位于正面侧返回 1，背面侧返回 -1，重合或无效返回 0
 function _chr.check_side_event_box(chara_id, index, angle) end
 
----CommandGroup 1 (chr) #206 (原版封装: chr_set_dissolve)
----设置角色溶解效果。
+---平滑调整角色模型的溶解消散特效进度。
+---原版封装: `chr_set_dissolve`（组 1 #206）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param value number 目标溶解程度（0.0 完整显示，1.0 完全消散）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.set_dissolve(chara_id, value, duration, curve) end
 
----CommandGroup 1 (chr) #207 (原版封装: chr_set_driven_key_influence)
----设置角色drivenkeyinfluence。
+---平滑调整角色模型中驱动键（辅助形变骨骼）的影响权重。
+---原版封装: `chr_set_driven_key_influence`（组 1 #207）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param weight number 混合权重
----@param duration number 持续时长（秒）
----@param flags? integer 选项标志位 (默认 255)
+---@param name string 目标骨骼节点名（空字符串表示全部驱动键）
+---@param weight number 目标权重（0.0~1.0）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param flags? integer 驱动键类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 动态骨骼类）（默认 255）
 function _chr.set_driven_key_influence(chara_id, name, weight, duration, flags) end
 
----CommandGroup 1 (chr) #208 (原版封装: chr_set_node_anim_var)
----在指定角色上调用动画脚本函数并传入附加参数。
+---以指定角色为所有者立即同步调用其动画脚本函数。
+---原版封装: `chr_set_node_anim_var`（组 1 #208）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param func_name string 动画脚本函数名
----@param ... integer|number|string 透传给函数的附加参数
+---@param func_name string 要调用的动画脚本函数名
+---@param ... integer|number|string 传递给目标动画脚本函数的参数（最多 32 个）
 function _chr.set_node_anim_var(chara_id, func_name, ...) end
 
----CommandGroup 1 (chr) #209 (原版封装: chr_wait_animeclip_frame_from_end)
----等待角色动画片段帧从结束。
+---挂起当前线程，直到角色指定层动画的剩余帧数不足目标帧数（30 FPS 基准）。
+---原版封装: `chr_wait_animeclip_frame_from_end`（组 1 #209）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param frame number 帧号（30 FPS）
----@param layer? integer 动画或界面层索引 (默认 0)
----@return integer
+---@param frame number 距离动画结束的剩余帧数阈值（30 FPS 基准）
+---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
+---@return integer 等待结果状态码（1 表示已达到剩余帧阈值）
 function _chr.wait_animeclip_frame_from_end(chara_id, frame, layer) end
 
----CommandGroup 1 (chr) #212 (原版封装: chr_node_bind_pose)
----执行角色骨骼节点绑定pose。
+---将角色指定骨骼节点平滑混合回模型的默认绑定姿势。
+---原版封装: `chr_node_bind_pose`（组 1 #212）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param name string 要混合回绑定姿势的骨骼节点名
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _chr.node_bind_pose(chara_id, name, duration, curve) end
 
----CommandGroup 1 (chr) #213 (原版封装: chr_clone_state)
----执行角色clonestate。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param source_id integer 来源角色 ID
----@param flags integer 选项标志位
+---将源角色的当前动作姿势与指定状态复制到目标角色身上。
+---原版封装: `chr_clone_state`（组 1 #213）
+---@param chara_id integer 接收姿势与状态的目标角色 ID
+---@param source_id integer 作为复制来源的源角色 ID
+---@param flags integer 要复制的状态项位掩码
 function _chr.clone_state(chara_id, source_id, flags) end
 
----CommandGroup 1 (chr) #214 (原版封装: chr_get_rotation_diff_to_other_chr)
----获取角色旋转diff到目标other角色。
+---计算角色当前正面朝向与指向目标角色方向之间的水平夹角（度）。
+---原版封装: `chr_get_rotation_diff_to_other_chr`（组 1 #214）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target integer target（整数参数）
----@param unsigned_angle? integer unsigned angle（整数参数） (默认 1)
----@return number
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param unsigned_angle? integer 是否取绝对值（非 0 返回无符号夹角，0 返回带左右正负号的夹角）（默认 1）
+---@return number 水平朝向夹角（度）
 function _chr.get_rotation_diff_to_other_chr(chara_id, target, unsigned_angle) end
 
----CommandGroup 1 (chr) #215 (原版封装: chr_set_look_event)
----设置角色视线事件。
+---为角色配置视野感应扇形参数（用于自动注视或发现玩家触发）。
+---原版封装: `chr_set_look_event`（组 1 #215）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param value number 数值或通用参数
----@param angle number 角度（度）
+---@param name string 视野事件标识或触发函数名
+---@param value number 视野感应半径/距离
+---@param angle number 视野张角（度）
 function _chr.set_look_event(chara_id, name, value, angle) end
 
----CommandGroup 1 (chr) #216 (原版封装: chr_clear_animeclip_table_group)
----清除角色动画片段数据表分组。
----@param group integer 分组 ID
+---从当前脚本所属角色的动画表中移除并释放指定分组的全部动画定义。
+---原版封装: `chr_clear_animeclip_table_group`（组 1 #216）
+---@param group integer 要清空的动画分组编号
 function _chr.clear_animeclip_table_group(group) end
 
----CommandGroup 1 (chr) #217 (原版封装: chr_fit_ground)
----执行角色fit地面。
+---向下投射地面碰撞射线，将角色的高度立即贴合到脚下地面。
+---原版封装: `chr_fit_ground`（组 1 #217）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chr.fit_ground(chara_id) end
 
----CommandGroup 1 (chr) #218 (原版封装: chr_attach_check_asset_name)
----挂载或控制附加物角色检查资源名称。
+---检查角色指定槽位是否存在附加物（提供名称时同时比对其模型资源名）。
+---原版封装: `chr_attach_check_asset_name`（组 1 #218）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param name string 资源或目标名称
----@return integer
+---@param id integer 附加物槽位编号
+---@param name string 待比对的模型资源名（空字符串仅检查槽位是否存在附加物）
+---@return integer 存在且资源名匹配时返回 1，否则返回 0
 function _chr.attach_check_asset_name(chara_id, id, name) end
 
----CommandGroup 1 (chr) #218 (原版封装: chr_is_attach_obj)
----检查是否角色附加物物体。
+---同 sora.chr.attach_check_asset_name。仅检查角色指定槽位当前是否存在附加物。
+---原版封装: `chr_is_attach_obj`（组 1 #218）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@return integer
+---@param id integer 附加物槽位编号
+---@return integer 槽位存在附加物时返回 1，否则返回 0
 function _chr.is_attach_obj(chara_id, id) end
 
----CommandGroup 1 (chr) #219 (原版封装: chr_attach_backup_state)
----挂载或控制附加物角色backupstate。
+---备份角色指定附加物当前的挂接节点与变换状态，供后续恢复。
+---原版封装: `chr_attach_backup_state`（组 1 #219）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
+---@param id integer 附加物槽位编号
 function _chr.attach_backup_state(chara_id, id) end
 
----CommandGroup 1 (chr) #219 (原版封装: chr_attach_restore_state)
----挂载或控制附加物角色restorestate。
+---将角色指定附加物恢复到先前通过 attach_backup_state 备份的状态。
+---原版封装: `chr_attach_restore_state`（组 1 #219）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
+---@param id integer 附加物槽位编号
 function _chr.attach_restore_state(chara_id, id) end
 
----CommandGroup 1 (chr) #220 (原版封装: chr_get_map_height)
----查询角色指定偏移处的地面高度并写入输出引用。
+---从角色位置叠加局部偏移处向下探测地面高度，并将结果写回输出参数。
+---原版封装: `chr_get_map_height`（组 1 #220）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param out_height SoraRef 输出地面高度（浮点） (输出引用 (varout))
----@return integer
+---@param offset_x number 角色局部探测偏移 X
+---@param offset_y number 角色局部探测偏移 Y
+---@param offset_z number 角色局部探测偏移 Z
+---@param out_height SoraRef 输出探测到的地面世界高度 Y（未命中时写入 0）（输出引用）
+---@return integer 射线命中地面返回 1，未命中返回 0
 function _chr.get_map_height(chara_id, offset_x, offset_y, offset_z, out_height) end
 
----CommandGroup 1 (chr) #221 (原版封装: chr_check_occlude)
----检查角色occlude。
----@param first_id integer first ID
----@param second_id integer second ID
----@return boolean
+---检测两名角色之间的直线视线是否被地图地形或障碍物遮挡。
+---原版封装: `chr_check_occlude`（组 1 #221）
+---@param first_id integer 起点角色 ID（支持 sora.chara.*）
+---@param second_id integer 终点角色 ID（支持 sora.chara.*）
+---@return boolean 视线被遮挡时返回 true，畅通时返回 false
 function _chr.check_occlude(first_id, second_id) end
 
----CommandGroup 1 (chr) #222 (原版封装: chr_set_look_distance)
----设置角色视线距离。
+---设置角色视线 IK 自动注视附近目标时的最大有效距离。
+---原版封装: `chr_set_look_distance`（组 1 #222）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 自动注视的最大距离
 function _chr.set_look_distance(chara_id, value) end
 
 ---@class sora.camera
 local _camera = {}
 
----CommandGroup 2 (camera) #0 (原版封装: camera_lookat)
----设置相机注视目标 XYZ 坐标。
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机注视点（目标坐标）插值移动到指定世界坐标。
+---原版封装: `camera_lookat`（组 2 #0）
+---@param x number 目标世界坐标 X
+---@param y number 目标世界坐标 Y
+---@param z number 目标世界坐标 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.lookat(x, y, z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #1 (原版封装: camera_eye)
----设置相机视点 XYZ 坐标。
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机视点（镜头位置）插值移动到指定世界坐标。
+---原版封装: `camera_eye`（组 2 #1）
+---@param x number 视点世界坐标 X
+---@param y number 视点世界坐标 Y
+---@param z number 视点世界坐标 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.eye(x, y, z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #2 (原版封装: camera_rotate)
----设置相机欧拉旋转角度（度）。
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机旋转角插值调整到指定欧拉角（单位：度）。
+---原版封装: `camera_rotate`（组 2 #2）
+---@param rot_x number 俯仰角 X（度）
+---@param rot_y number 偏航角 Y（度）
+---@param rot_z number 滚转角 Z（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.rotate(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #3 (原版封装: camera_distance)
----设置相机到注视目标的距离。
----@param distance number 相机距离
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机到注视点的距离插值调整到指定值。
+---原版封装: `camera_distance`（组 2 #3）
+---@param distance number 目标视距
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.distance(distance, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #4 (原版封装: camera_fov)
----设置相机垂直视野角（FOV，度）。
----@param fov number 视野角（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机垂直视野角（FOV）插值调整到指定度数。
+---原版封装: `camera_fov`（组 2 #4）
+---@param fov number 目标视野角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.fov(fov, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #5 (原版封装: camera_wait)
----等待指定相机插值通道完成。
----@param part_mask? integer 待等待的相机通道掩码 (默认 sora.chara.NONE)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---挂起当前线程，直到相机指定通道的插值运动全部完成。
+---原版封装: `camera_wait`（组 2 #5）
+---@param part_mask? integer 待等待的相机通道掩码（如注视点、旋转、距离、FOV 等位组合）（默认 sora.chara.NONE）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.wait(part_mask, camera_id) end
 
----CommandGroup 2 (camera) #6 (原版封装: camera_stop)
----立即同步并停止相机当前插值。
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---立即同步并停止相机当前正在进行的插值运动。
+---原版封装: `camera_stop`（组 2 #6）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.stop(camera_id) end
 
----CommandGroup 2 (camera) #7 (原版封装: camera_pitch)
----设置相机俯仰角（绕 X 轴，度）。
----@param pitch number 俯仰角（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---仅插值调整相机的俯仰角（X 轴旋转，保持当前偏航与滚转不变）。
+---原版封装: `camera_pitch`（组 2 #7）
+---@param pitch number 目标俯仰角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.pitch(pitch, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #8 (原版封装: camera_near_plane_distance)
----执行相机nearplane距离。
----@param near_clip number near clip（浮点参数）
----@param id? integer 编号 ID (默认 -1)
+---设置离屏相机的近裁剪面距离（主相机 -1 时无效）。
+---原版封装: `camera_near_plane_distance`（组 2 #8）
+---@param near_clip number 近裁剪面距离（非正数时按默认 0.1 处理）
+---@param id? integer 离屏相机控制器编号（默认 -1）
 function _camera.near_plane_distance(near_clip, id) end
 
----CommandGroup 2 (camera) #9 (原版封装: camera_far_plane_distance)
----执行相机farplane距离。
----@param far_clip number far clip（浮点参数）
----@param id? integer 编号 ID (默认 -1)
+---设置离屏相机的远裁剪面距离（主相机 -1 时无效）。
+---原版封装: `camera_far_plane_distance`（组 2 #9）
+---@param far_clip number 远裁剪面距离
+---@param id? integer 离屏相机控制器编号（默认 -1）
 function _camera.far_plane_distance(far_clip, id) end
 
----CommandGroup 2 (camera) #10 (原版封装: camera_lookat2)
----向相机注视目标累加相对 XYZ 偏移。
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---在当前注视点基础上叠加世界坐标增量并平滑移动。
+---原版封装: `camera_lookat2`（组 2 #10）
+---@param offset_x number 世界坐标增量 X
+---@param offset_y number 世界坐标增量 Y
+---@param offset_z number 世界坐标增量 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.lookat2(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #12 (原版封装: camera_rotate2)
----向相机累加相对欧拉旋转角度（度）。
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---在当前旋转角基础上叠加欧拉角增量并平滑旋转（单位：度）。
+---原版封装: `camera_rotate2`（组 2 #12）
+---@param rot_x number 俯仰角增量 X（度）
+---@param rot_y number 偏航角增量 Y（度）
+---@param rot_z number 滚转角增量 Z（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.rotate2(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #13 (原版封装: camera_distance2)
----向相机距离累加相对偏移量。
----@param delta number 距离增量
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---在当前视距基础上增减距离并平滑过渡（结果不小于 0）。
+---原版封装: `camera_distance2`（组 2 #13）
+---@param delta number 视距变化量（正值拉远，负值拉近）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.distance2(delta, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #14 (原版封装: camera_set_calc_mode)
----设置相机控制器的计算模式。
----@param mode integer 相机计算模式
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---设置相机控制器的姿态解算方式（如注视点+距离模式或视点模式）。
+---原版封装: `camera_set_calc_mode`（组 2 #14）
+---@param mode integer 相机解算模式编号
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.set_calc_mode(mode, camera_id) end
 
----CommandGroup 2 (camera) #15 (原版封装: camera_lookat_chr)
----将相机注视目标移动到指定角色节点加世界空间偏移处。
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机注视点对准指定角色（或其骨骼节点）加上世界空间偏移。
+---原版封装: `camera_lookat_chr`（组 2 #15）
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param node_name string 骨骼节点名（空字符串表示角色基准位置）
+---@param offset_x number 世界空间偏移 X
+---@param offset_y number 世界空间偏移 Y
+---@param offset_z number 世界空间偏移 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.lookat_chr(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #16 (原版封装: camera_lookat_chr2)
----将相机注视目标移动到指定角色节点加角色局部偏移处。
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼/模型节点名
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---将相机注视点对准指定角色（或其骨骼节点）加上角色局部空间偏移。
+---原版封装: `camera_lookat_chr2`（组 2 #16）
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param node_name string 骨骼节点名（空字符串表示角色基准位置）
+---@param offset_x number 角色局部偏移 X（右方向）
+---@param offset_y number 角色局部偏移 Y（上方向）
+---@param offset_z number 角色局部偏移 Z（前方向）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.lookat_chr2(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #17 (原版封装: camera_rotate_chr)
----基于指定角色朝向设置相机旋转角度。
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---以指定角色朝向为基准设置相机旋转角（偏航角叠加角色当前朝向）。
+---原版封装: `camera_rotate_chr`（组 2 #17）
+---@param target_id integer 基准角色或战斗目标 ID（支持 sora.chara.*）
+---@param rot_x number 俯仰角 X（度）
+---@param rot_y number 相对角色的偏航角 Y（度）
+---@param rot_z number 滚转角 Z（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.rotate_chr(target_id, rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #18 (原版封装: camera_reset_fit_charas)
----重置相机fitcharas。
----@param mode? integer 模式 (默认 0)
+---重置地图相机的多角色同框接近状态或清空待避让角色列表。
+---原版封装: `camera_reset_fit_charas`（组 2 #18）
+---@param mode? integer 重置模式（1 保持不变、2 仅清空角色列表、其余停止接近并重置）（默认 0）
 function _camera.reset_fit_charas(mode) end
 
----CommandGroup 2 (camera) #19 (原版封装: camera_add_fit_chara)
----添加相机fit角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param radius? number 半径 (默认 1.0)
+---将指定角色加入地图相机的同框构图/防遮挡角色列表。
+---原版封装: `camera_add_fit_chara`（组 2 #19）
+---@param chara_id integer 要加入的角色 ID（支持 sora.chara.*）
+---@param radius? number 构图包围半径（默认 1.0）
 function _camera.add_fit_chara(chara_id, radius) end
 
----CommandGroup 2 (camera) #20 (原版封装: camera_fit_charas)
----执行相机fitcharas。
----@param duration number 持续时长（秒）
----@param min_distance? number 最小距离 (默认 -1.0)
----@param max_distance? number 最大距离 (默认 -1.0)
----@param smooth? integer smooth（整数参数） (默认 1)
+---自动拉近或调整地图相机，将已登记的角色组完整收入镜头范围。
+---原版封装: `camera_fit_charas`（组 2 #20）
+---@param duration number 镜头调整时长（秒）
+---@param min_distance? number 允许的最近视距（默认 -1.0）
+---@param max_distance? number 允许的最远视距（默认 -1.0）
+---@param smooth? integer 是否启用平滑插值（非 0 开启，0 关闭）（默认 1）
 function _camera.fit_charas(duration, min_distance, max_distance, smooth) end
 
----CommandGroup 2 (camera) #21 (原版封装: camera_rotate_safety_angle)
----旋转相机safety角度。
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将地图相机平滑旋转至视野开阔、无地形遮挡的安全角度。
+---原版封装: `camera_rotate_safety_angle`（组 2 #21）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _camera.rotate_safety_angle(duration, curve) end
 
----CommandGroup 2 (camera) #22 (原版封装: camera_battle_neutral)
----执行相机战斗neutral。
----@param clear_side_view? integer clear side view（整数参数） (默认 1)
----@param duration? number 持续时长（秒） (默认 0.0)
----@param chara_id? integer 目标角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
+---将战斗相机回归以指定角色为中心的中立视角。
+---原版封装: `camera_battle_neutral`（组 2 #22）
+---@param clear_side_view? integer 是否清除侧视标记（非 0 清除）（默认 1）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param chara_id? integer 目标角色 ID（sora.chara.NONE 时聚焦当前行动角色）（默认 sora.chara.NONE）
 function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 
----CommandGroup 2 (camera) #23 (原版封装: camera_vibrate)
----执行相机vibrate。
----@param x number X 坐标
----@param y number Y 坐标
----@param roll number 滚转角（度）
----@param fade_in number fade in（浮点参数）
----@param duration number 持续时长（秒）
----@param fade_out? number fade out（浮点参数） (默认 0.0)
----@param flags? integer 选项标志位 (默认 0)
----@param period? number period（浮点参数） (默认 0.0)
----@param index? integer 索引值 (默认 0)
+---触发镜头震动效果，可配置振幅、滚转、包络时间与周期。
+---原版封装: `camera_vibrate`（组 2 #23）
+---@param x number 水平方向振幅 X
+---@param y number 垂直方向振幅 Y
+---@param roll number 画面滚转振幅（度）
+---@param fade_in number 震动淡入时长（秒）
+---@param duration number 震动持续时长（秒）
+---@param fade_out? number 震动淡出时长（秒）（默认 0.0）
+---@param flags? integer 震动行为标志位（默认 0）
+---@param period? number 震动周期（秒，非正数时默认 1/30 秒）（默认 0.0）
+---@param index? integer 震动通道编号（0 或 1）（默认 0）
 function _camera.vibrate(x, y, roll, fade_in, duration, fade_out, flags, period, index) end
 
----CommandGroup 2 (camera) #24 (原版封装: camera_push_status)
----执行相机push状态。
+---将当前相机状态压入状态栈，以便后续用 pop_status 恢复。
+---原版封装: `camera_push_status`（组 2 #24）
 function _camera.push_status() end
 
----CommandGroup 2 (camera) #25 (原版封装: camera_pop_status)
----执行相机pop状态。
----@param parts integer 部位/通道掩码
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---从状态栈弹出并插值恢复先前保存的相机状态。
+---原版封装: `camera_pop_status`（组 2 #25）
+---@param parts integer 要恢复的相机属性通道掩码
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _camera.pop_status(parts, duration, curve) end
 
----CommandGroup 2 (camera) #26 (原版封装: camera_set_talk_mode)
----设置相机对话模式。
----@param distance number 距离
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将地图相机切换为对话镜头，自动对准当前事件对话角色组。
+---原版封装: `camera_set_talk_mode`（组 2 #26）
+---@param distance number 目标镜头距离
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _camera.set_talk_mode(distance, duration, curve) end
 
----CommandGroup 2 (camera) #27 (原版封装: camera_set_first_person_talk_mode)
----设置相机firstperson对话模式。
----@param distance number 距离
----@param fov_degrees number fov degrees（浮点参数）
----@param height number 高度
+---立即将地图相机切换至玩家一侧视角，注视当前对话角色组。
+---原版封装: `camera_set_first_person_talk_mode`（组 2 #27）
+---@param distance number 镜头距离
+---@param fov_degrees number 垂直视野角（度）
+---@param height number 镜头高度偏移
 function _camera.set_first_person_talk_mode(distance, fov_degrees, height) end
 
----CommandGroup 2 (camera) #28 (原版封装: camera_set_lp_mode)
----设置相机lp模式。
----@param distance number 距离
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将地图相机调整至注视点与玩家之间的构图视角。
+---原版封装: `camera_set_lp_mode`（组 2 #28）
+---@param distance number 目标镜头距离
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _camera.set_lp_mode(distance, duration, curve) end
 
----CommandGroup 2 (camera) #29 (原版封装: camera_update)
----执行相机更新。
+---立即刷新一次当前相机控制器（按 0 秒步进同步状态）。
+---原版封装: `camera_update`（组 2 #29）
 function _camera.update() end
 
----CommandGroup 2 (camera) #32 (原版封装: camera_follow_chr)
----设置相机持续跟随指定角色及可选骨骼节点。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---使相机持续跟随指定角色（或其指定骨骼节点）移动。
+---原版封装: `camera_follow_chr`（组 2 #32）
+---@param chara_id integer 要跟随的角色 ID（支持 sora.chara.*）
+---@param offset_x number 跟随偏移 X
+---@param offset_y number 跟随偏移 Y
+---@param offset_z number 跟随偏移 Z
+---@param node_name? string 跟随的骨骼节点名（空字符串表示根节点）（默认 ""）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.follow_chr(chara_id, offset_x, offset_y, offset_z, node_name, camera_id) end
 
----CommandGroup 2 (camera) #33 (原版封装: camera_follow_chr_reset)
----取消相机的角色跟随。
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---解除相机当前的角色跟随绑定。
+---原版封装: `camera_follow_chr_reset`（组 2 #33）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.follow_chr_reset(camera_id) end
 
----CommandGroup 2 (camera) #34 (原版封装: camera_follow_chr_offset)
----插值修改相机跟随偏移量。
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---平滑调整相机跟随角色时的相对偏移量。
+---原版封装: `camera_follow_chr_offset`（组 2 #34）
+---@param offset_x number 目标跟随偏移 X
+---@param offset_y number 目标跟随偏移 Y
+---@param offset_z number 目标跟随偏移 Z
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.follow_chr_offset(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #37 (原版封装: camera_remove_fit_chara)
----移除相机fit角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---将指定角色从地图相机的同框构图/防遮挡角色列表中移除。
+---原版封装: `camera_remove_fit_chara`（组 2 #37）
+---@param chara_id integer 要移除的角色 ID（支持 sora.chara.*）
 function _camera.remove_fit_chara(chara_id) end
 
----CommandGroup 2 (camera) #38 (原版封装: camera_set_atari_enable)
----设置相机atari启用状态。
----@param enabled integer 非 0 启用，0 禁用
+---开启或关闭地图相机的地形碰撞检测。
+---原版封装: `camera_set_atari_enable`（组 2 #38）
+---@param enabled integer 碰撞开关（非 0 开启，0 关闭）
 function _camera.set_atari_enable(enabled) end
 
----CommandGroup 2 (camera) #39 (原版封装: camera_keyframe_set)
----开始录制相机关键帧路径。
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---开始记录相机关键帧轨道，后续相机命令将作为轨道关键帧追加。
+---原版封装: `camera_keyframe_set`（组 2 #39）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.keyframe_set(camera_id) end
 
----CommandGroup 2 (camera) #40 (原版封装: camera_keyframe_start)
----结束录制并开始播放相机关键帧路径。
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---结束关键帧记录并构建相机运动轨道准备播放。
+---原版封装: `camera_keyframe_start`（组 2 #40）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.keyframe_start(camera_id) end
 
----CommandGroup 2 (camera) #42 (原版封装: camera_get_distance)
----获取当前相机距离。
----@param camera_id? integer 相机控制器索引 (默认 -1)
----@return number
+---获取指定相机当前到注视点的距离。
+---原版封装: `camera_get_distance`（组 2 #42）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
+---@return number 当前相机视距
 function _camera.get_distance(camera_id) end
 
----CommandGroup 2 (camera) #43 (原版封装: camera_get_pitch)
----获取当前相机俯仰角（度）。
----@param camera_id? integer 相机控制器索引 (默认 -1)
----@return number
+---获取指定相机当前的俯仰角（单位：度）。
+---原版封装: `camera_get_pitch`（组 2 #43）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
+---@return number 当前俯仰角（度）
 function _camera.get_pitch(camera_id) end
 
----CommandGroup 2 (camera) #44 (原版封装: camera_behind_chr)
----执行相机behind角色。
+---将镜头平滑回归到指定角色身后的地图默认视角（沿用角色当前朝向）。
+---原版封装: `camera_behind_chr`（组 2 #44）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param pitch number 俯仰角（度）
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
----@param camera? integer camera（整数参数） (默认 -1)
+---@param pitch number 目标俯仰角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.behind_chr(chara_id, pitch, duration, curve, camera) end
 
----CommandGroup 2 (camera) #45 (原版封装: camera_behind_chr_rotate)
----执行相机behind角色rotate。
+---将镜头平滑回归到指定角色身后的地图视角，并显式指定俯仰角与偏航角。
+---原版封装: `camera_behind_chr_rotate`（组 2 #45）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param pitch number 俯仰角（度）
----@param yaw number 偏航角（度）
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
----@param camera? integer camera（整数参数） (默认 -1)
+---@param pitch number 目标俯仰角（度）
+---@param yaw number 目标偏航角（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.behind_chr_rotate(chara_id, pitch, yaw, duration, curve, camera) end
 
----CommandGroup 2 (camera) #46 (原版封装: camera_rotate_to_chr)
----旋转相机使其朝向指定角色并叠加偏移与角度修正。
+---旋转相机朝向指定角色的局部目标点，并可叠加俯仰与偏航偏移。
+---原版封装: `camera_rotate_to_chr`（组 2 #46）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param pitch_offset number 俯仰角偏移（度）
----@param yaw_offset number 偏航角偏移（度）
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
----@param camera_id? integer 相机控制器索引 (默认 -1)
+---@param offset_x number 角色局部目标点 X
+---@param offset_y number 角色局部目标点 Y
+---@param offset_z number 角色局部目标点 Z
+---@param pitch_offset number 额外俯仰角偏移（度）
+---@param yaw_offset number 额外偏航角偏移（度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.rotate_to_chr(chara_id, offset_x, offset_y, offset_z, pitch_offset, yaw_offset, duration, curve, camera_id) end
 
----CommandGroup 2 (camera) #47 (原版封装: camera_change_mode)
----切换/修改相机模式。
----@param index integer 索引值
+---切换当前激活的相机控制器槽位（0 或 1）。
+---原版封装: `camera_change_mode`（组 2 #47）
+---@param index integer 相机控制器槽位编号（0 或 1）
 function _camera.change_mode(index) end
 
 ---@class sora.event
 local _event = {}
 
----CommandGroup 3 (event) #0 (原版封装: event_begin)
----执行事件begin。
----@param requested integer requested（整数参数）
----@param id? integer 编号 ID (默认 0)
+---开始剧情事件或对话演出，接管输入并初始化事件模式。
+---原版封装: `event_begin`（组 3 #0）
+---@param requested integer 事件模式编号（如 1 剧情演出、2 普通对话、100 保留队伍演出等）
+---@param id? integer 事件编号（无指定事件时传 0）（默认 0）
 function _event.begin(requested, id) end
 
----CommandGroup 3 (event) #1 (原版封装: event_end)
----执行事件结束。
----@param requested integer requested（整数参数）
+---结束当前剧情事件或对话演出，恢复常规控制。
+---原版封装: `event_end`（组 3 #1）
+---@param requested integer 要结束的事件模式编号（需与当前模式匹配）
 function _event.end_(requested) end
 
----CommandGroup 3 (event) #2 (原版封装: event_maya_scene_load_animeclip)
----向指定 Maya 场景播放器加载动画片段。
----@param path string Maya 场景动画资源路径
----@param state_name string 动画状态名
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---向指定 Maya 场景播放器载入一条过场动画资源。
+---原版封装: `event_maya_scene_load_animeclip`（组 3 #2）
+---@param path string 动画资源路径
+---@param state_name string 动画状态名称（后续播放时引用）
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_load_animeclip(path, state_name, player_index) end
 
----CommandGroup 3 (event) #3 (原版封装: event_maya_scene_release)
----停止并释放指定 Maya 场景播放器。
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---停止并释放指定 Maya 场景播放器的当前动画与绑定资源。
+---原版封装: `event_maya_scene_release`（组 3 #3）
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_release(player_index) end
 
----CommandGroup 3 (event) #4 (原版封装: event_maya_scene_play_animeclip)
----在指定 Maya 场景播放器上播放已加载的动画片段。
----@param clip_name string 动画片段名
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---在指定 Maya 场景播放器中播放已载入的过场动画状态。
+---原版封装: `event_maya_scene_play_animeclip`（组 3 #4）
+---@param clip_name string 已载入的动画状态名
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_play_animeclip(clip_name, player_index) end
 
----CommandGroup 3 (event) #5 (原版封装: event_maya_scene_wait_animeclip)
----等待指定 Maya 场景播放器当前动画播放完成。
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---挂起当前线程，直到指定 Maya 场景播放器的当前动画播放完毕。
+---原版封装: `event_maya_scene_wait_animeclip`（组 3 #5）
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_wait_animeclip(player_index) end
 
----CommandGroup 3 (event) #6 (原版封装: event_maya_scene_set_origin)
----设置 Maya 场景播放器的世界原点（可基于角色加偏移与偏航角）。
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
+---设置 Maya 场景播放器的世界原点与朝向（可基于目标角色叠加偏移）。
+---原版封装: `event_maya_scene_set_origin`（组 3 #6）
+---@param target_id integer 基准角色或战斗目标 ID（支持 sora.chara.*，无效时直接使用偏移）
+---@param offset_x number 原点偏移 X
+---@param offset_y number 原点偏移 Y
+---@param offset_z number 原点偏移 Z
 ---@param yaw_offset number 偏航角偏移（度）
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_origin(target_id, offset_x, offset_y, offset_z, yaw_offset, player_index) end
 
----CommandGroup 3 (event) #7 (原版封装: event_maya_scene_set_animeclip_speed)
----设置 Maya 场景播放器的播放倍速。
----@param speed number 播放倍速
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---设置指定 Maya 场景播放器的动画播放倍速。
+---原版封装: `event_maya_scene_set_animeclip_speed`（组 3 #7）
+---@param speed number 播放速度倍率（1.0 为正常速度）
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_animeclip_speed(speed, player_index) end
 
----CommandGroup 3 (event) #8 (原版封装: event_maya_scene_set_animeclip_frame)
----将 Maya 场景播放器的动画跳转到指定帧。
----@param frames number 目标帧号
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---将指定 Maya 场景播放器的动画播放进度跳转到指定帧。
+---原版封装: `event_maya_scene_set_animeclip_frame`（组 3 #8）
+---@param frames number 目标帧位置
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 
----CommandGroup 3 (event) #9 (原版封装: event_maya_scene_attach_camera)
----执行事件Maya场景附加物相机。
----@param name string 资源或目标名称
----@param index? integer 索引值 (默认 0)
----@param flags? integer 选项标志位 (默认 0)
+---将游戏相机绑定到 Maya 过场动画中的指定相机节点。
+---原版封装: `event_maya_scene_attach_camera`（组 3 #9）
+---@param name string Maya 场景中的相机节点名
+---@param index? integer Maya 场景播放器编号（默认 0）
+---@param flags? integer 绑定选项标志位（位 2 控制推近标志）（默认 0）
 function _event.maya_scene_attach_camera(name, index, flags) end
 
----CommandGroup 3 (event) #10 (原版封装: event_maya_scene_detach_camera)
----执行事件Maya场景detach相机。
----@param index? integer 索引值 (默认 0)
----@param sync? integer sync（整数参数） (默认 0)
+---解除 Maya 过场动画的相机绑定并归还相机控制权。
+---原版封装: `event_maya_scene_detach_camera`（组 3 #10）
+---@param index? integer Maya 场景播放器编号（默认 0）
+---@param sync? integer 解绑同步选项（位 0 置位时将当前控制器与渲染相机同步）（默认 0）
 function _event.maya_scene_detach_camera(index, sync) end
 
----CommandGroup 3 (event) #11 (原版封装: event_maya_scene_attach_chr)
----执行事件Maya场景附加物角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name string 骨骼或模型节点名
----@param index? integer 索引值 (默认 0)
+---将指定角色绑定到 Maya 过场动画的节点上随过场驱动。
+---原版封装: `event_maya_scene_attach_chr`（组 3 #11）
+---@param chara_id integer 要绑定的角色 ID（支持 sora.chara.*）
+---@param node_name string Maya 场景中的骨骼或定位器节点名
+---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_attach_chr(chara_id, node_name, index) end
 
----CommandGroup 3 (event) #12 (原版封装: event_maya_scene_detach_chr)
----执行事件Maya场景detach角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param index? integer 索引值 (默认 0)
+---将指定角色从 Maya 过场动画节点上解除绑定。
+---原版封装: `event_maya_scene_detach_chr`（组 3 #12）
+---@param chara_id integer 要解绑的角色 ID（支持 sora.chara.*）
+---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_detach_chr(chara_id, index) end
 
----CommandGroup 3 (event) #19 (原版封装: event_maya_scene_set_camera)
----执行事件Maya场景设置相机。
----@param view integer view（整数参数）
----@param index? integer 索引值 (默认 0)
+---为 Maya 场景播放器指定目标相机（主相机或离屏视图相机）。
+---原版封装: `event_maya_scene_set_camera`（组 3 #19）
+---@param view integer 离屏视图编号（负数表示使用主相机）
+---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_camera(view, index) end
 
----CommandGroup 3 (event) #20 (原版封装: event_finalize)
----执行事件finalize。
----@param keep_argument? integer keep argument（整数参数） (默认 0)
+---完成并收尾当前剧情事件，清理演出状态。
+---原版封装: `event_finalize`（组 3 #20）
+---@param keep_argument? integer 是否保留无缝衔接状态（非 0 时保留并复位后期效果）（默认 0）
 function _event.finalize(keep_argument) end
 
----CommandGroup 3 (event) #21 (原版封装: event_next)
----执行事件下一个。
+---跳过当前演出段并推进至事件后续阶段。
+---原版封装: `event_next`（组 3 #21）
 function _event.next() end
 
----CommandGroup 3 (event) #22 (原版封装: event_pre_next)
----执行事件前置下一个。
----@param next? integer next（整数参数） (默认 0)
+---预约当前事件结束后的下一衔接事件。
+---原版封装: `event_pre_next`（组 3 #22）
+---@param next? integer 下一事件编号（0 表示沿用事件表配置的默认后续事件）（默认 0）
 function _event.pre_next(next) end
 
----CommandGroup 3 (event) #23 (原版封装: event_is_map_change)
----检查是否事件地图切换。
----@return boolean
+---检查当前事件是否处于异地地图（非事件表指定的地图）中。
+---原版封装: `event_is_map_change`（组 3 #23）
+---@return boolean 当前不在事件归属地图或无活动事件时返回 true
 function _event.is_map_change() end
 
----CommandGroup 3 (event) #24 (原版封装: event_pre_end)
----执行事件前置结束。
+---在事件完全结束前预先将镜头交还地图相机。
+---原版封装: `event_pre_end`（组 3 #24）
 function _event.pre_end() end
 
----CommandGroup 3 (event) #25 (原版封装: event_get_mode)
----获取事件模式。
----@return integer
+---获取当前事件管理器的运行模式编号。
+---原版封装: `event_get_mode`（组 3 #25）
+---@return integer 当前事件模式编号
 function _event.get_mode() end
 
----CommandGroup 3 (event) #26 (原版封装: event_skip_enable)
----执行事件跳过启用状态。
+---标记事件已就绪并允许跳过，同时重置临时事件工作变量。
+---原版封装: `event_skip_enable`（组 3 #26）
 function _event.skip_enable() end
 
----CommandGroup 3 (event) #27 (原版封装: event_reset_allskip)
----重置事件allskip。
+---清除“跳过至事件末尾”的全跳过标记。
+---原版封装: `event_reset_allskip`（组 3 #27）
 function _event.reset_allskip() end
 
----CommandGroup 3 (event) #29 (原版封装: event_entry_chr)
----执行事件entry角色。
+---等待角色加载就绪后将其登记加入当前剧情演出，并更新其状态标志位。
+---原版封装: `event_entry_chr`（组 3 #29）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param set_flags? integer set 标志位 (默认 0)
----@param clear_flags? integer clear 标志位 (默认 0)
+---@param set_flags? integer 要置位的角色演出状态标志位（默认 0）
+---@param clear_flags? integer 要清除的角色演出状态标志位（默认 0）
 function _event.entry_chr(chara_id, set_flags, clear_flags) end
 
----CommandGroup 3 (event) #31 (原版封装: talk_entry)
----执行事件对话entry。
+---将指定角色加入默认对话角色组，并配置其对话参与状态。
+---原版封装: `talk_entry`（组 3 #31）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 选项标志位 (默认 0)
----@param inactive? integer inactive（整数参数） (默认 0)
+---@param flags? integer 要置位的对话组状态标志位（默认 0）
+---@param inactive? integer 是否以非活跃状态加入（非 0 表示非活跃）（默认 0）
 function _event.talk_entry(chara_id, flags, inactive) end
 
----CommandGroup 3 (event) #32 (原版封装: event_set_talk_chr_flag)
----设置事件对话角色标志位。
+---为指定角色置位对话完成/已交谈标志位。
+---原版封装: `event_set_talk_chr_flag`（组 3 #32）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer bits（整数参数）
+---@param bits integer 要置位的对话状态位掩码
 function _event.set_talk_chr_flag(chara_id, bits) end
 
----CommandGroup 3 (event) #33 (原版封装: event_reset_talk_chr_flag)
----重置事件对话角色标志位。
+---清除指定角色的对话完成/已交谈标志位。
+---原版封装: `event_reset_talk_chr_flag`（组 3 #33）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param mask integer 位掩码
+---@param mask integer 要清除的对话状态位掩码
 function _event.reset_talk_chr_flag(chara_id, mask) end
 
----CommandGroup 3 (event) #34 (原版封装: event_clear_talk_chr_flag_all)
----清除事件对话角色标志位全部。
+---清空所有常规 NPC 的对话状态标志位。
+---原版封装: `event_clear_talk_chr_flag_all`（组 3 #34）
 function _event.clear_talk_chr_flag_all() end
 
----CommandGroup 3 (event) #35 (原版封装: event_set_talk_entry_chr_flag)
----设置事件对话entry角色标志位。
----@param bits integer bits（整数参数）
+---为当前对话组内所有符合条件的成员批量置位已交谈标志位。
+---原版封装: `event_set_talk_entry_chr_flag`（组 3 #35）
+---@param bits integer 要置位的对话状态位掩码
 function _event.set_talk_entry_chr_flag(bits) end
 
----CommandGroup 3 (event) #36 (原版封装: event_party_charas_ready_to_talk)
----执行事件队伍charasready到目标对话。
----@param mode integer 模式
----@param flags? integer 选项标志位 (默认 0)
+---将队伍成员集合站位并面向当前对话对象，准备进入对话演出。
+---原版封装: `event_party_charas_ready_to_talk`（组 3 #36）
+---@param mode integer 集合站位方式编号
+---@param flags? integer 集合行为控制标志位（默认 0）
 function _event.party_charas_ready_to_talk(mode, flags) end
 
----CommandGroup 3 (event) #37 (原版封装: event_is_talk_entry)
----检查是否事件对话entry。
+---检查指定角色是否属于当前活跃事件或对话角色组。
+---原版封装: `event_is_talk_entry`（组 3 #37）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return boolean
+---@return boolean 角色在当前事件或对话组中时返回 true
 function _event.is_talk_entry(chara_id) end
 
----CommandGroup 3 (event) #38 (原版封装: event_update_markers)
----更新事件markers。
+---刷新地图上所有 NPC 头顶的对话与事件图标标记。
+---原版封装: `event_update_markers`（组 3 #38）
 function _event.update_markers() end
 
----CommandGroup 3 (event) #39 (原版封装: event_get_id)
----获取事件ID。
----@return integer
+---获取当前正在执行的剧情事件编号。
+---原版封装: `event_get_id`（组 3 #39）
+---@return integer 当前事件编号
 function _event.get_id() end
 
----CommandGroup 3 (event) #40 (原版封装: event_set_que)
----设置事件que。
----@param event_id integer event ID
----@param option? integer option（整数参数） (默认 0)
+---将指定事件排入待执行事件队列。
+---原版封装: `event_set_que`（组 3 #40）
+---@param event_id integer 要排队的事件编号
+---@param option? integer 队列触发选项标志（默认 0）
 function _event.set_que(event_id, option) end
 
----CommandGroup 3 (event) #41 (原版封装: event_get_prev_talk_event_mode)
----获取事件上一个对话事件模式。
----@return integer
+---获取上一层嵌套对话组的组编号（无上一层时返回 0）。
+---原版封装: `event_get_prev_talk_event_mode`（组 3 #41）
+---@return integer 上一层对话组编号
 function _event.get_prev_talk_event_mode() end
 
----CommandGroup 3 (event) #42 (原版封装: event_jump_event_end_map)
----执行事件跳跃事件结束地图。
----@return boolean
+---若存在事件结束后的待跳转地图，则立即执行跳转并清除该记录。
+---原版封装: `event_jump_event_end_map`（组 3 #42）
+---@return boolean 实际触发了地图跳转时返回 true
 function _event.jump_event_end_map() end
 
----CommandGroup 3 (event) #43 (原版封装: event_is_jump_event_end_map)
----检查是否事件跳跃事件结束地图。
----@return boolean
+---检查是否存在事件结束后的待跳转地图。
+---原版封装: `event_is_jump_event_end_map`（组 3 #43）
+---@return boolean 存在待跳转地图时返回 true
 function _event.is_jump_event_end_map() end
 
----CommandGroup 3 (event) #48 (原版封装: event_wait_talk_entry_charas_load)
----等待事件对话entrycharas加载。
+---挂起当前线程，直到当前对话组内的全部角色完成加载。
+---原版封装: `event_wait_talk_entry_charas_load`（组 3 #48）
 function _event.wait_talk_entry_charas_load() end
 
----CommandGroup 3 (event) #49 (原版封装: event_is_seamless_end)
----检查是否事件seamless结束。
----@return boolean
+---检查当前事件是否处于无缝结束衔接模式。
+---原版封装: `event_is_seamless_end`（组 3 #49）
+---@return boolean 处于无缝结束衔接模式时返回 true
 function _event.is_seamless_end() end
 
----CommandGroup 3 (event) #51 (原版封装: event_reset_talk_chr_flag_group)
----重置事件对话角色标志位分组。
----@param group integer 分组 ID
----@param bits integer bits（整数参数）
+---按对话组编号批量清除同组全部角色的对话标志位。
+---原版封装: `event_reset_talk_chr_flag_group`（组 3 #51）
+---@param group integer 对话组编号
+---@param bits integer 要清除的对话状态位掩码
 function _event.reset_talk_chr_flag_group(group, bits) end
 
 ---@class sora.fade
 local _fade = {}
 
----CommandGroup 4 (fade) #0 (原版封装: fade_in)
----淡入/淡出淡入淡出入。
----@param duration number 持续时长（秒）
----@param mode? integer 模式 (默认 0)
----@param alpha? number 不透明度 (默认 0.0)
----@param index? integer 索引值 (默认 0)
+---启动画面淡入或淡出过渡效果（目标不透明度 0.0 为淡入显示，1.0 为淡出遮黑/白）。
+---原版封装: `fade_in`（组 4 #0）
+---@param duration number 淡入/淡出过渡时长（秒）
+---@param mode? integer 淡入/淡出样式与颜色模式（如黑屏、白屏、截屏混合等）（默认 0）
+---@param alpha? number 目标不透明度（0.0 完全透明，1.0 完全覆盖）（默认 0.0）
+---@param index? integer 淡入淡出图层索引（默认 0）
 function _fade.fade_in(duration, mode, alpha, index) end
 
----CommandGroup 4 (fade) #1 (原版封装: fade_wait)
----淡入/淡出淡入淡出等待。
----@param index? integer 索引值 (默认 0)
+---挂起当前线程，直到指定图层的画面淡入/淡出过渡完成。
+---原版封装: `fade_wait`（组 4 #1）
+---@param index? integer 要等待的淡入淡出图层索引（默认 0）
 function _fade.fade_wait(index) end
 
----CommandGroup 4 (fade) #2 (原版封装: fade_wait_capture)
----淡入/淡出淡入淡出等待capture。
+---挂起当前线程，直到跨场景渐变用的画面捕获帧准备完毕。
+---原版封装: `fade_wait_capture`（组 4 #2）
 function _fade.fade_wait_capture() end
 
 ---@class sora.mes
 local _mes = {}
 
----CommandGroup 5 (mes) #0 (原版封装: mes_message)
----在说话角色头顶气泡显示消息并记入对话履历。
----@param speaker_id integer 说话角色 ID（无角色传 sora.chara.NONE）
----@param ... integer|number|string 消息文本片段与控制码
+---在指定说话角色头顶弹出对话气泡显示消息，并记入对话履历。
+---原版封装: `mes_message`（组 5 #0）
+---@param speaker_id integer 说话角色 ID（sora.chara.NONE 表示无绑定角色）
+---@param ... integer|number|string 文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）
 function _mes.message(speaker_id, ...) end
 
----CommandGroup 5 (mes) #1 (原版封装: wait_prompt)
----等待消息prompt。
+---挂起当前线程，直到当前打开的对话窗口等待玩家确认并关闭。
+---原版封装: `wait_prompt`（组 5 #1）
 function _mes.wait_prompt() end
 
----CommandGroup 5 (mes) #2 (原版封装: mes_popup_close_wait)
----执行消息气泡消息关闭等待。
----@param id? integer 编号 ID (默认 sora.chara.NONE)
+---挂起当前线程，直到指定角色的头顶对话气泡完全关闭。
+---原版封装: `mes_popup_close_wait`（组 5 #2）
+---@param id? integer 说话角色 ID（sora.chara.NONE 表示等待任意气泡）（默认 sora.chara.NONE）
 function _mes.popup_close_wait(id) end
 
----CommandGroup 5 (mes) #3 (原版封装: mes_message_close)
----执行消息消息关闭。
----@param chara_id? integer 目标角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
----@param mode? integer 模式 (默认 0)
+---关闭指定角色（或全部）的对话窗口、气泡或字幕。
+---原版封装: `mes_message_close`（组 5 #3）
+---@param chara_id? integer 目标角色 ID（sora.chara.NONE 表示全部角色）（默认 sora.chara.NONE）
+---@param mode? integer 关闭模式与窗口类型过滤（默认 0）
 function _mes.message_close(chara_id, mode) end
 
----CommandGroup 5 (mes) #4 (原版封装: mes_popup_pos)
----设置字幕/气泡消息窗口的屏幕坐标。
----@param x integer 屏幕 X 坐标
----@param y integer 屏幕 Y 坐标
+---覆盖头顶对话气泡在屏幕上的显示偏移坐标。
+---原版封装: `mes_popup_pos`（组 5 #4）
+---@param x integer 水平偏移（像素）
+---@param y integer 垂直偏移（像素）
 function _mes.popup_pos(x, y) end
 
----CommandGroup 5 (mes) #5 (原版封装: mes_popup_reset_pos)
----执行消息气泡消息重置位置。
+---恢复头顶对话气泡的默认显示位置。
+---原版封装: `mes_popup_reset_pos`（组 5 #5）
 function _mes.popup_reset_pos() end
 
----CommandGroup 5 (mes) #6 (原版封装: mes_popup)
----在字幕窗口显示说话角色消息并记入履历。
----@param speaker_id integer 说话角色 ID（无角色传 sora.chara.NONE）
----@param ... integer|number|string 字幕文本片段与控制码
+---显示屏幕底部字幕消息，并按设置记入对话履历。
+---原版封装: `mes_popup`（组 5 #6）
+---@param speaker_id integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色）
+---@param ... integer|number|string 文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）
 function _mes.popup(speaker_id, ...) end
 
----CommandGroup 5 (mes) #7 (原版封装: mes_subtitle_close_wait)
----执行消息字幕关闭等待。
----@param id? integer 编号 ID (默认 sora.chara.NONE)
+---挂起当前线程，直到指定角色的字幕显示结束并关闭。
+---原版封装: `mes_subtitle_close_wait`（组 5 #7）
+---@param id? integer 说话角色 ID（sora.chara.NONE 表示任意字幕）（默认 sora.chara.NONE）
 function _mes.subtitle_close_wait(id) end
 
----CommandGroup 5 (mes) #8 (原版封装: mes_talk)
----在对话窗口显示说话角色消息并记入对话履历。
----@param speaker_id integer 说话角色 ID（无角色传 sora.chara.NONE）
----@param ... integer|number|string 对话文本片段与控制码
+---在主对话框中显示角色台词，并记入对话履历。
+---原版封装: `mes_talk`（组 5 #8）
+---@param speaker_id integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色名）
+---@param ... integer|number|string 文本片段与内嵌控制码（如换行、语音 ID、道具/战技名等）
 function _mes.talk(speaker_id, ...) end
 
----CommandGroup 5 (mes) #9 (原版封装: mes_close_wait)
----关闭消息等待。
----@param id? integer 编号 ID (默认 sora.chara.NONE)
+---挂起当前线程，直到指定角色的主对话窗口关闭。
+---原版封装: `mes_close_wait`（组 5 #9）
+---@param id? integer 说话角色 ID（sora.chara.NONE 表示任意角色）（默认 sora.chara.NONE）
 function _mes.close_wait(id) end
 
----CommandGroup 5 (mes) #10 (原版封装: mes_coordinate)
----设置对话窗口位置、最小尺寸及移动插值参数。
----@param x integer 屏幕 X 坐标
----@param y integer 屏幕 Y 坐标
+---设置主对话框的位置与最小尺寸，并可指定平滑过渡时间。
+---原版封装: `mes_coordinate`（组 5 #10）
+---@param x integer 目标窗口横坐标 X
+---@param y integer 目标窗口纵坐标 Y
 ---@param min_width integer 窗口最小宽度
 ---@param min_height integer 窗口最小高度
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _mes.coordinate(x, y, min_width, min_height, duration, curve) end
 
----CommandGroup 5 (mes) #11 (原版封装: mes_reset_coordinate)
----重置消息coordinate。
+---将主对话框的位置与最小尺寸恢复为默认布局。
+---原版封装: `mes_reset_coordinate`（组 5 #11）
 function _mes.reset_coordinate() end
 
----CommandGroup 5 (mes) #16 (原版封装: mes_set_auto)
----启用或禁用对话消息强制自动推进。
----@param enabled integer 非 0 开启强制自动推进，0 关闭
+---强制开启或关闭对话文本的自动推进模式。
+---原版封装: `mes_set_auto`（组 5 #16）
+---@param enabled integer 自动推进开关（非 0 强制开启，0 恢复常规）
 function _mes.set_auto(enabled) end
 
----CommandGroup 5 (mes) #17 (原版封装: mes_set_chr_text_color)
----设置消息角色text颜色。
+---设置指定角色在对话框与履历中使用的台词配色预设。
+---原版封装: `mes_set_chr_text_color`（组 5 #17）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param preset integer 预设索引
+---@param preset integer 文字颜色预设编号
 function _mes.set_chr_text_color(chara_id, preset) end
 
 ---@class sora.sound
 local _sound = {}
 
----CommandGroup 6 (sound) #0 (原版封装: sound_begin_setup_voice)
----开始音频setup语音。
+---重置混音器声部拓扑，开始配置新的 DSP 音频路由与效果器链。
+---原版封装: `sound_begin_setup_voice`（组 6 #0）
 function _sound.begin_setup_voice() end
 
----CommandGroup 6 (sound) #1 (原版封装: sound_end_setup_voice)
----结束音频setup语音。
+---提交并启用当前配置的混音器声部拓扑。
+---原版封装: `sound_end_setup_voice`（组 6 #1）
 function _sound.end_setup_voice() end
 
----CommandGroup 6 (sound) #2 (原版封装: sound_create_voice)
----创建音频语音。
----@param index integer 索引值
----@param type integer type（整数参数）
----@param side_chain integer side chain（整数参数）
----@param name string 资源或目标名称
+---在混音器中创建一个子混音或效果器声部节点。
+---原版封装: `sound_create_voice`（组 6 #2）
+---@param index integer 混音器声部编号
+---@param type integer 声部类型编号
+---@param side_chain integer 侧链输入源声部编号（无侧链传 -1）
+---@param name string 声部调试名称
 function _sound.create_voice(index, type, side_chain, name) end
 
----CommandGroup 6 (sound) #3 (原版封装: sound_set_output_voice)
----设置音频output语音。
----@param source_index integer source 索引
----@param send_index integer send 索引
----@param volume number 音量
----@param target_index integer target 索引
----@param input_index integer 混音输入索引
+---将源混音器声部的指定发送通道连接到目标声部的输入通道。
+---原版封装: `sound_set_output_voice`（组 6 #3）
+---@param source_index integer 源声部编号
+---@param send_index integer 源声部发送通道索引
+---@param volume number 发送增益音量（线性倍率）
+---@param target_index integer 目标声部编号
+---@param input_index integer 目标声部输入通道索引
 function _sound.set_output_voice(source_index, send_index, volume, target_index, input_index) end
 
----CommandGroup 6 (sound) #4 (原版封装: sound_set_output_mastermix_voice)
----设置音频outputmastermix语音。
----@param index integer 索引值
----@param send_index integer send 索引
----@param volume number 音量
----@param input_index integer 混音输入索引
+---将指定混音器声部的发送通道连接到主输出混音器。
+---原版封装: `sound_set_output_mastermix_voice`（组 6 #4）
+---@param index integer 源声部编号
+---@param send_index integer 发送通道索引
+---@param volume number 发送增益音量（线性倍率）
+---@param input_index integer 主输出输入通道索引
 function _sound.set_output_mastermix_voice(index, send_index, volume, input_index) end
 
----CommandGroup 6 (sound) #5 (原版封装: sound_set_filter)
----配置指定声道上的音频滤波器参数。
----@param voice_index integer 音频声道索引
----@param filter_index integer 滤波器槽位索引
----@param filter_type integer 滤波器类型 ID
----@param frequency number 截止/中心频率（Hz）
----@param q_factor number 滤波器品质因数 Q
----@param duration number 插值持续时长（秒）
+---为混音器声部配置滤波器（如低通、高通、带通）并平滑过渡。
+---原版封装: `sound_set_filter`（组 6 #5）
+---@param voice_index integer 混音器声部编号
+---@param filter_index integer 声部内的滤波器槽位索引
+---@param filter_type integer 滤波器类型编号（低通、高通、带通等）
+---@param frequency number 截止/中心频率（赫兹）
+---@param q_factor number 品质因数 Q 值（控制共振峰锐度）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_filter(voice_index, filter_index, filter_type, frequency, q_factor, duration) end
 
----CommandGroup 6 (sound) #6 (原版封装: sound_mute_filter)
----禁用指定声道上的音频滤波器。
----@param voice_index integer 音频声道索引
+---平滑关闭（旁通）混音器声部上指定槽位的滤波器。
+---原版封装: `sound_mute_filter`（组 6 #6）
+---@param voice_index integer 混音器声部编号
 ---@param filter_index integer 滤波器槽位索引
----@param duration? number 插值持续时长（秒） (默认 0.0)
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 function _sound.mute_filter(voice_index, filter_index, duration) end
 
----CommandGroup 6 (sound) #8 (原版封装: sound_set_reverb_preset)
----设置音频混响预设。
----@param index integer 索引值
----@param preset integer 预设索引
+---为指定混音器声部应用预置的混响环境参数。
+---原版封装: `sound_set_reverb_preset`（组 6 #8）
+---@param index integer 混音器声部编号
+---@param preset integer 混响环境预设编号
 function _sound.set_reverb_preset(index, preset) end
 
----CommandGroup 6 (sound) #9 (原版封装: sound_mute_reverb)
----静音/禁用音频混响。
----@param handle integer handle（整数参数）
+---关闭指定混音器声部上的混响效果器。
+---原版封装: `sound_mute_reverb`（组 6 #9）
+---@param handle integer 混音器声部编号
 function _sound.mute_reverb(handle) end
 
----CommandGroup 6 (sound) #10 (原版封装: sound_set_delay)
----设置音频延迟。
----@param index integer 索引值
----@param delay number 延迟时长（秒）
----@param feedback number feedback（浮点参数）
+---为指定混音器声部配置回声延迟效果器的时间与反馈量。
+---原版封装: `sound_set_delay`（组 6 #10）
+---@param index integer 混音器声部编号
+---@param delay number 延迟时间（秒或毫秒，依效果器单位）
+---@param feedback number 回声反馈衰减系数
 function _sound.set_delay(index, delay, feedback) end
 
----CommandGroup 6 (sound) #11 (原版封装: sound_mute_delay)
----静音/禁用音频延迟。
----@param handle integer handle（整数参数）
+---关闭指定混音器声部上的回声延迟效果器。
+---原版封装: `sound_mute_delay`（组 6 #11）
+---@param handle integer 混音器声部编号
 function _sound.mute_delay(handle) end
 
----CommandGroup 6 (sound) #12 (原版封装: sound_set_compressor)
----配置指定声道上的音频压缩器 DSP 参数。
----@param voice_index integer 音频声道索引
----@param threshold number 压缩器参数 0（阈值）
----@param ratio number 压缩器参数 1（压缩比）
----@param attack number 压缩器参数 2（起音时间）
----@param release number 压缩器参数 3（释放时间）
----@param gain number 压缩器参数 4（增益补偿）
----@param mode integer 压缩器模式
----@param side_chain integer 非 0 启用侧链
----@param duration number 插值持续时长（秒）
+---为混音器声部配置动态压缩器（支持侧链闪避压限）。
+---原版封装: `sound_set_compressor`（组 6 #12）
+---@param voice_index integer 混音器声部编号
+---@param threshold number 压缩触发阈值（分贝）
+---@param ratio number 压缩比率
+---@param attack number 起音响应时间
+---@param release number 释放恢复时间
+---@param gain number 输出补偿增益（分贝）
+---@param mode integer 压缩器检测模式
+---@param side_chain integer 侧链输入声部编号（无侧链传 -1）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_compressor(voice_index, threshold, ratio, attack, release, gain, mode, side_chain, duration) end
 
----CommandGroup 6 (sound) #13 (原版封装: sound_mute_compressor)
----静音/禁用音频压缩器。
----@param handle integer handle（整数参数）
+---关闭指定混音器声部上的动态压缩器。
+---原版封装: `sound_mute_compressor`（组 6 #13）
+---@param handle integer 混音器声部编号
 function _sound.mute_compressor(handle) end
 
----CommandGroup 6 (sound) #14 (原版封装: sound_set_voice_volume)
----设置音频语音音量。
----@param index integer 索引值
----@param volume number 音量
----@param duration number 持续时长（秒）
+---平滑调整指定混音器声部的整体输出音量。
+---原版封装: `sound_set_voice_volume`（组 6 #14）
+---@param index integer 混音器声部编号
+---@param volume number 目标音量（0.0 静音，1.0 正常音量）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_voice_volume(index, volume, duration) end
 
----CommandGroup 6 (sound) #15 (原版封装: sound_set_voice_output_volume)
----设置音频语音output音量。
----@param index integer 索引值
----@param send_index integer send 索引
----@param volume number 音量
----@param duration number 持续时长（秒）
+---平滑调整混音器声部某一发送通道的输出增益。
+---原版封装: `sound_set_voice_output_volume`（组 6 #15）
+---@param index integer 混音器声部编号
+---@param send_index integer 发送通道索引
+---@param volume number 目标发送音量
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_voice_output_volume(index, send_index, volume, duration) end
 
----CommandGroup 6 (sound) #16 (原版封装: sound_play_se)
----按音效 ID 播放 2D 音效。
----@param se_id integer 音效 ID
----@param volume_offset? number 音量偏移 (默认 0.0)
----@param attack? number 淡入起音时长（秒） (默认 0.0)
----@param pan? number 立体声声像（-1.0 到 1.0） (默认 0.0)
----@param pitch? number 音高倍率 (默认 1.0)
----@param channel? integer 播放通道（-1 自动分配） (默认 -1)
----@param input_index? integer 混音输入总线索引 (默认 0)
----@param group_id? integer 音频组 ID（-1 为默认） (默认 -1)
+---播放一条二维（非空间化）音效（SE）。
+---原版封装: `sound_play_se`（组 6 #16）
+---@param se_id integer 音效资源编号（SE ID）
+---@param volume_offset? number 音量偏移（分贝或相对增益）（默认 0.0）
+---@param attack? number 淡入起音时长（秒）（默认 0.0）
+---@param pan? number 左右声像偏移（-1.0 极左，0.0 居中，1.0 极右）（默认 0.0）
+---@param pitch? number 音高/播放倍率（1.0 为原音高）（默认 1.0）
+---@param channel? integer 目标混音通道编号（-1 使用默认通道）（默认 -1）
+---@param input_index? integer 混音输入槽位索引（默认 0）
+---@param group_id? integer 音效分组编号（便于按组批量停止）（默认 -1）
 function _sound.play_se(se_id, volume_offset, attack, pan, pitch, channel, input_index, group_id) end
 
----CommandGroup 6 (sound) #18 (原版封装: sound_play_se3D)
----在角色节点或世界坐标处播放 3D 音效。
----@param se_id integer 音效 ID
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param volume_offset? number 音量偏移 (默认 0.0)
----@param attack? number 淡入起音时长（秒） (默认 0.0)
----@param pan? number 声像偏移 (默认 0.0)
----@param pitch? number 音高倍率 (默认 1.0)
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param max_distance? number 最大可听距离 (默认 0.0)
----@param offset_x? number X 偏移 (默认 0.0)
----@param offset_y? number Y 偏移 (默认 0.0)
----@param offset_z? number Z 偏移 (默认 0.0)
----@param channel? integer 播放通道（-1 自动分配） (默认 -1)
----@param input_index? integer 混音输入总线索引 (默认 0)
----@param group_id? integer 音频组 ID（-1 为默认） (默认 -1)
+---在指定角色（或其骨骼节点）所处位置播放三维空间音效（3D SE）。
+---原版封装: `sound_play_se3D`（组 6 #18）
+---@param se_id integer 音效资源编号（SE ID）
+---@param chara_id integer 发声角色 ID（sora.chara.NONE 时直接使用偏移作为世界坐标）
+---@param volume_offset? number 音量偏移（默认 0.0）
+---@param attack? number 淡入起音时长（秒）（默认 0.0）
+---@param pan? number 声像附加偏移（默认 0.0）
+---@param pitch? number 音高倍率（1.0 为原音高）（默认 1.0）
+---@param node_name? string 发声骨骼节点名（空字符串使用角色基准位置）（默认 ""）
+---@param max_distance? number 最大衰减听距（0 使用音效表默认值）（默认 0.0）
+---@param offset_x? number 位置偏移 X（角色为 sora.chara.NONE 时为世界坐标 X）（默认 0.0）
+---@param offset_y? number 位置偏移 Y（角色为 sora.chara.NONE 时为世界坐标 Y）（默认 0.0）
+---@param offset_z? number 位置偏移 Z（角色为 sora.chara.NONE 时为世界坐标 Z）（默认 0.0）
+---@param channel? integer 目标混音通道编号（-1 使用默认通道）（默认 -1）
+---@param input_index? integer 混音输入槽位索引（默认 0）
+---@param group_id? integer 音效分组编号（默认 -1）
 function _sound.play_se3D(se_id, chara_id, volume_offset, attack, pan, pitch, node_name, max_distance, offset_x, offset_y, offset_z, channel, input_index, group_id) end
 
----CommandGroup 6 (sound) #20 (原版封装: sound_stop_se)
----停止指定音效并可附加淡出时长。
----@param se_id integer 音效 ID
----@param fade_time number 淡出时长（秒）
+---按音效编号淡出并停止正在播放的音效。
+---原版封装: `sound_stop_se`（组 6 #20）
+---@param se_id integer 要停止的音效编号
+---@param fade_time number 淡出停止时长（秒，0 为立即停止）
 function _sound.stop_se(se_id, fade_time) end
 
----CommandGroup 6 (sound) #21 (原版封装: sound_stop_se_target)
----停止音频音效目标。
----@param group integer 分组 ID
----@param channel_index integer channel 索引
----@param duration number 持续时长（秒）
+---按音效分组或混音通道批量淡出停止音效。
+---原版封装: `sound_stop_se_target`（组 6 #21）
+---@param group integer 音效分组编号
+---@param channel_index integer 混音通道索引
+---@param duration number 淡出停止时长（秒）
 function _sound.stop_se_target(group, channel_index, duration) end
 
----CommandGroup 6 (sound) #22 (原版封装: sound_set_se_volume)
----设置音频音效音量。
----@param se_id integer 音效 ID
----@param volume number 音量
----@param duration number 持续时长（秒）
+---平滑调整指定音效编号当前所有播放实例的音量。
+---原版封装: `sound_set_se_volume`（组 6 #22）
+---@param se_id integer 音效资源编号
+---@param volume number 目标音量（0.0~1.0）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_se_volume(se_id, volume, duration) end
 
----CommandGroup 6 (sound) #25 (原版封装: sound_set_voice_flag)
----设置音频语音标志位。
----@param index integer 索引值
----@param bits integer bits（整数参数）
+---为指定混音器声部置位控制标志位。
+---原版封装: `sound_set_voice_flag`（组 6 #25）
+---@param index integer 混音器声部编号
+---@param bits integer 要置位的声部标志位掩码
 function _sound.set_voice_flag(index, bits) end
 
----CommandGroup 6 (sound) #26 (原版封装: sound_reset_voice_flag)
----重置音频语音标志位。
----@param index integer 索引值
----@param bits integer bits（整数参数）
+---清除指定混音器声部的控制标志位。
+---原版封装: `sound_reset_voice_flag`（组 6 #26）
+---@param index integer 混音器声部编号
+---@param bits integer 要清除的声部标志位掩码
 function _sound.reset_voice_flag(index, bits) end
 
----CommandGroup 6 (sound) #27 (原版封装: sound_play_se_map_obj)
----播放音频音效地图物体。
----@param se_id integer 音效 ID
----@param object_name string 地图物体名
----@param x? number X 坐标 (默认 0.0)
----@param y? number Y 坐标 (默认 0.0)
----@param z? number Z 坐标 (默认 0.0)
----@param node_name? string 骨骼或模型节点名 (默认 "")
----@param max_distance? number 最大距离 (默认 0.0)
----@param volume_offset? number 音量偏移 (默认 0.0)
----@param attack? number 起音时长（秒） (默认 0.0)
----@param pan? number 立体声声像（-1.0 到 1.0） (默认 0.0)
----@param pitch? number 俯仰角（度） (默认 1.0)
----@param channel? integer 音频通道索引（-1 自动） (默认 -1)
----@param input_index? integer 混音输入索引 (默认 0)
----@param group? integer 分组 ID (默认 -1)
+---在指定地图物体（或其模型节点）的位置播放三维空间音效（3D SE）。
+---原版封装: `sound_play_se_map_obj`（组 6 #27）
+---@param se_id integer 音效资源编号（SE ID）
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param x? number 相对节点/物体的局部偏移 X（默认 0.0）
+---@param y? number 相对节点/物体的局部偏移 Y（默认 0.0）
+---@param z? number 相对节点/物体的局部偏移 Z（默认 0.0）
+---@param node_name? string 地图物体上的发声节点名（空串使用根节点）（默认 ""）
+---@param max_distance? number 最大衰减听距（0 使用默认值）（默认 0.0）
+---@param volume_offset? number 音量偏移（默认 0.0）
+---@param attack? number 淡入起音时长（秒）（默认 0.0）
+---@param pan? number 声像偏移（默认 0.0）
+---@param pitch? number 音高倍率（1.0 为原音高）（默认 1.0）
+---@param channel? integer 目标混音通道编号（-1 使用默认通道）（默认 -1）
+---@param input_index? integer 混音输入槽位索引（默认 0）
+---@param group? integer 音效分组编号（默认 -1）
 function _sound.play_se_map_obj(se_id, object_name, x, y, z, node_name, max_distance, volume_offset, attack, pan, pitch, channel, input_index, group) end
 
----CommandGroup 6 (sound) #29 (原版封装: sound_play_bgm)
----播放音频背景音乐。
----@param bgm_id integer 背景音乐 ID
----@param fade_time number 淡入/淡出时长（秒）
----@param line? integer line（整数参数） (默认 0)
----@param volume_offset? number 音量偏移 (默认 0)
----@param start_sample? integer start sample（整数参数） (默认 0)
----@param channel? integer 音频通道索引（-1 自动） (默认 0)
+---在指定 BGM 轨上淡入播放背景音乐。
+---原版封装: `sound_play_bgm`（组 6 #29）
+---@param bgm_id integer BGM 曲目编号
+---@param fade_time number 淡入时长（秒）
+---@param line? integer BGM 播放轨道编号（0 为主轨，1 为副轨/叠加轨）（默认 0）
+---@param volume_offset? number 音量偏移（默认 0）
+---@param start_sample? integer 起始采样偏移位置（0 从头播放）（默认 0）
+---@param channel? integer 目标混音通道编号（-1 使用默认）（默认 0）
 function _sound.play_bgm(bgm_id, fade_time, line, volume_offset, start_sample, channel) end
 
----CommandGroup 6 (sound) #30 (原版封装: sound_stop_bgm)
----停止音频背景音乐。
----@param fade_time number 淡入/淡出时长（秒）
----@param line? integer line（整数参数） (默认 0)
+---淡出并停止指定轨道上正在播放的背景音乐。
+---原版封装: `sound_stop_bgm`（组 6 #30）
+---@param fade_time number 淡出时长（秒）
+---@param line? integer BGM 播放轨道编号（默认 0）
 function _sound.stop_bgm(fade_time, line) end
 
----CommandGroup 6 (sound) #31 (原版封装: sound_wait_stop_bgm)
----等待音频停止背景音乐。
----@param line? integer line（整数参数） (默认 0)
+---挂起当前线程，直到指定轨道上的 BGM 完全停止播放。
+---原版封装: `sound_wait_stop_bgm`（组 6 #31）
+---@param line? integer BGM 播放轨道编号（默认 0）
 function _sound.wait_stop_bgm(line) end
 
----CommandGroup 6 (sound) #32 (原版封装: sound_play_voice)
----播放音频语音。
+---为指定角色播放一条二维角色语音。
+---原版封装: `sound_play_voice`（组 6 #32）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param voice_id integer 语音 ID
----@param volume_offset? number 音量偏移 (默认 0.0)
----@param pan? number 立体声声像（-1.0 到 1.0） (默认 0.0)
----@param pitch? number 俯仰角（度） (默认 1.0)
----@param channel? integer 音频通道索引（-1 自动） (默认 -1)
----@param input_index? integer 混音输入索引 (默认 0)
+---@param voice_id integer 语音编号
+---@param volume_offset? number 音量偏移（默认 0.0）
+---@param pan? number 声像偏移（-1.0 左，0.0 居中，1.0 右）（默认 0.0）
+---@param pitch? number 音高倍率（1.0 为原音高）（默认 1.0）
+---@param channel? integer 目标混音通道编号（-1 使用默认）（默认 -1）
+---@param input_index? integer 混音输入槽位索引（默认 0）
 function _sound.play_voice(chara_id, voice_id, volume_offset, pan, pitch, channel, input_index) end
 
----CommandGroup 6 (sound) #33 (原版封装: sound_play_voice3D)
----在角色或世界偏移位置播放 3D 语音。
+---在指定角色所处位置播放三维空间角色语音。
+---原版封装: `sound_play_voice3D`（组 6 #33）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param voice_id integer 语音 ID
----@param offset_x? number X 偏移 (默认 0.0)
----@param offset_y? number Y 偏移 (默认 0.0)
----@param offset_z? number Z 偏移 (默认 0.0)
----@param max_distance? number 最大可听距离 (默认 0.0)
----@param volume_offset? number 音量偏移 (默认 0.0)
----@param pan? number 声像偏移 (默认 0.0)
----@param pitch? number 音高倍率 (默认 1.0)
----@param channel? integer 播放通道 (默认 -1)
----@param input_index? integer 混音输入总线索引 (默认 0)
+---@param voice_id integer 语音编号
+---@param offset_x? number 发声位置偏移 X（默认 0.0）
+---@param offset_y? number 发声位置偏移 Y（默认 0.0）
+---@param offset_z? number 发声位置偏移 Z（默认 0.0）
+---@param max_distance? number 最大听距（0 使用默认值）（默认 0.0）
+---@param volume_offset? number 音量偏移（默认 0.0）
+---@param pan? number 声像偏移（默认 0.0）
+---@param pitch? number 音高倍率（1.0 为原音高）（默认 1.0）
+---@param channel? integer 目标混音通道编号（-1 使用默认）（默认 -1）
+---@param input_index? integer 混音输入槽位索引（默认 0）
 function _sound.play_voice3D(chara_id, voice_id, offset_x, offset_y, offset_z, max_distance, volume_offset, pan, pitch, channel, input_index) end
 
----CommandGroup 6 (sound) #34 (原版封装: sound_play_voice_ext)
----从候选语音列表中随机选择一个语音 ID 并为角色播放。
+---从多个候选语音编号中随机抽取一条为指定角色播放。
+---原版封装: `sound_play_voice_ext`（组 6 #34）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param ... integer 候选语音 ID 列表（0 跳过播放）
+---@param ... integer 候选语音编号列表（至少提供 1 个语音编号）
 function _sound.play_voice_ext(chara_id, ...) end
 
----CommandGroup 6 (sound) #35 (原版封装: sound_play_voice_cond)
----从候选语音列表中随机选择一个语音 ID 并在指定 3D 位置播放。
+---在指定角色位置（带最大听距限制）随机抽取候选语音播放简化版 3D 语音。
+---原版封装: `sound_play_voice_cond`（组 6 #35）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param max_distance number 最大可听距离
----@param ... integer 候选语音 ID 列表（0 跳过播放）
+---@param x number 发声位置偏移 X
+---@param y number 发声位置偏移 Y
+---@param z number 发声位置偏移 Z
+---@param max_distance number 最大衰减听距
+---@param ... integer 候选语音编号列表
 function _sound.play_voice_cond(chara_id, x, y, z, max_distance, ...) end
 
----CommandGroup 6 (sound) #37 (原版封装: sound_wait_voice)
----等待音频语音。
+---挂起当前线程，直到指定角色的语音播放结束。
+---原版封装: `sound_wait_voice`（组 6 #37）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param voice_id? integer 语音 ID (默认 0)
+---@param voice_id? integer 语音编号（0 或 -1 等待该角色任意语音）（默认 0）
 function _sound.wait_voice(chara_id, voice_id) end
 
----CommandGroup 6 (sound) #38 (原版封装: sound_set_env_se_actor_enable)
----设置音频环境音效actor启用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---按名称开启或停用地图中配置的环境音效发声体。
+---原版封装: `sound_set_env_se_actor_enable`（组 6 #38）
+---@param name string 环境音效发声体名称
+---@param enabled integer 启用开关（非 0 开启，0 停用）
 function _sound.set_env_se_actor_enable(name, enabled) end
 
----CommandGroup 6 (sound) #40 (原版封装: sound_play_bgm_table)
----按 BGM 表索引切换当前地图背景音乐。
----@param bgm_id integer BGM 表 ID
+---将当前地图的默认 BGM 切换为曲目表中的指定曲目。
+---原版封装: `sound_play_bgm_table`（组 6 #40）
+---@param bgm_id integer 曲目表中的 BGM 编号
 function _sound.play_bgm_table(bgm_id) end
 
----CommandGroup 6 (sound) #42 (原版封装: sound_play_battle_bgmset)
----播放音频战斗bgmset。
----@param battle_id integer battle ID
----@param fade_time number 淡入/淡出时长（秒）
----@param line1 integer line1（整数参数）
----@param line2 integer line2（整数参数）
+---播放战斗用 BGM 组合（同时协调普通/优势/指令战斗等多轨道切换）。
+---原版封装: `sound_play_battle_bgmset`（组 6 #42）
+---@param battle_id integer 战斗 BGM 组合编号
+---@param fade_time number 淡入切换时长（秒）
+---@param line1 integer 主 BGM 轨道编号
+---@param line2 integer 副 BGM 轨道编号
 function _sound.play_battle_bgmset(battle_id, fade_time, line1, line2) end
 
----CommandGroup 6 (sound) #43 (原版封装: sound_is_play_bgm)
----检查是否音频播放中背景音乐。
----@param bgm_id integer 背景音乐 ID
----@param line? integer line（整数参数） (默认 0)
----@return boolean
+---检查指定轨道上是否正在播放目标 BGM（bgm_id 为 0 时检查轨道是否在播任意曲目）。
+---原版封装: `sound_is_play_bgm`（组 6 #43）
+---@param bgm_id integer 要检查的 BGM 编号（-1 或 0 检查任意曲目）
+---@param line? integer BGM 播放轨道编号（默认 0）
+---@return boolean 正在播放对应 BGM 时返回 true
 function _sound.is_play_bgm(bgm_id, line) end
 
----CommandGroup 6 (sound) #44 (原版封装: sound_is_play_voice)
----检查是否音频播放中语音。
+---检查指定角色当前是否正在播放目标语音。
+---原版封装: `sound_is_play_voice`（组 6 #44）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param voice_id? integer 语音 ID (默认 0)
----@return boolean
+---@param voice_id? integer 语音编号（-1 或 0 检查该角色任意语音）（默认 0）
+---@return boolean 正在播放语音时返回 true
 function _sound.is_play_voice(chara_id, voice_id) end
 
 ---@class sora.pad
 local _pad = {}
 
----CommandGroup 7 (pad) #0 (原版封装: pad_vibrate)
----按包络参数触发手柄震动。
----@param left_motor number 左/低频马达强度
----@param right_motor number 右/高频马达强度
----@param attack number 震动渐强时长（秒）
----@param sustain? number 震动持续时长（秒） (默认 0.0)
----@param release? number 震动渐弱时长（秒） (默认 0.0)
+---触发手柄左右马达震动，支持设置震动时长与淡入淡出。
+---原版封装: `pad_vibrate`（组 7 #0）
+---@param left_motor number 左马达（低频重震）强度，范围 0.0~1.0
+---@param right_motor number 右马达（高频轻震）强度，范围 0.0~1.0
+---@param attack number 震动持续时长（秒）
+---@param sustain? number 震动淡入时长（秒）（默认 0.0）
+---@param release? number 震动淡出时长（秒）（默认 0.0）
 function _pad.vibrate(left_motor, right_motor, attack, sustain, release) end
 
 ---@class sora.movie
 local _movie = {}
 
----CommandGroup 8 (movie) #0 (原版封装: movie_play)
----执行视频播放中。
----@param name string 资源或目标名称
----@param video integer 视频播放器槽位索引
----@param flags integer 选项标志位
+---打开并播放指定的过场视频文件。
+---原版封装: `movie_play`（组 8 #0）
+---@param name string 视频文件名（不含路径前缀）
+---@param video integer 视频播放器通道编号（0 起）
+---@param flags integer 播放选项标志位（位 0~1 为打开选项，位 2 置位时不开启全屏影片窗）
 function _movie.play(name, video, flags) end
 
----CommandGroup 8 (movie) #2 (原版封装: movie_wait)
----执行视频等待。
----@param video integer 视频播放器槽位索引
+---挂起当前线程，直到指定通道的过场视频播放完成并关闭。
+---原版封装: `movie_wait`（组 8 #2）
+---@param video integer 视频播放器通道编号（0 起）
 function _movie.wait(video) end
 
 ---@class sora.trophy
 local _trophy = {}
 
----CommandGroup 9 (trophy) #0 (原版封装: trophy_unlock)
----执行奖杯解锁。
----@param trophy integer 奖杯 ID
+---解锁指定编号的游戏成就/奖杯。
+---原版封装: `trophy_unlock`（组 9 #0）
+---@param trophy integer 成就/奖杯编号
 function _trophy.unlock(trophy) end
 
 ---@class sora.debug
 local _debug = {}
 
----CommandGroup 10 (debug) #6 (原版封装: debug_wait)
----调试等待断点（发行版为空操作）。
+---调试用暂停命令（发行版中为空操作）。
+---原版封装: `debug_wait`（组 10 #6）
 function _debug.wait() end
 
----CommandGroup 10 (debug) #10 (原版封装: debug_set_anifunc_annotation)
----为动画函数登记调试注释标签（发行版为空操作）。
----@param func_name string 动画函数名
----@param label string 编辑器显示说明
+---为动画脚本函数附加调试标签说明（发行版中为空操作）。
+---原版封装: `debug_set_anifunc_annotation`（组 10 #10）
+---@param func_name string 动画脚本函数名
+---@param label string 调试注释说明文本
 function _debug.set_anifunc_annotation(func_name, label) end
 
----CommandGroup 10 (debug) #14 (原版封装: debug_aniflag_annotation)
----为动画标志位登记调试注释标签（发行版为空操作）。
----@param flag_bit integer 动画标志位数值
----@param label string 编辑器显示标签
+---为动画状态标志位附加调试标签说明（发行版中为空操作）。
+---原版封装: `debug_aniflag_annotation`（组 10 #14）
+---@param flag_bit integer 动画标志位编号
+---@param label string 调试注释说明文本
 function _debug.aniflag_annotation(flag_bit, label) end
 
 ---@class sora.map
 local _map = {}
 
----CommandGroup 11 (map) #1 (原版封装: map_load_npc_table)
----加载地图npc数据表。
----@param name string 资源或目标名称
+---卸载当前 NPC 配置表并重新加载指定名称的 NPC 布局表（table/<名称>.tbl）。
+---原版封装: `map_load_npc_table`（组 11 #1）
+---@param name string NPC 表文件名（不含目录与扩展名）
 function _map.load_npc_table(name) end
 
----CommandGroup 11 (map) #2 (原版封装: map_load_mons_table)
----加载地图mons数据表。
----@param name string 资源或目标名称
+---卸载追加的魔兽配置表并加载指定名称的地图魔兽配置表（table/<名称>.tbl）。
+---原版封装: `map_load_mons_table`（组 11 #2）
+---@param name string 魔兽配置表文件名（不含目录与扩展名）
 function _map.load_mons_table(name) end
 
----CommandGroup 11 (map) #3 (原版封装: map_event_box_set_enable)
----执行地图事件box设置启用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---启用或禁用指定名称的地图事件触发盒，并同步刷新碰撞体。
+---原版封装: `map_event_box_set_enable`（组 11 #3）
+---@param name string 地图事件盒名称
+---@param enabled integer 启用开关（非 0 启用，0 禁用）
 function _map.event_box_set_enable(name, enabled) end
 
----CommandGroup 11 (map) #7 (原版封装: map_camera_get_default_fov)
----执行地图相机获取default视野角。
----@return number
+---获取当前地图场景默认配置的相机垂直视野角（度）。
+---原版封装: `map_camera_get_default_fov`（组 11 #7）
+---@return number 当前场景默认相机 FOV（度）
 function _map.camera_get_default_fov() end
 
----CommandGroup 11 (map) #8 (原版封装: map_get_map_place_id)
----获取地图地图地点ID。
----@return integer
+---获取当前场景主地图对应的地点表 ID。
+---原版封装: `map_get_map_place_id`（组 11 #8）
+---@return integer 主地图地点 ID（未找到时返回 0）
 function _map.get_map_place_id() end
 
----CommandGroup 11 (map) #9 (原版封装: map_get_current_place_id)
----获取地图当前地点ID。
----@return integer
+---获取玩家当前所在子区域（地点判定）的地点表 ID。
+---原版封装: `map_get_current_place_id`（组 11 #9）
+---@return integer 当前所在地点 ID（无匹配时返回 0）
 function _map.get_current_place_id() end
 
----CommandGroup 11 (map) #10 (原版封装: map_change_env)
----切换/修改地图环境。
----@param environment integer environment（整数参数）
+---请求切换地图场景的环境光照/天气预设方案（在地图空闲时生效）。
+---原版封装: `map_change_env`（组 11 #10）
+---@param environment integer 目标环境预设编号
 function _map.change_env(environment) end
 
----CommandGroup 11 (map) #11 (原版封装: map_get_env_id)
----获取地图环境ID。
----@return integer
+---获取当前地图场景生效中的环境预设编号。
+---原版封装: `map_get_env_id`（组 11 #11）
+---@return integer 当前环境预设编号（无环境时返回 0）
 function _map.get_env_id() end
 
----CommandGroup 11 (map) #12 (原版封装: map_reset_env)
----重置地图环境。
----@param duration number 持续时长（秒）
+---在指定时长内将地图环境混合平滑过渡回场景基准环境。
+---原版封装: `map_reset_env`（组 11 #12）
+---@param duration number 环境平滑过渡时长（秒）
 function _map.reset_env(duration) end
 
----CommandGroup 11 (map) #13 (原版封装: map_set_wind_force)
----设置地图风场强制。
----@param force number 非 0 强制执行
----@param duration? number 持续时长（秒） (默认 0.0)
+---平滑覆盖地图全局风力强度（传入负值则恢复环境默认风力）。
+---原版封装: `map_set_wind_force`（组 11 #13）
+---@param force number 目标风力强度（负值恢复环境预设值）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 function _map.set_wind_force(force, duration) end
 
----CommandGroup 11 (map) #14 (原版封装: map_set_color)
----插值设置地图整体色调 RGBA 颜色。
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param alpha number 不透明度
----@param duration number 插值持续时长（秒）
----@param curve integer 缓动曲线类型
+---平滑调整地图场景渲染器的整体色调乘算颜色（RGBA）。
+---原版封装: `map_set_color`（组 11 #14）
+---@param red number 红色乘数（1.0 为原色）
+---@param green number 绿色乘数（1.0 为原色）
+---@param blue number 蓝色乘数（1.0 为原色）
+---@param alpha number 透明度/强度分量
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
 function _map.set_color(red, green, blue, alpha, duration, curve) end
 
----CommandGroup 11 (map) #15 (原版封装: map_set_visible)
----设置地图可见性。
----@param enabled integer 非 0 启用，0 禁用
+---开启或关闭整个地图地形场景模型的渲染绘制。
+---原版封装: `map_set_visible`（组 11 #15）
+---@param enabled integer 渲染开关（非 0 显示地图，0 隐藏地图）
 function _map.set_visible(enabled) end
 
----CommandGroup 11 (map) #16 (原版封装: map_check_name)
----检查地图名称。
----@param name string 资源或目标名称
----@return integer
+---检查当前加载的地图名称是否与指定字符串一致。
+---原版封装: `map_check_name`（组 11 #16）
+---@param name string 待比对的地图代号（如 "mp0000"）
+---@return integer 地图名称一致时返回 1，否则返回 0
 function _map.check_name(name) end
 
----CommandGroup 11 (map) #17 (原版封装: map_get_frame_count)
----获取地图帧数量。
----@return integer
+---获取当前场景运行时间折算后的总帧数（按 30 FPS 向下取整）。
+---原版封装: `map_get_frame_count`（组 11 #17）
+---@return integer 当前场景累计帧数（30 FPS 基准）
 function _map.get_frame_count() end
 
----CommandGroup 11 (map) #18 (原版封装: map_get_frame_duration_time)
----获取地图帧duration时间。
----@param frames integer 帧数（30 FPS）
----@return number
+---计算当前场景时间与给定过去帧时刻之间的时间差（秒）。
+---原版封装: `map_get_frame_duration_time`（组 11 #18）
+---@param frames integer 起始参考帧数（30 FPS 基准）
+---@return number 从参考帧到当前时刻经过的秒数
 function _map.get_frame_duration_time(frames) end
 
----CommandGroup 11 (map) #19 (原版封装: map_obj_check_asset_name)
----执行地图物体检查资源名称。
----@param name string 资源或目标名称
----@param model string model（字符串参数）
----@return boolean
+---检查指定地图物体当前使用的模型资源路径是否与目标路径一致。
+---原版封装: `map_obj_check_asset_name`（组 11 #19）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param model string 待比对的模型资源路径
+---@return boolean 模型路径匹配时返回 true
 function _map.obj_check_asset_name(name, model) end
 
----CommandGroup 11 (map) #20 (原版封装: map_play_obj_anime)
----播放地图物体动画，可附带起始帧、播放倍速与标志位。
----@param object_name string 地图物体名（空串表示脚本所属物体）
----@param anim_name string 动画名
----@param ... integer|number 可选起始帧、倍速与标志位
+---通过脚本动画函数播放指定地图物体的预设动画，并记录物体状态变更。
+---原版封装: `map_play_obj_anime`（组 11 #20）
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param anim_name string 地图物体动画脚本函数名
+---@param ... integer|number 传递给物体动画函数的可选参数
 function _map.play_obj_anime(object_name, anim_name, ...) end
 
----CommandGroup 11 (map) #21 (原版封装: map_obj_play_animeclip)
----执行地图物体播放中动画片段。
----@param name string 资源或目标名称
----@param anim_name string 动画名称
----@param fade_time number 淡入/淡出时长（秒）
----@param flags? integer 选项标志位 (默认 0)
----@param layer? integer 动画或界面层索引 (默认 0)
+---在指定地图物体的动画控制器上播放骨骼动画片段，并记录物体状态。
+---原版封装: `map_obj_play_animeclip`（组 11 #21）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param anim_name string 动画片段名
+---@param fade_time number 淡入混合时长（秒）
+---@param flags? integer 播放循环与选项标志位（默认 0）
+---@param layer? integer 动画层索引（默认 0）
 function _map.obj_play_animeclip(name, anim_name, fade_time, flags, layer) end
 
----CommandGroup 11 (map) #22 (原版封装: map_obj_wait_animeclip)
----执行地图物体等待动画片段。
----@param name string 资源或目标名称
----@param layer? integer 动画或界面层索引 (默认 0)
+---挂起当前线程，直到指定地图物体该层的动画播放停止。
+---原版封装: `map_obj_wait_animeclip`（组 11 #22）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param layer? integer 动画层索引（默认 0）
 function _map.obj_wait_animeclip(name, layer) end
 
----CommandGroup 11 (map) #24 (原版封装: map_obj_wait_animeclip_loop)
----执行地图物体等待动画片段loop。
----@param name string 资源或目标名称
----@param layer? integer 动画或界面层索引 (默认 0)
+---挂起当前线程，直到指定地图物体该层的循环动画完成一次周期。
+---原版封装: `map_obj_wait_animeclip_loop`（组 11 #24）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param layer? integer 动画层索引（默认 0）
 function _map.obj_wait_animeclip_loop(name, layer) end
 
----CommandGroup 11 (map) #25 (原版封装: map_obj_set_alpha)
----执行地图物体设置不透明度。
----@param name string 资源或目标名称
----@param alpha number 不透明度
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整指定地图物体的不透明度，并记录状态变更。
+---原版封装: `map_obj_set_alpha`（组 11 #25）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _map.obj_set_alpha(name, alpha, duration, curve) end
 
----CommandGroup 11 (map) #26 (原版封装: map_npc_arrange)
----执行地图npcarrange。
+---按当前标志位与进度条件重新刷新并摆放地图上的全部 NPC。
+---原版封装: `map_npc_arrange`（组 11 #26）
 function _map.npc_arrange() end
 
----CommandGroup 11 (map) #27 (原版封装: map_mons_arrange)
----执行地图monsarrange。
+---重新刷新地图上所有魔兽刷新区域的敌怪配置。
+---原版封装: `map_mons_arrange`（组 11 #27）
 function _map.mons_arrange() end
 
----CommandGroup 11 (map) #28 (原版封装: map_obj_set_flag)
----执行地图物体设置标志位。
----@param name string 资源或目标名称
----@param flags integer 选项标志位
+---为指定地图物体置位物体状态标志位（如隐藏、禁用碰撞等）并记录变更。
+---原版封装: `map_obj_set_flag`（组 11 #28）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param flags integer 要置位的地图物体标志位掩码
 function _map.obj_set_flag(name, flags) end
 
----CommandGroup 11 (map) #29 (原版封装: map_obj_reset_flag)
----执行地图物体重置标志位。
----@param name string 资源或目标名称
----@param flags integer 选项标志位
+---清除指定地图物体的状态标志位并记录变更。
+---原版封装: `map_obj_reset_flag`（组 11 #29）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param flags integer 要清除的地图物体标志位掩码
 function _map.obj_reset_flag(name, flags) end
 
----CommandGroup 11 (map) #30 (原版封装: map_obj_set_pos)
----执行地图物体设置位置。
----@param name string 资源或目标名称
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---立即移动指定地图物体到新的世界坐标并记录变更。
+---原版封装: `map_obj_set_pos`（组 11 #30）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param x number 世界坐标 X
+---@param y number 世界坐标 Y
+---@param z number 世界坐标 Z
 function _map.obj_set_pos(name, x, y, z) end
 
----CommandGroup 11 (map) #31 (原版封装: map_obj_set_rot)
----执行地图物体设置旋转。
----@param name string 资源或目标名称
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---立即设置指定地图物体的三轴欧拉旋转角（度）并记录变更。
+---原版封装: `map_obj_set_rot`（组 11 #31）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param x number 绕 X 轴旋转角（度）
+---@param y number 绕 Y 轴旋转角（度）
+---@param z number 绕 Z 轴旋转角（度）
 function _map.obj_set_rot(name, x, y, z) end
 
----CommandGroup 11 (map) #33 (原版封装: map_set_place_check_mode)
----设置地图地点检查模式。
----@param mode integer 模式
----@param chara_id? integer 目标角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
+---设置地图区域地点判定的参考对象模式。
+---原版封装: `map_set_place_check_mode`（组 11 #33）
+---@param mode integer 地点判定模式（如 0 玩家、1 相机、2 指定角色）
+---@param chara_id? integer 当 mode 为 2 时作为判定基准的角色 ID（默认 sora.chara.NONE）
 function _map.set_place_check_mode(mode, chara_id) end
 
----CommandGroup 11 (map) #38 (原版封装: map_obj_tbox_get)
----开启并领取指定地图宝箱内容。
----@param object_name? string 宝箱物体名称 (默认 "")
+---触发开启指定宝箱并获取宝箱内奖励道具（含弹窗等待流程）。
+---原版封装: `map_obj_tbox_get`（组 11 #38）
+---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_get(object_name) end
 
----CommandGroup 11 (map) #39 (原版封装: map_group_reset_noload)
----执行地图分组重置noload。
----@param name string 资源或目标名称
+---请求将地图场景树中指定名称的节点分组设为显示（加载）状态。
+---原版封装: `map_group_reset_noload`（组 11 #39）
+---@param name string 地图场景分组名称
 function _map.group_reset_noload(name) end
 
----CommandGroup 11 (map) #40 (原版封装: map_group_set_noload)
----执行地图分组设置noload。
----@param name string 资源或目标名称
+---请求将地图场景树中指定名称的节点分组设为隐藏（不加载）状态。
+---原版封装: `map_group_set_noload`（组 11 #40）
+---@param name string 地图场景分组名称
 function _map.group_set_noload(name) end
 
----CommandGroup 11 (map) #41 (原版封装: map_apply_noload_groups)
----应用地图noloadgroups。
+---立即提交并等待全部地图场景分组的显隐/加载切换请求生效。
+---原版封装: `map_apply_noload_groups`（组 11 #41）
 function _map.apply_noload_groups() end
 
----CommandGroup 11 (map) #43 (原版封装: map_set_heal_obj)
----配置地图回复装置物体的参数。
----@param object_name string 地图回复物体名称
----@param heal_mode integer 回复模式
----@param param_a integer 回复选项参数 A
----@param param_b? integer 回复选项参数 B (默认 0)
+---配置地图回复装置的可用状态与关联标志位，并重建其交互注视点。
+---原版封装: `map_set_heal_obj`（组 11 #43）
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param heal_mode integer 回复装置工作状态或种类参数
+---@param param_a integer 关联状态标志位参数
+---@param param_b? integer 附加行为选项参数（默认 0）
 function _map.set_heal_obj(object_name, heal_mode, param_a, param_b) end
 
----CommandGroup 11 (map) #44 (原版封装: map_set_particle_fog_enable)
----设置地图particle雾效启用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---开启或关闭地图中指定名称的粒子雾气渲染。
+---原版封装: `map_set_particle_fog_enable`（组 11 #44）
+---@param name string 粒子雾物体名称
+---@param enabled integer 启用开关（非 0 开启，0 关闭）
 function _map.set_particle_fog_enable(name, enabled) end
 
----CommandGroup 11 (map) #45 (原版封装: map_set_particle_fog_alpha)
----设置地图particle雾效不透明度。
----@param name string 资源或目标名称
----@param alpha number 不透明度
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑调整地图中指定粒子雾气的不透明度。
+---原版封装: `map_set_particle_fog_alpha`（组 11 #45）
+---@param name string 粒子雾物体名称
+---@param alpha number 目标不透明度（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _map.set_particle_fog_alpha(name, alpha, duration, curve) end
 
----CommandGroup 11 (map) #48 (原版封装: map_set_shadow_color)
----插值设置地图阴影 RGB 色调。
+---平滑覆盖地图环境的阴影/环境附加色（RGB）。
+---原版封装: `map_set_shadow_color`（组 11 #48）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _map.set_shadow_color(red, green, blue, duration, curve) end
 
----CommandGroup 11 (map) #50 (原版封装: map_set_fog_param)
----插值设置地图距离雾与高度雾参数。
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
+---平滑覆盖当前地图的距离雾与高度雾参数。
+---原版封装: `map_set_fog_param`（组 11 #50）
+---@param red number 雾颜色红色分量
+---@param green number 雾颜色绿色分量
+---@param blue number 雾颜色蓝色分量
 ---@param near_distance number 雾效起始距离
----@param far_distance number 雾效结束距离
----@param intensity number 雾效强度
----@param height_min number 高度雾下限
----@param height_max number 高度雾上限
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 3)
+---@param far_distance number 雾效最浓结束距离
+---@param intensity number 雾效最大浓度（0.0~1.0）
+---@param height_min number 高度雾起始高度下限
+---@param height_max number 高度雾衰减高度上限
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _map.set_fog_param(red, green, blue, near_distance, far_distance, intensity, height_min, height_max, duration, curve) end
 
----CommandGroup 11 (map) #51 (原版封装: map_reset_fog_param)
----重置地图雾效参数。
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将地图雾效参数平滑恢复为当前环境预设的默认值。
+---原版封装: `map_reset_fog_param`（组 11 #51）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _map.reset_fog_param(duration, curve) end
 
----CommandGroup 11 (map) #52 (原版封装: map_set_atmosphere_param)
----插值设置地图大气散射参数。
----@param fade_start number 大气渐变起始距离
----@param fade_end number 大气渐变结束距离
----@param intensity number 大气强度
----@param duration number 插值持续时长（秒）
----@param curve integer 缓动曲线类型
----@param unused_flag? integer 未使用标志参数 (默认 3)
+---平滑覆盖地图大气散射/远景空气透视的起止距离与强度。
+---原版封装: `map_set_atmosphere_param`（组 11 #52）
+---@param fade_start number 大气淡出起始距离
+---@param fade_end number 大气淡出结束距离
+---@param intensity number 大气散射强度
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
+---@param unused_flag? integer 保留未使用参数（默认 3）
 function _map.set_atmosphere_param(fade_start, fade_end, intensity, duration, curve, unused_flag) end
 
----CommandGroup 11 (map) #56 (原版封装: map_obj_set_door_state)
----执行地图物体设置doorstate。
----@param name string 资源或目标名称
----@param mode integer 模式
+---直接切换地图门类物体的开关状态（0 关闭待机、1 正向打开、2 反向打开）。
+---原版封装: `map_obj_set_door_state`（组 11 #56）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param mode integer 门状态模式（0 关闭、1 打开方向 1、2 打开方向 2）
 function _map.obj_set_door_state(name, mode) end
 
----CommandGroup 11 (map) #58 (原版封装: map_set_minimap_node_enable)
----设置地图minimap骨骼节点启用状态。
----@param key integer 属性或查询键
----@param node_name integer 骨骼或模型节点名
----@param visible integer 非 0 显示，0 隐藏
+---控制指定地点小地图上某个独立图层部件的显示或隐藏。
+---原版封装: `map_set_minimap_node_enable`（组 11 #58）
+---@param key integer 地点 ID
+---@param node_name integer 小地图部件节点编号
+---@param visible integer 显示开关（非 0 显示，0 隐藏）
 function _map.set_minimap_node_enable(key, node_name, visible) end
 
----CommandGroup 11 (map) #59 (原版封装: map_open_minimap_node)
----打开地图minimap骨骼节点。
----@param key integer 属性或查询键
----@param node_name integer 骨骼或模型节点名
+---在存档中标记指定地点的小地图探索节点为已解锁，并显示对应区域。
+---原版封装: `map_open_minimap_node`（组 11 #59）
+---@param key integer 地点 ID
+---@param node_name integer 小地图探索节点编号
 function _map.open_minimap_node(key, node_name) end
 
----CommandGroup 11 (map) #60 (原版封装: map_is_minimap_node_open)
----检查是否地图minimap骨骼节点打开。
----@param key integer 属性或查询键
----@param node_name integer 骨骼或模型节点名
----@return integer
+---查询指定地点的小地图探索节点是否已在存档中解锁。
+---原版封装: `map_is_minimap_node_open`（组 11 #60）
+---@param key integer 地点 ID
+---@param node_name integer 小地图探索节点编号
+---@return integer 节点已解锁返回 1，否则返回 0
 function _map.is_minimap_node_open(key, node_name) end
 
----CommandGroup 11 (map) #61 (原版封装: map_set_lookpoint_enable)
----设置地图lookpoint启用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---启用或隐藏指定名称的地图交互调查点并更新碰撞体。
+---原版封装: `map_set_lookpoint_enable`（组 11 #61）
+---@param name string 地图调查点名称
+---@param enabled integer 启用开关（非 0 可调查，0 隐藏禁用）
 function _map.set_lookpoint_enable(name, enabled) end
 
----CommandGroup 11 (map) #62 (原版封装: map_obj_play_effect)
----执行地图物体播放中特效。
----@param name string 资源或目标名称
----@param slot integer 槽位索引
----@param id integer 编号 ID
----@param flags? integer 选项标志位 (默认 0)
----@param start_time? number start 时长（秒） (默认 0.0)
+---在指定地图物体上播放特效实例并记录操作。
+---原版封装: `map_obj_play_effect`（组 11 #62）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param slot integer 特效资源槽位编号
+---@param id integer 播放后的特效实例编号
+---@param flags? integer 特效播放选项标志位（默认 0）
+---@param start_time? number 起始播放时间偏移（秒）（默认 0.0）
 function _map.obj_play_effect(name, slot, id, flags, start_time) end
 
----CommandGroup 11 (map) #63 (原版封装: map_obj_stop_effect)
----执行地图物体停止特效。
----@param name string 资源或目标名称
----@param id integer 编号 ID
----@param mode? integer 模式 (默认 1)
+---停止指定地图物体上正在播放的特效实例。
+---原版封装: `map_obj_stop_effect`（组 11 #63）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param id integer 要停止的特效实例编号
+---@param mode? integer 停止方式（0 平滑自然结束，非 0 立即销毁等）（默认 1）
 function _map.obj_stop_effect(name, id, mode) end
 
----CommandGroup 11 (map) #64 (原版封装: map_obj_attach_effect)
----将特效挂载并定位到地图物体的指定节点上。
----@param object_name string 地图物体名
----@param effect_id integer 特效槽位 ID
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param flags? integer 选项标志位 (默认 3)
+---将特效挂接到指定地图物体的模型节点上并设置局部变换。
+---原版封装: `map_obj_attach_effect`（组 11 #64）
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param effect_id integer 特效实例编号
+---@param offset_x number 局部平移偏移 X
+---@param offset_y number 局部平移偏移 Y
+---@param offset_z number 局部平移偏移 Z
+---@param rot_x number 局部旋转角 X（度）
+---@param rot_y number 局部旋转角 Y（度）
+---@param rot_z number 局部旋转角 Z（度）
+---@param scale_x number 局部缩放 X
+---@param scale_y number 局部缩放 Y
+---@param scale_z number 局部缩放 Z
+---@param node_name? string 地图物体上的挂接节点名（空串使用根节点）（默认 ""）
+---@param flags? integer 挂接变换标志位（默认 3）
 function _map.obj_attach_effect(object_name, effect_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
----CommandGroup 11 (map) #67 (原版封装: map_effect_set_enable)
----执行地图特效设置启用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---启用或停用地图中预先摆放的静态环境特效物体。
+---原版封装: `map_effect_set_enable`（组 11 #67）
+---@param name string 地图特效物体名称
+---@param enabled integer 启用开关（非 0 开启，0 停用）
 function _map.effect_set_enable(name, enabled) end
 
----CommandGroup 11 (map) #68 (原版封装: map_wait_delay_load)
----等待地图延迟资源加载完成。
----@param unused_0 integer|number|string 未使用参数
----@param unused_1 integer|number|string 未使用参数
+---挂起当前线程，直到地图场景的延迟流式资源全部加载完成。
+---原版封装: `map_wait_delay_load`（组 11 #68）
+---@param unused_0 integer|number|string 保留未使用参数 1
+---@param unused_1 integer|number|string 保留未使用参数 2
 function _map.wait_delay_load(unused_0, unused_1) end
 
----CommandGroup 11 (map) #72 (原版封装: map_set_entry_name_disable)
----设置地图entry名称禁用状态。
----@param name string 资源或目标名称
----@param enabled integer 非 0 启用，0 禁用
+---控制指定地图出入口事件盒是否在小地图上隐藏入口地名标签。
+---原版封装: `map_set_entry_name_disable`（组 11 #72）
+---@param name string 地图出入口事件盒名称
+---@param enabled integer 隐藏开关（非 0 隐藏标签，0 正常显示）
 function _map.set_entry_name_disable(name, enabled) end
 
----CommandGroup 11 (map) #73 (原版封装: map_obj_set_animeclip_frame)
----执行地图物体设置动画片段帧。
----@param name string 资源或目标名称
----@param frame number 帧号（30 FPS）
----@param layer? integer 动画或界面层索引 (默认 0)
+---将指定地图物体动画层的播放进度跳转到指定帧（30 FPS 基准）。
+---原版封装: `map_obj_set_animeclip_frame`（组 11 #73）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param frame number 目标帧位置（30 FPS 基准）
+---@param layer? integer 动画层索引（默认 0）
 function _map.obj_set_animeclip_frame(name, frame, layer) end
 
----CommandGroup 11 (map) #74 (原版封装: map_load_script)
----为当前地图额外加载一个脚本文件。
----@param script_name string 脚本逻辑路径名
+---向当前地图动态追加加载一份附加地图脚本程序。
+---原版封装: `map_load_script`（组 11 #74）
+---@param script_name string 附加地图脚本名
 function _map.load_script(script_name) end
 
----CommandGroup 11 (map) #75 (原版封装: map_setup_break_object)
----执行地图setupbreak物体。
+---按配置表重新初始化地图上的全部可破坏物体（如木箱、结晶柱）。
+---原版封装: `map_setup_break_object`（组 11 #75）
 function _map.setup_break_object() end
 
----CommandGroup 11 (map) #76 (原版封装: map_setup_fishing_spots)
----执行地图setupfishingspots。
+---刷新并初始化当前地图上的全部钓鱼点状态。
+---原版封装: `map_setup_fishing_spots`（组 11 #76）
 function _map.setup_fishing_spots() end
 
----CommandGroup 11 (map) #77 (原版封装: map_obj_get_animeclip_frame_length)
----执行地图物体获取动画片段帧length。
----@param name string 资源或目标名称
----@param layer? integer 动画或界面层索引 (默认 0)
----@return number
+---获取指定地图物体该层当前动画的总帧数（30 FPS 基准）。
+---原版封装: `map_obj_get_animeclip_frame_length`（组 11 #77）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param layer? integer 动画层索引（默认 0）
+---@return number 动画总帧数（无动画控制器时返回 0.0）
 function _map.obj_get_animeclip_frame_length(name, layer) end
 
----CommandGroup 11 (map) #78 (原版封装: map_exec_warp)
----执行地图execwarp。
+---将玩家角色传送并摆放到当前地图入口对应的初始位置与朝向。
+---原版封装: `map_exec_warp`（组 11 #78）
 function _map.exec_warp() end
 
----CommandGroup 11 (map) #79 (原版封装: map_obj_set_animeclip_speed)
----执行地图物体设置动画片段速度。
----@param name string 资源或目标名称
----@param speed number 移动或播放速度
----@param layer? integer 动画或界面层索引 (默认 0)
+---设置指定地图物体该层动画的播放速度倍率。
+---原版封装: `map_obj_set_animeclip_speed`（组 11 #79）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param speed number 动画播放倍率（1.0 为原速）
+---@param layer? integer 动画层索引（默认 0）
 function _map.obj_set_animeclip_speed(name, speed, layer) end
 
----CommandGroup 11 (map) #82 (原版封装: map_clear_object_operation_records)
----清除地图物体operationrecords。
+---清空脚本记录的地图物体状态操作历史（防止切场景或重置时重放旧改动）。
+---原版封装: `map_clear_object_operation_records`（组 11 #82）
 function _map.clear_object_operation_records() end
 
----CommandGroup 11 (map) #83 (原版封装: map_get_event_box_index)
----获取地图事件box索引。
----@param name? string 资源或目标名称 (默认 "")
----@return integer
+---按名称查找地图事件盒对应的索引号（名称为空时匹配当前脚本函数名）。
+---原版封装: `map_get_event_box_index`（组 11 #83）
+---@param name? string 事件盒名称（空字符串使用当前函数名）（默认 ""）
+---@return integer 事件盒索引（未找到时返回 -1）
 function _map.get_event_box_index(name) end
 
----CommandGroup 11 (map) #87 (原版封装: map_add_wind_field)
----添加地图风场field。
----@param target integer target（整数参数）
----@param type integer type（整数参数）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param radius number 半径
----@param falloff number falloff（浮点参数）
----@param strength number 强度
----@param frequency number frequency（浮点参数）
----@param speed number 移动或播放速度
----@param lift number lift（浮点参数）
----@param fade_in number fade in（浮点参数）
----@param sustain number sustain（浮点参数）
----@param fade_out number fade out（浮点参数）
----@param flags? integer 选项标志位 (默认 0)
+---以指定角色（或战斗目标）的位置和朝向为基准，在地图中添加一个局部动态风场源。
+---原版封装: `map_add_wind_field`（组 11 #87）
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param type integer 风场形态类型（如径向爆发、定向吹拂、涡旋等）
+---@param offset_x number 相对目标的局部偏移 X
+---@param offset_y number 相对目标的局部偏移 Y
+---@param offset_z number 相对目标的局部偏移 Z
+---@param radius number 风场有效作用半径
+---@param falloff number 距离衰减指数
+---@param strength number 风力峰值强度
+---@param frequency number 风力脉动频率
+---@param speed number 风波传播速度
+---@param lift number 垂直抬升风分量
+---@param fade_in number 风力淡入时长（秒）
+---@param sustain number 风力维持时长（秒）
+---@param fade_out number 风力淡出时长（秒）
+---@param flags? integer 风场行为标志位（默认 0）
 function _map.add_wind_field(target, type, offset_x, offset_y, offset_z, radius, falloff, strength, frequency, speed, lift, fade_in, sustain, fade_out, flags) end
 
----CommandGroup 11 (map) #88 (原版封装: map_clear_wind_field)
----清除地图风场field。
----@param group integer 分组 ID
----@param duration number 持续时长（秒）
+---淡出并清除指定分组或全部动态风场源。
+---原版封装: `map_clear_wind_field`（组 11 #88）
+---@param group integer 风场分组或过滤编号
+---@param duration number 风力淡出时长（秒）
 function _map.clear_wind_field(group, duration) end
 
----CommandGroup 11 (map) #91 (原版封装: map_set_rain_count_scale)
----设置地图雨滴粒子数量倍率。
----@param scale number 雨滴粒子数量倍率
----@param unused_duration number 未使用时长参数
----@param unused_curve? integer 未使用曲线参数 (默认 3)
+---调整地图降雨粒子数量倍率（传负值则恢复环境默认雨量）。
+---原版封装: `map_set_rain_count_scale`（组 11 #91）
+---@param scale number 雨量密度倍率（负值恢复默认）
+---@param unused_duration number 保留未使用过渡时长参数
+---@param unused_curve? integer 保留未使用曲线参数（默认 3）
 function _map.set_rain_count_scale(scale, unused_duration, unused_curve) end
 
----CommandGroup 11 (map) #93 (原版封装: map_get_place_flag)
----获取地图地点标志位。
----@param id integer 编号 ID
----@return integer
+---查询地点表中指定地点 ID 对应的属性标志位。
+---原版封装: `map_get_place_flag`（组 11 #93）
+---@param id integer 地点 ID
+---@return integer 地点属性标志位（未找到时返回 0）
 function _map.get_place_flag(id) end
 
----CommandGroup 11 (map) #94 (原版封装: map_obj_tbox_open)
----打开指定地图宝箱物体。
----@param object_name? string 宝箱物体名称 (默认 "")
+---将指定宝箱物体切换为打开外观状态（不触发领奖弹窗）。
+---原版封装: `map_obj_tbox_open`（组 11 #94）
+---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_open(object_name) end
 
----CommandGroup 11 (map) #95 (原版封装: map_obj_tbox_close)
----关闭指定地图宝箱物体。
----@param object_name? string 宝箱物体名称 (默认 "")
+---将指定宝箱物体切换为关闭外观状态。
+---原版封装: `map_obj_tbox_close`（组 11 #95）
+---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_close(object_name) end
 
----CommandGroup 11 (map) #96 (原版封装: map_obj_get_pos)
----获取地图物体的世界 XYZ 坐标并写入输出引用。
----@param object_name string 地图物体名（空串表示脚本所属物体）
----@param out_x SoraRef 输出 X 坐标（浮点） (输出引用 (varout))
----@param out_y SoraRef 输出 Y 坐标（浮点） (输出引用 (varout))
----@param out_z SoraRef 输出 Z 坐标（浮点） (输出引用 (varout))
+---获取指定地图物体的世界坐标，并通过输出参数写回。
+---原版封装: `map_obj_get_pos`（组 11 #96）
+---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@param out_x SoraRef 输出世界坐标 X（输出引用）
+---@param out_y SoraRef 输出世界坐标 Y（输出引用）
+---@param out_z SoraRef 输出世界坐标 Z（输出引用）
 function _map.obj_get_pos(object_name, out_x, out_y, out_z) end
 
----CommandGroup 11 (map) #97 (原版封装: map_obj_get_rot)
----执行地图物体获取旋转。
----@param name string 资源或目标名称
----@return number
+---获取指定地图物体的水平偏航角（度）。
+---原版封装: `map_obj_get_rot`（组 11 #97）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
+---@return number 地图物体水平偏航角（度）
 function _map.obj_get_rot(name) end
 
----CommandGroup 11 (map) #98 (原版封装: map_set_dynamic_light_intensity)
----设置地图动态光照intensity。
----@param name string 资源或目标名称
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整地图中指定动态点光源/聚光灯的亮度倍率。
+---原版封装: `map_set_dynamic_light_intensity`（组 11 #98）
+---@param name string 地图动态光源名称
+---@param value number 目标亮度倍率（1.0 为原亮度，0.0 熄灭）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _map.set_dynamic_light_intensity(name, value, duration, curve) end
 
----CommandGroup 11 (map) #99 (原版封装: map_wait_shadowmap_render)
----等待地图阴影贴图渐进渲染达到目标进度阈值。
----@param progress_a? number 阴影渲染进度阈值 A (默认 1.0)
----@param progress_b? number 阴影渲染进度阈值 B (默认 1.0)
----@param progress_c? number 阴影渲染进度阈值 C (默认 1.0)
+---挂起当前线程，直到地图级联阴影贴图（前三层分割）的渲染构建进度达到下限。
+---原版封装: `map_wait_shadowmap_render`（组 11 #99）
+---@param progress_a? number 阴影分割 0 的最低完成进度（0.0~1.0）（默认 1.0）
+---@param progress_b? number 阴影分割 1 的最低完成进度（0.0~1.0）（默认 1.0）
+---@param progress_c? number 阴影分割 2 的最低完成进度（0.0~1.0）（默认 1.0）
 function _map.wait_shadowmap_render(progress_a, progress_b, progress_c) end
 
----CommandGroup 11 (map) #100 (原版封装: map_field_item_arrange)
----执行地图field道具arrange。
+---重新刷新地图上所有可拾取道具光点的显示与状态。
+---原版封装: `map_field_item_arrange`（组 11 #100）
 function _map.field_item_arrange() end
 
----CommandGroup 11 (map) #101 (原版封装: map_obj_door_open_if_chr_overlap)
----执行地图物体door打开if角色overlap。
----@param name string 资源或目标名称
+---若指定角色当前正与某扇门重叠加压，则自动将该门置为打开状态以避免卡模。
+---原版封装: `map_obj_door_open_if_chr_overlap`（组 11 #101）
+---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _map.obj_door_open_if_chr_overlap(name, chara_id) end
 
 ---@class sora.party
 local _party = {}
 
----CommandGroup 12 (party) #0 (原版封装: party_clear)
----清空指定队伍槽位的全部成员。
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---清空指定队伍的全部成员并恢复默认人数上限。
+---原版封装: `party_clear`（组 12 #0）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.clear(party_index) end
 
----CommandGroup 12 (party) #1 (原版封装: party_join)
----执行队伍join。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@param flags? integer 选项标志位 (默认 0)
+---将指定角色加入队伍编成（可附带锁定参战、同行者等成员标志）。
+---原版封装: `party_join`（组 12 #1）
+---@param chara_id integer 要加入队伍的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@param flags? integer 队伍成员属性标志位（如不可离队、同行者、固定参战等）（默认 0）
 function _party.join(chara_id, party_index, flags) end
 
----CommandGroup 12 (party) #2 (原版封装: party_separate)
----将指定角色移出队伍。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---将指定角色从队伍编成中移出，并在需要时自动重选队长。
+---原版封装: `party_separate`（组 12 #2）
+---@param chara_id integer 要移出的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.separate(chara_id, party_index) end
 
----CommandGroup 12 (party) #3 (原版封装: party_set_leader)
----设置指定队伍的队长角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---将指定角色设为队伍的当前领队（地图操作角色）。
+---原版封装: `party_set_leader`（组 12 #3）
+---@param chara_id integer 要设为队长的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.set_leader(chara_id, party_index) end
 
----CommandGroup 12 (party) #4 (原版封装: party_change)
----执行队伍切换。
----@param index integer 索引值
+---切换当前处于活动状态的队伍编成槽位（用于多路分队剧情）。
+---原版封装: `party_change`（组 12 #4）
+---@param index integer 目标队伍槽位编号（0~3）
 function _party.change(index) end
 
----CommandGroup 12 (party) #5 (原版封装: party_is_join)
----检查是否队伍join。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return boolean
+---检查指定角色当前是否在目标队伍的编成名单中。
+---原版封装: `party_is_join`（组 12 #5）
+---@param chara_id integer 待检查的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return boolean 角色在队伍中时返回 true
 function _party.is_join(chara_id, party_index) end
 
----CommandGroup 12 (party) #6 (原版封装: party_apply_charas)
----应用队伍charas。
----@param mode? integer 模式 (默认 0)
+---按当前队伍编成重建并刷新地图中的队伍角色实体与战斗界面头像。
+---原版封装: `party_apply_charas`（组 12 #6）
+---@param mode? integer 重建方式标志（含立即标志时同步刷新，否则通过地图状态异步重建并等待）（默认 0）
 function _party.apply_charas(mode) end
 
----CommandGroup 12 (party) #7 (原版封装: party_get_chrid)
----获取队伍中指定序号位置的成员角色 ID。
----@param member_index integer 队伍成员序号
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return integer
+---按队列顺位索引查询队伍成员的角色 ID（越界时返回 65535）。
+---原版封装: `party_get_chrid`（组 12 #7）
+---@param member_index integer 成员顺位索引（0 起）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return integer 对应位置成员的角色 ID（无成员时返回 65535）
 function _party.get_chrid(member_index, party_index) end
 
----CommandGroup 12 (party) #8 (原版封装: party_get_chr_count)
----获取指定队伍的成员数量。
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return integer
+---获取指定队伍当前的成员总人数。
+---原版封装: `party_get_chr_count`（组 12 #8）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return integer 队伍当前成员人数
 function _party.get_chr_count(party_index) end
 
----CommandGroup 12 (party) #9 (原版封装: party_get_chr_index)
----查询角色在队伍中的序号（不在队中返回 -1）。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return integer
+---查找指定角色在队伍编成中的顺位索引（不在队中时返回 -1）。
+---原版封装: `party_get_chr_index`（组 12 #9）
+---@param chara_id integer 要查找的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return integer 成员顺位索引（不在队伍中返回 -1）
 function _party.get_chr_index(chara_id, party_index) end
 
----CommandGroup 12 (party) #10 (原版封装: party_is_attacker)
----检查角色是否处于前排参战编队。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return boolean
+---检查指定角色当前是否位于前排参战阵容（而非后备席位）。
+---原版封装: `party_is_attacker`（组 12 #10）
+---@param chara_id integer 待检查的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return boolean 处于前排参战阵容时返回 true
 function _party.is_attacker(chara_id, party_index) end
 
----CommandGroup 12 (party) #11 (原版封装: party_is_leader)
----检查角色是否为当前队伍队长。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return boolean
+---检查指定角色是否为指定队伍的当前队长。
+---原版封装: `party_is_leader`（组 12 #11）
+---@param chara_id integer 待检查的角色 ID
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return boolean 是当前队长时返回 true
 function _party.is_leader(chara_id, party_index) end
 
----CommandGroup 12 (party) #13 (原版封装: party_insert)
----执行队伍insert。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param position integer position（整数参数）
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@param flags? integer 选项标志位 (默认 0)
+---将角色插入或移动到队伍编成的指定顺位位置。
+---原版封装: `party_insert`（组 12 #13）
+---@param chara_id integer 目标角色 ID
+---@param position integer 目标顺位索引（0 起）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@param flags? integer 成员属性标志位（默认 0）
 function _party.insert(chara_id, position, party_index, flags) end
 
----CommandGroup 12 (party) #17 (原版封装: party_set_no_playable)
----设置或取消队伍成员的不可操作/隐藏状态。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param hidden integer 非 0 标记为不可操作
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---设置队伍成员是否处于不可操作/隐藏（仅随行或暂离界面）状态。
+---原版封装: `party_set_no_playable`（组 12 #17）
+---@param chara_id integer 目标角色 ID
+---@param hidden integer 不可操作开关（非 0 设为不可操作，0 恢复可操作）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.set_no_playable(chara_id, hidden, party_index) end
 
----CommandGroup 12 (party) #21 (原版封装: party_check_flag)
----检查队伍成员的状态标志位。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param flag_mask integer 成员标志位掩码
----@param party_index? integer 队伍槽位索引 (默认 -1)
----@return integer
+---按位掩码检测指定队伍成员的属性标志位。
+---原版封装: `party_check_flag`（组 12 #21）
+---@param chara_id integer 目标角色 ID
+---@param flag_mask integer 要检测的成员属性标志位掩码
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
+---@return integer 按位与结果（非 0 表示对应标志已置位）
 function _party.check_flag(chara_id, flag_mask, party_index) end
 
----CommandGroup 12 (party) #22 (原版封装: party_apply_party_out_gf)
----同步更新离队成员相关的全局标志位。
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---根据当前队伍编成同步更新各角色的离队状态全局标志位。
+---原版封装: `party_apply_party_out_gf`（组 12 #22）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.apply_party_out_gf(party_index) end
 
----CommandGroup 12 (party) #23 (原版封装: party_sort)
----按默认角色顺序整理队伍排列。
----@param party_index? integer 队伍槽位索引 (默认 -1)
+---按系统预设的角色排序规则重新整理指定队伍的成员顺序。
+---原版封装: `party_sort`（组 12 #23）
+---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.sort(party_index) end
 
----CommandGroup 12 (party) #25 (原版封装: party_copy)
----将来源队伍槽位的成员编成复制到目标队伍槽位。
----@param target_party integer 目标队伍槽位索引
----@param source_party integer 来源队伍槽位索引
+---将源队伍的完整编成复制覆盖到目标队伍槽位中。
+---原版封装: `party_copy`（组 12 #25）
+---@param target_party integer 接收复制的目标队伍编号
+---@param source_party integer 作为来源的源队伍编号
 function _party.copy(target_party, source_party) end
 
 ---@class sora.btl
 local _btl = {}
 
----CommandGroup 13 (btl) #0 (原版封装: btl_damage)
----执行战斗伤害。
----@param targets integer targets（整数参数）
----@param source_id integer 来源角色 ID
----@param record_flags? integer record 标志位 (默认 0)
----@param scale? integer 缩放比例 (默认 100)
+---将施放者当前技能的伤害、治疗与异常效果结算到目标角色集合上。
+---原版封装: `btl_damage`（组 13 #0）
+---@param targets integer 受击目标集合或角色 ID（支持 sora.chara.BATTLE_TARGETS 等）
+---@param source_id integer 施放技能的攻击方角色 ID
+---@param record_flags? integer 伤害记录与演出选项标志位（如连击统计、多段收尾等）（默认 0）
+---@param scale? integer 本次命中伤害倍率百分比（100 为标准倍率，差值作为倍率加成）（默认 100）
 function _btl.damage(targets, source_id, record_flags, scale) end
 
----CommandGroup 13 (btl) #0 (原版封装: btl_damage)
----执行战斗伤害（别名）。
----@param targets integer targets（整数参数）
----@param source_id integer 来源角色 ID
+---同 sora.btl.damage。使用默认标志与标准 100% 倍率的两参数便捷重载。
+---原版封装: `btl_damage`（组 13 #0）
+---@param targets integer 受击目标集合或角色 ID
+---@param source_id integer 施放技能的攻击方角色 ID
 function _btl.damage_0(targets, source_id) end
 
----CommandGroup 13 (btl) #0 (原版封装: btl_damage)
----造成伤害战斗0（别名）。
----@param targets integer targets（整数参数）
----@param source_id integer 来源角色 ID
----@param record_flags? integer record 标志位 (默认 0)
+---同 sora.btl.damage。使用标准 100% 倍率的三参数便捷重载。
+---原版封装: `btl_damage`（组 13 #0）
+---@param targets integer 受击目标集合或角色 ID
+---@param source_id integer 施放技能的攻击方角色 ID
+---@param record_flags? integer 伤害记录与演出选项标志位（默认 0）
 function _btl.damage_0_2(targets, source_id, record_flags) end
 
----CommandGroup 13 (btl) #1 (原版封装: btl_damage_anime)
----造成伤害战斗动画。
+---触发指定角色播放受击动作动画，并可附带受击伤害力度系数。
+---原版封装: `btl_damage_anime`（组 13 #1）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param multiplier? integer multiplier（整数参数） (默认 1)
+---@param multiplier? integer 受击反馈倍率或受击动作级别参数（默认 1）
 function _btl.damage_anime(chara_id, multiplier) end
 
----CommandGroup 13 (btl) #2 (原版封装: btl_damage_knockdown)
----造成伤害战斗knockdown。
+---触发指定角色的击飞倒地受击演出，并设置倒地硬直时长。
+---原版封装: `btl_damage_knockdown`（组 13 #2）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param multiplier? integer multiplier（整数参数） (默认 1)
+---@param duration? number 倒地持续时长（秒）（默认 0.0）
+---@param multiplier? integer 击飞力度或受击系数参数（默认 1）
 function _btl.damage_knockdown(chara_id, duration, multiplier) end
 
----CommandGroup 13 (btl) #3 (原版封装: btl_sort_target)
----按指定排序方式重排战斗角色的目标列表。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param sort_mode integer 目标排序方式
+---按指定排序规则重新排列角色当前的战斗目标列表（如按距离远近）。
+---原版封装: `btl_sort_target`（组 13 #3）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param sort_mode integer 目标列表排序方式编号（如按距离由近到远等）
 function _btl.sort_target(chara_id, sort_mode) end
 
----CommandGroup 13 (btl) #4 (原版封装: btl_get_remain_target)
----获取战斗remain目标。
+---获取角色当前动作目标列表中尚未遍历处理的剩余目标数量。
+---原版封装: `btl_get_remain_target`（组 13 #4）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return integer
+---@return integer 尚未处理的目标数量（无目标时返回 0）
 function _btl.get_remain_target(chara_id) end
 
----CommandGroup 13 (btl) #5 (原版封装: btl_next_target)
----执行战斗下一个目标。
+---将角色当前动作目标列表的游标推进到下一个目标。
+---原版封装: `btl_next_target`（组 13 #5）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.next_target(chara_id) end
 
----CommandGroup 13 (btl) #6 (原版封装: btl_is_target)
----检查是否战斗目标。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param chara_id_2 integer 目标角色 ID（支持 sora.chara.*） #2
----@return boolean
+---检查指定对象角色是否位于施法者的当前动作目标列表中。
+---原版封装: `btl_is_target`（组 13 #6）
+---@param chara_id integer 施法者角色 ID
+---@param chara_id_2 integer 待检查的目标角色 ID
+---@return boolean 目标在动作目标列表中时返回 true
 function _btl.is_target(chara_id, chara_id_2) end
 
----CommandGroup 13 (btl) #9 (原版封装: btl_skill_begin)
----开始战斗技能演出会话（保存镜头/状态并隐藏界面）。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param flags? integer 选项标志位 (默认 0)
+---宣告角色开始执行技能演出段，初始化战斗演出状态。
+---原版封装: `btl_skill_begin`（组 13 #9）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param flags? integer 技能开场控制标志位（默认 0）
 function _btl.skill_begin(chara_id, flags) end
 
----CommandGroup 13 (btl) #10 (原版封装: btl_skill_end)
----结束或中止指定战斗角色的当前技能行动。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param flags? integer 可选结束标志位 (默认 0)
+---宣告角色技能演出段结束，收尾状态并准备切回回合流程。
+---原版封装: `btl_skill_end`（组 13 #10）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param flags? integer 技能收尾控制标志位（默认 0）
 function _btl.skill_end(chara_id, flags) end
 
----CommandGroup 13 (btl) #11 (原版封装: btl_set_charge_attack_gauge)
----设置战斗charge攻击gauge。
----@param value integer 数值或通用参数
----@return integer|number|string|nil
+---平滑调整快捷战斗蓄力攻击量表（范围 0~200）的当前数值。
+---原版封装: `btl_set_charge_attack_gauge`（组 13 #11）
+---@param value integer 目标蓄力量表数值（0~200）
+---@return integer|number|string|nil 固定返回 0
 function _btl.set_charge_attack_gauge(value) end
 
----CommandGroup 13 (btl) #13 (原版封装: btl_wait_fattack_hold)
----等待战斗fattackhold。
+---挂起当前线程，等待玩家在快捷战斗中松开蓄力攻击按键或蓄力达到时长阈值。
+---原版封装: `btl_wait_fattack_hold`（组 13 #13）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param threshold number 阈值
----@return number
+---@param threshold number 最大蓄力等待时长阈值（秒）
+---@return number 实际蓄力持续时长（秒）
 function _btl.wait_fattack_hold(chara_id, threshold) end
 
----CommandGroup 13 (btl) #14 (原版封装: btl_check_hit)
----检查战斗命中。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@return integer
+---检查攻击方在当前动作中是否已命中目标角色（读取命中记录表）。
+---原版封装: `btl_check_hit`（组 13 #14）
+---@param chara_id integer 攻击方角色 ID
+---@param target_id integer 受击目标角色 ID
+---@return integer 命中状态结果（非 0 表示已命中）
 function _btl.check_hit(chara_id, target_id) end
 
----CommandGroup 13 (btl) #15 (原版封装: btl_reset_check_hit)
----重置指定战斗角色的已命中对象记录。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---清空指定战斗角色当前动作的命中判定记录表，以便多段攻击重新判定。
+---原版封装: `btl_reset_check_hit`（组 13 #15）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.reset_check_hit(chara_id) end
 
----CommandGroup 13 (btl) #16 (原版封装: btl_monster_create)
----执行战斗monster创建。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param status_name string status 名称
----@param area_name string area 名称
----@return integer
+---在战斗场地中动态召唤/生成一名魔兽战斗单位。
+---原版封装: `btl_monster_create`（组 13 #16）
+---@param chara_id integer 分配给新魔兽的角色 ID
+---@param status_name string 魔兽状态表条目名
+---@param area_name string 所属魔兽刷新区域名称（空串表示当前战斗区域）
+---@return integer 生成后的战斗角色编号或状态码
 function _btl.monster_create(chara_id, status_name, area_name) end
 
----CommandGroup 13 (btl) #19 (原版封装: btl_monster_dead_release)
----执行战斗monster阵亡释放。
+---清理并释放已阵亡的魔兽角色实体与战斗资源。
+---原版封装: `btl_monster_dead_release`（组 13 #19）
 function _btl.monster_dead_release() end
 
----CommandGroup 13 (btl) #21 (原版封装: btl_start)
----执行战斗起始。
----@param name string 资源或目标名称
----@param script_name? string 脚本名 (默认 "")
----@param flags? integer 选项标志位 (默认 0)
+---启动一场指定配置的指令战斗，可附加自定义战斗流程脚本与标志。
+---原版封装: `btl_start`（组 13 #21）
+---@param name string 战斗配置表条目名
+---@param script_name? string 战斗演出或事件脚本名（空字符串使用默认）（默认 ""）
+---@param flags? integer 开战条件与规则标志位（如必胜、禁止逃跑、优势开战等）（默认 0）
 function _btl.start(name, script_name, flags) end
 
----CommandGroup 13 (btl) #22 (原版封装: btl_arrange_chr)
----执行战斗arrange角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param mode integer 模式
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param center_target integer center target（整数参数）
----@param spacing number spacing（浮点参数）
----@param flags? integer 选项标志位 (默认 0)
----@return integer|number
+---按指定阵型模式重新排列参战角色的战斗站位与间距。
+---原版封装: `btl_arrange_chr`（组 13 #22）
+---@param chara_id integer 主体参考角色 ID
+---@param mode integer 站位排列模式编号
+---@param target_id integer 对峙目标角色 ID
+---@param center_target integer 阵型中心参考角色或目标 ID
+---@param spacing number 角色之间的站位间距
+---@param flags? integer 排列行为选项标志位（默认 0）
+---@return integer|number 排列结果数值
 function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, flags) end
 
----CommandGroup 13 (btl) #23 (原版封装: btl_skill_pre_end)
----结束战斗技能演出会话并恢复场景与界面。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param flags? integer 选项标志位 (默认 0)
+---提前标记技能核心结算已完成，允许镜头或界面提前衔接后续阶段。
+---原版封装: `btl_skill_pre_end`（组 13 #23）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param flags? integer 提前收尾选项标志位（默认 0）
 function _btl.skill_pre_end(chara_id, flags) end
 
----CommandGroup 13 (btl) #24 (原版封装: btl_scraft_space_load)
----执行战斗S 战技space加载。
----@param name string 资源或目标名称
+---加载 S 战技专用独立演出空间场景（scene/<名称>），若已有旧空间则先卸载。
+---原版封装: `btl_scraft_space_load`（组 13 #24）
+---@param name string S 战技演出空间场景名
 function _btl.scraft_space_load(name) end
 
----CommandGroup 13 (btl) #25 (原版封装: btl_scraft_space)
----切换战斗 S 战技专用演出空间场景。
----@param scene_id integer S 战技演出空间 ID
+---切入或退出已加载的 S 战技独立演出空间（非 0 切入，0 退回原战场）。
+---原版封装: `btl_scraft_space`（组 13 #25）
+---@param scene_id integer 切换开关（非 0 进入 S 战技空间，0 退出恢复主场景）
 function _btl.scraft_space(scene_id) end
 
----CommandGroup 13 (btl) #26 (原版封装: btl_move_to_skill)
----移动战斗到目标技能。
+---命令角色向技能目标移动到可施放距离处，可指定移动动画函数与停步间距。
+---原版封装: `btl_move_to_skill`（组 13 #26）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param speed number 移动或播放速度
----@param func_name? string 函数名 (默认 "")
----@param stop_distance? number stop distance（浮点参数） (默认 0)
----@return integer
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param speed number 接近移动速度
+---@param func_name? string 接近过程中播放的动画脚本函数名（空串使用默认奔跑）（默认 ""）
+---@param stop_distance? number 停步距离目标的间距（默认 0）
+---@return integer 移动结果状态码（非 0 表示成功接近）
 function _btl.move_to_skill(chara_id, target_id, speed, func_name, stop_distance) end
 
----CommandGroup 13 (btl) #27 (原版封装: btl_get_chr_info)
----获取战斗角色属性信息。
+---查询战斗角色当前的战斗属性与状态信息（如 HP、EP、CP、站位、异常数、仇恨等）。
+---原版封装: `btl_get_chr_info`（组 13 #27）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind integer 类型/种类 ID
----@return integer|number
+---@param kind integer 战斗角色属性查询编号
+---@return integer|number 查询到的整数或浮点战斗属性值
 function _btl.get_chr_info(chara_id, kind) end
 
----CommandGroup 13 (btl) #28 (原版封装: btl_get_sys_info)
----获取战斗sys属性信息。
----@param kind integer 类型/种类 ID
----@return integer
+---查询当前战斗全局系统信息（如战斗类型、当前回合数、敌我存活数、优势状态等）。
+---原版封装: `btl_get_sys_info`（组 13 #28）
+---@param kind integer 战斗全局信息查询编号
+---@return integer 查询到的战斗系统整数值
 function _btl.get_sys_info(kind) end
 
----CommandGroup 13 (btl) #29 (原版封装: btl_is_battle)
----检查是否战斗战斗。
----@param bits integer bits（整数参数）
----@return boolean
+---检查当前战斗模式是否匹配指定状态位（位 0 指令回合制战斗、位 1 地图快捷战斗）。
+---原版封装: `btl_is_battle`（组 13 #29）
+---@param bits integer 待检测的战斗模式位掩码（1 指令战斗、2 快捷战斗）
+---@return boolean 当前战斗模式满足掩码条件时返回 true
 function _btl.is_battle(bits) end
 
----CommandGroup 13 (btl) #30 (原版封装: btl_get_collision_distance)
----从角色指定高度沿俯仰/偏航角发射碰撞射线并返回命中距离（未命中返回 -1）。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param height number 射线起点高度偏移
+---从角色指定高度沿给定俯仰与偏航方向发射地形射线，返回到最近障碍物的距离。
+---原版封装: `btl_get_collision_distance`（组 13 #30）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param height number 射线起点的高度偏移
 ---@param pitch number 射线俯仰角（度）
----@param yaw number 射线偏航角（度）
----@param unused_flag? integer 未使用标志参数 (默认 0)
----@return number
+---@param yaw number 相对角色的射线偏航角（度）
+---@param unused_flag? integer 保留未使用选项参数（默认 0）
+---@return number 到最近碰撞障碍的距离
 function _btl.get_collision_distance(chara_id, height, pitch, yaw, unused_flag) end
 
----CommandGroup 13 (btl) #31 (原版封装: btl_set_pre_pos)
----同步保存战斗角色行动前的位置。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---将角色当前的场景坐标同步记录为战斗基准坐标。
+---原版封装: `btl_set_pre_pos`（组 13 #31）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.set_pre_pos(chara_id) end
 
----CommandGroup 13 (btl) #32 (原版封装: btl_set_pre_rot)
----同步保存战斗角色行动前的朝向。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---将角色当前的旋转朝向同步记录为战斗记录基准朝向。
+---原版封装: `btl_set_pre_rot`（组 13 #32）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.set_pre_rot(chara_id) end
 
----CommandGroup 13 (btl) #33 (原版封装: btl_ai_skill)
----为当前脚本所属战斗角色登记一条 AI 专属技能定义。
----@param skill_id integer 技能 ID
----@param effect_flags_str string 效果旗标字符串
----@param kind integer 技能种类
----@param element integer 属性 ID
----@param flags_str string 技能标志字符串
----@param range_type integer 范围类型
----@param range_distance number 射程距离
----@param range_radius number 范围半径
----@param radius number 附加半径
----@param eff1_type integer 效果 1 类型
----@param eff1_val1 integer 效果 1 参数 1
----@param eff1_val2 integer 效果 1 参数 2
----@param eff1_val3 integer 效果 1 参数 3
----@param eff2_type integer 效果 2 类型
----@param eff2_val1 integer 效果 2 参数 1
----@param eff2_val2 integer 效果 2 参数 2
----@param eff2_val3 integer 效果 2 参数 3
----@param eff3_type integer 效果 3 类型
----@param eff3_val1 integer 效果 3 参数 1
----@param eff3_val2 integer 效果 3 参数 2
----@param eff3_val3 integer 效果 3 参数 3
----@param eff4_type integer 效果 4 类型
----@param eff4_val1 integer 效果 4 参数 1
----@param eff4_val2 integer 效果 4 参数 2
----@param eff4_val3 integer 效果 4 参数 3
----@param eff5_type integer 效果 5 类型
----@param eff5_val1 integer 效果 5 参数 1
----@param eff5_val2 integer 效果 5 参数 2
----@param eff5_val3 integer 效果 5 参数 3
----@param stun_power integer 晕眩值
----@param cast_time integer 咏唱时间
----@param delay integer 行动后硬直延迟
----@param cost integer 消耗值
----@param anim_name string 动画函数名
----@param skill_name string 技能名称
----@param description string 技能描述文本
+---在敌人 AI 初始化脚本中登记一条自定义战技/技能定义（含范围、多达 5 组效果与延迟消耗）。
+---原版封装: `btl_ai_skill`（组 13 #33）
+---@param skill_id integer AI 技能编号
+---@param effect_flags_str string 技能特效/类型标记字符串
+---@param kind integer 技能类别（物理、魔法、辅助等）
+---@param element integer 技能属性编号（地、水、火、风、时、空、幻等）
+---@param flags_str string 技能属性标志字符串
+---@param range_type integer 作用范围形状类型（单体、圆形、直线、扇形、全体等）
+---@param range_distance number 最大施放射程距离
+---@param range_radius number 范围半径或扇形宽度参数
+---@param radius number 次级范围/碰撞半径参数
+---@param eff1_type integer 附加效果 1 的类型编号
+---@param eff1_val1 integer 附加效果 1 的主数值/概率参数 1
+---@param eff1_val2 integer 附加效果 1 的回合/幅度参数 2
+---@param eff1_val3 integer 附加效果 1 的扩展参数 3
+---@param eff2_type integer 附加效果 2 的类型编号
+---@param eff2_val1 integer 附加效果 2 的主数值/概率参数 1
+---@param eff2_val2 integer 附加效果 2 的回合/幅度参数 2
+---@param eff2_val3 integer 附加效果 2 的扩展参数 3
+---@param eff3_type integer 附加效果 3 的类型编号
+---@param eff3_val1 integer 附加效果 3 的主数值/概率参数 1
+---@param eff3_val2 integer 附加效果 3 的回合/幅度参数 2
+---@param eff3_val3 integer 附加效果 3 的扩展参数 3
+---@param eff4_type integer 附加效果 4 的类型编号
+---@param eff4_val1 integer 附加效果 4 的主数值/概率参数 1
+---@param eff4_val2 integer 附加效果 4 的回合/幅度参数 2
+---@param eff4_val3 integer 附加效果 4 的扩展参数 3
+---@param eff5_type integer 附加效果 5 的类型编号
+---@param eff5_val1 integer 附加效果 5 的主数值/概率参数 1
+---@param eff5_val2 integer 附加效果 5 的回合/幅度参数 2
+---@param eff5_val3 integer 附加效果 5 的扩展参数 3
+---@param stun_power integer 破防/眩晕累积威力
+---@param cast_time integer 驱动吟唱延迟（AT 值）
+---@param delay integer 行动后硬直延迟（AT 值）
+---@param cost integer 施放消耗（EP / CP）
+---@param anim_name string 施放动作脚本函数名
+---@param skill_name string 技能显示名称
+---@param description string 技能说明文本
 function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, range_type, range_distance, range_radius, radius, eff1_type, eff1_val1, eff1_val2, eff1_val3, eff2_type, eff2_val1, eff2_val2, eff2_val3, eff3_type, eff3_val1, eff3_val2, eff3_val3, eff4_type, eff4_val1, eff4_val2, eff4_val3, eff5_type, eff5_val1, eff5_val2, eff5_val3, stun_power, cast_time, delay, cost, anim_name, skill_name, description) end
 
----CommandGroup 13 (btl) #34 (原版封装: btl_ai_algo)
----向当前战斗 AI 例程追加一条带条件判定的行动项。
----@param action_id integer 行动/技能 ID
----@param flags_str string 行动标志字符串
----@param probability integer 执行概率/权重
----@param max_uses integer 最大使用次数
----@param cond_type integer 条件类型 ID
----@param cond_param0 integer 条件参数 0
----@param cond_param1 integer 条件参数 1
----@param target_mode integer 目标选择方式
----@param target_param integer 目标选择参数
----@param unk_param integer 未查明含义的 AI 行动参数
+---在敌人 AI 初始化脚本中登记一条行动决策规则（权重、次数限制、触发条件与选敌策略）。
+---原版封装: `btl_ai_algo`（组 13 #34）
+---@param action_id integer 要执行的行动或技能编号
+---@param flags_str string AI 规则标志字符串
+---@param probability integer 权重或触发概率值
+---@param max_uses integer 最大使用次数限制（0 表示不限）
+---@param cond_type integer 触发条件类型编号（如 HP 比例、回合数、己方人数等）
+---@param cond_param0 integer 触发条件参数 1
+---@param cond_param1 integer 触发条件参数 2
+---@param target_mode integer 目标筛选策略编号（如随机、最低 HP、最近等）
+---@param target_param integer 目标筛选附加参数
+---@param unk_param integer 附加规则参数
 function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, cond_param0, cond_param1, target_mode, target_param, unk_param) end
 
----CommandGroup 13 (btl) #35 (原版封装: btl_ai_summon)
----为当前脚本所属战斗角色的 AI 登记可召唤魔兽条目。
----@param summon_kind integer 召唤角色/种类 ID
----@param monster_name string 魔兽名称
----@param unk_param integer 未查明含义的召唤参数
----@param summon_flags integer 召唤标志位
+---在敌人 AI 初始化脚本中登记可召唤的增援魔兽条目。
+---原版封装: `btl_ai_summon`（组 13 #35）
+---@param summon_kind integer 召唤槽位或召唤分类编号
+---@param monster_name string 被召唤魔兽的状态表条目名
+---@param unk_param integer 召唤附加参数
+---@param summon_flags integer 召唤行为标志位
 function _btl.ai_summon(summon_kind, monster_name, unk_param, summon_flags) end
 
----CommandGroup 13 (btl) #36 (原版封装: btl_die)
----执行战斗die。
+---立即令指定角色陷入无法战斗状态（可选择静默归零 HP 或播放阵亡演出）。
+---原版封装: `btl_die`（组 13 #36）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param silent? integer 非 0 静默执行 (默认 0)
+---@param silent? integer 是否静默阵亡（非 0 清状态置 HP 为 0 不播演出，0 走常规阵亡流程）（默认 0）
 function _btl.die(chara_id, silent) end
 
----CommandGroup 13 (btl) #37 (原版封装: btl_escape)
----让指定战斗角色撤离战斗。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---标记指定战斗角色已从战斗中撤退脱离。
+---原版封装: `btl_escape`（组 13 #37）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.escape(chara_id) end
 
----CommandGroup 13 (btl) #38 (原版封装: btl_chr_create)
----执行战斗角色创建。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param model? string model（字符串参数） (默认 "")
----@param status_name? string status 名称 (默认 "")
----@param state_flags? integer state 标志位 (默认 0)
+---在战斗环境中动态创建一名战斗角色并加载模型与战斗状态。
+---原版封装: `btl_chr_create`（组 13 #38）
+---@param chara_id integer 要分配的角色 ID
+---@param model? string 角色模型资源名（默认 ""）
+---@param status_name? string 角色/魔兽状态表条目名（默认 ""）
+---@param state_flags? integer 初始角色状态标志位（默认 0）
 function _btl.chr_create(chara_id, model, status_name, state_flags) end
 
----CommandGroup 13 (btl) #38 (原版封装: btl_chr_create_clone)
----基于父角色创建一个继承状态的战斗分身角色。
----@param parent_id integer 源父角色 ID
----@param clone_id integer 新分身角色 ID
----@param state_flags? integer 初始状态标志位 (默认 0)
----@param allow_create? integer 非 0 允许在父角色缺失时新建 (默认 0)
+---在战斗中以已有角色为母体生成一名分身/幻影战斗角色。
+---原版封装: `btl_chr_create_clone`（组 13 #38）
+---@param parent_id integer 母体源角色 ID
+---@param clone_id integer 分配给分身的角色 ID
+---@param state_flags? integer 分身初始状态标志位（默认 0）
+---@param allow_create? integer 不存在时是否允许新建标志（默认 0）
 function _btl.chr_create_clone(parent_id, clone_id, state_flags, allow_create) end
 
----CommandGroup 13 (btl) #39 (原版封装: btl_chr_release)
----执行战斗角色释放。
+---从当前战斗中移除并释放指定的动态战斗角色。
+---原版封装: `btl_chr_release`（组 13 #39）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_release(chara_id) end
 
----CommandGroup 13 (btl) #41 (原版封装: btl_get_slope_angle_to_chr)
----获取战斗slope角度到目标角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target integer target（整数参数）
----@return number
+---计算从角色指向目标角色的高低坡度仰俯角（度）。
+---原版封装: `btl_get_slope_angle_to_chr`（组 13 #41）
+---@param chara_id integer 起点角色 ID
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@return number 两点之间的仰俯坡度角（度）
 function _btl.get_slope_angle_to_chr(chara_id, target) end
 
----CommandGroup 13 (btl) #42 (原版封装: btl_slope_camera_to_chr)
----执行战斗slope相机到目标角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target integer target（整数参数）
----@param duration number 持续时长（秒）
----@param curve? integer 插值缓动曲线类型 (默认 3)
----@param invert? integer invert（整数参数） (默认 0)
+---根据两名角色之间的高低落差自动俯仰调整战斗镜头角度。
+---原版封装: `btl_slope_camera_to_chr`（组 13 #42）
+---@param chara_id integer 参考起点角色 ID
+---@param target integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
+---@param invert? integer 是否反转坡度倾斜方向（非 0 反转）（默认 0）
 function _btl.slope_camera_to_chr(chara_id, target, duration, curve, invert) end
 
----CommandGroup 13 (btl) #43 (原版封装: btl_chr_keep_distance_from_target)
----执行战斗角色keep距离从目标。
+---调整角色站位以与当前战斗目标拉开或保持至少指定距离。
+---原版封装: `btl_chr_keep_distance_from_target`（组 13 #43）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param distance number 距离
+---@param distance number 期望保持的最小距离
 function _btl.chr_keep_distance_from_target(chara_id, distance) end
 
----CommandGroup 13 (btl) #44 (原版封装: btl_chr_keep_distance_from_wall)
----执行战斗角色keep距离从wall。
+---探测角色指定方向的前方墙体距离，并在贴墙过近时自动退让以防镜头穿墙。
+---原版封装: `btl_chr_keep_distance_from_wall`（组 13 #44）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param angle number 角度（度）
----@param distance number 距离
+---@param angle number 相对角色朝向的探测方向角（度）
+---@param distance number 期望保持的最小离墙安全距离
 function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 
----CommandGroup 13 (btl) #45 (原版封装: btl_chr_find_position_to_put)
----执行战斗角色find位置到目标put。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target integer target（整数参数）
----@param start_radius number start radius（浮点参数）
----@param max_radius number max radius（浮点参数）
----@param mode? integer 模式 (默认 0)
----@param occupancy_radius? number occupancy radius（浮点参数） (默认 -1)
----@return integer
+---在目标角色周围的环形区域内搜索一个无障碍、不与其他角色重叠的空位并安置角色。
+---原版封装: `btl_chr_find_position_to_put`（组 13 #45）
+---@param chara_id integer 待安置的角色 ID
+---@param target integer 搜索中心参考目标角色 ID
+---@param start_radius number 搜索起始内圈半径
+---@param max_radius number 搜索最大外圈半径
+---@param mode? integer 空位搜索策略模式编号（默认 0）
+---@param occupancy_radius? number 空位所需的最小占位半径（默认 -1）
+---@return integer 找到合适空位返回 1，否则返回 0
 function _btl.chr_find_position_to_put(chara_id, target, start_radius, max_radius, mode, occupancy_radius) end
 
----CommandGroup 13 (btl) #47 (原版封装: btl_move_skill_space)
----移动战斗技能space。
+---将当前战斗切换进入技能专用临时演出空间。
+---原版封装: `btl_move_skill_space`（组 13 #47）
 function _btl.move_skill_space() end
 
----CommandGroup 13 (btl) #48 (原版封装: btl_reset_move_skill_space)
----重置战斗移动技能space。
+---退出技能专用临时演出空间并恢复原战场场景。
+---原版封装: `btl_reset_move_skill_space`（组 13 #48）
 function _btl.reset_move_skill_space() end
 
----CommandGroup 13 (btl) #50 (原版封装: btl_set_field_monster_specular)
----设置战斗fieldmonster高光。
+---平滑调整地图魔兽的高光/警戒发光色（如蓄力红光预警）。
+---原版封装: `btl_set_field_monster_specular`（组 13 #50）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param index integer 索引值
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration? number 持续时长（秒） (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---@param index integer 高光色槽位索引
+---@param x number 红色分量
+---@param y number 绿色分量
+---@param z number 蓝色分量
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _btl.set_field_monster_specular(chara_id, index, x, y, z, duration, curve) end
 
----CommandGroup 13 (btl) #51 (原版封装: btl_set_field_monster_omen_turn)
----设置战斗fieldmonsteromen转向。
+---配置地图魔兽攻击前摇预警阶段面向玩家的追踪转向时间窗与强度。
+---原版封装: `btl_set_field_monster_omen_turn`（组 13 #51）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param turn_start_time number turn start 时长（秒）
----@param turn_end_time number turn end 时长（秒）
----@param turn_strength number turn strength（浮点参数）
+---@param turn_start_time number 开始追踪转向的时间点（秒）
+---@param turn_end_time number 结束追踪转向的时间点（秒）
+---@param turn_strength number 转向追踪强度系数
 function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_time, turn_strength) end
 
----CommandGroup 13 (btl) #52 (原版封装: btl_absorb)
----执行战斗absorb。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param center_target integer center target（整数参数）
----@param speed number 移动或播放速度
----@param duration number 持续时长（秒）
----@param angle0? number angle0（浮点参数） (默认 0)
----@param angle1? number angle1（浮点参数） (默认 0)
----@param flags? integer 选项标志位 (默认 0)
+---对指定角色施加引力牵引/聚怪位移，将其拉向中心目标方向。
+---原版封装: `btl_absorb`（组 13 #52）
+---@param chara_id integer 受牵引移动的角色 ID
+---@param center_target integer 牵引中心参考目标 ID
+---@param speed number 牵引移动速度
+---@param duration number 牵引持续时长（秒）
+---@param angle0? number 扇形/偏移角参数 1（度）（默认 0）
+---@param angle1? number 扇形/偏移角参数 2（度）（默认 0）
+---@param flags? integer 牵引行为选项标志位（默认 0）
 function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, flags) end
 
----CommandGroup 13 (btl) #54 (原版封装: btl_set_condition)
----设置战斗异常状态。
+---为战斗角色附加或刷新指定异常状态、增益或 AI 条件标记。
+---原版封装: `btl_set_condition`（组 13 #54）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param key integer 属性或查询键
----@param value? integer 数值或通用参数 (默认 1)
----@param turns? integer turns（整数参数） (默认 0)
----@param rate? integer 倍率 (默认 0)
----@param effect_value? integer effect value（整数参数） (默认 0)
----@param unk18? integer 未查明含义的参数 (默认 0)
----@param flags? integer 选项标志位 (默认 0)
+---@param key integer 状态或 AI 条件编号
+---@param value? integer 状态层数或数值（默认 1）
+---@param turns? integer 持续回合数（默认 0）
+---@param rate? integer 触发概率百分比（默认 0）
+---@param effect_value? integer 附加效果强度值（默认 0）
+---@param unk18? integer 扩展效果参数（默认 0）
+---@param flags? integer 状态施加选项标志位（默认 0）
 function _btl.set_condition(chara_id, key, value, turns, rate, effect_value, unk18, flags) end
 
----CommandGroup 13 (btl) #56 (原版封装: btl_check_condition)
----查询角色的战斗状态/条件数值。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param condition_key integer 状态/条件键 ID
----@param unused_opt? integer 未使用可选参数 (默认 0)
----@return integer
+---查询战斗角色当前身上的 AI 状态表或指定状态键对应的数值。
+---原版封装: `btl_check_condition`（组 13 #56）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param condition_key integer 待查询的状态或 AI 条件编号
+---@param unused_opt? integer 保留未使用选项参数（默认 0）
+---@return integer 该状态键对应的当前数值（未持有或非回合战斗时返回 0）
 function _btl.check_condition(chara_id, condition_key, unused_opt) end
 
----CommandGroup 13 (btl) #57 (原版封装: btl_chr_set_at_delay)
----执行战斗角色设置AT延迟。
+---直接设置指定战斗角色的行动顺序延迟值（AT 延迟）。
+---原版封装: `btl_chr_set_at_delay`（组 13 #57）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value number 数值或通用参数
+---@param value number 目标 AT 延迟数值
 function _btl.chr_set_at_delay(chara_id, value) end
 
----CommandGroup 13 (btl) #58 (原版封装: btl_set_targets)
----保留空操作命令（设置战斗目标）。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@param unused_name? string 未使用字符串参数 (默认 "")
----@param unused_opt? integer 未使用可选参数 (默认 -1)
+---保留的战斗目标设置命令（当前引擎版本中为空操作）。
+---原版封装: `btl_set_targets`（组 13 #58）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@param unused_name? string 保留未使用名称参数（默认 ""）
+---@param unused_opt? integer 保留未使用选项参数（默认 -1）
 function _btl.set_targets(chara_id, unused_name, unused_opt) end
 
----CommandGroup 13 (btl) #59 (原版封装: btl_change_sub_skill)
----切换/修改战斗扣除技能。
+---切换战斗角色当前正在执行的子技能分段（用于连段、追击或变形技）。
+---原版封装: `btl_change_sub_skill`（组 13 #59）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind? integer 类型/种类 ID (默认 -1)
----@param use_targets? integer use targets（整数参数） (默认 1)
+---@param kind? integer 子技能编号或种类（默认 -1）
+---@param use_targets? integer 是否沿用或重算当前目标列表标志（默认 1）
 function _btl.change_sub_skill(chara_id, kind, use_targets) end
 
----CommandGroup 13 (btl) #60 (原版封装: btl_chr_list_init)
----执行战斗角色列表init。
+---按过滤条件初始化角色内部的战斗角色遍历列表。
+---原版封装: `btl_chr_list_init`（组 13 #60）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param filter integer filter（整数参数）
+---@param filter integer 角色筛选过滤条件掩码（如敌方、我方、存活等）
 function _btl.chr_list_init(chara_id, filter) end
 
----CommandGroup 13 (btl) #61 (原版封装: btl_chr_list_reset)
----将战斗角色的目标列表迭代器重置到开头。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---将角色内部战斗角色遍历列表的游标重置回开头（索引 0）。
+---原版封装: `btl_chr_list_reset`（组 13 #61）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_list_reset(chara_id) end
 
----CommandGroup 13 (btl) #62 (原版封装: btl_chr_list_next)
----将战斗角色的目标列表迭代器推进到下一个目标。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
+---将角色内部战斗角色遍历列表的游标前进一位。
+---原版封装: `btl_chr_list_next`（组 13 #62）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_list_next(chara_id) end
 
----CommandGroup 13 (btl) #64 (原版封装: btl_chr_list_get_remain)
----获取战斗角色目标列表中剩余未遍历的目标数。
----@param chara_id integer 战斗角色 ID（支持 sora.chara.*）
----@return integer
+---获取角色内部战斗角色遍历列表中尚未遍历的剩余人数。
+---原版封装: `btl_chr_list_get_remain`（组 13 #64）
+---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
+---@return integer 列表中剩余未遍历的角色数量
 function _btl.chr_list_get_remain(chara_id) end
 
----CommandGroup 13 (btl) #68 (原版封装: btl_chr_add_disable_skill)
----执行战斗角色添加禁用状态技能。
+---将指定技能编号加入战斗角色的禁用技能列表（AI 与指令不可选用）。
+---原版封装: `btl_chr_add_disable_skill`（组 13 #68）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
+---@param value integer 要禁用的技能编号
 function _btl.chr_add_disable_skill(chara_id, value) end
 
----CommandGroup 13 (btl) #69 (原版封装: btl_chr_is_hostile)
----执行战斗角色ishostile。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param chara_id_2 integer 目标角色 ID（支持 sora.chara.*） #2
----@return boolean
+---判断两名角色在战斗中是否属于敌对阵营。
+---原版封装: `btl_chr_is_hostile`（组 13 #69）
+---@param chara_id integer 第一名角色 ID
+---@param chara_id_2 integer 第二名角色 ID
+---@return boolean 双方互为敌对阵营时返回 true
 function _btl.chr_is_hostile(chara_id, chara_id_2) end
 
----CommandGroup 13 (btl) #70 (原版封装: btl_chr_is_need_weak_motion)
----执行战斗角色isneedweakmotion。
+---检查友方角色是否生命值危急（HP ≤ 20%）且具备虚弱待机动作。
+---原版封装: `btl_chr_is_need_weak_motion`（组 13 #70）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@return boolean
+---@return boolean 需要切换虚弱待机动作时返回 true
 function _btl.chr_is_need_weak_motion(chara_id) end
 
----CommandGroup 13 (btl) #71 (原版封装: btl_chr_set_flag)
----执行战斗角色设置标志位。
+---为指定战斗角色的战斗状态属性对象置位标志位。
+---原版封装: `btl_chr_set_flag`（组 13 #71）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer bits（整数参数）
+---@param bits integer 要置位的战斗角色标志位掩码
 function _btl.chr_set_flag(chara_id, bits) end
 
----CommandGroup 13 (btl) #72 (原版封装: btl_chr_reset_flag)
----执行战斗角色重置标志位。
+---清除指定战斗角色的战斗状态属性对象标志位。
+---原版封装: `btl_chr_reset_flag`（组 13 #72）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer bits（整数参数）
+---@param bits integer 要清除的战斗角色标志位掩码
 function _btl.chr_reset_flag(chara_id, bits) end
 
----CommandGroup 13 (btl) #73 (原版封装: btl_chr_check_flag)
----执行战斗角色检查标志位。
+---检测指定战斗角色的战斗状态属性对象是否包含指定标志位。
+---原版封装: `btl_chr_check_flag`（组 13 #73）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer bits（整数参数）
----@return boolean
+---@param bits integer 待检测的战斗角色标志位掩码
+---@return boolean 任一目标标志位已置位时返回 true
 function _btl.chr_check_flag(chara_id, bits) end
 
----CommandGroup 13 (btl) #76 (原版封装: btl_play_voice)
----播放战斗语音。
+---按战斗语音情景类别播放指定角色的战斗台词语音（如开战、暴击、受击、胜利）。
+---原版封装: `btl_play_voice`（组 13 #76）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind integer 类型/种类 ID
+---@param kind integer 战斗语音情景类别编号
 function _btl.play_voice(chara_id, kind) end
 
----CommandGroup 13 (btl) #77 (原版封装: btl_has_voice)
----检查是否拥有战斗语音。
+---查询指定角色是否配置了对应情景类别的战斗语音。
+---原版封装: `btl_has_voice`（组 13 #77）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind integer 类型/种类 ID
----@return integer
+---@param kind integer 战斗语音情景类别编号
+---@return integer 存在对应类别语音返回非 0，否则返回 0
 function _btl.has_voice(chara_id, kind) end
 
----CommandGroup 13 (btl) #79 (原版封装: btl_result_wait_close)
----执行战斗result等待关闭。
+---挂起当前线程，直到战斗结算界面展示完毕并关闭。
+---原版封装: `btl_result_wait_close`（组 13 #79）
 function _btl.result_wait_close() end
 
----CommandGroup 13 (btl) #80 (原版封装: btl_arrange_chr_in_skill_space)
----执行战斗arrange角色入技能space。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param spacing number spacing（浮点参数）
----@param target_spacing number target spacing（浮点参数）
+---在技能演出空间内按指定间距重新摆放施法者与目标角色的站位。
+---原版封装: `btl_arrange_chr_in_skill_space`（组 13 #80）
+---@param chara_id integer 施法者角色 ID
+---@param spacing number 施法者与目标之间的基准距离
+---@param target_spacing number 多个目标彼此之间的间隔距离
 function _btl.arrange_chr_in_skill_space(chara_id, spacing, target_spacing) end
 
----CommandGroup 13 (btl) #81 (原版封装: btl_set_ui_alpha)
----设置战斗界面不透明度。
----@param condition integer 状态异常/条件 ID
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑淡入或淡出战斗界面的 HUD 不透明度（常用于战技特写演出）。
+---原版封装: `btl_set_ui_alpha`（组 13 #81）
+---@param condition integer 界面透明度分组或生效条件编号
+---@param value number 目标不透明度（0.0 全透明隐藏，1.0 完全显示）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _btl.set_ui_alpha(condition, value, duration, curve) end
 
----CommandGroup 13 (btl) #84 (原版封装: btl_unlock_enemy_note_flag)
----执行战斗解锁enemynote标志位。
----@param name string 资源或目标名称
+---将指定名称的魔兽登记到当前存档的战斗手册（怪物图鉴）中。
+---原版封装: `btl_unlock_enemy_note_flag`（组 13 #84）
+---@param name string 魔兽图鉴条目名称
 function _btl.unlock_enemy_note_flag(name) end
 
----CommandGroup 13 (btl) #88 (原版封装: btl_check_flag)
----检查战斗标志位。
----@param bits integer bits（整数参数）
----@return boolean
+---检测战斗管理器的全局战斗状态标志位是否置位。
+---原版封装: `btl_check_flag`（组 13 #88）
+---@param bits integer 待检测的战斗全局标志位掩码
+---@return boolean 任一目标标志位已置位时返回 true
 function _btl.check_flag(bits) end
 
----CommandGroup 13 (btl) #90 (原版封装: btl_skip_set_allow)
----允许或禁止跳过战斗行动演出。
----@param allow integer 非 0 允许跳过
+---允许或禁止玩家跳过当前正在播放的战技/S 战技演出动画。
+---原版封装: `btl_skip_set_allow`（组 13 #90）
+---@param allow integer 跳过开关（非 0 允许跳过，0 禁止跳过）
 function _btl.skip_set_allow(allow) end
 
----CommandGroup 13 (btl) #91 (原版封装: btl_skip_is_running)
----执行战斗跳过is运行中。
----@return boolean
+---检查当前战斗动作是否正处于快速跳过执行过程中。
+---原版封装: `btl_skip_is_running`（组 13 #91）
+---@return boolean 正在执行动作跳过时返回 true
 function _btl.skip_is_running() end
 
----CommandGroup 13 (btl) #92 (原版封装: btl_check_play_damage_voice)
----检查战斗播放中伤害语音。
+---检查角色的受击语音冷却是否已结束；若已就绪则立即刷新冷却并返回 true。
+---原版封装: `btl_check_play_damage_voice`（组 13 #92）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration? number 持续时长（秒） (默认 0.0)
----@return boolean
+---@param duration? number 触发后设置的语音冷却时长（秒）（默认 0.0）
+---@return boolean 允许播放受击语音时返回 true，仍在冷却中返回 false
 function _btl.check_play_damage_voice(chara_id, duration) end
 
----CommandGroup 13 (btl) #95 (原版封装: btl_sbreak)
----执行战斗sbreak。
+---让指定角色立即触发 S-Break 插队抢占下一行动顺位。
+---原版封装: `btl_sbreak`（组 13 #95）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.sbreak(chara_id) end
 
----CommandGroup 13 (btl) #96 (原版封装: btl_chr_look_controller_set_enable)
----执行战斗角色视线controller设置启用状态。
+---开启或关闭指定战斗角色的自动注视目标控制器。
+---原版封装: `btl_chr_look_controller_set_enable`（组 13 #96）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
+---@param value integer 启用开关（非 0 开启，0 关闭）
 function _btl.chr_look_controller_set_enable(chara_id, value) end
 
----CommandGroup 13 (btl) #97 (原版封装: btl_force_end)
----执行战斗强制结束。
----@param mode integer 模式
+---以指定结算结果模式强制结束当前指令战斗（如强制胜利、强制撤退或剧情中断）。
+---原版封装: `btl_force_end`（组 13 #97）
+---@param mode integer 强制结束模式（1 胜利、2 战败/撤退、5 特殊中断、0 清除）
 function _btl.force_end(mode) end
 
----CommandGroup 13 (btl) #101 (原版封装: btl_result_will_open)
----执行战斗resultwill打开。
----@return boolean
+---检查当前战斗结束后是否将弹出战斗结算画面。
+---原版封装: `btl_result_will_open`（组 13 #101）
+---@return boolean 将打开结算界面时返回 true
 function _btl.result_will_open() end
 
----CommandGroup 13 (btl) #103 (原版封装: btl_clear_hp_stopper)
----清除战斗HPstopper。
+---清除指定战斗角色身上的 HP 下限锁血保护。
+---原版封装: `btl_clear_hp_stopper`（组 13 #103）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.clear_hp_stopper(chara_id) end
 
----CommandGroup 13 (btl) #103 (原版封装: btl_register_hp_stopper)
----登记战斗HPstopper。
+---为指定战斗角色设置固定数值的 HP 锁血下限（触及时可置位系统标志位）。
+---原版封装: `btl_register_hp_stopper`（组 13 #103）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
----@param flag_id? integer 剧情标志位 ID (默认 0)
+---@param value integer 最低保留 HP 绝对值
+---@param flag_id? integer 触及锁血下限时置位的系统标志位（0 表示不置位）（默认 0）
 function _btl.register_hp_stopper(chara_id, value, flag_id) end
 
----CommandGroup 13 (btl) #103 (原版封装: btl_register_hp_stopper_ratio)
----登记战斗HPstopper进度比例。
+---按最大 HP 百分比为指定战斗角色设置锁血下限（触及时可置位系统标志位）。
+---原版封装: `btl_register_hp_stopper_ratio`（组 13 #103）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
----@param flag_id? integer 剧情标志位 ID (默认 0)
+---@param value integer 最低保留 HP 百分比（如 50 表示 50%）
+---@param flag_id? integer 触及锁血下限时置位的系统标志位（0 表示不置位）（默认 0）
 function _btl.register_hp_stopper_ratio(chara_id, value, flag_id) end
 
----CommandGroup 13 (btl) #105 (原版封装: btl_set_map_color)
----插值设置战斗场地地图的 RGBA 色调。
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param alpha number 不透明度
----@param duration number 插值持续时长（秒）
----@param curve integer 缓动曲线类型
+---按亮度混合模式平滑调整战斗期间地图背景的整体染色（常用于必杀技暗化背景）。
+---原版封装: `btl_set_map_color`（组 13 #105）
+---@param red number 红色分量（1.0 为原色）
+---@param green number 绿色分量（1.0 为原色）
+---@param blue number 蓝色分量（1.0 为原色）
+---@param alpha number 混合强度分量
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
 function _btl.set_map_color(red, green, blue, alpha, duration, curve) end
 
----CommandGroup 13 (btl) #108 (原版封装: btl_check_latest_battle_enemy)
----检查战斗latest战斗enemy。
----@param name string 资源或目标名称
----@return boolean
+---检查最近一场战斗的敌方阵容中是否包含指定名称的魔兽。
+---原版封装: `btl_check_latest_battle_enemy`（组 13 #108）
+---@param name string 待检查的魔兽条目名称
+---@return boolean 最近一次战斗包含该敌人时返回 true
 function _btl.check_latest_battle_enemy(name) end
 
----CommandGroup 13 (btl) #109 (原版封装: btl_wait_damage_end)
----等待战斗伤害结束。
+---挂起当前线程，直到画面上所有正在跳动的伤害/治疗数字弹窗全部播放完毕。
+---原版封装: `btl_wait_damage_end`（组 13 #109）
 function _btl.wait_damage_end() end
 
----CommandGroup 13 (btl) #110 (原版封装: btl_clear_damage)
----清除战斗伤害。
+---立即清除当前挂起的伤害结算队列与飘字状态。
+---原版封装: `btl_clear_damage`（组 13 #110）
 function _btl.clear_damage() end
 
----CommandGroup 13 (btl) #111 (原版封装: btl_check_support_ability)
----检查战斗supportability。
+---检查指定角色是否持有或触发了目标支援技能/连携被动效果。
+---原版封装: `btl_check_support_ability`（组 13 #111）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param ability_id integer ability ID
----@return integer
+---@param ability_id integer 支援技能编号
+---@return integer 触发/持有状态结果（非 0 表示生效）
 function _btl.check_support_ability(chara_id, ability_id) end
 
----CommandGroup 13 (btl) #112 (原版封装: btl_show_support_ability_name)
----显示战斗supportability名称。
+---在战斗界面弹出显示指定角色触发的支援技能/被动效果横幅名称。
+---原版封装: `btl_show_support_ability_name`（组 13 #112）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param ability_id integer ability ID
+---@param ability_id integer 支援技能编号
 function _btl.show_support_ability_name(chara_id, ability_id) end
 
----CommandGroup 13 (btl) #113 (原版封装: btl_get_continuous_support_ability)
----获取战斗continuoussupportability。
----@return integer|number|string|nil
+---查询当前是否处于连续触发的支援技能链中（预留接口，当前固定返回 0）。
+---原版封装: `btl_get_continuous_support_ability`（组 13 #113）
+---@return integer|number|string|nil 当前连续支援状态值（固定返回 0）
 function _btl.get_continuous_support_ability() end
 
----CommandGroup 13 (btl) #114 (原版封装: btl_get_support_ability_activate_count)
----获取战斗supportabilityactivate数量。
+---查询指定角色某类支援技能在本场战斗中已累计触发的次数。
+---原版封装: `btl_get_support_ability_activate_count`（组 13 #114）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param key integer 属性或查询键
----@return integer
+---@param key integer 支援技能键值编号
+---@return integer 累计触发次数（未触发时返回 0）
 function _btl.get_support_ability_activate_count(chara_id, key) end
 
----CommandGroup 13 (btl) #115 (原版封装: btl_chr_keep_distance_from_chr)
----执行战斗角色keep距离从角色。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param distance number 距离
----@param yaw number 偏航角（度）
----@param spread number spread（浮点参数）
+---将角色调整到相对另一名目标角色指定距离与扇面角度的站位点。
+---原版封装: `btl_chr_keep_distance_from_chr`（组 13 #115）
+---@param chara_id integer 待调整站位的角色 ID
+---@param target_id integer 中心参考目标角色 ID
+---@param distance number 期望保持的站位距离
+---@param yaw number 相对中心基准的偏航角（度）
+---@param spread number 横向散开角度偏移（度）
 function _btl.chr_keep_distance_from_chr(chara_id, target_id, distance, yaw, spread) end
 
----CommandGroup 13 (btl) #116 (原版封装: btl_open_brave_attack_cutin)
----打开战斗brave攻击插画演出。
+---打开勇气攻击/追击联携切入演出界面，并等待玩家选定攻击方式。
+---原版封装: `btl_open_brave_attack_cutin`（组 13 #116）
 function _btl.open_brave_attack_cutin() end
 
----CommandGroup 13 (btl) #117 (原版封装: btl_show_drop_sepith)
----显示战斗dropsepith。
+---从指定受击角色身上弹出并飞散暂存的七耀石掉落演出（伴随落地音效）。
+---原版封装: `btl_show_drop_sepith`（组 13 #117）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.show_drop_sepith(chara_id) end
 
----CommandGroup 13 (btl) #118 (原版封装: btl_wait)
----执行战斗等待。
+---挂起当前线程，直到当前的指令回合制战斗彻底结束。
+---原版封装: `btl_wait`（组 13 #118）
 function _btl.wait() end
 
----CommandGroup 13 (btl) #119 (原版封装: btl_result_open)
----执行战斗result打开。
+---主动开启并展示战斗结算界面。
+---原版封装: `btl_result_open`（组 13 #119）
 function _btl.result_open() end
 
----CommandGroup 13 (btl) #120 (原版封装: btl_show_skill_name)
----显示战斗技能名称。
----@param chara_id? integer 目标角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
----@param skill_id? integer 技能/战技 ID (默认 0)
+---在战斗界面顶部弹出显示角色正在施放的战技/魔法名称横幅。
+---原版封装: `btl_show_skill_name`（组 13 #120）
+---@param chara_id? integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
+---@param skill_id? integer 战技或魔法编号（0 时使用角色当前行动技能）（默认 0）
 function _btl.show_skill_name(chara_id, skill_id) end
 
----CommandGroup 13 (btl) #121 (原版封装: btl_get_brave_gauge)
----获取战斗bravegauge。
----@return integer
+---获取当前队伍的勇气点（BP）数值（范围 0~500）。
+---原版封装: `btl_get_brave_gauge`（组 13 #121）
+---@return integer 当前勇气点数值（0~500）
 function _btl.get_brave_gauge() end
 
----CommandGroup 13 (btl) #121 (原版封装: btl_set_brave_gauge)
----设置战斗bravegauge。
----@param value integer 数值或通用参数
----@return integer
+---直接设置当前队伍的勇气点（BP）数值（自动夹限至 0~500）。
+---原版封装: `btl_set_brave_gauge`（组 13 #121）
+---@param value integer 目标勇气点数值（0~500）
+---@return integer 固定返回 0
 function _btl.set_brave_gauge(value) end
 
----CommandGroup 13 (btl) #122 (原版封装: btl_set_overdrive_point)
----设置战斗overdrivepoint。
+---直接设置指定角色的超频能量槽数值（范围 0~100）。
+---原版封装: `btl_set_overdrive_point`（组 13 #122）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
----@return integer|number|string|nil
+---@param value integer 目标超频能量值（0~100）
+---@return integer|number|string|nil 固定返回 0
 function _btl.set_overdrive_point(chara_id, value) end
 
----CommandGroup 13 (btl) #123 (原版封装: btl_give_at_bonus)
----为指定战斗角色行动条上的下一次行动赋予 AT 奖励。
----@param chara_id? integer 战斗角色 ID（支持 sora.chara.*） (默认 sora.chara.NONE)
----@param bonus_id? integer AT 奖励类型 ID (默认 0)
----@param unused_opt? integer 未使用可选参数 (默认 1)
+---为指定战斗角色当前或下一回合赋予指定的 AT 行动奖励效果。
+---原版封装: `btl_give_at_bonus`（组 13 #123）
+---@param chara_id? integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
+---@param bonus_id? integer AT 奖励类型编号（如暴击、回复、零驱动等）（默认 0）
+---@param unused_opt? integer 保留未使用选项参数（默认 1）
 function _btl.give_at_bonus(chara_id, bonus_id, unused_opt) end
 
----CommandGroup 13 (btl) #124 (原版封装: btl_chr_set_support_ability)
----执行战斗角色设置supportability。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param ability_id integer ability ID
----@param target_id? integer 目标角色 ID（支持 sora.chara.*） (默认 -1)
----@param force_protect? integer force protect（整数参数） (默认 -1)
+---为角色登记即将触发的支援/援护技能及其关联对象。
+---原版封装: `btl_chr_set_support_ability`（组 13 #124）
+---@param chara_id integer 发动支援的角色 ID
+---@param ability_id integer 支援技能编号
+---@param target_id? integer 支援/援护的目标角色 ID（默认 -1）
+---@param force_protect? integer 是否强制触发援护挡伤（非 0 强制）（默认 -1）
 function _btl.chr_set_support_ability(chara_id, ability_id, target_id, force_protect) end
 
----CommandGroup 13 (btl) #125 (原版封装: btl_get_area_pos)
----获取指定战斗区域点的 XYZ 坐标与偏航角并写入输出引用。
----@param area_name string 战斗区域/点位名称
----@param out_x SoraRef 输出 X 坐标（浮点） (输出引用 (varout))
----@param out_y SoraRef 输出 Y 坐标（浮点） (输出引用 (varout))
----@param out_z SoraRef 输出 Z 坐标（浮点） (输出引用 (varout))
----@param out_yaw SoraRef 输出偏航角（浮点，度） (输出引用 (varout))
+---按名称查找地图魔兽刷新区域的中心坐标与朝向偏航角，并通过输出参数写回。
+---原版封装: `btl_get_area_pos`（组 13 #125）
+---@param area_name string 地图魔兽区域名称
+---@param out_x SoraRef 输出区域世界坐标 X（输出引用）
+---@param out_y SoraRef 输出区域世界坐标 Y（输出引用）
+---@param out_z SoraRef 输出区域世界坐标 Z（输出引用）
+---@param out_yaw SoraRef 输出区域朝向偏航角（度）（输出引用）
 function _btl.get_area_pos(area_name, out_x, out_y, out_z, out_yaw) end
 
----CommandGroup 13 (btl) #126 (原版封装: btl_reserve_at)
----执行战斗reserveAT。
----@param value integer 数值或通用参数
+---向 AT 行动条的预设行动序列中追加一个强制排队的角色编号。
+---原版封装: `btl_reserve_at`（组 13 #126）
+---@param value integer 要预排入行动顺位的角色 ID
 function _btl.reserve_at(value) end
 
----CommandGroup 13 (btl) #127 (原版封装: btl_ai_move_pos)
----执行战斗ai移动位置。
+---为指定战斗角色的 AI 写入下次行动的目标移动世界坐标。
+---原版封装: `btl_ai_move_pos`（组 13 #127）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
+---@param x number AI 目标世界坐标 X
+---@param y number AI 目标世界坐标 Y
+---@param z number AI 目标世界坐标 Z
 function _btl.ai_move_pos(chara_id, x, y, z) end
 
----CommandGroup 13 (btl) #128 (原版封装: btl_reserve_damage_ratio)
----执行战斗reserve伤害进度比例。
+---为角色下一次伤害结算预设强制伤害量或修正值。
+---原版封装: `btl_reserve_damage_ratio`（组 13 #128）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param amount integer 数量
+---@param amount integer 预设的强制伤害数值
 function _btl.reserve_damage_ratio(chara_id, amount) end
 
----CommandGroup 13 (btl) #129 (原版封装: btl_chr_register_scraft_space)
----执行战斗角色registerS 战技space。
+---将指定角色注册加入到当前已加载的 S 战技独立演出空间场景中。
+---原版封装: `btl_chr_register_scraft_space`（组 13 #129）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_register_scraft_space(chara_id) end
 
----CommandGroup 13 (btl) #130 (原版封装: btl_high_light_ui)
----执行战斗high光照界面。
----@param mode integer 模式
----@param dismiss_on_decide integer dismiss on decide（整数参数）
+---在战斗教学或引导中弹出高亮提示框与按键指引，可配置是否等待确认关闭。
+---原版封装: `btl_high_light_ui`（组 13 #130）
+---@param mode integer 要高亮引导的界面区域或教学编号
+---@param dismiss_on_decide integer 是否等待玩家按下确认键关闭（非 0 等待确认）
 function _btl.high_light_ui(mode, dismiss_on_decide) end
 
----CommandGroup 13 (btl) #131 (原版封装: btl_camera_rotate_for_attack)
----执行战斗相机rotatefor攻击。
+---将战斗镜头平滑旋转至适合展现指定角色发动攻击的正面/斜侧机位。
+---原版封装: `btl_camera_rotate_for_attack`（组 13 #131）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 持续时长（秒）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _btl.camera_rotate_for_attack(chara_id, duration) end
 
 ---@class sora.effect
 local _effect = {}
 
----CommandGroup 14 (effect) #0 (原版封装: effect_load)
----执行特效加载。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@param name string 资源或目标名称
----@param mode? integer 模式 (默认 0)
+---将指定特效资源异步加载到角色或地图的特效资源槽位中。
+---原版封装: `effect_load`（组 14 #0）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 目标特效资源槽位编号
+---@param name string 特效资源名称
+---@param mode? integer 槽位占用处理模式（0 常规、1 强制覆盖、2 等待空闲）（默认 0）
 function _effect.load(owner, id, name, mode) end
 
----CommandGroup 14 (effect) #1 (原版封装: effect_release)
----执行特效释放。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@param mode? integer 模式 (默认 0)
+---停止并释放指定特效资源槽位中加载的特效资源。
+---原版封装: `effect_release`（组 14 #1）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 要释放的特效资源槽位编号
+---@param mode? integer 释放与停止选项模式（默认 0）
 function _effect.release(owner, id, mode) end
 
----CommandGroup 14 (effect) #2 (原版封装: effect_play)
----执行特效播放中。
----@param owner integer owner（整数参数）
----@param slot integer 槽位索引
----@param id? integer 编号 ID (默认 -2)
----@param flags? integer 选项标志位 (默认 0)
----@param start_time? number start 时长（秒） (默认 0.0)
----@param layer? integer 动画或界面层索引 (默认 -1)
+---从已加载的特效资源槽位生成一个特效播放实例。
+---原版封装: `effect_play`（组 14 #2）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param slot integer 已加载的特效资源槽位编号
+---@param id? integer 分配给该播放实例的实例编号（默认 -2）
+---@param flags? integer 播放选项标志位（如循环、跟随缩放等）（默认 0）
+---@param start_time? number 起始时间偏移（秒，0 从头播放）（默认 0.0）
+---@param layer? integer 渲染图层编号（-1 自动沿用角色离屏视图或主场景层）（默认 -1）
 function _effect.play(owner, slot, id, flags, start_time, layer) end
 
----CommandGroup 14 (effect) #3 (原版封装: effect_stop)
----执行特效停止。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@param mode? integer 模式 (默认 1)
----@param delay? number 延迟时长（秒） (默认 0.0)
+---停止正在播放的特效实例（支持延迟触发与平滑收尾/立即销毁）。
+---原版封装: `effect_stop`（组 14 #3）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 要停止的特效实例编号
+---@param mode? integer 停止模式（0 停止发射自然淡出，非 0 立即清除等）（默认 1）
+---@param delay? number 停止前的延迟时间（秒，0 为立即）（默认 0.0）
 function _effect.stop(owner, id, mode, delay) end
 
----CommandGroup 14 (effect) #4 (原版封装: effect_set_transform)
----设置特效的世界坐标、欧拉旋转与缩放。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
+---直接设置特效实例在世界空间中的位置、欧拉旋转（度）与缩放。
+---原版封装: `effect_set_transform`（组 14 #4）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param x number 世界坐标 X
+---@param y number 世界坐标 Y
+---@param z number 世界坐标 Z
+---@param rot_x number 世界旋转 X（度）
+---@param rot_y number 世界旋转 Y（度）
+---@param rot_z number 世界旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
 function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z) end
 
----CommandGroup 14 (effect) #5 (原版封装: effect_set_transform_chr)
----以指定角色节点为基准设置特效的偏移、旋转与缩放。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param flags? integer 选项标志位 (默认 3)
+---以指定角色（或其骨骼节点）当前姿态为基准放置特效（一次性对齐，不持续跟随）。
+---原版封装: `effect_set_transform_chr`（组 14 #5）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param offset_x number 相对目标的偏移 X
+---@param offset_y number 相对目标的偏移 Y
+---@param offset_z number 相对目标的偏移 Z
+---@param rot_x number 相对旋转 X（度）
+---@param rot_y number 相对旋转 Y（度）
+---@param rot_z number 相对旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_name? string 目标角色上的骨骼节点名（空串使用角色原点）（默认 ""）
+---@param flags? integer 继承目标旋转/缩放的变换标志位（默认 3）
 function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
----CommandGroup 14 (effect) #6 (原版封装: effect_set_transform_equip)
----以角色附加物体的指定节点为基准设置特效变换。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param flags? integer 选项标志位 (默认 3)
+---以指定角色附加物（如武器）的当前姿态为基准放置特效（一次性对齐）。
+---原版封装: `effect_set_transform_equip`（组 14 #6）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param attach_id integer 角色附加物槽位编号
+---@param offset_x number 相对附加物的偏移 X
+---@param offset_y number 相对附加物的偏移 Y
+---@param offset_z number 相对附加物的偏移 Z
+---@param rot_x number 相对旋转 X（度）
+---@param rot_y number 相对旋转 Y（度）
+---@param rot_z number 相对旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_name? string 附加物模型上的节点名（空串使用根节点）（默认 ""）
+---@param flags? integer 继承旋转/缩放的变换标志位（默认 3）
 function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
----CommandGroup 14 (effect) #7 (原版封装: effect_attach_chr)
----将特效绑定并持续跟随指定角色的骨骼节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param flags? integer 选项标志位 (默认 3)
+---将特效持续绑定挂接到指定角色（或其骨骼节点）上随角色运动。
+---原版封装: `effect_attach_chr`（组 14 #7）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param offset_x number 相对节点的偏移 X
+---@param offset_y number 相对节点的偏移 Y
+---@param offset_z number 相对节点的偏移 Z
+---@param rot_x number 相对旋转 X（度）
+---@param rot_y number 相对旋转 Y（度）
+---@param rot_z number 相对旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_name? string 目标角色上的骨骼节点名（空串使用角色根节点）（默认 ""）
+---@param flags? integer 绑定继承选项标志位（默认 3）
 function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
----CommandGroup 14 (effect) #8 (原版封装: effect_attach_equip)
----将特效绑定并持续跟随角色附加物体的指定节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param attach_id integer 附加物体 ID
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param flags? integer 选项标志位 (默认 3)
+---将特效持续绑定挂接到指定角色附加物（如武器）的节点上随其运动。
+---原版封装: `effect_attach_equip`（组 14 #8）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param attach_id integer 角色附加物槽位编号
+---@param offset_x number 相对节点的偏移 X
+---@param offset_y number 相对节点的偏移 Y
+---@param offset_z number 相对节点的偏移 Z
+---@param rot_x number 相对旋转 X（度）
+---@param rot_y number 相对旋转 Y（度）
+---@param rot_z number 相对旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_name? string 附加物模型上的节点名（空串使用根节点）（默认 ""）
+---@param flags? integer 绑定继承选项标志位（默认 3）
 function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
----CommandGroup 14 (effect) #9 (原版封装: effect_attach_maya_scene_node)
----将特效绑定并持续跟随 Maya 场景播放器中的指定节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param node_name string 骨骼/模型节点名
----@param offset_x? number X 偏移 (默认 0.0)
----@param offset_y? number Y 偏移 (默认 0.0)
----@param offset_z? number Z 偏移 (默认 0.0)
----@param rot_x? number 绕 X 轴旋转角度（度） (默认 0.0)
----@param rot_y? number 绕 Y 轴旋转角度（度） (默认 0.0)
----@param rot_z? number 绕 Z 轴旋转角度（度） (默认 0.0)
----@param scale_x? number X 轴缩放比例 (默认 1.0)
----@param scale_y? number Y 轴缩放比例 (默认 1.0)
----@param scale_z? number Z 轴缩放比例 (默认 1.0)
----@param flags? integer 选项标志位 (默认 3)
----@param player_index? integer Maya 场景播放器索引 (默认 0)
+---将特效绑定到 Maya 过场动画场景的指定节点上随过场运动。
+---原版封装: `effect_attach_maya_scene_node`（组 14 #9）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param node_name string Maya 场景中的目标节点名
+---@param offset_x? number 局部偏移 X（默认 0.0）
+---@param offset_y? number 局部偏移 Y（默认 0.0）
+---@param offset_z? number 局部偏移 Z（默认 0.0）
+---@param rot_x? number 局部旋转 X（度）（默认 0.0）
+---@param rot_y? number 局部旋转 Y（度）（默认 0.0）
+---@param rot_z? number 局部旋转 Z（度）（默认 0.0）
+---@param scale_x? number 缩放 X（默认 1.0）
+---@param scale_y? number 缩放 Y（默认 1.0）
+---@param scale_z? number 缩放 Z（默认 1.0）
+---@param flags? integer 绑定继承选项标志位（默认 3）
+---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, flags, player_index) end
 
----CommandGroup 14 (effect) #10 (原版封装: effect_set_transform_chr_close_collision)
----将特效贴合定位到目标角色的最近碰撞面处。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param attach_id? integer 附加物体 ID (默认 -1)
+---从发起角色（或其武器节点）出发，将特效贴合放置到目标角色碰撞体表面的最近命中点。
+---原版封装: `effect_set_transform_chr_close_collision`（组 14 #10）
+---@param owner_id integer 发起侧角色 ID（同时作为特效所有者）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 受击侧目标角色 ID
+---@param offset_x number 发起侧参考点偏移 X
+---@param offset_y number 发起侧参考点偏移 Y
+---@param offset_z number 发起侧参考点偏移 Z
+---@param rot_x number 特效旋转 X（度）
+---@param rot_y number 特效旋转 Y（度）
+---@param rot_z number 特效旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_name? string 发起侧参考骨骼节点名（空串使用根节点）（默认 ""）
+---@param attach_id? integer 发起侧参考附加物槽位编号（-1 表示直接用角色模型）（默认 -1）
 function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, attach_id) end
 
----CommandGroup 14 (effect) #11 (原版封装: effect_set_transform_chr_sphere)
----在角色 A 与角色 B 两个节点连线上按指定距离定位特效。
----@param chara_a_id integer 角色 A ID（特效所有者）
----@param effect_id integer 特效槽位 ID
----@param chara_b_id integer 角色 B ID
----@param offset_a_x number 角色 A 偏移 X
----@param offset_a_y number 角色 A 偏移 Y
----@param offset_a_z number 角色 A 偏移 Z
----@param rot_x number 绕 X 轴旋转角度（度）
----@param rot_y number 绕 Y 轴旋转角度（度）
----@param rot_z number 绕 Z 轴旋转角度（度）
----@param scale_x number X 轴缩放比例
----@param scale_y number Y 轴缩放比例
----@param scale_z number Z 轴缩放比例
----@param node_a_name string 角色 A 节点名
----@param attach_a_id integer 角色 A 附加物体 ID
----@param offset_b_x number 角色 B 偏移 X
----@param offset_b_y number 角色 B 偏移 Y
----@param offset_b_z number 角色 B 偏移 Z
----@param distance number 从角色 B 朝向角色 A 前进的距离
----@param node_b_name string 角色 B 节点名
----@param flags integer 选项标志位
+---在两名角色的连线之间按指定距离定位特效，并可自动调整朝向对准目标。
+---原版封装: `effect_set_transform_chr_sphere`（组 14 #11）
+---@param chara_a_id integer 起始参考角色 A（同时作为特效所有者）
+---@param effect_id integer 特效实例编号
+---@param chara_b_id integer 指向参考角色 B
+---@param offset_a_x number 角色 A 端参考点偏移 X
+---@param offset_a_y number 角色 A 端参考点偏移 Y
+---@param offset_a_z number 角色 A 端参考点偏移 Z
+---@param rot_x number 附加旋转 X（度）
+---@param rot_y number 附加旋转 Y（度）
+---@param rot_z number 附加旋转 Z（度）
+---@param scale_x number 缩放 X
+---@param scale_y number 缩放 Y
+---@param scale_z number 缩放 Z
+---@param node_a_name string 角色 A 端骨骼节点名（空串使用根节点）
+---@param attach_a_id integer 角色 A 端附加物槽位编号（-1 使用角色自身）
+---@param offset_b_x number 角色 B 端参考点偏移 X
+---@param offset_b_y number 角色 B 端参考点偏移 Y
+---@param offset_b_z number 角色 B 端参考点偏移 Z
+---@param distance number 沿 A→B 连线偏移的距离或插值比例
+---@param node_b_name string 角色 B 端骨骼节点名（空串使用根节点）
+---@param flags integer 定位与朝向对齐标志位
 function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, offset_a_x, offset_a_y, offset_a_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_a_name, attach_a_id, offset_b_x, offset_b_y, offset_b_z, distance, node_b_name, flags) end
 
----CommandGroup 14 (effect) #14 (原版封装: effect_play_fattack)
----播放特效fattack。
+---播放带地图快捷战斗攻击判定信息的技能特效（附带命中与眩晕特效）。
+---原版封装: `effect_play_fattack`（组 14 #14）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param skill_id integer 技能/战技 ID
----@param hit_effect_id integer hit effect ID
----@param stun_effect_id integer stun effect ID
----@param name string 资源或目标名称
----@param effect_scale? number effect scale 系数/速率 (默认 1.0)
----@param x? number X 坐标 (默认 0.0)
----@param y? number Y 坐标 (默认 0.0)
----@param z? number Z 坐标 (默认 0.0)
----@param id? integer 编号 ID (默认 -2)
+---@param slot integer 特效资源槽位编号
+---@param skill_id integer 关联攻击技能编号
+---@param hit_effect_id integer 常规命中时触发的特效编号
+---@param stun_effect_id integer 打出破防/眩晕时触发的特效编号
+---@param name string 附加节点或碰撞体标识名
+---@param effect_scale? number 命中判定与特效缩放倍率（默认 1.0）
+---@param x? number 偏移坐标 X（默认 0.0）
+---@param y? number 偏移坐标 Y（默认 0.0）
+---@param z? number 偏移坐标 Z（默认 0.0）
+---@param id? integer 分配给该技能特效实例的编号（默认 -2）
 function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effect_id, name, effect_scale, x, y, z, id) end
 
----CommandGroup 14 (effect) #15 (原版封装: effect_move_to_chr_parabolic)
----让特效沿抛物线轨迹飞向目标角色节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param height number 抛物线高度
----@param gravity number 重力加速度
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param node_name string 骨骼/模型节点名
----@param flags? integer 选项标志位 (默认 8)
+---让特效沿抛物线轨迹飞向目标角色（或其骨骼节点/碰撞体最近点）。
+---原版封装: `effect_move_to_chr_parabolic`（组 14 #15）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param height number 抛物线弧顶相对高度
+---@param gravity number 重力加速度（必须大于 0）
+---@param offset_x number 目标落点偏移 X
+---@param offset_y number 目标落点偏移 Y
+---@param offset_z number 目标落点偏移 Z
+---@param node_name string 目标骨骼节点名（空串使用角色中心）
+---@param flags? integer 轨迹选项标志位（如贴合碰撞体、锁定玩家接触物体等）（默认 8）
 function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, gravity, offset_x, offset_y, offset_z, node_name, flags) end
 
----CommandGroup 14 (effect) #16 (原版封装: effect_move_to_chr_homing)
----让特效以追踪导弹方式飞向目标角色节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param speed number 初始速度
----@param acceleration number 加速度
----@param roll number 初始滚转角
----@param pitch number 初始俯仰角
----@param turn_rate number 追踪转向速率
----@param delay number 追踪生效延迟（秒）
----@param end_time number 最大飞行时长（秒）
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param node_name string 骨骼/模型节点名
----@param flags? integer 选项标志位 (默认 8)
+---让特效以可调转向速率制导追踪飞向目标角色（常用于魔法弹与远程战技）。
+---原版封装: `effect_move_to_chr_homing`（组 14 #16）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param speed number 初始飞行速度
+---@param acceleration number 飞行加速度
+---@param roll number 初始发射滚转角（度）
+---@param pitch number 初始发射仰角（度）
+---@param turn_rate number 追踪最大转向角速度（度/秒）
+---@param delay number 开始启用制导追踪的延迟时间（秒）
+---@param end_time number 停止制导追踪的时间点（秒）
+---@param offset_x number 目标命中点偏移 X
+---@param offset_y number 目标命中点偏移 Y
+---@param offset_z number 目标命中点偏移 Z
+---@param node_name string 目标骨骼节点名（空串使用角色中心）
+---@param flags? integer 制导选项标志位（默认 8）
 function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, acceleration, roll, pitch, turn_rate, delay, end_time, offset_x, offset_y, offset_z, node_name, flags) end
 
----CommandGroup 14 (effect) #17 (原版封装: effect_move_to_chr_revolve_homing)
----让特效沿旋转曲线轨迹飞向目标角色节点。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param duration number 插值持续时长（秒）
----@param euler_x number 曲线俯仰角
----@param euler_y number 曲线偏航角
----@param roll number 曲线滚转角
----@param curve integer 缓动曲线类型
----@param offset_x number X 偏移
----@param offset_y number Y 偏移
----@param offset_z number Z 偏移
----@param node_name string 骨骼/模型节点名
----@param flags? integer 选项标志位 (默认 0)
+---让特效沿带弯曲偏转的曲线弧道在指定时长内飞抵目标角色。
+---原版封装: `effect_move_to_chr_revolve_homing`（组 14 #17）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param duration number 全程飞行时长（秒）
+---@param euler_x number 发射弧线俯仰偏角 X（度）
+---@param euler_y number 发射弧线水平偏角 Y（度）
+---@param roll number 轨道滚转角（度）
+---@param curve integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
+---@param offset_x number 目标命中点偏移 X
+---@param offset_y number 目标命中点偏移 Y
+---@param offset_z number 目标命中点偏移 Z
+---@param node_name string 目标骨骼节点名（空串使用角色中心）
+---@param flags? integer 曲线轨迹选项标志位（默认 0）
 function _effect.move_to_chr_revolve_homing(owner_id, effect_id, target_id, duration, euler_x, euler_y, roll, curve, offset_x, offset_y, offset_z, node_name, flags) end
 
----CommandGroup 14 (effect) #18 (原版封装: effect_wait_move)
----等待特效移动。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
+---挂起当前线程，直到指定特效实例的抛物/追踪/曲线飞行到达终点。
+---原版封装: `effect_wait_move`（组 14 #18）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效实例编号
 function _effect.wait_move(owner, id) end
 
----CommandGroup 14 (effect) #19 (原版封装: effect_set_color)
----插值设置特效的 RGB 色调。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---平滑调整特效实例的 RGB 乘算色彩。
+---原版封装: `effect_set_color`（组 14 #19）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param red number 红色分量（1.0 为原色）
+---@param green number 绿色分量（1.0 为原色）
+---@param blue number 蓝色分量（1.0 为原色）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _effect.set_color(owner_id, effect_id, red, green, blue, duration, curve) end
 
----CommandGroup 14 (effect) #20 (原版封装: effect_set_alpha)
----设置特效不透明度。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整特效实例的整体不透明度。
+---原版封装: `effect_set_alpha`（组 14 #20）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效实例编号
+---@param value number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _effect.set_alpha(owner, id, value, duration, curve) end
 
----CommandGroup 14 (effect) #21 (原版封装: effect_set_specular)
----插值设置特效的高光 RGB 颜色。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---平滑调整特效实例的高光/自发光附加色（RGB）。
+---原版封装: `effect_set_specular`（组 14 #21）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
+---@param red number 高光红色分量
+---@param green number 高光绿色分量
+---@param blue number 高光蓝色分量
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _effect.set_specular(owner_id, effect_id, red, green, blue, duration, curve) end
 
----CommandGroup 14 (effect) #22 (原版封装: effect_set_hsv)
----插值设置特效的 HSV 色彩调节参数。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
+---平滑调整特效实例的色相、饱和度与明度（HSV）偏移。
+---原版封装: `effect_set_hsv`（组 14 #22）
+---@param owner_id integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param effect_id integer 特效实例编号
 ---@param hue number 色相偏移
----@param saturation number 饱和度
----@param value number 明度
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---@param saturation number 饱和度倍率
+---@param value number 明度倍率
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _effect.set_hsv(owner_id, effect_id, hue, saturation, value, duration, curve) end
 
----CommandGroup 14 (effect) #23 (原版封装: effect_is_play)
----检查是否特效播放中。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@return boolean
+---检查指定特效实例当前是否仍在播放中。
+---原版封装: `effect_is_play`（组 14 #23）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效实例编号
+---@return boolean 特效仍在播放时返回 true
 function _effect.is_play(owner, id) end
 
----CommandGroup 14 (effect) #24 (原版封装: effect_is_loaded)
----检查是否特效loaded。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@return integer
+---检查指定特效资源槽位是否已完成资源加载。
+---原版封装: `effect_is_loaded`（组 14 #24）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效资源槽位编号
+---@return integer 已加载完成时返回 1，否则返回 0
 function _effect.is_loaded(owner, id) end
 
----CommandGroup 14 (effect) #25 (原版封装: effect_play_foot_step)
----播放特效脚步脚步声。
+---在角色脚部播放与当前地面材质匹配的脚步尘土/水花特效。
+---原版封装: `effect_play_foot_step`（组 14 #25）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param kind integer 类型/种类 ID
+---@param id integer 特效实例编号
+---@param kind integer 脚步类型编号（如行走、奔跑、落地）
 function _effect.play_foot_step(chara_id, id, kind) end
 
----CommandGroup 14 (effect) #26 (原版封装: effect_adjust_pitch_by_chr)
----根据目标角色位置在限幅角度内调整特效俯仰角。
----@param owner_id integer 所属角色 ID（支持 sora.chara.*）
----@param effect_id integer 特效槽位 ID
----@param target_id integer 目标角色 ID（支持 sora.chara.*）
----@param lower_angle? number 俯仰角下限（度） (默认 -90)
----@param upper_angle? number 俯仰角上限（度） (默认 90)
+---根据目标角色中心高度自动俯仰倾斜特效（限制在上下仰角范围内）。
+---原版封装: `effect_adjust_pitch_by_chr`（组 14 #26）
+---@param owner_id integer 发射侧角色 ID（同时作为特效所有者）
+---@param effect_id integer 特效实例编号
+---@param target_id integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param lower_angle? number 允许的最小俯角下限（度）（默认 -90）
+---@param upper_angle? number 允许的最大仰角上限（度）（默认 90）
 function _effect.adjust_pitch_by_chr(owner_id, effect_id, target_id, lower_angle, upper_angle) end
 
----CommandGroup 14 (effect) #27 (原版封装: effect_detach)
----执行特效detach。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
+---解除特效实例与角色、附加物、骨骼节点或父特效的跟随绑定。
+---原版封装: `effect_detach`（组 14 #27）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效实例编号
 function _effect.detach(owner, id) end
 
----CommandGroup 14 (effect) #28 (原版封装: effect_adjust_pitch_by_breack_obj)
----执行特效adjust俯仰角按breack物体。
+---根据玩家当前接触的可破坏地图物体中心高度自动俯仰倾斜特效。
+---原版封装: `effect_adjust_pitch_by_breack_obj`（组 14 #28）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param id integer 编号 ID
----@param lower? number lower（浮点参数） (默认 -90)
----@param upper? number upper（浮点参数） (默认 90)
+---@param id integer 特效实例编号
+---@param lower? number 允许的最小俯角下限（度）（默认 -90）
+---@param upper? number 允许的最大仰角上限（度）（默认 90）
 function _effect.adjust_pitch_by_breack_obj(chara_id, id, lower, upper) end
 
----CommandGroup 14 (effect) #30 (原版封装: effect_set_speed)
----设置特效速度。
----@param owner integer owner（整数参数）
----@param id integer 编号 ID
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整特效实例的播放速率倍率。
+---原版封装: `effect_set_speed`（组 14 #30）
+---@param owner integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param id integer 特效实例编号
+---@param value number 目标播放速度倍率（1.0 为原速，0.0 为暂停）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _effect.set_speed(owner, id, value, duration, curve) end
 
----CommandGroup 14 (effect) #35 (原版封装: effect_load_auto)
----加载特效自动。
----@param name string 资源或目标名称
----@return integer
+---在地图全局特效控制器中自动分配空闲槽位并加载指定特效资源，返回分配到的槽位编号。
+---原版封装: `effect_load_auto`（组 14 #35）
+---@param name string 特效资源名称
+---@return integer 自动分配到的特效资源槽位编号
 function _effect.load_auto(name) end
 
 ---@class sora.menu
 local _menu = {}
 
----CommandGroup 15 (menu) #12 (原版封装: menu_create)
----执行菜单创建。
----@param slot integer 槽位索引
----@param kind integer 类型/种类 ID
----@param visible_count? integer visible 数量 (默认 0)
----@param font_size? integer font size（整数参数） (默认 32)
+---创建一个可交互的选项菜单实例并配置外观样式与可见行数。
+---原版封装: `menu_create`（组 15 #12）
+---@param slot integer 菜单槽位编号
+---@param kind integer 菜单外观种类编号
+---@param visible_count? integer 单页最大可见选项行数（默认 0）
+---@param font_size? integer 选项文字字号大小（默认 32）
 function _menu.create(slot, kind, visible_count, font_size) end
 
----CommandGroup 15 (menu) #13 (原版封装: menu_additem)
----执行菜单additem。
----@param slot integer 槽位索引
----@param text string 文本字符串
----@param value integer 数值或通用参数
+---向指定选项菜单追加一个可选项条目及其返回值。
+---原版封装: `menu_additem`（组 15 #13）
+---@param slot integer 菜单槽位编号
+---@param text string 选项显示文本
+---@param value integer 选中该条目时返回的整数值
 function _menu.additem(slot, text, value) end
 
----CommandGroup 15 (menu) #14 (原版封装: menu_open)
----执行菜单打开。
----@param slot integer 槽位索引
----@param x integer X 坐标
----@param y integer Y 坐标
----@param mode? integer 模式 (默认 1)
----@param script? string script（字符串参数） (默认 "")
+---在指定屏幕坐标处打开并显示已配置的选项菜单。
+---原版封装: `menu_open`（组 15 #14）
+---@param slot integer 菜单槽位编号
+---@param x integer 菜单窗口屏幕横坐标 X
+---@param y integer 菜单窗口屏幕纵坐标 Y
+---@param mode? integer 打开与取消行为模式（如是否允许按取消键关闭）（默认 1）
+---@param script? string 附加交互回调脚本名（无回调传空字符串）（默认 ""）
 function _menu.open(slot, x, y, mode, script) end
 
----CommandGroup 15 (menu) #15 (原版封装: menu_close)
----执行菜单关闭。
----@param slot integer 槽位索引
+---关闭并销毁指定槽位的选项菜单。
+---原版封装: `menu_close`（组 15 #15）
+---@param slot integer 菜单槽位编号
 function _menu.close(slot) end
 
----CommandGroup 15 (menu) #16 (原版封装: menu_wait)
----执行菜单等待。
----@param slot integer 槽位索引
----@return integer
+---挂起当前线程，直到玩家在指定选项菜单中做出确认或取消选择，并返回所选项对应的值。
+---原版封装: `menu_wait`（组 15 #16）
+---@param slot integer 菜单槽位编号
+---@return integer 玩家选中条目对应的整数值（取消时返回菜单取消值）
 function _menu.wait(slot) end
 
----CommandGroup 15 (menu) #17 (原版封装: menu_is_canceled)
----检查是否菜单已取消。
----@param slot integer 槽位索引
----@return boolean
+---检查指定选项菜单上次操作是否由玩家按取消键关闭。
+---原版封装: `menu_is_canceled`（组 15 #17）
+---@param slot integer 菜单槽位编号
+---@return boolean 玩家按取消键关闭菜单时返回 true
 function _menu.is_canceled(slot) end
 
----CommandGroup 15 (menu) #18 (原版封装: menu_disable_item)
----禁用菜单道具。
----@param slot integer 槽位索引
----@param value integer 数值或通用参数
+---禁用选项菜单中对应返回值的条目（不可选中）。
+---原版封装: `menu_disable_item`（组 15 #18）
+---@param slot integer 菜单槽位编号
+---@param value integer 要禁用的条目返回值
 function _menu.disable_item(slot, value) end
 
----CommandGroup 15 (menu) #19 (原版封装: menu_grayout_item)
----执行菜单置灰状态道具。
----@param slot integer 槽位索引
----@param value integer 数值或通用参数
+---将选项菜单中对应返回值的条目置灰显示（常用于提示条件未满足）。
+---原版封装: `menu_grayout_item`（组 15 #19）
+---@param slot integer 菜单槽位编号
+---@param value integer 要置灰显示的条目返回值
 function _menu.grayout_item(slot, value) end
 
----CommandGroup 15 (menu) #20 (原版封装: menu_set_cursor_pos)
----设置菜单cursor位置。
----@param slot integer 槽位索引
----@param selected integer selected（整数参数）
+---设置选项菜单当前的光标默认选中位置。
+---原版封装: `menu_set_cursor_pos`（组 15 #20）
+---@param slot integer 菜单槽位编号
+---@param selected integer 目标选中索引或条目值
 function _menu.set_cursor_pos(slot, selected) end
 
----CommandGroup 15 (menu) #21 (原版封装: menu_get_cursor_pos)
----获取菜单cursor位置。
----@param slot integer 槽位索引
----@return integer
+---获取选项菜单当前光标所在的选中位置索引。
+---原版封装: `menu_get_cursor_pos`（组 15 #21）
+---@param slot integer 菜单槽位编号
+---@return integer 当前光标所在的索引位置
 function _menu.get_cursor_pos(slot) end
 
----CommandGroup 15 (menu) #23 (原版封装: menu_enable_update)
----启用菜单更新。
----@param slot integer 槽位索引
+---允许指定选项菜单在非阻塞状态下响应输入刷新。
+---原版封装: `menu_enable_update`（组 15 #23）
+---@param slot integer 菜单槽位编号
 function _menu.enable_update(slot) end
 
 ---@class sora.item
 local _item = {}
 
----CommandGroup 16 (item) #18 (原版封装: item_add)
----执行道具添加。
----@param id integer 编号 ID
----@param count? integer 数量 (默认 1)
----@param notify? integer notify（整数参数） (默认 0)
+---向玩家背包增加指定数量的道具（可选弹出获得提示通知）。
+---原版封装: `item_add`（组 16 #18）
+---@param id integer 道具编号
+---@param count? integer 增加的数量（默认 1）
+---@param notify? integer 是否弹出右侧道具获得提示（非 0 显示通知，0 静默增加）（默认 0）
 function _item.add(id, count, notify) end
 
----CommandGroup 16 (item) #19 (原版封装: item_sub)
----执行道具扣除。
----@param id integer 编号 ID
----@param count? integer 数量 (默认 1)
+---从玩家背包扣除指定数量的道具。
+---原版封装: `item_sub`（组 16 #19）
+---@param id integer 道具编号
+---@param count? integer 扣除的数量（默认 1）
 function _item.sub(id, count) end
 
----CommandGroup 16 (item) #20 (原版封装: item_count_get)
----执行道具数量获取。
----@param id integer 编号 ID
----@return integer
+---查询玩家背包中当前持有的指定道具数量。
+---原版封装: `item_count_get`（组 16 #20）
+---@param id integer 道具编号
+---@return integer 当前持有的该道具数量
 function _item.count_get(id) end
 
----CommandGroup 16 (item) #24 (原版封装: item_gold_add)
----增加玩家持有的米拉（货币）。
----@param amount integer 增加的米拉数量
+---增加玩家当前持有的米拉。
+---原版封装: `item_gold_add`（组 16 #24）
+---@param amount integer 增加的米拉数额
 function _item.gold_add(amount) end
 
----CommandGroup 16 (item) #25 (原版封装: item_gold_sub)
----执行道具米拉扣除。
----@param amount integer 数量
+---扣除玩家当前持有的米拉（最低扣至 0）。
+---原版封装: `item_gold_sub`（组 16 #25）
+---@param amount integer 扣除的米拉数额
 function _item.gold_sub(amount) end
 
----CommandGroup 16 (item) #26 (原版封装: item_gold_get)
----执行道具米拉获取。
----@return integer
+---获取玩家当前持有的米拉总额。
+---原版封装: `item_gold_get`（组 16 #26）
+---@return integer 当前持有的米拉数量
 function _item.gold_get() end
 
----CommandGroup 16 (item) #29 (原版封装: item_set_used)
----设置道具used。
----@param id integer 编号 ID
+---将指定道具在存档图鉴中标记为已获得/已记录状态。
+---原版封装: `item_set_used`（组 16 #29）
+---@param id integer 道具编号
 function _item.set_used(id) end
 
----CommandGroup 16 (item) #34 (原版封装: item_is_eat)
----检查是否道具eat。
----@param id integer 编号 ID
----@return integer
+---检查指定道具是否为料理配方且已被玩家习得/品尝记录。
+---原版封装: `item_is_eat`（组 16 #34）
+---@param id integer 道具编号
+---@return integer 是已习得料理配方返回 1，否则返回 0
 function _item.is_eat(id) end
 
----CommandGroup 16 (item) #35 (原版封装: item_is_food)
----检查是否道具food。
----@param id integer 编号 ID
----@return integer
+---检查指定道具是否属于料理配方类道具。
+---原版封装: `item_is_food`（组 16 #35）
+---@param id integer 道具编号
+---@return integer 属于料理配方返回 1，否则返回 0
 function _item.is_food(id) end
 
 ---@class sora.savedata
 local _savedata = {}
 
----CommandGroup 17 (savedata) #2 (原版封装: savedata_auto_save)
----执行存档自动存档。
+---请求触发一次后台自动存档。
+---原版封装: `savedata_auto_save`（组 17 #2）
 function _savedata.auto_save() end
 
----CommandGroup 17 (savedata) #3 (原版封装: savedata_open_menu)
----打开存档菜单。
----@param slot integer 槽位索引
+---打开手动存档界面并挂起等待，直到玩家完成存档或关闭界面。
+---原版封装: `savedata_open_menu`（组 17 #3）
+---@param slot integer 目标存档槽位或存档模式编号
 function _savedata.open_menu(slot) end
 
----CommandGroup 17 (savedata) #4 (原版封装: savedata_capture_thumbnail)
----执行存档capturethumbnail。
+---立即截取当前游戏画面作为存档缩略图缓存。
+---原版封装: `savedata_capture_thumbnail`（组 17 #4）
 function _savedata.capture_thumbnail() end
 
----CommandGroup 17 (savedata) #5 (原版封装: savedata_auto_chapter_save)
----触发章节结束自动存档并等待存档完成。
----@param chapter_id integer 自动存档章节编号
+---触发章节节点专用备份存档，并挂起等待存档写入完成。
+---原版封装: `savedata_auto_chapter_save`（组 17 #5）
+---@param chapter_id integer 章节备份存档序号（0~8）
 function _savedata.auto_chapter_save(chapter_id) end
 
 ---@class sora.portrait
 local _portrait = {}
 
----CommandGroup 18 (portrait) #0 (原版封装: portrait_create)
----在屏幕上创建并显示 2D 立绘/插画。
----@param portrait_id integer 立绘槽位 ID
----@param path string 贴图资源路径
----@param x? number 屏幕 X 坐标 (默认 -1)
----@param y? number 屏幕 Y 坐标 (默认 -1)
----@param width? number 显示宽度 (默认 -1)
----@param height? number 显示高度 (默认 -1)
----@param centered? integer 非 0 以中心点对齐 (默认 0)
+---在指定立绘槽位加载一张 2D 插画/立绘贴图并设置初始位置与尺寸。
+---原版封装: `portrait_create`（组 18 #0）
+---@param portrait_id integer 立绘槽位编号
+---@param path string 立绘图片资源路径
+---@param x? number 初始屏幕坐标 X（默认 -1）
+---@param y? number 初始屏幕坐标 Y（默认 -1）
+---@param width? number 显示宽度（默认 -1）
+---@param height? number 显示高度（默认 -1）
+---@param centered? integer 锚点对齐方式（非 0 以图片中心对齐，0 以左上角对齐）（默认 0）
 function _portrait.create(portrait_id, path, x, y, width, height, centered) end
 
----CommandGroup 18 (portrait) #1 (原版封装: portrait_release)
----执行立绘释放。
----@param id integer 编号 ID
+---卸载并释放指定槽位的 2D 立绘贴图资源。
+---原版封装: `portrait_release`（组 18 #1）
+---@param id integer 立绘槽位编号
 function _portrait.release(id) end
 
----CommandGroup 18 (portrait) #2 (原版封装: portrait_show)
----执行立绘显示。
----@param id integer 编号 ID
+---将指定槽位的 2D 立绘设为可见显示状态。
+---原版封装: `portrait_show`（组 18 #2）
+---@param id integer 立绘槽位编号
 function _portrait.show(id) end
 
----CommandGroup 18 (portrait) #3 (原版封装: portrait_hide)
----执行立绘隐藏。
----@param id integer 编号 ID
+---隐藏指定槽位的 2D 立绘（保留资源不释放）。
+---原版封装: `portrait_hide`（组 18 #3）
+---@param id integer 立绘槽位编号
 function _portrait.hide(id) end
 
----CommandGroup 18 (portrait) #4 (原版封装: portrait_set_color)
----插值设置立绘的 RGB 颜色。
----@param portrait_id integer 立绘槽位 ID
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 0)
+---平滑调整指定 2D 立绘的 RGB 乘算色调。
+---原版封装: `portrait_set_color`（组 18 #4）
+---@param portrait_id integer 立绘槽位编号
+---@param red number 红色乘数（1.0 为原色）
+---@param green number 绿色乘数（1.0 为原色）
+---@param blue number 蓝色乘数（1.0 为原色）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _portrait.set_color(portrait_id, red, green, blue, duration, curve) end
 
----CommandGroup 18 (portrait) #5 (原版封装: portrait_set_alpha)
----设置立绘不透明度。
----@param id integer 编号 ID
----@param alpha number 不透明度
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整指定 2D 立绘的不透明度。
+---原版封装: `portrait_set_alpha`（组 18 #5）
+---@param id integer 立绘槽位编号
+---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _portrait.set_alpha(id, alpha, duration, curve) end
 
----CommandGroup 18 (portrait) #6 (原版封装: portrait_set_top_most)
----设置立绘topmost。
----@param id integer 编号 ID
+---将指定 2D 立绘的绘制层级提到同层立绘最前方。
+---原版封装: `portrait_set_top_most`（组 18 #6）
+---@param id integer 立绘槽位编号
 function _portrait.set_top_most(id) end
 
----CommandGroup 18 (portrait) #7 (原版封装: portrait_set_pos)
----设置立绘位置。
----@param id integer 编号 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---将指定 2D 立绘平滑移动到新的屏幕坐标位置。
+---原版封装: `portrait_set_pos`（组 18 #7）
+---@param id integer 立绘槽位编号
+---@param x number 目标屏幕坐标 X
+---@param y number 目标屏幕坐标 Y
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _portrait.set_pos(id, x, y, duration, curve) end
 
----CommandGroup 18 (portrait) #8 (原版封装: portrait_set_scale)
----设置立绘缩放。
----@param id integer 编号 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整指定 2D 立绘的水平与垂直缩放比例。
+---原版封装: `portrait_set_scale`（组 18 #8）
+---@param id integer 立绘槽位编号
+---@param x number 水平缩放倍率（1.0 为原尺寸）
+---@param y number 垂直缩放倍率（1.0 为原尺寸）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _portrait.set_scale(id, x, y, duration, curve) end
 
----CommandGroup 18 (portrait) #13 (原版封装: portrait_set_render_layer)
----设置立绘renderlayer。
----@param id integer 编号 ID
----@param kind integer 类型/种类 ID
+---切换指定 2D 立绘所属的 UI 渲染层前后顺序（如对话框下方或上方）。
+---原版封装: `portrait_set_render_layer`（组 18 #13）
+---@param id integer 立绘槽位编号
+---@param kind integer 渲染层类型编号
 function _portrait.set_render_layer(id, kind) end
 
 ---@class sora.screen
 local _screen = {}
 
----CommandGroup 19 (screen) #0 (原版封装: screen_blur_set_default)
----执行屏幕动态模糊设置default。
----@param duration number 持续时长（秒）
+---将屏幕动态模糊平滑恢复为默认状态。
+---原版封装: `screen_blur_set_default`（组 19 #0）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.blur_set_default(duration) end
 
----CommandGroup 19 (screen) #1 (原版封装: screen_blur_set_camera)
----设置相机动态模糊参数与淡入淡出包络。
----@param strength number 模糊强度
----@param intensity number 模糊浓度
----@param depth_start number 模糊起始深度
----@param depth_end number 模糊结束深度
----@param unused_mode integer 未使用参数
+---开启基于相机运动的屏幕动态模糊效果，并配置深度范围与淡入淡出包络。
+---原版封装: `screen_blur_set_camera`（组 19 #1）
+---@param strength number 模糊采样强度
+---@param intensity number 模糊混合不透明度
+---@param depth_start number 模糊生效起始深度
+---@param depth_end number 模糊生效结束深度
+---@param unused_mode integer 保留未使用模式参数
 ---@param fade_in number 淡入时长（秒）
----@param sustain number 持续时长（秒）
+---@param sustain number 持续维持时长（秒）
 ---@param fade_out number 淡出时长（秒）
 function _screen.blur_set_camera(strength, intensity, depth_start, depth_end, unused_mode, fade_in, sustain, fade_out) end
 
----CommandGroup 19 (screen) #2 (原版封装: screen_blur_set_radial)
----设置径向动态模糊参数与中心点。
----@param target_x number 径向中心 X
+---开启以屏幕或世界坐标点为中心的径向放射模糊（常用于爆发、冲击特写）。
+---原版封装: `screen_blur_set_radial`（组 19 #2）
+---@param target_x number 径向中心 X（屏幕归一化坐标或世界坐标）
 ---@param target_y number 径向中心 Y
----@param target_z number 径向中心 Z
----@param world_space number 非 0 表示目标为世界空间坐标
----@param strength number 模糊强度
----@param intensity number 模糊浓度
----@param radial_radius number 中心清晰半径
----@param radial_exp number 径向衰减指数
+---@param target_z number 径向中心 Z（世界坐标模式生效）
+---@param world_space number 坐标空间（非 0 使用世界坐标，0 使用屏幕坐标）
+---@param strength number 放射模糊拉伸强度
+---@param intensity number 模糊混合强度
+---@param radial_radius number 中心清晰保护半径
+---@param radial_exp number 径向边缘衰减指数
 ---@param fade_in number 淡入时长（秒）
----@param sustain number 持续时长（秒）
+---@param sustain number 持续维持时长（秒）
 ---@param fade_out number 淡出时长（秒）
----@param depth_start? number 模糊起始深度 (默认 0)
----@param depth_end? number 模糊结束深度 (默认 0)
----@param overlay_pass? integer 非 0 在叠加层渲染 (默认 0)
+---@param depth_start? number 生效起始深度（默认 0）
+---@param depth_end? number 生效结束深度（默认 0）
+---@param overlay_pass? integer 是否叠加在后期通道之上（非 0 开启）（默认 0）
 function _screen.blur_set_radial(target_x, target_y, target_z, world_space, strength, intensity, radial_radius, radial_exp, fade_in, sustain, fade_out, depth_start, depth_end, overlay_pass) end
 
----CommandGroup 19 (screen) #3 (原版封装: screen_blur_attach_chr)
----执行屏幕动态模糊附加物角色。
+---开启中心点跟随指定角色（或其骨骼节点）移动的径向放射模糊。
+---原版封装: `screen_blur_attach_chr`（组 19 #3）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param name string 资源或目标名称
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param strength number 强度
----@param intensity number 浓度/强度
----@param radial_radius number radial radius（浮点参数）
----@param radial_exp number radial exp（浮点参数）
----@param fade_in number fade in（浮点参数）
----@param hold number hold（浮点参数）
----@param fade_out number fade out（浮点参数）
----@param depth_start? number depth start（浮点参数） (默认 0)
----@param depth_end? number depth end（浮点参数） (默认 0)
+---@param name string 追踪的骨骼节点名（空串使用角色中心）
+---@param x number 相对追踪节点的偏移 X
+---@param y number 相对追踪节点的偏移 Y
+---@param z number 相对追踪节点的偏移 Z
+---@param strength number 放射模糊拉伸强度
+---@param intensity number 模糊混合强度
+---@param radial_radius number 中心清晰保护半径
+---@param radial_exp number 径向边缘衰减指数
+---@param fade_in number 淡入时长（秒）
+---@param hold number 持续维持时长（秒）
+---@param fade_out number 淡出时长（秒）
+---@param depth_start? number 生效起始深度（默认 0）
+---@param depth_end? number 生效结束深度（默认 0）
 function _screen.blur_attach_chr(chara_id, name, x, y, z, strength, intensity, radial_radius, radial_exp, fade_in, hold, fade_out, depth_start, depth_end) end
 
----CommandGroup 19 (screen) #4 (原版封装: screen_blur_end)
----执行屏幕动态模糊结束。
----@param duration number 持续时长（秒）
+---在指定时长内淡出并关闭当前屏幕动态/径向模糊效果。
+---原版封装: `screen_blur_end`（组 19 #4）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.blur_end(duration) end
 
----CommandGroup 19 (screen) #5 (原版封装: screen_dof_set_enable)
----启用或禁用景深（DoF）后处理效果。
----@param enabled integer 非 0 启用景深
+---开启或关闭镜头景深（DOF）背景虚化后处理效果。
+---原版封装: `screen_dof_set_enable`（组 19 #5）
+---@param enabled integer 景深开关（非 0 开启，0 关闭）
 function _screen.dof_set_enable(enabled) end
 
----CommandGroup 19 (screen) #6 (原版封装: screen_dof_set_blur_level)
----执行屏幕景深设置动态模糊等级。
----@param target number target（浮点参数）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑调整景深（DOF）焦外虚化的模糊程度。
+---原版封装: `screen_dof_set_blur_level`（组 19 #6）
+---@param target number 目标景深虚化强度
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_blur_level(target, duration, curve) end
 
----CommandGroup 19 (screen) #7 (原版封装: screen_dof_set_focus_camera_look)
----执行屏幕景深设置focus相机视线。
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将景深（DOF）对焦距离平滑切换为自动跟随相机注视点。
+---原版封装: `screen_dof_set_focus_camera_look`（组 19 #7）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_focus_camera_look(duration, curve) end
 
----CommandGroup 19 (screen) #8 (原版封装: screen_dof_set_focus_chr)
----将景深焦点对准指定角色的骨骼节点及偏移处。
+---将景深（DOF）焦点对准指定角色（或其骨骼节点），可选择是否持续追焦。
+---原版封装: `screen_dof_set_focus_chr`（组 19 #8）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param node_name? string 骨骼/模型节点名 (默认 "")
----@param offset_x? number X 偏移 (默认 0.0)
----@param offset_y? number Y 偏移 (默认 0.0)
----@param offset_z? number Z 偏移 (默认 0.0)
----@param follow? integer 非 0 持续追踪角色 (默认 0)
----@param duration? number 插值持续时长（秒） (默认 0.0)
----@param curve? integer 缓动曲线类型 (默认 3)
+---@param node_name? string 对焦骨骼节点名（空串使用角色中心）（默认 ""）
+---@param offset_x? number 相对节点偏移 X（默认 0.0）
+---@param offset_y? number 相对节点偏移 Y（默认 0.0）
+---@param offset_z? number 相对节点偏移 Z（默认 0.0）
+---@param follow? integer 是否持续追踪角色移动（非 0 持续追焦，0 仅当前对焦）（默认 0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_focus_chr(chara_id, node_name, offset_x, offset_y, offset_z, follow, duration, curve) end
 
----CommandGroup 19 (screen) #9 (原版封装: screen_dof_set_focus_pos)
----执行屏幕景深设置focus位置。
----@param x number X 坐标
----@param y number Y 坐标
----@param z number Z 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---将景深（DOF）焦点平滑对准指定的世界空间坐标点。
+---原版封装: `screen_dof_set_focus_pos`（组 19 #9）
+---@param x number 焦点世界坐标 X
+---@param y number 焦点世界坐标 Y
+---@param z number 焦点世界坐标 Z
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_focus_pos(x, y, z, duration, curve) end
 
----CommandGroup 19 (screen) #10 (原版封装: screen_dof_set_focus_range)
----执行屏幕景深设置focus范围。
----@param start number 起始值或偏移
----@param end_val number 结束值或偏移
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑设置景深（DOF）清晰合焦区间的近端与远端范围宽度。
+---原版封装: `screen_dof_set_focus_range`（组 19 #10）
+---@param start number 近端清晰区间偏移
+---@param end_val number 远端清晰区间偏移
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_focus_range(start, end_val, duration, curve) end
 
----CommandGroup 19 (screen) #11 (原版封装: screen_monotone_set_intensity)
----执行屏幕单色滤镜设置intensity。
----@param target number target（浮点参数）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整画面单色/回忆滤镜的混合强度（0.0 原色，1.0 完全单色）。
+---原版封装: `screen_monotone_set_intensity`（组 19 #11）
+---@param target number 目标单色滤镜强度（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _screen.monotone_set_intensity(target, duration, curve) end
 
----CommandGroup 19 (screen) #12 (原版封装: screen_monotone_set_mul_color)
----设置画面单色滤镜正片叠底 RGB 颜色。
+---设置画面单色滤镜的乘算染色（如怀旧棕褐色调 RGB）。
+---原版封装: `screen_monotone_set_mul_color`（组 19 #12）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
 function _screen.monotone_set_mul_color(red, green, blue) end
 
----CommandGroup 19 (screen) #13 (原版封装: screen_monotone_set_add_color)
----设置画面单色滤镜叠加 RGB 颜色。
+---设置画面单色滤镜的叠加增亮颜色（RGB）。
+---原版封装: `screen_monotone_set_add_color`（组 19 #13）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
 function _screen.monotone_set_add_color(red, green, blue) end
 
----CommandGroup 19 (screen) #14 (原版封装: screen_negaposi_set_intensity)
----执行屏幕negaposi设置intensity。
----@param target number target（浮点参数）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整画面反相（负片/色相反转）后处理滤镜的强度。
+---原版封装: `screen_negaposi_set_intensity`（组 19 #14）
+---@param target number 目标反相滤镜强度（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _screen.negaposi_set_intensity(target, duration, curve) end
 
----CommandGroup 19 (screen) #15 (原版封装: screen_map_mask_set_intensity)
----执行屏幕地图遮罩设置intensity。
----@param target number target（浮点参数）
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整地图背景遮罩（压暗背景以突出前景角色）的混合强度。
+---原版封装: `screen_map_mask_set_intensity`（组 19 #15）
+---@param target number 目标背景遮罩强度（0.0~1.0）
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _screen.map_mask_set_intensity(target, duration, curve) end
 
----CommandGroup 19 (screen) #16 (原版封装: screen_map_mask_set_color)
----设置地图遮罩层 RGB 颜色。
+---设置地图背景遮罩的填充颜色（RGB）。
+---原版封装: `screen_map_mask_set_color`（组 19 #16）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
 function _screen.map_mask_set_color(red, green, blue) end
 
----CommandGroup 19 (screen) #17 (原版封装: screen_pause_filter_on)
----淡入画面暂停/合成滤镜。
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 0)
+---开启画面暂停/回忆定格模糊滤镜。
+---原版封装: `screen_pause_filter_on`（组 19 #17）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _screen.pause_filter_on(duration, curve) end
 
----CommandGroup 19 (screen) #18 (原版封装: screen_pause_filter_off)
----淡出画面暂停/合成滤镜。
----@param duration number 插值持续时长（秒）
+---淡出并关闭画面暂停/定格模糊滤镜。
+---原版封装: `screen_pause_filter_off`（组 19 #18）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.pause_filter_off(duration) end
 
----CommandGroup 19 (screen) #20 (原版封装: screen_dof_set_near_fade_exp)
----执行屏幕景深设置near淡入淡出经验值。
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑调整景深（DOF）近景虚化的过渡衰减指数。
+---原版封装: `screen_dof_set_near_fade_exp`（组 19 #20）
+---@param value number 近景虚化衰减指数
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_near_fade_exp(value, duration, curve) end
 
----CommandGroup 19 (screen) #21 (原版封装: screen_dof_set_far_fade_exp)
----执行屏幕景深设置far淡入淡出经验值。
----@param value number 数值或通用参数
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑调整景深（DOF）远景虚化的过渡衰减指数。
+---原版封装: `screen_dof_set_far_fade_exp`（组 19 #21）
+---@param value number 远景虚化衰减指数
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _screen.dof_set_far_fade_exp(value, duration, curve) end
 
----CommandGroup 19 (screen) #25 (原版封装: screen_blur_set_line)
----设置线性方向动态模糊参数。
----@param target_x number 参考点 X
----@param target_y number 参考点 Y
----@param target_z number 参考点 Z
+---开启沿指定角度定向拉伸的线性动态模糊（常用于高速斩击、疾驰演出）。
+---原版封装: `screen_blur_set_line`（组 19 #25）
+---@param target_x number 参考点坐标 X
+---@param target_y number 参考点坐标 Y
+---@param target_z number 参考点坐标 Z
 ---@param angle number 模糊方向角度（度）
----@param strength number 模糊强度
----@param intensity number 模糊浓度
+---@param strength number 模糊拉伸强度
+---@param intensity number 模糊混合强度
 ---@param fade_in number 淡入时长（秒）
----@param sustain number 持续时长（秒）
+---@param sustain number 持续维持时长（秒）
 ---@param fade_out number 淡出时长（秒）
----@param depth_start? number 模糊起始深度 (默认 0)
----@param depth_end? number 模糊结束深度 (默认 0)
+---@param depth_start? number 生效起始深度（默认 0）
+---@param depth_end? number 生效结束深度（默认 0）
 function _screen.blur_set_line(target_x, target_y, target_z, angle, strength, intensity, fade_in, sustain, fade_out, depth_start, depth_end) end
 
----CommandGroup 19 (screen) #27 (原版封装: screen_is_pause_filter_active)
----检查是否屏幕暂停滤镜active。
----@return boolean
+---检查当前是否已启用屏幕暂停/定格滤镜。
+---原版封装: `screen_is_pause_filter_active`（组 19 #27）
+---@return boolean 暂停滤镜处于激活状态时返回 true
 function _screen.is_pause_filter_active() end
 
----CommandGroup 19 (screen) #28 (原版封装: screen_set_ui_vfx_low_resolution)
----切换 UI 特效的低分辨率渲染模式。
----@param enabled integer 非 0 启用 UI 特效低分辨率渲染
+---切换 UI 特效渲染是否使用低分辨率缓冲模式（性能优化或风格控制）。
+---原版封装: `screen_set_ui_vfx_low_resolution`（组 19 #28）
+---@param enabled integer 低分辨率模式开关（非 0 开启，0 关闭）
 function _screen.set_ui_vfx_low_resolution(enabled) end
 
 ---@class sora.avoice
 local _avoice = {}
 
----CommandGroup 20 (avoice) #0 (原版封装: avoice_play)
----按 ID 排队并播放主动语音（Active Voice）。
----@param avoice_id integer 主动语音 ID
----@param unused_opt? integer 未使用可选参数 (默认 0)
+---请求播放指定编号的地图主动语音（Active Voice）对话。
+---原版封装: `avoice_play`（组 20 #0）
+---@param avoice_id integer 主动语音条目编号
+---@param unused_opt? integer 是否检查触发标志位等附加选项（默认 0）
 function _avoice.play(avoice_id, unused_opt) end
 
----CommandGroup 20 (avoice) #1 (原版封装: avoice_wait)
----等待指定主动语音播放完毕。
----@param avoice_id? integer 主动语音 ID (默认 0)
+---挂起当前线程，直到指定编号（或任意）主动语音在播放队列中结束。
+---原版封装: `avoice_wait`（组 20 #1）
+---@param avoice_id? integer 要等待的主动语音编号（0 表示等待队列全部播完）（默认 0）
 function _avoice.wait(avoice_id) end
 
----CommandGroup 20 (avoice) #2 (原版封装: avoice_play_general)
----播放主动语音general。
----@param kind integer 类型/种类 ID
----@param options? integer options（整数参数） (默认 0)
----@return boolean
+---按情景类别自动挑选并触发一条通用主动语音（如开箱、发现地点、天气变化）。
+---原版封装: `avoice_play_general`（组 20 #2）
+---@param kind integer 通用主动语音情景类别编号
+---@param options? integer 触发条件选项参数（默认 0）
+---@return boolean 成功受理播放请求时返回 true
 function _avoice.play_general(kind, options) end
 
----CommandGroup 20 (avoice) #3 (原版封装: avoice_clear)
----执行主动语音清除。
+---立即中止当前播放并清空所有排队中的主动语音。
+---原版封装: `avoice_clear`（组 20 #3）
 function _avoice.clear() end
 
----CommandGroup 20 (avoice) #4 (原版封装: avoice_is_play)
----检查指定主动语音是否正在排队或播放。
----@param avoice_id? integer 主动语音 ID (默认 0)
----@return boolean
+---检查指定编号的主动语音当前是否仍在播放或排队中。
+---原版封装: `avoice_is_play`（组 20 #4）
+---@param avoice_id? integer 待查询的主动语音编号（0 检查是否有任意主动语音）（默认 0）
+---@return boolean 仍在播放或排队中时返回 true
 function _avoice.is_play(avoice_id) end
 
 ---@class sora.mapjump
 local _mapjump = {}
 
----CommandGroup 21 (mapjump) #4 (原版封装: mapjump_register_spot_by_region)
----解锁指定区域内的全部快速移动传送点。
----@param region_id integer 区域分组 ID
+---按大区编号批量解锁该区域内的全部快速移动传送点。
+---原版封装: `mapjump_register_spot_by_region`（组 21 #4）
+---@param region_id integer 区域（大区）编号
 function _mapjump.register_spot_by_region(region_id) end
 
----CommandGroup 21 (mapjump) #5 (原版封装: mapjump_unregister_spot)
----锁定/注销指定快速移动传送点。
----@param spot_id integer 传送点 ID
+---取消已解锁的指定快速移动传送点。
+---原版封装: `mapjump_unregister_spot`（组 21 #5）
+---@param spot_id integer 传送点编号
 function _mapjump.unregister_spot(spot_id) end
 
----CommandGroup 21 (mapjump) #8 (原版封装: mapjump_set_grayout)
----将指定快速移动传送点置灰（暂不可传送）。
----@param spot_id integer 传送点 ID
+---将指定快速移动传送点设为临时不可用（置灰状态）。
+---原版封装: `mapjump_set_grayout`（组 21 #8）
+---@param spot_id integer 传送点编号
 function _mapjump.set_grayout(spot_id) end
 
----CommandGroup 21 (mapjump) #10 (原版封装: mapjump_set_grayout_by_region)
----将指定区域内全部快速移动传送点置灰。
----@param region_id integer 区域分组 ID
+---按大区编号批量将该区域内的全部传送点设为置灰不可用状态。
+---原版封装: `mapjump_set_grayout_by_region`（组 21 #10）
+---@param region_id integer 区域（大区）编号
 function _mapjump.set_grayout_by_region(region_id) end
 
----CommandGroup 21 (mapjump) #11 (原版封装: mapjump_reset_grayout)
----取消指定快速移动传送点的置灰状态。
----@param spot_id integer 传送点 ID
+---解除指定快速移动传送点的置灰不可用状态。
+---原版封装: `mapjump_reset_grayout`（组 21 #11）
+---@param spot_id integer 传送点编号
 function _mapjump.reset_grayout(spot_id) end
 
----CommandGroup 21 (mapjump) #12 (原版封装: mapjump_reset_grayout_by_area)
----取消指定大区下全部快速移动传送点的置灰状态。
----@param area_id integer 传送大区 ID
+---按片区编号批量解除该片区内全部传送点的置灰不可用状态。
+---原版封装: `mapjump_reset_grayout_by_area`（组 21 #12）
+---@param area_id integer 片区编号
 function _mapjump.reset_grayout_by_area(area_id) end
 
----CommandGroup 21 (mapjump) #15 (原版封装: mapjump_select_map)
----直接快速传送至指定传送点。
----@param spot_id integer 传送点 ID
+---在快速移动地图界面中预先高亮选中指定传送点。
+---原版封装: `mapjump_select_map`（组 21 #15）
+---@param spot_id integer 传送点编号
 function _mapjump.select_map(spot_id) end
 
----CommandGroup 21 (mapjump) #16 (原版封装: mapjump_register_notify)
----登记快速移动notify。
+---在界面上弹出新快速移动传送点已解锁的通知提示。
+---原版封装: `mapjump_register_notify`（组 21 #16）
 function _mapjump.register_notify() end
 
----CommandGroup 21 (mapjump) #17 (原版封装: mapjump_reset_states)
----重置快速移动states。
+---重置快速移动系统的临时禁用与界面状态。
+---原版封装: `mapjump_reset_states`（组 21 #17）
 function _mapjump.reset_states() end
 
 ---@class sora.ui
 local _ui = {}
 
----CommandGroup 22 (ui) #5 (原版封装: ui_open_cinema_frame)
----打开界面cinema帧。
+---打开剧情演出用的上下电影黑边（宽银幕遮幅）。
+---原版封装: `ui_open_cinema_frame`（组 22 #5）
 function _ui.open_cinema_frame() end
 
----CommandGroup 22 (ui) #6 (原版封装: ui_close_cinema_frame)
----关闭界面cinema帧。
+---收起并关闭上下电影黑边遮幅。
+---原版封装: `ui_close_cinema_frame`（组 22 #6）
 function _ui.close_cinema_frame() end
 
----CommandGroup 22 (ui) #9 (原版封装: ui_wait_button)
----等待界面button。
----@param x number X 坐标
----@param y number Y 坐标
----@param show_icon? integer show icon（整数参数） (默认 1)
----@param se_id? integer 音效 ID (默认 10000)
----@param text? string 文本字符串 (默认 "")
+---在屏幕指定位置显示按键继续图标，挂起等待玩家按下确认或关闭键后淡出并播音效。
+---原版封装: `ui_wait_button`（组 22 #9）
+---@param x number 提示图标屏幕坐标 X
+---@param y number 提示图标屏幕坐标 Y
+---@param show_icon? integer 是否显示按键提示图标（非 0 显示，0 隐藏仅等按键）（默认 1）
+---@param se_id? integer 玩家按键确认后播放的音效编号（默认 10000）
+---@param text? string 提示附加文字（空串使用默认提示）（默认 ""）
 function _ui.wait_button(x, y, show_icon, se_id, text) end
 
----CommandGroup 22 (ui) #11 (原版封装: ui_create_cutin)
----创建界面插画演出。
----@param id integer 编号 ID
----@param size integer size（整数参数）
----@param offscreen_id? integer offscreen ID (默认 -1)
+---创建一个离屏渲染插画窗口（如通信画中画、切入特写窗）。
+---原版封装: `ui_create_cutin`（组 22 #11）
+---@param id integer 插画窗口槽位编号
+---@param size integer 插画缓冲尺寸规格编号
+---@param offscreen_id? integer 绑定的离屏渲染视图编号（默认 -1）
 function _ui.create_cutin(id, size, offscreen_id) end
 
----CommandGroup 22 (ui) #12 (原版封装: ui_set_cutin_vertex)
----设置界面插画演出vertex。
----@param id integer 编号 ID
----@param corner integer corner（整数参数）
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 0)
+---平滑调整插画窗口四个顶点之一的屏幕坐标（支持梯形/斜切分镜）。
+---原版封装: `ui_set_cutin_vertex`（组 22 #12）
+---@param id integer 插画窗口槽位编号
+---@param corner integer 顶点索引（0~3 对应四个角）
+---@param x number 目标顶点屏幕坐标 X
+---@param y number 目标顶点屏幕坐标 Y
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _ui.set_cutin_vertex(id, corner, x, y, duration, curve) end
 
----CommandGroup 22 (ui) #13 (原版封装: ui_cutin_add_chr)
----执行界面插画演出添加角色。
----@param id integer 编号 ID
+---将指定角色加入到插画窗口的离屏渲染角色列表中。
+---原版封装: `ui_cutin_add_chr`（组 22 #13）
+---@param id integer 插画窗口槽位编号
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _ui.cutin_add_chr(id, chara_id) end
 
----CommandGroup 22 (ui) #15 (原版封装: ui_open_cutin)
----打开界面插画演出。
----@param id integer 编号 ID
----@param seconds number 时长（秒）
+---以指定过渡时长打开并展示插画窗口。
+---原版封装: `ui_open_cutin`（组 22 #15）
+---@param id integer 插画窗口槽位编号
+---@param seconds number 展开动画时长（秒）
 function _ui.open_cutin(id, seconds) end
 
----CommandGroup 22 (ui) #16 (原版封装: ui_close_cutin)
----关闭界面插画演出。
----@param id integer 编号 ID
----@param seconds? number 时长（秒） (默认 0.0)
+---以指定过渡时长收起并关闭插画窗口。
+---原版封装: `ui_close_cutin`（组 22 #16）
+---@param id integer 插画窗口槽位编号
+---@param seconds? number 收起动画时长（秒）（默认 0.0）
 function _ui.close_cutin(id, seconds) end
 
----CommandGroup 22 (ui) #17 (原版封装: ui_move_cutin)
----移动界面插画演出。
----@param id integer 编号 ID
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 0.0)
----@param curve? integer 插值缓动曲线类型 (默认 3)
+---平滑平移整个插画窗口到新的屏幕坐标位置。
+---原版封装: `ui_move_cutin`（组 22 #17）
+---@param id integer 插画窗口槽位编号
+---@param x number 目标屏幕坐标 X
+---@param y number 目标屏幕坐标 Y
+---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 3）
 function _ui.move_cutin(id, x, y, duration, curve) end
 
----CommandGroup 22 (ui) #19 (原版封装: ui_show_help)
----显示界面帮助窗口。
----@param id integer 编号 ID
----@param battle_help? integer battle help（整数参数） (默认 0)
----@param x? number X 坐标 (默认 -1.0)
----@param y? number Y 坐标 (默认 -1.0)
+---弹出显示指定的图文教学/帮助窗口。
+---原版封装: `ui_show_help`（组 22 #19）
+---@param id integer 帮助教学条目编号
+---@param battle_help? integer 是否为战斗专用教学样式（非 0 战斗样式，0 常规样式）（默认 0）
+---@param x? number 窗口位置偏移 X（默认 -1.0）
+---@param y? number 窗口位置偏移 Y（默认 -1.0）
 function _ui.show_help(id, battle_help, x, y) end
 
----CommandGroup 22 (ui) #22 (原版封装: ui_set_cutin_back_color)
----设置插画演出离屏视图的背景清除色。
----@param cutin_id integer 插画槽位 ID
----@param red number 红色分量
----@param green number 绿色分量
----@param blue number 蓝色分量
----@param transparent integer 非 0 透明背景，0 不透明背景
+---设置插画窗口离屏渲染缓冲区的背景清屏颜色与透明度开关。
+---原版封装: `ui_set_cutin_back_color`（组 22 #22）
+---@param cutin_id integer 插画窗口槽位编号
+---@param red number 背景红色分量（0.0~1.0）
+---@param green number 背景绿色分量（0.0~1.0）
+---@param blue number 背景蓝色分量（0.0~1.0）
+---@param transparent integer 背景透明开关（非 0 透明背景，0 不透明纯色背景）
 function _ui.set_cutin_back_color(cutin_id, red, green, blue, transparent) end
 
----CommandGroup 22 (ui) #25 (原版封装: ui_set_cutin_alpha)
----插值设置插画演出主精灵的不透明度。
----@param cutin_id integer 插画槽位 ID
----@param alpha number 不透明度
----@param duration number 插值持续时长（秒）
----@param curve? integer 缓动曲线类型 (默认 0)
+---平滑调整插画窗口的整体不透明度。
+---原版封装: `ui_set_cutin_alpha`（组 22 #25）
+---@param cutin_id integer 插画窗口槽位编号
+---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
+---@param duration number 插值过渡时长（秒，0 为立即生效）
+---@param curve? integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 0）
 function _ui.set_cutin_alpha(cutin_id, alpha, duration, curve) end
 
----CommandGroup 22 (ui) #33 (原版封装: ui_is_help_unlock)
----检查是否界面帮助窗口解锁。
----@param id integer 编号 ID
----@return integer|number
+---查询指定编号的帮助教学条目是否已在存档中解锁。
+---原版封装: `ui_is_help_unlock`（组 22 #33）
+---@param id integer 帮助教学条目编号
+---@return integer|number 已解锁返回 1，未解锁返回 0
 function _ui.is_help_unlock(id) end
 
----CommandGroup 22 (ui) #34 (原版封装: ui_help_unlock)
----执行界面帮助窗口解锁。
----@param id integer 编号 ID
----@param announce? integer announce（整数参数） (默认 1)
+---在存档中解锁指定编号的帮助教学条目（可选弹出解锁提示横幅）。
+---原版封装: `ui_help_unlock`（组 22 #34）
+---@param id integer 帮助教学条目编号
+---@param announce? integer 是否弹出新教学解锁提示（非 0 显示提示）（默认 1）
 function _ui.help_unlock(id, announce) end
 
----CommandGroup 22 (ui) #35 (原版封装: ui_show_realtime_help)
----显示界面realtime帮助窗口。
----@param id integer 编号 ID
+---在画面角落显示不打断操作的实时悬浮教学提示。
+---原版封装: `ui_show_realtime_help`（组 22 #35）
+---@param id integer 实时教学提示条目编号
 function _ui.show_realtime_help(id) end
 
----CommandGroup 22 (ui) #36 (原版封装: ui_close_realtime_help)
----关闭界面realtime帮助窗口。
+---关闭当前正在显示的实时悬浮教学提示。
+---原版封装: `ui_close_realtime_help`（组 22 #36）
 function _ui.close_realtime_help() end
 
----CommandGroup 22 (ui) #38 (原版封装: ui_mapname_effect)
----执行界面地名特效。
----@param name string 资源或目标名称
----@param x number X 坐标
----@param y number Y 坐标
----@param duration? number 持续时长（秒） (默认 1.0)
+---播放区域地名展示演出横幅（带文字与持续时长）。
+---原版封装: `ui_mapname_effect`（组 22 #38）
+---@param name string 要展示的地名纹理或标识名称
+---@param x number 显示位置偏移 X
+---@param y number 显示位置偏移 Y
+---@param duration? number 展示持续时长（秒）（默认 1.0）
 function _ui.mapname_effect(name, x, y, duration) end
 
----CommandGroup 22 (ui) #39 (原版封装: ui_mapname_effect_wait)
----执行界面地名特效等待。
+---挂起当前线程，直到当前的地名展示横幅演出播放完毕。
+---原版封装: `ui_mapname_effect_wait`（组 22 #39）
 function _ui.mapname_effect_wait() end
 
----CommandGroup 22 (ui) #40 (原版封装: ui_set_cutin_dynamic_resolution)
----设置界面插画演出动态resolution。
----@param id integer 编号 ID
----@param scale number 缩放比例
----@param budget number budget（浮点参数）
+---配置插画窗口离屏渲染的分辨率缩放比例与渲染预算。
+---原版封装: `ui_set_cutin_dynamic_resolution`（组 22 #40）
+---@param id integer 插画窗口槽位编号
+---@param scale number 渲染分辨率缩放倍率
+---@param budget number 动态分辨率调节预算参数
 function _ui.set_cutin_dynamic_resolution(id, scale, budget) end
 
----CommandGroup 22 (ui) #41 (原版封装: ui_show_tips)
----显示界面提示。
----@param id integer 编号 ID
----@param seconds number 时长（秒）
+---在画面上弹出一条定时自动消失的简短操作/玩法提示。
+---原版封装: `ui_show_tips`（组 22 #41）
+---@param id integer 提示条目编号
+---@param seconds number 显示持续时长（秒）
 function _ui.show_tips(id, seconds) end
 
 ---@class sora.quest
 local _quest = {}
 
----CommandGroup 23 (quest) #0 (原版封装: quest_set_flag)
----设置任务标志位。
----@param index integer 索引值
----@param step integer step（整数参数）
+---为指定游击士任务追加一条已完成的阶段步骤记录（更新手册文字）。
+---原版封装: `quest_set_flag`（组 23 #0）
+---@param index integer 任务编号
+---@param step integer 要追加的步骤序号（0~31）
 function _quest.set_flag(index, step) end
 
----CommandGroup 23 (quest) #2 (原版封装: quest_set_state)
----设置任务state。
----@param index integer 索引值
----@param flags integer 选项标志位
+---为指定游击士任务置位状态标志位（如接取、进行中、已完成等）。
+---原版封装: `quest_set_state`（组 23 #2）
+---@param index integer 任务编号（传 9998 表示批量作用于全部标题任务）
+---@param flags integer 要置位的任务状态标志位掩码
 function _quest.set_state(index, flags) end
 
----CommandGroup 23 (quest) #5 (原版封装: quest_set_add_bp)
----设置任务添加bp。
----@param index integer 索引值
----@param amount integer 数量
+---为指定游击士任务追加额外的奖励 BP（游击士点数）加成。
+---原版封装: `quest_set_add_bp`（组 23 #5）
+---@param index integer 任务编号
+---@param amount integer 追加的奖励 BP 数值
 function _quest.set_add_bp(index, amount) end
 
----CommandGroup 23 (quest) #8 (原版封装: quest_check_state)
----检查任务state。
----@param index integer 索引值
----@param bits integer bits（整数参数）
----@return integer
+---检测指定任务的状态标志位是否包含目标位掩码。
+---原版封装: `quest_check_state`（组 23 #8）
+---@param index integer 任务编号
+---@param bits integer 待检测的任务状态标志位掩码
+---@return integer 任一目标状态位已置位返回 1，否则返回 0
 function _quest.check_state(index, bits) end
 
----CommandGroup 23 (quest) #9 (原版封装: quest_open_report)
----打开游击士任务报告结算界面。
----@param voice_param integer 报告语音参数
----@param ... integer 待结算的任务 ID 列表
+---打开游击士协会任务报告结算界面（可显式列出要结算的任务，不传则自动收集已完成任务）。
+---原版封装: `quest_open_report`（组 23 #9）
+---@param voice_param integer 结算演出使用的语音参数编号
+---@param ... integer 可选的指定结算任务编号列表（省略时自动收集全部可报告任务）
 function _quest.open_report(voice_param, ...) end
 
----CommandGroup 23 (quest) #10 (原版封装: quest_report_wait_close)
----执行任务report等待关闭。
----@return integer
+---挂起当前线程，直到游击士任务报告结算界面关闭并返回结算结果。
+---原版封装: `quest_report_wait_close`（组 23 #10）
+---@return integer 任务报告界面的返回结果值
 function _quest.report_wait_close() end
 
----CommandGroup 23 (quest) #11 (原版封装: quest_check_open)
----检查任务打开。
+---打开游击士协会委托告示板界面。
+---原版封装: `quest_check_open`（组 23 #11）
 function _quest.check_open() end
 
----CommandGroup 23 (quest) #12 (原版封装: quest_check_wait_close)
----检查任务等待关闭。
+---挂起当前线程，直到委托告示板界面关闭。
+---原版封装: `quest_check_wait_close`（组 23 #12）
 function _quest.check_wait_close() end
 
----CommandGroup 23 (quest) #14 (原版封装: quest_get_add_bp)
----获取任务添加bp。
----@param index integer 索引值
----@return integer
+---查询指定任务当前已累计的额外奖励 BP 数值。
+---原版封装: `quest_get_add_bp`（组 23 #14）
+---@param index integer 任务编号
+---@return integer 已累计的额外奖励 BP 数值
 function _quest.get_add_bp(index) end
 
----CommandGroup 23 (quest) #15 (原版封装: quest_get_report_voiceid)
----获取任务reportvoiceid。
----@param id integer 编号 ID
----@param kind integer 类型/种类 ID
----@param mode integer 模式
----@return integer
+---根据结算结果类别与模式查询任务报告时应播放的评价语音编号。
+---原版封装: `quest_get_report_voiceid`（组 23 #15）
+---@param id integer 基础语音组编号
+---@param kind integer 任务评价或阶位类别编号
+---@param mode integer 语音挑选模式
+---@return integer 选中的报告语音编号
 function _quest.get_report_voiceid(id, kind, mode) end
 
----CommandGroup 23 (quest) #16 (原版封装: quest_check_reportable)
----检查任务reportable。
----@return integer
+---检查玩家当前是否存在至少一个已完成且待向协会报告的任务。
+---原版封装: `quest_check_reportable`（组 23 #16）
+---@return integer 存在可报告任务返回非 0，否则返回 0
 function _quest.check_reportable() end
 
----CommandGroup 23 (quest) #17 (原版封装: quest_end_management)
----结束任务management。
+---刷新并同步全部任务的期限、自动失败与状态更新。
+---原版封装: `quest_end_management`（组 23 #17）
 function _quest.end_management() end
 
 ---@class sora.chrstatus
 local _chrstatus = {}
 
----CommandGroup 24 (chrstatus) #0 (原版封装: chr_status_set)
----执行角色状态设置。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind integer 类型/种类 ID
----@param value? integer 数值或通用参数 (默认 0)
+---修改指定角色（或全队/全部存档角色）的存档属性数值（如等级、HP、EP、CP、经验值等）。
+---原版封装: `chr_status_set`（组 24 #0）
+---@param chara_id integer 目标角色 ID（支持队伍槽号、全队与全部角色特殊值）
+---@param kind integer 要修改的属性种类编号（如等级、HP、EP、CP 等）
+---@param value? integer 要写入的目标数值或模式值（默认 0）
 function _chrstatus.set(chara_id, kind, value) end
 
----CommandGroup 24 (chrstatus) #1 (原版封装: chr_status_clear_craft)
----清除角色状态战技。
+---清空指定角色已习得的全部战技列表。
+---原版封装: `chr_status_clear_craft`（组 24 #1）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chrstatus.clear_craft(chara_id) end
 
----CommandGroup 24 (chrstatus) #2 (原版封装: chr_status_add_craft)
----添加角色状态战技。
+---让指定角色习得一条新的战技或 S 战技。
+---原版封装: `chr_status_add_craft`（组 24 #2）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param craft_id? integer craft ID (默认 0)
----@return boolean
+---@param craft_id? integer 战技编号（默认 0）
+---@return boolean 成功添加战技时返回 true
 function _chrstatus.add_craft(chara_id, craft_id) end
 
----CommandGroup 24 (chrstatus) #3 (原版封装: chr_status_full_craft)
----执行角色状态full战技。
+---按角色当前等级自动补全其应已习得的全部战技。
+---原版封装: `chr_status_full_craft`（组 24 #3）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _chrstatus.full_craft(chara_id) end
 
----CommandGroup 24 (chrstatus) #7 (原版封装: chr_status_check_arts)
----检查角色状态魔法。
+---检查指定角色当前是否已装配并可用指定的导力魔法。
+---原版封装: `chr_status_check_arts`（组 24 #7）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param item_id integer 道具 ID
----@return boolean
+---@param item_id integer 魔法编号
+---@return boolean 角色拥有该魔法时返回 true
 function _chrstatus.check_arts(chara_id, item_id) end
 
----CommandGroup 24 (chrstatus) #8 (原版封装: chr_status_set_equip)
----设置角色状态装备。
+---为指定角色穿戴装备到对应装备栏位（可选不消耗背包库存）。
+---原版封装: `chr_status_set_equip`（组 24 #8）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param id integer 编号 ID
----@param free? integer free（整数参数） (默认 0)
+---@param slot integer 装备栏位编号（武器、防具、鞋、饰品等）
+---@param id integer 装备道具编号
+---@param free? integer 是否免费赠送装上（非 0 不扣背包，0 从背包取用）（默认 0）
 function _chrstatus.set_equip(chara_id, slot, id, free) end
 
----CommandGroup 24 (chrstatus) #9 (原版封装: chr_status_reset_equip)
----重置角色状态装备。
+---卸下指定角色某个装备栏位上的装备。
+---原版封装: `chr_status_reset_equip`（组 24 #9）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
+---@param slot integer 装备栏位编号
 function _chrstatus.reset_equip(chara_id, slot) end
 
----CommandGroup 24 (chrstatus) #10 (原版封装: chr_status_check_equip)
----检查角色状态装备。
+---检查指定角色身上是否正装备着指定道具编号的装备。
+---原版封装: `chr_status_check_equip`（组 24 #10）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
----@return boolean
+---@param value integer 装备道具编号
+---@return boolean 已装备该道具时返回 true
 function _chrstatus.check_equip(chara_id, value) end
 
----CommandGroup 24 (chrstatus) #11 (原版封装: chr_status_set_quartz)
----设置角色状态quartz。
+---为指定角色的战术导力器孔位镶嵌结晶回路（可选不消耗背包库存）。
+---原版封装: `chr_status_set_quartz`（组 24 #11）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param id integer 编号 ID
----@param free? integer free（整数参数） (默认 0)
+---@param slot integer 导力器结晶孔索引（0 起）
+---@param id integer 结晶回路道具编号
+---@param free? integer 是否免费镶嵌（非 0 不扣背包，0 从背包取用）（默认 0）
 function _chrstatus.set_quartz(chara_id, slot, id, free) end
 
----CommandGroup 24 (chrstatus) #12 (原版封装: chr_status_reset_quartz)
----重置角色状态quartz。
+---拆下指定角色战术导力器某孔位中的结晶回路。
+---原版封装: `chr_status_reset_quartz`（组 24 #12）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
+---@param slot integer 导力器结晶孔索引（0 起）
 function _chrstatus.reset_quartz(chara_id, slot) end
 
----CommandGroup 24 (chrstatus) #13 (原版封装: chr_status_check_quartz)
----检查角色状态quartz。
+---检查指定角色的战术导力器中是否镶嵌了指定编号的结晶回路。
+---原版封装: `chr_status_check_quartz`（组 24 #13）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 数值或通用参数
----@return boolean
+---@param value integer 结晶回路道具编号
+---@return boolean 已镶嵌该结晶回路时返回 true
 function _chrstatus.check_quartz(chara_id, value) end
 
----CommandGroup 24 (chrstatus) #14 (原版封装: chr_status_set_quartz_slot_level)
----设置角色状态quartzslot等级。
+---设置指定角色单个导力器结晶孔的开封等级状态。
+---原版封装: `chr_status_set_quartz_slot_level`（组 24 #14）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 槽位索引
----@param state integer 状态值
----@param force? integer 非 0 强制执行 (默认 0)
+---@param slot integer 导力器结晶孔索引（0 起）
+---@param state integer 目标开封等级（0 未开封、1 及以上为已开封等级）
+---@param force? integer 是否允许降级覆盖已有更高等级（非 0 强制覆盖）（默认 0）
 function _chrstatus.set_quartz_slot_level(chara_id, slot, state, force) end
 
----CommandGroup 24 (chrstatus) #15 (原版封装: chr_status_get_quartz_slot_level)
----获取角色状态quartzslot等级。
----@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param index integer 索引值
----@return integer
+---查询指定角色单个导力器结晶孔当前的开封等级。
+---原版封装: `chr_status_get_quartz_slot_level`（组 24 #15）
+---@param chara_id integer 目标角色 ID（不换算队伍槽位）
+---@param index integer 导力器结晶孔索引（0~5）
+---@return integer 该结晶孔的开封等级（越界或角色不存在时返回 0）
 function _chrstatus.get_quartz_slot_level(chara_id, index) end
 
----CommandGroup 24 (chrstatus) #16 (原版封装: chr_status_set_quartz_slot_level_table)
----设置角色状态quartzslot等级数据表。
+---按角色默认配置表批量初始化导力器各结晶孔的开封状态。
+---原版封装: `chr_status_set_quartz_slot_level_table`（组 24 #16）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param force? integer 非 0 强制执行 (默认 0)
+---@param force? integer 是否强制覆盖现有孔位等级（非 0 强制覆盖）（默认 0）
 function _chrstatus.set_quartz_slot_level_table(chara_id, force) end
 
----CommandGroup 24 (chrstatus) #21 (原版封装: chr_status_get)
----执行角色状态获取。
+---读取指定角色的存档能力与状态数值（如等级、HP、EP、CP、经验值等）。
+---原版封装: `chr_status_get`（组 24 #21）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param kind integer 类型/种类 ID
----@return integer
+---@param kind integer 要查询的属性种类编号
+---@return integer 查询到的角色属性整数值
 function _chrstatus.get(chara_id, kind) end
 
----CommandGroup 24 (chrstatus) #23 (原版封装: chr_status_set_sbreak_craft)
----设置角色状态sbreak战技。
+---设置指定角色按下 S-Break 时默认发动的 S 战技。
+---原版封装: `chr_status_set_sbreak_craft`（组 24 #23）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
----@param skill_id integer 技能/战技 ID
+---@param skill_id integer 目标 S 战技编号
 function _chrstatus.set_sbreak_craft(chara_id, skill_id) end
 
 ---@class sora.shop
 local _shop = {}
 
----CommandGroup 25 (shop) #0 (原版封装: shop_execute)
----执行商店execute。
----@param shop_id integer 商店 ID
----@param slot integer 槽位索引
----@param use_layer4? integer use layer4（整数参数） (默认 0)
+---以当前对话角色为店主启动指定商店流程与商店脚本线程。
+---原版封装: `shop_execute`（组 25 #0）
+---@param shop_id integer 商店表编号
+---@param slot integer 运行商店脚本的线程槽编号
+---@param use_layer4? integer 商店模式标志（非 0 使用模式 4，0 使用常规模式 1）（默认 0）
 function _shop.execute(shop_id, slot, use_layer4) end
 
----CommandGroup 25 (shop) #1 (原版封装: shop_open)
----执行商店打开。
+---打开商店交互菜单界面并挂起等待，直到菜单进入关闭流程。
+---原版封装: `shop_open`（组 25 #1）
 function _shop.open() end
 
----CommandGroup 25 (shop) #2 (原版封装: shop_close)
----执行商店关闭。
+---关闭当前商店菜单并恢复道具获得记录图层。
+---原版封装: `shop_close`（组 25 #2）
 function _shop.close() end
 
----CommandGroup 25 (shop) #3 (原版封装: shop_wait_close)
----等待商店关闭。
+---挂起当前线程，直到商店菜单动画完全收起关闭。
+---原版封装: `shop_wait_close`（组 25 #3）
 function _shop.wait_close() end
 
----CommandGroup 25 (shop) #4 (原版封装: shop_apply_camera)
----应用当前商店的预设相机机位。
----@param unused_opt integer 未使用参数
+---关闭地图相机碰撞并将镜头立即切换至商店表配置的专属机位。
+---原版封装: `shop_apply_camera`（组 25 #4）
+---@param unused_opt integer 保留未使用选项参数
 function _shop.apply_camera(unused_opt) end
 
----CommandGroup 25 (shop) #5 (原版封装: shop_change_voice)
----修改商店店主开场语音 ID。
----@param unused_opt integer 未使用参数
----@param voice_id integer 语音 ID
+---覆盖当前商店在玩家离开关店时播放的店主告别语音。
+---原版封装: `shop_change_voice`（组 25 #5）
+---@param unused_opt integer 保留未使用选项参数
+---@param voice_id integer 关店告别语音编号
 function _shop.change_voice(unused_opt, voice_id) end
 
----CommandGroup 25 (shop) #6 (原版封装: shop_get_flag)
----获取商店标志位。
----@param shop_id integer 商店 ID
----@return integer
+---查询商店表中指定商店编号对应的属性标志位。
+---原版封装: `shop_get_flag`（组 25 #6）
+---@param shop_id integer 商店表编号
+---@return integer 商店属性标志位（未找到时返回 0）
 function _shop.get_flag(shop_id) end
 
----CommandGroup 25 (shop) #7 (原版封装: shop_get_guest_chara)
----获取商店guest角色。
----@return integer
+---获取当前商店界面关联的第三店员/客座角色 ID（无则返回 65535）。
+---原版封装: `shop_get_guest_chara`（组 25 #7）
+---@return integer 关联角色 ID（无则返回 65535）
 function _shop.get_guest_chara() end
 
----CommandGroup 25 (shop) #8 (原版封装: shop_get_action)
----获取商店action。
----@return integer
+---获取玩家在本次光顾商店期间执行过的操作标志位（如是否购买、出售、改造等）。
+---原版封装: `shop_get_action`（组 25 #8）
+---@return integer 商店操作行为标志位掩码（商店未打开时返回 0）
 function _shop.get_action() end
 
----CommandGroup 25 (shop) #9 (原版封装: shop_set_action)
----设置商店action。
----@param bits integer bits（整数参数）
+---向当前商店的操作行为标志位中手动追加指定状态位。
+---原版封装: `shop_set_action`（组 25 #9）
+---@param bits integer 要置位的商店行为标志位掩码
 function _shop.set_action(bits) end
 
 ---@class sora.minigame
@@ -5449,62 +5449,62 @@ local _minigame = {}
 ---@class sora.game
 local _game = {}
 
----CommandGroup 27 (game) #2 (原版封装: game_return_to_title)
----执行游戏return到目标title。
+---保存通关计数并请求返回游戏标题界面，同时停止当前脚本线程。
+---原版封装: `game_return_to_title`（组 27 #2）
 function _game.return_to_title() end
 
----CommandGroup 27 (game) #6 (原版封装: game_end_uds_activity)
----结束平台活动追踪条目（PC 端为空操作）。
----@param activity_id string 平台活动 ID
+---结束平台活动卡片追踪（主机平台兼容接口，当前版本为空操作）。
+---原版封装: `game_end_uds_activity`（组 27 #6）
+---@param activity_id string 平台活动标识字符串
 function _game.end_uds_activity(activity_id) end
 
----CommandGroup 27 (game) #6 (原版封装: game_start_uds_activity)
----开始平台活动追踪条目（PC 端为空操作）。
----@param activity_id string 平台活动 ID
+---开始平台活动卡片追踪（主机平台兼容接口，当前版本为空操作）。
+---原版封装: `game_start_uds_activity`（组 27 #6）
+---@param activity_id string 平台活动标识字符串
 function _game.start_uds_activity(activity_id) end
 
----CommandGroup 27 (game) #7 (原版封装: game_change_high_speed_mode_disable)
----切换/修改游戏high速度模式禁用状态。
+---若当前正处于高速加速模式，则立即将其关闭退出。
+---原版封装: `game_change_high_speed_mode_disable`（组 27 #7）
 function _game.change_high_speed_mode_disable() end
 
----CommandGroup 27 (game) #8 (原版封装: game_update_achieve)
----更新游戏achieve。
----@param id integer 编号 ID
+---触发检查并更新指定编号游戏实绩（成就）的达成状态。
+---原版封装: `game_update_achieve`（组 27 #8）
+---@param id integer 实绩/成就编号
 function _game.update_achieve(id) end
 
----CommandGroup 27 (game) #9 (原版封装: game_set_achieve_trophy_check_enable)
----启用或禁用成就/奖杯解锁检测。
----@param enabled integer 非 0 启用奖杯检测
+---开启或暂停全局实绩与成就/奖杯的自动解锁检测。
+---原版封装: `game_set_achieve_trophy_check_enable`（组 27 #9）
+---@param enabled integer 检测开关（非 0 允许解锁检测，0 暂缓检测）
 function _game.set_achieve_trophy_check_enable(enabled) end
 
----CommandGroup 27 (game) #10 (原版封装: game_set_pause)
----设置或解除全局游戏暂停状态。
----@param paused integer 非 0 暂停，0 恢复
+---设置或解除游戏核心更新的脚本暂停状态（UI 层 0）。
+---原版封装: `game_set_pause`（组 27 #10）
+---@param paused integer 暂停标志（非 0 暂停，0 恢复运行）
 function _game.set_pause(paused) end
 
----CommandGroup 27 (game) #11 (原版封装: game_open_note_menu)
----打开游戏note菜单。
----@param key integer 属性或查询键
----@param page? integer page（整数参数） (默认 -1)
+---打开游戏手册菜单（如战斗手册、料理手册、游击士手册）并等待玩家关闭。
+---原版封装: `game_open_note_menu`（组 27 #11）
+---@param key integer 手册打开类别/模式编号
+---@param page? integer 默认打开的页签或条目索引（默认 -1）
 function _game.open_note_menu(key, page) end
 
----CommandGroup 27 (game) #12 (原版封装: game_get_note_action)
----获取游戏noteaction。
----@return integer
+---获取玩家在手册菜单中执行过的操作标志位。
+---原版封装: `game_get_note_action`（组 27 #12）
+---@return integer 手册操作标志位掩码（未打开时返回 0）
 function _game.get_note_action() end
 
----CommandGroup 27 (game) #13 (原版封装: game_update_tips_unlock)
----更新游戏提示解锁。
+---扫描全部玩法提示表的解锁条件，将已满足条件的条目置为已解锁。
+---原版封装: `game_update_tips_unlock`（组 27 #13）
 function _game.update_tips_unlock() end
 
----CommandGroup 27 (game) #14 (原版封装: game_set_foot_print_chr)
----设置地图脚印效果对应的角色 ID。
+---设置地图脚印特效系统当前追踪生成脚印的角色 ID。
+---原版封装: `game_set_foot_print_chr`（组 27 #14）
 ---@param chara_id integer 目标角色 ID（支持 sora.chara.*）
 function _game.set_foot_print_chr(chara_id) end
 
----CommandGroup 27 (game) #15 (原版封装: game_set_high_speed_mode_input_disable)
----设置游戏high速度模式input禁用状态。
----@param active integer active（整数参数）
+---禁用或恢复玩家通过按键切换高速模式的输入（禁用时同时关闭已开启的高速模式）。
+---原版封装: `game_set_high_speed_mode_input_disable`（组 27 #15）
+---@param active integer 禁用开关（非 0 禁用高速模式按键并退出高速，0 恢复允许）
 function _game.set_high_speed_mode_input_disable(active) end
 
 ---@class sora
@@ -5514,7 +5514,7 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@field camera sora.camera 相机目标、视点、距离、视野角、跟随与路径命令
 ---@field event sora.event 事件流程、Maya 过场播放器与跳过控制命令
 ---@field fade sora.fade 画面淡入、淡出与等待淡入淡出命令
----@field mes sora.mes 对话框、头顶气泡、字幕与文本样式命令
+---@field mes sora.mes 主对话框、头顶气泡、字幕与文本样式命令
 ---@field sound sora.sound 2D/3D 音效、BGM、语音播放与混音器 DSP 命令
 ---@field pad sora.pad 手柄震动命令
 ---@field movie sora.movie 过场视频播放与同步命令
@@ -5543,86 +5543,86 @@ sora = {}
 ---@param group integer 命令组号 (0..27)
 ---@param command integer 组内命令号
 ---@param ... integer|number|string|SoraRef 底层命令实参
----@return integer|number|string|nil
+---@return integer|number|string|nil 命令返回值（无返回值时为 nil）
 function sora.cmd(group, command, ...) end
 
----跨脚本调用另一脚本中的函数（对应 Opcode::CallScript）。
+---跨脚本调用另一脚本中的函数（script_name 为空串时调用当前脚本函数）。
 ---@param script_name string 目标脚本名（空串表示当前脚本）
 ---@param func_name string 目标函数名
 ---@param ... integer|number|string|SoraRef 调用实参
----@return integer|number|string|nil
+---@return integer|number|string|nil 被调脚本函数的返回值（无返回值时为 nil）
 function sora.call(script_name, func_name, ...) end
 
----跨脚本尾跳转并替换当前线程执行目标（对应 Opcode::GotoScript）。
+---跨脚本尾跳转并替换当前线程执行目标。
 ---@param script_name string 目标脚本名
 ---@param func_name string 目标函数名
 ---@param ... integer|number|string|SoraRef 调用实参
 function sora.goto_script(script_name, func_name, ...) end
 
----创建 varout 输出参数引用盒。
+---创建用于接收输出参数（varout）的引用盒。
 ---@generic T
 ---@param initial T 初始值
----@return SoraRef<T>
+---@return SoraRef<T> 可变引用盒，通过 .v 字段读取写回的结果
 function sora.ref(initial) end
 
----创建指向表字段（通常为 globals）的 varout 引用代理。
+---创建指向表字段（通常为 globals）的 varout 输出引用代理。
 ---@param tbl table 目标表
 ---@param key string 字段名
----@return SoraRef<any>
+---@return SoraRef<any> 读写 tbl[key] 的输出引用代理
 function sora.field_ref(tbl, key) end
 
 ---按 #scp 规则判定数值真值（字符串为假，浮点截断后非 0 为真，整数非 0 为真）。
 ---@param v any 待判定值
----@return boolean
+---@return boolean 满足 #scp 真值规则时返回 true
 function sora.is_true(v) end
 
----将 Lua 布尔值转为 #scp 整数（1 或 0）。
+---将 Lua 布尔值转为 #scp 整数（true 为 1，false 为 0）。
 ---@param v boolean 布尔值
----@return integer
+---@return integer 转换后的整数（1 或 0）
 function sora.b2i(v) end
 
 ---按 #scp 规则执行除法（双整数向零截断，任一浮点走浮点除法）。
 ---@param a number 被除数
 ---@param b number 除数
----@return number
+---@return number 按 #scp 规则计算的商
 function sora.div(a, b) end
 
 ---按 #scp 规则执行 30 位有符号向零取模。
 ---@param a number 被除数
 ---@param b number 除数
----@return integer
+---@return integer 30 位有符号余数
 function sora.mod(a, b) end
 
----按 #scp 规则执行急求值逻辑与，返回 0 或 1。
+---按 #scp 规则执行急求值逻辑与，返回 1 或 0。
 ---@param a any 左操作数
 ---@param b any 右操作数
----@return integer
+---@return integer 逻辑与结果（1 或 0）
 function sora.land(a, b) end
 
----按 #scp 规则执行急求值逻辑或，返回 0 或 1。
+---按 #scp 规则执行急求值逻辑或，返回 1 或 0。
 ---@param a any 左操作数
 ---@param b any 右操作数
----@return integer
+---@return integer 逻辑或结果（1 或 0）
 function sora.lor(a, b) end
 
----按 #scp 规则执行逻辑非，返回 0 或 1。
+---按 #scp 规则执行逻辑非，返回 1 或 0。
 ---@param a any 操作数
----@return integer
+---@return integer 逻辑非结果（1 或 0）
 function sora.lnot(a) end
 
 ---执行 30 位有符号按位与。
 ---@param a number 左操作数
 ---@param b number 右操作数
----@return integer
+---@return integer 30 位有符号按位与结果
 function sora.band(a, b) end
 
 ---执行 30 位有符号按位或。
 ---@param a number 左操作数
 ---@param b number 右操作数
----@return integer
+---@return integer 30 位有符号按位或结果
 function sora.bor(a, b) end
 
 ---执行 30 位有符号按位非。
 ---@param a number 操作数
----@return integer
+---@return integer 30 位有符号按位非结果
 function sora.bnot(a) end

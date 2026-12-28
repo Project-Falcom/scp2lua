@@ -56,7 +56,7 @@ from ..ir_builder import (
     _fold_cfg_leftmost_temps,
 )
 from ..lua_codegen import _emit_cond_header, generate_lua_function
-from ..meta_gen import write_runtime_and_meta
+from ..meta_gen import generate_sora_meta_lua, write_runtime_and_meta
 from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
 from ..scp_parser import (
     VALUE_PAYLOAD_MASK,
@@ -332,8 +332,21 @@ class TestParserAndRegistry(unittest.TestCase):
             locales,
             require_complete=True,
             forbid_generic_args=True,
+            require_return_docs=True,
         )
         self.assertEqual(errs, [], "Validation errors:\n" + "\n".join(errs[:20]))
+        meta_zh = generate_sora_meta_lua(reg, sigs, locales["zh-CN"], locales["en"])
+        meta_en = generate_sora_meta_lua(reg, sigs, locales["en"], locales["en"])
+        self.assertIn(
+            "---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。\n"
+            "---原版封装: `chr_wait_animeclip_frame`（组 1 #26）",
+            meta_zh,
+        )
+        self.assertIn(
+            "---Wait until the character animation on the given layer reaches the target frame (30 FPS).\n"
+            "---Wrapper: `chr_wait_animeclip_frame` (Group 1 #26)",
+            meta_en,
+        )
 
 
 class TestLoopStructuringAndFormatting(unittest.TestCase):

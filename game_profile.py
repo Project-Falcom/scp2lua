@@ -234,6 +234,7 @@ def validate_game_data(
     *,
     require_complete: bool = True,
     forbid_generic_args: bool = True,
+    require_return_docs: bool = False,
 ) -> List[str]:
     """Validate signatures and i18n bundles against profile and commands.
 
@@ -317,5 +318,12 @@ def validate_game_data(
                             errors.append(f"i18n/{lang}.json: '{e.full_name}' missing param doc '{p.name}'")
                     if e.is_variadic and not str(cdoc.get("variadic_doc", "")).strip():
                         errors.append(f"i18n/{lang}.json: '{e.full_name}' missing variadic_doc")
+                    if require_return_docs:
+                        has_ret = (
+                            (sig.return_type is not None and sig.return_type != "void")
+                            or (sig.return_type is None and e.return_type in ("bool", "int"))
+                        )
+                        if has_ret and not str(cdoc.get("return_doc", "")).strip():
+                            errors.append(f"i18n/{lang}.json: '{e.full_name}' missing return_doc")
 
     return errors

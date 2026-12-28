@@ -12,9 +12,13 @@ from .lua_codegen import escape_lua_string
 
 
 DEFAULT_EN_UI: Dict[str, str] = {
-    "wrapper_label": "wrapper",
+    "wrapper_label": "Wrapper",
+    "wrapper_meta_fmt": "Wrapper: `{wrapper}` (Group {group} #{command})",
+    "raw_meta_fmt": "Command: Group {group} #{command}",
     "default_label": "default",
+    "default_fmt": " (default {value})",
     "varout_label": "output reference (varout)",
+    "varout_fmt": " (output reference)",
     "chara_table_doc": "Special character ID constants",
     "group_table_fmt": "Command group {gid} ({count} commands)",
 }
@@ -447,9 +451,28 @@ def generate_sora_meta_lua(
     game_label = profile.display_name if profile is not None else "scp2lua"
     lang_id = locale.lang if locale is not None else BASE_LOCALE
 
-    wrapper_label = _get_ui_text("wrapper_label", locale, fallback_locale)
+    wrapper_meta_fmt = _get_ui_text("wrapper_meta_fmt", locale, fallback_locale)
+    raw_meta_fmt = _get_ui_text("raw_meta_fmt", locale, fallback_locale)
     default_label = _get_ui_text("default_label", locale, fallback_locale)
+    default_fmt = (
+        locale.ui.get("default_fmt")
+        if (locale is not None and "default_fmt" in locale.ui)
+        else (
+            None
+            if (locale is not None and "default_label" in locale.ui)
+            else _get_ui_text("default_fmt", locale, fallback_locale)
+        )
+    )
     varout_label = _get_ui_text("varout_label", locale, fallback_locale)
+    varout_fmt = (
+        locale.ui.get("varout_fmt")
+        if (locale is not None and "varout_fmt" in locale.ui)
+        else (
+            None
+            if (locale is not None and "varout_label" in locale.ui)
+            else _get_ui_text("varout_fmt", locale, fallback_locale)
+        )
+    )
     chara_table_doc = _get_ui_text("chara_table_doc", locale, fallback_locale)
     group_table_fmt = _get_ui_text("group_table_fmt", locale, fallback_locale)
 
@@ -487,12 +510,22 @@ def generate_sora_meta_lua(
             if not doc and e.doc:
                 doc = e.doc
 
-            header_doc = f"CommandGroup {e.group} ({e.group_name}) #{e.command}"
-            if e.wrapper_name:
-                header_doc += f" ({wrapper_label}: {e.wrapper_name})"
-            lines.append(f"---{header_doc}")
             if doc:
                 lines.append(f"---{doc}")
+            if e.wrapper_name:
+                meta_line = wrapper_meta_fmt.format(
+                    wrapper=e.wrapper_name,
+                    group=e.group,
+                    group_name=e.group_name,
+                    command=e.command,
+                )
+            else:
+                meta_line = raw_meta_fmt.format(
+                    group=e.group,
+                    group_name=e.group_name,
+                    command=e.command,
+                )
+            lines.append(f"---{meta_line}")
 
             meta_ret = _resolve_meta_return_type(e, sig)
 
@@ -529,7 +562,7 @@ def generate_sora_meta_lua(
                         ptype = "SoraRef"
                         base_desc = pdocs.get(pname, "")
                         if base_desc:
-                            pdesc = f"{base_desc} ({varout_label})"
+                            pdesc = f"{base_desc}{varout_fmt}" if varout_fmt else f"{base_desc} ({varout_label})"
                         else:
                             pdesc = varout_label
                     elif is_opt:
@@ -538,7 +571,11 @@ def generate_sora_meta_lua(
                         def_lit = _lua_default_literal(d, chara_id_to_name)
                         base_desc = pdocs.get(pname, "")
                         if base_desc:
-                            pdesc = f"{base_desc} ({default_label} {def_lit})"
+                            pdesc = (
+                                f"{base_desc}{default_fmt.format(value=def_lit)}"
+                                if default_fmt
+                                else f"{base_desc} ({default_label} {def_lit})"
+                            )
                         else:
                             pdesc = f"{default_label} {def_lit}"
                     else:
