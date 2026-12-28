@@ -10,6 +10,7 @@
     "varout_label": "varout",
     "varout_fmt": " (varout)",
     "chara_table_doc": "Special character ID constants",
+    "id_table_doc": "Multi-locale read-only name-to-ID lookup tables (item / skill / quest / chara / bgm)",
     "group_table_fmt": "CommandGroup {gid} ({count} commands)"
   },
   "chara": {

@@ -10,6 +10,7 @@
     "varout_label": "varout",
     "varout_fmt": " (varout)",
     "chara_table_doc": "特殊角色 ID 常量表",
+    "id_table_doc": "多语言只读名称查 ID 映射表（item / skill / quest / chara / bgm）",
     "group_table_fmt": "CommandGroup {gid} ({count} commands)"
   },
   "chara": {

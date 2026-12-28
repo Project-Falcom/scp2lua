@@ -3,10 +3,11 @@
 Falcom `#scp` binary script (`.dat`) to Lua 5.4 decompiler, runtime contract, and VS Code Lua Language Server (`---@meta`) generator.
 
 - Pure Python 3.10+ standard library (zero external dependencies)
-- Built-in FPAC (`.pac`) archive reader (standard 16-byte and large 32-byte entry tables)
-- Structured Lua 5.4 output with boolean & read-only short-circuit optimization
-- Per-game profile layout (`games/<game_id>/`) supporting multiple titles independently (`sora1st`, future `sora2nd`, etc.)
+- Built-in FPAC (`.pac`) archive reader (standard 16-byte and large 32-byte entry tables) and FDK `.tbl` data table reader
+- Structured Lua 5.4 output with lossless engine enum / bitmask / `mes_code` folding, inline item-name comments, and multi-line short-circuit wrapping
+- Per-game profile layout (`games/<game_id>/`) supporting multiple titles independently (`sora1st`, future `sora2nd`, `sora3rd`, etc.)
 - Multi-language VS Code LuaLS autocomplete metadata (`games/<game_id>/runtime/meta/<lang>/sora.meta.lua` + `.luarc.json`)
+- Local multi-locale ID lookup table exporter (`gen-tables` -> `sora.id.{item,skill,quest,chara,bgm}`)
 - Official `luac5.4` & `lua5.4` differential verification suite
 
 ## Usage
@@ -14,8 +15,8 @@ Falcom `#scp` binary script (`.dat`) to Lua 5.4 decompiler, runtime contract, an
 Run from the parent directory containing `scp2lua` (or with `PYTHONPATH` pointing to it):
 
 ```bash
-# Convert a single .dat script
-python3 -m scp2lua convert --game sora1st path/to/script.dat -o output.lua
+# Convert a single .dat script (pass --game-dir to enable inline item-name comments from t_item.tbl)
+python3 -m scp2lua convert --game sora1st --game-dir /path/to/game path/to/script.dat -o output.lua
 
 # Batch convert all scripts directly from a game directory (.pac archives)
 export SORA1ST_GAME_DIR="/path/to/game"
@@ -29,6 +30,9 @@ python3 -m scp2lua gen-registry --game sora1st --game-dir /path/to/game
 
 # Regenerate runtime contract and validate signatures + all i18n bundles
 python3 -m scp2lua gen-meta --game sora1st --default-lang en --validate
+
+# Extract local multi-locale (ZH / ZW / KR) ID tables for `sora.id.*` runtime lookup & VS Code autocomplete
+python3 -m scp2lua gen-tables --game sora1st --game-dir /path/to/game --runtime-dir /path/to/game/sora_ext/runtime
 ```
 
 ## Decompiled Lua Samples
@@ -132,6 +136,30 @@ Point `workspace.library` in `.luarc.json` to **one** locale directory (never th
 ```
 
 Switch language at any time by changing `"runtime/meta/zh-CN"` to `"runtime/meta/en"` and saving `.luarc.json`. Open the root `sora_ext/` folder as your VS Code workspace (or place a `.luarc.json` pointing to `../../runtime/meta/<lang>` inside an individual mod subfolder).
+
+## Local Multi-Locale ID Tables (`sora.id`)
+
+Decompiled vanilla scripts keep numeric IDs with inline `-- <name>` comments so they remain cross-locale safe. For hand-written or edited mod scripts, run `gen-tables` against your local game directory:
+
+```bash
+python3 -m scp2lua gen-tables --game sora1st --game-dir /path/to/game --runtime-dir /path/to/game/sora_ext/runtime
+```
+
+This reads all present `table_<lang>.pac` archives (and loose `table_<lang>/*.tbl` overrides) locally without committing any game data into the repository, and generates:
+
+- `runtime/id/{item,skill,quest,chara,bgm}.lua`: read-only Lua tables mounted on `sora.id.*` at engine startup, merging all detected locales (`ZH` / `ZW` / `KR`) into the same table (duplicate names keep the lowest ID on the bare key and emit `#<id>` disambiguated keys for every colliding ID).
+- `runtime/meta/<lang>/tables.meta.lua`: LuaLS annotations for `sora.id.*` so typing `sora.id.item["` in VS Code autocompletes by localized name and hovers the numeric ID + multi-locale summary.
+- `runtime/tables_audio_ref.txt`: searchable plain-text reference for SE (`t_se.tbl`) and Voice (`t_voice.tbl`) IDs (kept outside `meta/` so LuaLS stays fast).
+
+Example in a mod script:
+
+```lua
+sora.item.add(sora.id.item["回复药"], 1, 0) -- same numeric ID whether keyed in ZH, ZW, or KR
+sora.btl.show_skill_name(sora.id.skill["风之领域"])
+sora.mes.message(sora.id.chara["伊莉莎"], "<#E_0#M_0#B_0>", "Hello!")
+```
+
+Re-run `gen-tables` whenever game tables or table mods change; no engine rebuild is required.
 
 ## Tests
 

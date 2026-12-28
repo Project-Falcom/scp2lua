@@ -21,6 +21,7 @@ DEFAULT_EN_UI: Dict[str, str] = {
     "varout_label": "varout",
     "varout_fmt": " (varout)",
     "chara_table_doc": "Special character ID constants",
+    "id_table_doc": "Multi-locale read-only name-to-ID lookup tables (item / skill / quest / chara / bgm)",
     "group_table_fmt": "CommandGroup {gid} ({count} commands)",
 }
 
@@ -453,6 +454,16 @@ def generate_sora_runtime_lua(
     lines.append("}")
     lines.append("")
 
+    lines.append("-- Multi-locale name-to-ID lookup tables (populated at runtime from runtime/id/*.lua if present)")
+    lines.append("sora.id = {")
+    lines.append("    item = {},")
+    lines.append("    skill = {},")
+    lines.append("    quest = {},")
+    lines.append("    chara = {},")
+    lines.append("    bgm = {},")
+    lines.append("}")
+    lines.append("")
+
     if enums:
         for ename in sorted(enums):
             espec = enums[ename]
@@ -601,6 +612,7 @@ def generate_sora_meta_lua(
         )
     )
     chara_table_doc = _get_ui_text("chara_table_doc", locale, fallback_locale)
+    id_table_doc = _get_ui_text("id_table_doc", locale, fallback_locale)
     group_table_fmt = _get_ui_text("group_table_fmt", locale, fallback_locale)
 
     lines: List[str] = [
@@ -719,6 +731,7 @@ def generate_sora_meta_lua(
             lines.append("")
 
     lines.append("---@class sora")
+    lines.append(f"---@field id sora.id {id_table_doc}")
     lines.append(f"---@field chara sora.chara {chara_table_doc}")
     for ename in sorted(enum_map):
         edoc, _ = _lookup_enum_doc(ename, locale, fallback_locale)
@@ -872,28 +885,112 @@ def write_runtime_and_meta(
     return generated_metas
 
 
-TABLE_ALIAS_SPECS: Tuple[Tuple[str, str, str, bool], ...] = (
-    ("item", "sora.item_id", "Item IDs (t_item.tbl)", False),
-    ("skill", "sora.skill_id", "Skill / Craft / Arts IDs (t_skill.tbl)", False),
-    ("quest", "sora.quest_id", "Quest IDs (t_quest.tbl)", False),
-    ("bgm", "sora.bgm_id", "BGM track IDs (t_bgm.tbl)", True),
-    ("chara_name", "sora.chara_name_id", "Character / NPC IDs (t_name.tbl)", False),
+# (table_key, sora.id.<field>, alias_name, desc, dedupe_identical)
+TABLE_ID_SPECS: Tuple[Tuple[str, str, str, str, bool], ...] = (
+    ("item", "item", "sora.item_id", "Item IDs (t_item.tbl)", False),
+    ("skill", "skill", "sora.skill_id", "Skill / Craft / Arts IDs (t_skill.tbl)", False),
+    ("quest", "quest", "sora.quest_id", "Quest IDs (t_quest.tbl)", False),
+    ("chara_name", "chara", "sora.chara_name_id", "Character / NPC IDs (t_name.tbl)", False),
+    ("bgm", "bgm", "sora.bgm_id", "BGM track IDs (t_bgm.tbl)", True),
 )
+
+
+def build_multilocale_name_to_id_entries(
+    tmap: Dict[int, Dict[str, Tuple[str, str]]],
+    tag_order: Sequence[str] = ("ZH", "ZW", "KR", "EN"),
+    *,
+    skip_ids: Optional[Sequence[int]] = None,
+    dedupe_identical: bool = False,
+) -> List[Tuple[str, int, str]]:
+    """Build deterministic (key_name, row_id, doc_label) entries across all locales.
+
+    When multiple row IDs share the same localized name:
+    - the lowest row ID keeps the bare name key (e.g. ["Name"] = id1)
+    - every colliding row ID also gets a disambiguated key (e.g. ["Name#id1"] = id1, ["Name#id2"] = id2).
+    """
+    skip_set = set(skip_ids or ())
+    name_to_ids: Dict[str, List[int]] = {}
+    row_labels: Dict[int, str] = {}
+    row_names: Dict[int, List[str]] = {}
+
+    for rid in sorted(tmap):
+        if rid in skip_set:
+            continue
+        by_tag = {tag: pair[0] for tag, pair in tmap[rid].items() if pair[0]}
+        label = format_multilocale_label(by_tag, tag_order, dedupe_identical=dedupe_identical)
+        if not label:
+            continue
+        row_labels[rid] = label
+        seen_for_row: List[str] = []
+        for tag in tag_order:
+            nm = by_tag.get(tag, "")
+            if nm and nm not in seen_for_row:
+                seen_for_row.append(nm)
+        row_names[rid] = seen_for_row
+        for nm in seen_for_row:
+            name_to_ids.setdefault(nm, []).append(rid)
+
+    entries: List[Tuple[str, int, str]] = []
+    emitted_keys: set[str] = set()
+    for rid in sorted(row_names):
+        label = row_labels[rid]
+        for nm in row_names[rid]:
+            ids_for_name = name_to_ids[nm]
+            if len(ids_for_name) == 1:
+                if nm not in emitted_keys:
+                    emitted_keys.add(nm)
+                    entries.append((nm, rid, f"ID {rid} | {label}"))
+            else:
+                if rid == ids_for_name[0] and nm not in emitted_keys:
+                    emitted_keys.add(nm)
+                    entries.append((nm, rid, f"ID {rid} | {label}"))
+                disambig = f"{nm}#{rid}"
+                if disambig not in emitted_keys:
+                    emitted_keys.add(disambig)
+                    entries.append((disambig, rid, f"ID {rid} | {label}"))
+    return entries
+
+
+def generate_id_table_lua(
+    field_name: str,
+    desc: str,
+    entries: Sequence[Tuple[str, int, str]],
+    tags_label: str,
+) -> str:
+    """Generate a runnable Lua 5.4 module returning { [name] = id } for runtime/id/<field>.lua."""
+    lines: List[str] = [
+        f"-- Auto-generated locally by scp2lua gen-tables ({tags_label}).",
+        f"-- {desc} ({len(entries)} keys)",
+        f"-- Mounted at runtime as sora.id.{field_name} (read-only).",
+        "",
+        "return {",
+    ]
+    for key_name, rid, _doc in entries:
+        lines.append(f"    [{escape_lua_string(key_name)}] = {rid},")
+    lines.append("}")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def generate_tables_stub_meta_lua() -> str:
     """Generate a zero-game-data placeholder tables.meta.lua for repository distribution."""
     lines = [
         "---@meta",
-        "-- Placeholder game table ID aliases (no game data bundled).",
+        "-- Placeholder game table ID definitions (no game data bundled).",
         "-- Run `python3 -m tools.scp2lua gen-tables --game-dir <GAME_DIR> --runtime-dir <RUNTIME_DIR>`",
-        "-- to populate multi-locale (ZH / ZW / KR) entries from your local game data tables.",
+        "-- to generate local runtime/id/*.lua and populate meta/<lang>/tables.meta.lua (ZH / ZW / KR).",
         "",
     ]
-    for _tkey, alias_name, desc, _dedupe in TABLE_ALIAS_SPECS:
+    for _tkey, _field, alias_name, desc, _dedupe in TABLE_ID_SPECS:
         lines.append(f"---{desc}")
         lines.append(f"---@alias {alias_name} integer")
         lines.append("")
+    lines.append("---Multi-locale read-only name-to-ID lookup tables")
+    lines.append("---@class sora.id")
+    for _tkey, field_name, _alias, desc, _dedupe in TABLE_ID_SPECS:
+        lines.append(f"---@field {field_name} table<string, integer> {desc}")
+    lines.append("sora.id = {}")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -903,34 +1000,39 @@ def generate_tables_meta_lua(
     *,
     skip_chara_ids: Optional[Sequence[int]] = None,
 ) -> str:
-    """Generate locally extracted multi-locale tables.meta.lua for LuaLS autocomplete & hover."""
-    skip_chara = set(skip_chara_ids or ())
+    """Generate locally extracted multi-locale tables.meta.lua defining sora.id.* for LuaLS."""
     tags_label = " / ".join(tag_order) if tag_order else "DEFAULT"
     lines: List[str] = [
         "---@meta",
         f"-- Auto-generated locally by scp2lua gen-tables ({tags_label}).",
-        "-- Pure LuaLS annotations: Lua scripts still pass numeric IDs for cross-locale safety.",
+        "-- Declares sora.id.<table_name>[\"Name\"] -> integer for VS Code autocomplete & hover.",
         "",
     ]
 
-    for tkey, alias_name, desc, dedupe_identical in TABLE_ALIAS_SPECS:
+    for _tkey, _field, alias_name, desc, _dedupe in TABLE_ID_SPECS:
+        lines.append(f"---{desc}")
+        lines.append(f"---@alias {alias_name} integer")
+        lines.append("")
+
+    lines.append("---Multi-locale read-only name-to-ID lookup tables")
+    lines.append("---@class sora.id")
+    lines.append("sora.id = {}")
+    lines.append("")
+
+    for tkey, field_name, _alias, desc, dedupe_identical in TABLE_ID_SPECS:
         tmap = tables_data.get(tkey, {})
-        entries: List[Tuple[int, str]] = []
-        for rid in sorted(tmap):
-            if tkey == "chara_name" and rid in skip_chara:
-                continue
-            by_tag = {tag: pair[0] for tag, pair in tmap[rid].items() if pair[0]}
-            label = format_multilocale_label(by_tag, tag_order, dedupe_identical=dedupe_identical)
-            if label:
-                entries.append((rid, label))
-        lines.append(f"---{desc} ({len(entries)} entries)")
-        if not entries:
-            lines.append(f"---@alias {alias_name} integer")
-            lines.append("")
-            continue
-        lines.append(f"---@alias {alias_name}")
-        for rid, label in entries:
-            lines.append(f"---| {rid} # {label}")
+        entries = build_multilocale_name_to_id_entries(
+            tmap,
+            tag_order,
+            skip_ids=skip_chara_ids if tkey == "chara_name" else None,
+            dedupe_identical=dedupe_identical,
+        )
+        lines.append(f"---{desc} ({len(entries)} keys)")
+        lines.append(f"sora.id.{field_name} = {{")
+        for key_name, rid, doc_label in entries:
+            lines.append(f"    ---{doc_label}")
+            lines.append(f"    [{escape_lua_string(key_name)}] = {rid},")
+        lines.append("}")
         lines.append("")
 
     return "\n".join(lines)
@@ -978,11 +1080,28 @@ def write_local_tables_meta(
     *,
     skip_chara_ids: Optional[Sequence[int]] = None,
     locales: Optional[Sequence[str]] = None,
-) -> Tuple[List[str], Optional[str], Dict[str, int], List[str]]:
-    """Extract multi-locale game tables and write local tables.meta.lua + tables_audio_ref.lua."""
+) -> Tuple[List[str], List[str], Optional[str], Dict[str, int], List[str]]:
+    """Extract multi-locale game tables and write runtime/ids/*.lua, tables.meta.lua, and audio ref."""
     tables_data, detected_tags = load_multilocale_tables_from_game_dir(game_dir)
     if not detected_tags:
         raise FileNotFoundError(f"No FDK .tbl data tables found under {game_dir}")
+
+    tags_label = " / ".join(detected_tags)
+    ids_dir = os.path.join(runtime_dir, "id")
+    os.makedirs(ids_dir, exist_ok=True)
+    written_ids: List[str] = []
+    for tkey, field_name, _alias, desc, dedupe_identical in TABLE_ID_SPECS:
+        tmap = tables_data.get(tkey, {})
+        entries = build_multilocale_name_to_id_entries(
+            tmap,
+            detected_tags,
+            skip_ids=skip_chara_ids if tkey == "chara_name" else None,
+            dedupe_identical=dedupe_identical,
+        )
+        id_path = os.path.join(ids_dir, f"{field_name}.lua")
+        with open(id_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(generate_id_table_lua(field_name, desc, entries, tags_label))
+        written_ids.append(id_path)
 
     tables_lua = generate_tables_meta_lua(
         tables_data,
@@ -1021,4 +1140,4 @@ def write_local_tables_meta(
             fh.write(generate_audio_tables_ref_text(tables_data, tag_order=detected_tags))
 
     counts = {k: len(v) for k, v in tables_data.items()}
-    return written_metas, audio_ref_path, counts, detected_tags
+    return written_metas, written_ids, audio_ref_path, counts, detected_tags

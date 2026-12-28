@@ -61,7 +61,9 @@ from ..ir_builder import (
 )
 from ..lua_codegen import _emit_cond_header, generate_lua_function, generate_lua_program
 from ..meta_gen import (
+    build_multilocale_name_to_id_entries,
     generate_audio_tables_ref_text,
+    generate_id_table_lua,
     generate_sora_meta_lua,
     generate_tables_meta_lua,
     generate_tables_stub_meta_lua,
@@ -381,10 +383,13 @@ class TestParserAndRegistry(unittest.TestCase):
         self.assertIn("---@param skill_id sora.skill_id|integer", meta_zh)
         self.assertIn("---@param speaker_id sora.chara|sora.chara_name_id|integer", meta_zh)
 
+        self.assertIn("---@field id sora.id", meta_zh)
+
         stub_src = generate_tables_stub_meta_lua()
         check_lua54_source(stub_src, "tables.meta.lua")
         self.assertIn("---@alias sora.item_id integer", stub_src)
-        self.assertIn("---@alias sora.skill_id integer", stub_src)
+        self.assertIn("---@class sora.id", stub_src)
+        self.assertIn("---@field item table<string, integer>", stub_src)
 
         sample_tables = {
             "item": {342: {"ZH": ("红耀石·第１卷", ""), "ZW": ("紅耀石·第１卷", ""), "KR": ("카넬리아 1권", "")}},
@@ -392,7 +397,9 @@ class TestParserAndRegistry(unittest.TestCase):
             "quest": {151: {"ZH": ("实地研修", ""), "ZW": ("實地研修", ""), "KR": ("현장 연수", "")}},
             "bgm": {1: {"ZH": ("ed6001", ""), "ZW": ("ed6001", ""), "KR": ("ed6001", "")}},
             "chara_name": {
+                7: {"ZH": ("阵", ""), "ZW": ("陣", ""), "KR": ("진", "")},
                 151: {"ZH": ("伊莉莎", ""), "ZW": ("伊莉莎", ""), "KR": ("엘리사", "")},
+                2004: {"ZH": ("阵", ""), "ZW": ("陣", ""), "KR": ("진", "")},
                 65535: {"ZH": ("无", ""), "ZW": ("無", ""), "KR": ("없음", "")},
             },
             "se": {1005: {"ZH": ("se_k35002", ""), "ZW": ("se_k35002", ""), "KR": ("se_k35002", "")}},
@@ -400,11 +407,21 @@ class TestParserAndRegistry(unittest.TestCase):
         }
         full_tbl = generate_tables_meta_lua(sample_tables, ("ZH", "ZW", "KR"), skip_chara_ids=[65535])
         check_lua54_source(full_tbl, "tables.meta.lua")
-        self.assertIn("---| 342 # ZH: 红耀石·第１卷 | ZW: 紅耀石·第１卷 | KR: 카넬리아 1권", full_tbl)
-        self.assertIn("---| 60 # ZH: 待命 | ZW: 待命 | KR: 대기", full_tbl)
-        self.assertIn("---| 1 # ed6001", full_tbl)
-        self.assertIn("---| 151 # ZH: 伊莉莎 | ZW: 伊莉莎 | KR: 엘리사", full_tbl)
-        self.assertNotIn("---| 65535 #", full_tbl)
+        self.assertNotIn("---| 342 #", full_tbl)
+        self.assertIn('["红耀石·第１卷"] = 342,', full_tbl)
+        self.assertIn('["紅耀石·第１卷"] = 342,', full_tbl)
+        self.assertIn('["카넬리아 1권"] = 342,', full_tbl)
+        self.assertIn('["阵"] = 7,', full_tbl)
+        self.assertIn('["阵#7"] = 7,', full_tbl)
+        self.assertIn('["阵#2004"] = 2004,', full_tbl)
+        self.assertNotIn("= 65535,", full_tbl)
+
+        item_entries = build_multilocale_name_to_id_entries(sample_tables["item"], ("ZH", "ZW", "KR"))
+        item_lua = generate_id_table_lua("item", "Item IDs", item_entries, "ZH / ZW / KR")
+        check_lua54_source(item_lua, "item.lua")
+        self.assertIn("return {", item_lua)
+        self.assertIn('["红耀石·第１卷"] = 342,', item_lua)
+
         audio_ref = generate_audio_tables_ref_text(sample_tables, ("ZH", "ZW", "KR"))
         self.assertIn("SE 1005: se_k35002", audio_ref)
         self.assertIn("VOICE 30001: v015_00_0001 | ZH: 台词A | ZW: 台詞A | KR: 대사A", audio_ref)

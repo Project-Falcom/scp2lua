@@ -6276,6 +6276,7 @@ function _game.set_foot_print_chr(chara_id) end
 function _game.set_high_speed_mode_input_disable(active) end
 
 ---@class sora
+---@field id sora.id Multi-locale read-only name-to-ID lookup tables (item / skill / quest / chara / bgm)
 ---@field chara sora.chara Special character ID constants
 ---@field async_mode sora.async_mode Script asynchronous block execution modes for sys.begin_async
 ---@field btl_chr_info sora.btl_chr_info Battle character runtime info query IDs for btl.get_chr_info

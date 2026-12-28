@@ -157,6 +157,15 @@ sora.chara = {
     BATTLE_TURN = 65518, -- Turn-owner battle character (65518)
 }
 
+-- Multi-locale name-to-ID lookup tables (populated at runtime from runtime/id/*.lua if present)
+sora.id = {
+    item = {},
+    skill = {},
+    quest = {},
+    chara = {},
+    bgm = {},
+}
+
 -- Script asynchronous block execution modes for sys.begin_async
 sora.async_mode = {
     NONE = 0, -- Synchronous (non-async)

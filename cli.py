@@ -243,13 +243,15 @@ def cmd_gen_tables(args: argparse.Namespace) -> int:
     profile = load_game_profile(game_dir_profile)
     runtime_dir = args.runtime_dir or os.path.join(game_dir_profile, "runtime")
     skip_chara_ids = [c.value for c in profile.chara_constants]
-    written_metas, audio_ref, counts, tags = write_local_tables_meta(
+    written_metas, written_ids, audio_ref, counts, tags = write_local_tables_meta(
         args.game_dir,
         runtime_dir,
         skip_chara_ids=skip_chara_ids,
     )
     summary = ", ".join(f"{k}={v}" for k, v in counts.items())
-    print(f"Generated local table metadata ({'/'.join(tags)}): {summary}")
+    print(f"Generated local sora.id tables & metadata ({'/'.join(tags)}): {summary}")
+    for ip in written_ids:
+        print(f"  ids:  {ip}")
     for mp in written_metas:
         print(f"  meta: {mp}")
     if audio_ref:

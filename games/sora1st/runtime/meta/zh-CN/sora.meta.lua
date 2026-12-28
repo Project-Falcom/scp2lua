@@ -6276,6 +6276,7 @@ function _game.set_foot_print_chr(chara_id) end
 function _game.set_high_speed_mode_input_disable(active) end
 
 ---@class sora
+---@field id sora.id 多语言只读名称查 ID 映射表（item / skill / quest / chara / bgm）
 ---@field chara sora.chara 特殊角色 ID 常量表
 ---@field async_mode sora.async_mode 脚本异步块执行模式（用于 `sys.begin_async`）
 ---@field btl_chr_info sora.btl_chr_info 战斗角色运行时信息查询编号（用于 `btl.get_chr_info`）
