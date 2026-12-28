@@ -124,6 +124,7 @@ Point `workspace.library` in `.luarc.json` to **one** locale directory (never th
 {
   "runtime.version": "Lua 5.4",
   "diagnostics.globals": ["sora", "globals"],
+  "workspace.ignoreDir": [".vscode", "runtime/meta"],
   "workspace.library": ["runtime/meta/zh-CN"]
 }
 ```

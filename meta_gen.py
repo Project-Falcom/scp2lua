@@ -595,11 +595,18 @@ def generate_sora_meta_lua(
     return "\n".join(lines)
 
 
-def generate_luarc_json(library_path: str = "meta/en") -> str:
+def generate_luarc_json(
+    library_path: str = "meta/en",
+    ignore_dirs: Optional[List[str]] = None,
+) -> str:
+    if ignore_dirs is None:
+        meta_root = library_path.rsplit("/", 1)[0] if "/" in library_path else "meta"
+        ignore_dirs = [".vscode", meta_root]
     cfg = {
         "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
         "runtime.version": "Lua 5.4",
         "diagnostics.globals": ["sora", "globals"],
+        "workspace.ignoreDir": ignore_dirs,
         "workspace.library": [library_path],
         "workspace.checkThirdParty": False,
         "completion.callSnippet": "Replace",

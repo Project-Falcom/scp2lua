@@ -5,6 +5,10 @@
     "sora",
     "globals"
   ],
+  "workspace.ignoreDir": [
+    ".vscode",
+    "meta"
+  ],
   "workspace.library": [
     "meta/zh-CN"
   ],

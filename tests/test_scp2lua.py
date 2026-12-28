@@ -207,6 +207,7 @@ class TestParserAndRegistry(unittest.TestCase):
         with open(luarc_path, "r", encoding="utf-8") as fh:
             cfg = json.load(fh)
         self.assertEqual(cfg["runtime.version"], "Lua 5.4")
+        self.assertIn("meta", cfg.get("workspace.ignoreDir", []))
         libs = cfg["workspace.library"]
         self.assertEqual(len(libs), 1)
         self.assertTrue(libs[0].startswith("meta/"), f"Expected single locale subdir in .luarc.json, got {libs}")
@@ -286,6 +287,7 @@ class TestParserAndRegistry(unittest.TestCase):
             self.assertIn("Actor ID (默认 sora.chara.SELF)", zh_meta)
             with open(os.path.join(td, ".luarc.json"), "r", encoding="utf-8") as fh:
                 luarc = json.load(fh)
+            self.assertEqual(luarc["workspace.ignoreDir"], [".vscode", "meta"])
             self.assertEqual(luarc["workspace.library"], ["meta/zh-CN"])
 
     def test_sora1st_signatures_and_i18n_complete_when_present(self) -> None:
