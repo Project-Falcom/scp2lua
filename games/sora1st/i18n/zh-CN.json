@@ -2,15 +2,15 @@
   "version": 1,
   "lang": "zh-CN",
   "ui": {
-    "wrapper_label": "原版封装",
-    "wrapper_meta_fmt": "原版封装: `{wrapper}`（组 {group} #{command}）",
-    "raw_meta_fmt": "脚本命令: 组 {group} #{command}",
+    "wrapper_label": "SCP",
+    "wrapper_meta_fmt": "SCP: `{wrapper}` (`sora.cmd({group}, {command})`)",
+    "raw_meta_fmt": "Command: `sora.cmd({group}, {command})`",
     "default_label": "默认",
     "default_fmt": "（默认 {value}）",
-    "varout_label": "输出引用",
-    "varout_fmt": "（输出引用）",
+    "varout_label": "varout",
+    "varout_fmt": " (varout)",
     "chara_table_doc": "特殊角色 ID 常量表",
-    "group_table_fmt": "命令组 {gid}（{count} 条命令）"
+    "group_table_fmt": "CommandGroup {gid} ({count} commands)"
   },
   "chara": {
     "OWNER": "当前脚本所属角色 (65534)",
@@ -39,41 +39,41 @@
     "BATTLE_TURN": "战斗回合角色 (65518)"
   },
   "groups": {
-    "sys": "系统标志位、线程、计时器、全局变量与数学命令",
-    "chr": "角色坐标、移动、动画、附加物与外观控制命令",
-    "camera": "相机目标、视点、距离、视野角、跟随与路径命令",
+    "sys": "系统 Flag、线程、Timer、GlobalWork 与数学命令",
+    "chr": "角色坐标、移动、动画、Attachment 与外观控制命令",
+    "camera": "相机 Target、Eye、距离、FOV、跟随与 Keyframe 路径命令",
     "event": "事件流程、Maya 过场播放器与跳过控制命令",
-    "fade": "画面淡入、淡出与等待淡入淡出命令",
-    "mes": "主对话框、头顶气泡、字幕与文本样式命令",
-    "sound": "2D/3D 音效、BGM、语音播放与混音器 DSP 命令",
+    "fade": "画面 Fade 淡入、淡出与等待命令",
+    "mes": "主对话框、Popup 气泡、Subtitle 字幕与文本样式命令",
+    "sound": "2D/3D SE、BGM、Voice 播放与 DSP 混音器命令",
     "pad": "手柄震动命令",
     "movie": "过场视频播放与同步命令",
     "trophy": "成就/奖杯解锁命令",
-    "debug": "调试注释命令（发行版为空操作）",
-    "map": "地图物体、宝箱、光照、雾效、天气与碰撞命令",
+    "debug": "Debug 注释命令（发行版为空操作）",
+    "map": "地图物体、宝箱、光照、Fog、天气与碰撞命令",
     "party": "队伍编成、队长、参战阵容与队列管理命令",
     "btl": "战斗流程、目标、命中判定、AI 登记与场地命令",
-    "effect": "特效生成、变换、挂载、飞行轨迹与色彩命令",
+    "effect": "VFX 特效生成、变换、挂载、轨迹与色彩命令",
     "menu": "选项菜单创建、条目配置、选择与等待命令",
-    "item": "背包道具、米拉、勋章与料理配方命令",
+    "item": "背包道具、Mira、勋章与料理配方命令",
     "savedata": "存读档界面与系统持久化数据命令",
     "portrait": "2D 立绘/插画显示与动画命令",
-    "screen": "屏幕后处理：动态模糊、景深、单色与滤镜命令",
-    "avoice": "地图主动语音（Active Voice）播放与状态命令",
+    "screen": "屏幕后处理：Motion Blur、DOF、Monotone 与滤镜命令",
+    "avoice": "地图 Active Voice 播放与状态命令",
     "mapjump": "快速移动传送点解锁、置灰与传送命令",
-    "ui": "HUD、插画演出、帮助窗口、提示与地名横幅命令",
-    "quest": "任务状态、目标进度与游击士报告结算命令",
-    "chrstatus": "角色属性、HP/EP/CP、装备、结晶回路与战技命令",
+    "ui": "HUD、Cutin 窗口、Help 帮助、Tips 与地名横幅命令",
+    "quest": "任务状态、步骤进度与游击士报告结算命令",
+    "chrstatus": "角色属性、HP/EP/CP、装备、Quartz 与战技命令",
     "shop": "商店开启、语音、机位与交易控制命令",
     "minigame": "小游戏控制命令",
     "game": "全局游戏模式、暂停、奖杯开关与系统杂项命令"
   },
   "builtins": {
     "sora.cmd": {
-      "doc": "按命令组号与命令号直接调用底层脚本命令。",
+      "doc": "按 CommandGroup 编号与命令号直接调用底层脚本命令。",
       "params": {
-        "group": "命令组号 (0..27)",
-        "command": "组内命令号",
+        "group": "CommandGroup 编号 (0..27)",
+        "command": "命令编号",
         "...": "底层命令实参"
       },
       "return_doc": "命令返回值（无返回值时为 nil）"
@@ -257,11 +257,11 @@
       "variadic_doc": "对应格式化占位符的输出参数"
     },
     "sora.sys.global_work": {
-      "doc": "读取指定编号的脚本全局工作变量值。",
+      "doc": "读取指定编号的 GlobalWork 全局变量值。",
       "params": {
-        "work_id": "全局工作变量编号"
+        "work_id": "GlobalWork 变量编号"
       },
-      "return_doc": "该工作变量当前保存的值"
+      "return_doc": "该 GlobalWork 当前保存的值"
     },
     "sora.sys.set_end_hook_function": {
       "doc": "登记当前脚本线程结束时自动调用的收尾回调函数（无参）。",
@@ -398,9 +398,9 @@
       "return_doc": "绝对值结果"
     },
     "sora.sys.set_global_work": {
-      "doc": "写入指定编号的脚本全局工作变量。",
+      "doc": "写入指定编号的 GlobalWork 全局变量。",
       "params": {
-        "work_id": "全局工作变量编号",
+        "work_id": "GlobalWork 变量编号",
         "value": "要写入的值"
       }
     },
@@ -960,22 +960,22 @@
       }
     },
     "sora.chr.play_anime": {
-      "doc": "在角色指定线程槽上启动一条动画脚本函数。",
+      "doc": "在角色指定线程槽上启动一条 Ani 动画脚本函数。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "thread_slot": "运行动画脚本的线程槽编号",
-        "func_name": "动画脚本函数名（如 \"AniWait\"、\"AniEv...\"）"
+        "thread_slot": "运行 Ani 函数的线程槽编号",
+        "func_name": "Ani 函数名（如 \"AniWait\"、\"AniEv...\"）"
       },
-      "variadic_doc": "传递给动画脚本函数的可选参数（省略项沿用脚本默认值）"
+      "variadic_doc": "传递给 Ani 函数的可选参数（省略项沿用脚本默认值）"
     },
     "sora.chr.is_play_ani": {
-      "doc": "检查角色指定线程槽当前是否正在执行目标名称的动画脚本函数。",
+      "doc": "检查角色指定线程槽当前是否正在运行指定的 Ani 函数。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "slot": "线程槽编号",
-        "name": "要匹配的动画脚本函数名"
+        "name": "要匹配的 Ani 函数名"
       },
-      "return_doc": "指定线程正在执行该函数时返回 true"
+      "return_doc": "指定线程正在运行该函数时返回 true"
     },
     "sora.chr.set_pointlight_enable": {
       "doc": "开启或关闭角色自带点光源或模型内指定名称的光源。",
@@ -986,7 +986,7 @@
       }
     },
     "sora.chr.set_ik_influence": {
-      "doc": "平滑调整角色指定部位反向动力学（IK）解算器的生效权重。",
+      "doc": "平滑调整角色指定部位 IK 解算器的生效权重。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "name": "IK 解算器名称",
@@ -1060,15 +1060,15 @@
       }
     },
     "sora.chr.set_look_ik_node_lock": {
-      "doc": "控制视线 IK 中指定骨骼关节是否跳过旋转（锁定不动）。",
+      "doc": "控制 Look IK 中指定骨骼关节是否跳过旋转（锁定不动）。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "name": "视线 IK 关节对应的骨骼节点名",
+        "name": "Look IK 关节对应的骨骼节点名",
         "skip": "跳过标志（非 0 锁定该关节并复位为单位旋转，0 恢复参与）"
       }
     },
     "sora.chr.set_look_ik_influence": {
-      "doc": "平滑调整角色视线（头部/眼球）IK 的整体影响权重。",
+      "doc": "平滑调整角色 Look IK（头部/眼球注视）的整体影响权重。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "weight": "目标权重（负值按默认 0.5 处理）",
@@ -1248,11 +1248,11 @@
       }
     },
     "sora.chr.attach_set_rim_power": {
-      "doc": "平滑调整角色指定附加物的边缘光强度。",
+      "doc": "平滑调整角色指定附加物的 Rim Light（边缘光）强度。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "attach_id": "附加物槽位编号",
-        "rim_power": "目标边缘光强度",
+        "rim_power": "目标 Rim Light 强度",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
       }
@@ -1291,17 +1291,17 @@
       }
     },
     "sora.chr.set_dynamic_bone_influence": {
-      "doc": "平滑调整角色衣摆、头发等动态骨骼（物理摆动）的生效权重。",
+      "doc": "平滑调整角色头发、衣摆等 Dynamic Bone 的物理生效权重。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "value": "目标物理权重（0.0 冻结跟随动画，1.0 完全物理摆动）",
         "duration": "插值过渡时长（秒，0 为立即生效）",
-        "name": "动态骨骼或根骨骼名称（空串表示全部）",
+        "name": "Dynamic Bone 或根骨骼名称（空串表示全部）",
         "flags": "匹配方式标志位（位 0 按节点粒子匹配，位 1 递归子节点）"
       }
     },
     "sora.chr.set_dynamic_bone_collider_enable": {
-      "doc": "开启或关闭角色模型上指定动态骨骼碰撞体（空名称操作全部）。",
+      "doc": "开启或关闭角色模型上指定 Dynamic Bone 碰撞体（空名称操作全部）。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "enabled": "碰撞体开关（非 0 开启，0 禁用）",
@@ -1309,7 +1309,7 @@
       }
     },
     "sora.chr.reset_dynamic_bone": {
-      "doc": "复位角色（或角色组）的动态骨骼物理状态，防止瞬移后头发衣摆穿模。",
+      "doc": "复位角色（或角色组）的 Dynamic Bone 物理状态，防止瞬移后头发衣摆穿模。",
       "params": {
         "chara_id": "目标角色 ID 或角色组 ID（支持 sora.chara.*）",
         "level": "复位等级",
@@ -1317,7 +1317,7 @@
       }
     },
     "sora.chr.set_dynamic_bone_move_sensitivity": {
-      "doc": "设置角色动态骨骼对角色位移的惯性响应灵敏度。",
+      "doc": "设置角色 Dynamic Bone 对角色位移的惯性响应灵敏度。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "value": "惯性灵敏度系数（负值恢复默认 0.2）"
@@ -1424,13 +1424,13 @@
       }
     },
     "sora.chr.set_rim_power": {
-      "doc": "平滑调整角色模型的边缘光强度通道。",
+      "doc": "平滑调整角色模型的 Rim Light（边缘光）强度通道。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "value": "目标边缘光强度",
+        "value": "目标 Rim Light 强度",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）",
-        "index": "边缘光槽位索引（0~3）",
+        "index": "Rim Light 槽位索引（0~3）",
         "alternate": "是否使用备用基准组（非 0 开启）"
       }
     },
@@ -1881,7 +1881,7 @@
       }
     },
     "sora.chr.set_bounding": {
-      "doc": "手动覆盖角色模型用于视锥剔除的轴对齐包围盒。",
+      "doc": "手动覆盖角色模型用于视锥剔除的 AABB 包围盒。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "min_x": "包围盒最小点 X",
@@ -2003,7 +2003,7 @@
       }
     },
     "sora.chr.set_shadow_dir": {
-      "doc": "设置地图场景渲染器环境光遮蔽（SSAO）的光源投影方向向量。",
+      "doc": "设置地图场景渲染器 SSAO 的光源投影方向向量。",
       "params": {
         "x": "方向向量 X 分量",
         "y": "方向向量 Y 分量",
@@ -2181,22 +2181,22 @@
       }
     },
     "sora.chr.set_driven_key_influence": {
-      "doc": "平滑调整角色模型中驱动键（辅助形变骨骼）的影响权重。",
+      "doc": "平滑调整角色模型中 Driven Key 骨骼的影响权重。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "name": "目标骨骼节点名（空字符串表示全部驱动键）",
+        "name": "目标骨骼节点名（空字符串表示全部 Driven Key）",
         "weight": "目标权重（0.0~1.0）",
         "duration": "插值过渡时长（秒，0 为立即生效）",
-        "flags": "驱动键类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 动态骨骼类）"
+        "flags": "Driven Key 类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 Dynamic Bone 类）"
       }
     },
     "sora.chr.set_node_anim_var": {
-      "doc": "以指定角色为所有者立即同步调用其动画脚本函数。",
+      "doc": "以指定角色为所有者立即同步调用其 Ani 动画脚本函数。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "func_name": "要调用的动画脚本函数名"
+        "func_name": "要调用的 Ani 函数名"
       },
-      "variadic_doc": "传递给目标动画脚本函数的参数（最多 32 个）"
+      "variadic_doc": "传递给目标 Ani 函数的参数（最多 32 个）"
     },
     "sora.chr.wait_animeclip_frame_from_end": {
       "doc": "挂起当前线程，直到角色指定层动画的剩余帧数不足目标帧数（30 FPS 基准）。",
@@ -2208,10 +2208,10 @@
       "return_doc": "等待结果状态码（1 表示已达到剩余帧阈值）"
     },
     "sora.chr.node_bind_pose": {
-      "doc": "将角色指定骨骼节点平滑混合回模型的默认绑定姿势。",
+      "doc": "将角色指定骨骼节点平滑混合回模型的默认 Bind Pose。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "name": "要混合回绑定姿势的骨骼节点名",
+        "name": "要混合回 Bind Pose 的骨骼节点名",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
       }
@@ -2554,7 +2554,7 @@
       }
     },
     "sora.camera.set_lp_mode": {
-      "doc": "将地图相机调整至注视点与玩家之间的构图视角。",
+      "doc": "将地图相机调整至 LookPoint 与玩家之间的构图视角。",
       "params": {
         "distance": "目标镜头距离",
         "duration": "插值过渡时长（秒，0 为立即生效）",
@@ -2756,7 +2756,7 @@
       "doc": "将指定角色绑定到 Maya 过场动画的节点上随过场驱动。",
       "params": {
         "chara_id": "要绑定的角色 ID（支持 sora.chara.*）",
-        "node_name": "Maya 场景中的骨骼或定位器节点名",
+        "node_name": "Maya 场景中的骨骼或 locator 节点名",
         "index": "Maya 场景播放器编号"
       }
     },
@@ -3030,11 +3030,11 @@
       "params": {}
     },
     "sora.sound.create_voice": {
-      "doc": "在混音器中创建一个子混音或效果器声部节点。",
+      "doc": "在混音器中创建一个 Submix 或效果器声部节点。",
       "params": {
         "index": "混音器声部编号",
         "type": "声部类型编号",
-        "side_chain": "侧链输入源声部编号（无侧链传 -1）",
+        "side_chain": "Side-chain 输入源声部编号（无侧链传 -1）",
         "name": "声部调试名称"
       }
     },
@@ -3049,7 +3049,7 @@
       }
     },
     "sora.sound.set_output_mastermix_voice": {
-      "doc": "将指定混音器声部的发送通道连接到主输出混音器。",
+      "doc": "将指定混音器声部的发送通道连接到 Master Mix 主输出。",
       "params": {
         "index": "源声部编号",
         "send_index": "发送通道索引",
@@ -3077,34 +3077,34 @@
       }
     },
     "sora.sound.set_reverb_preset": {
-      "doc": "为指定混音器声部应用预置的混响环境参数。",
+      "doc": "为指定混音器声部应用预置的 Reverb 混响环境参数。",
       "params": {
         "index": "混音器声部编号",
-        "preset": "混响环境预设编号"
+        "preset": "Reverb 预设编号"
       }
     },
     "sora.sound.mute_reverb": {
-      "doc": "关闭指定混音器声部上的混响效果器。",
+      "doc": "关闭指定混音器声部上的 Reverb 效果器。",
       "params": {
         "handle": "混音器声部编号"
       }
     },
     "sora.sound.set_delay": {
-      "doc": "为指定混音器声部配置回声延迟效果器的时间与反馈量。",
+      "doc": "为指定混音器声部配置 Delay 延迟效果器的时间与反馈量。",
       "params": {
         "index": "混音器声部编号",
-        "delay": "延迟时间（秒或毫秒，依效果器单位）",
+        "delay": "Delay 延迟时间",
         "feedback": "回声反馈衰减系数"
       }
     },
     "sora.sound.mute_delay": {
-      "doc": "关闭指定混音器声部上的回声延迟效果器。",
+      "doc": "关闭指定混音器声部上的 Delay 效果器。",
       "params": {
         "handle": "混音器声部编号"
       }
     },
     "sora.sound.set_compressor": {
-      "doc": "为混音器声部配置动态压缩器（支持侧链闪避压限）。",
+      "doc": "为混音器声部配置 Compressor 压缩器（支持 Side-chain 闪避压限）。",
       "params": {
         "voice_index": "混音器声部编号",
         "threshold": "压缩触发阈值（分贝）",
@@ -3112,13 +3112,13 @@
         "attack": "起音响应时间",
         "release": "释放恢复时间",
         "gain": "输出补偿增益（分贝）",
-        "mode": "压缩器检测模式",
-        "side_chain": "侧链输入声部编号（无侧链传 -1）",
+        "mode": "Compressor 检测模式",
+        "side_chain": "Side-chain 输入声部编号（无侧链传 -1）",
         "duration": "插值过渡时长（秒，0 为立即生效）"
       }
     },
     "sora.sound.mute_compressor": {
-      "doc": "关闭指定混音器声部上的动态压缩器。",
+      "doc": "关闭指定混音器声部上的 Compressor 效果器。",
       "params": {
         "handle": "混音器声部编号"
       }
@@ -3306,9 +3306,9 @@
       }
     },
     "sora.sound.set_env_se_actor_enable": {
-      "doc": "按名称开启或停用地图中配置的环境音效发声体。",
+      "doc": "按名称开启或停用地图中的 Env SE 环境音发声体。",
       "params": {
-        "name": "环境音效发声体名称",
+        "name": "Env SE 发声体名称",
         "enabled": "启用开关（非 0 开启，0 停用）"
       }
     },
@@ -3613,16 +3613,16 @@
       }
     },
     "sora.map.set_particle_fog_enable": {
-      "doc": "开启或关闭地图中指定名称的粒子雾气渲染。",
+      "doc": "开启或关闭地图中指定名称的 Particle Fog 渲染。",
       "params": {
-        "name": "粒子雾物体名称",
+        "name": "Particle Fog 物体名称",
         "enabled": "启用开关（非 0 开启，0 关闭）"
       }
     },
     "sora.map.set_particle_fog_alpha": {
-      "doc": "平滑调整地图中指定粒子雾气的不透明度。",
+      "doc": "平滑调整地图中指定 Particle Fog 的不透明度。",
       "params": {
-        "name": "粒子雾物体名称",
+        "name": "Particle Fog 物体名称",
         "alpha": "目标不透明度（0.0~1.0）",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
@@ -3702,9 +3702,9 @@
       "return_doc": "节点已解锁返回 1，否则返回 0"
     },
     "sora.map.set_lookpoint_enable": {
-      "doc": "启用或隐藏指定名称的地图交互调查点并更新碰撞体。",
+      "doc": "启用或隐藏指定名称的地图 LookPoint 调查点并更新碰撞体。",
       "params": {
-        "name": "地图调查点名称",
+        "name": "LookPoint 名称",
         "enabled": "启用开关（非 0 可调查，0 隐藏禁用）"
       }
     },
@@ -3898,7 +3898,7 @@
       }
     },
     "sora.map.wait_shadowmap_render": {
-      "doc": "挂起当前线程，直到地图级联阴影贴图（前三层分割）的渲染构建进度达到下限。",
+      "doc": "挂起当前线程，直到地图 ShadowMap 前三层分割的渲染进度达到下限。",
       "params": {
         "progress_a": "阴影分割 0 的最低完成进度（0.0~1.0）",
         "progress_b": "阴影分割 1 的最低完成进度（0.0~1.0）",
@@ -4662,25 +4662,25 @@
       "return_doc": "将打开结算界面时返回 true"
     },
     "sora.btl.clear_hp_stopper": {
-      "doc": "清除指定战斗角色身上的 HP 下限锁血保护。",
+      "doc": "清除指定战斗角色身上的 HP Stopper 锁血保护。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）"
       }
     },
     "sora.btl.register_hp_stopper": {
-      "doc": "为指定战斗角色设置固定数值的 HP 锁血下限（触及时可置位系统标志位）。",
+      "doc": "为指定战斗角色设置固定数值的 HP Stopper 锁血下限（触及时可置位系统标志位）。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "value": "最低保留 HP 绝对值",
-        "flag_id": "触及锁血下限时置位的系统标志位（0 表示不置位）"
+        "flag_id": "触及 HP Stopper 时置位的系统标志位（0 表示不置位）"
       }
     },
     "sora.btl.register_hp_stopper_ratio": {
-      "doc": "按最大 HP 百分比为指定战斗角色设置锁血下限（触及时可置位系统标志位）。",
+      "doc": "按最大 HP 百分比为指定战斗角色设置 HP Stopper 锁血下限（触及时可置位系统标志位）。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "value": "最低保留 HP 百分比（如 50 表示 50%）",
-        "flag_id": "触及锁血下限时置位的系统标志位（0 表示不置位）"
+        "flag_id": "触及 HP Stopper 时置位的系统标志位（0 表示不置位）"
       }
     },
     "sora.btl.set_map_color": {
@@ -4773,22 +4773,22 @@
       }
     },
     "sora.btl.get_brave_gauge": {
-      "doc": "获取当前队伍的勇气点（BP）数值（范围 0~500）。",
+      "doc": "获取当前队伍的 Brave Gauge (BP) 数值（范围 0~500）。",
       "params": {},
-      "return_doc": "当前勇气点数值（0~500）"
+      "return_doc": "当前 Brave Gauge 数值（0~500）"
     },
     "sora.btl.set_brave_gauge": {
-      "doc": "直接设置当前队伍的勇气点（BP）数值（自动夹限至 0~500）。",
+      "doc": "直接设置当前队伍的 Brave Gauge (BP) 数值（自动夹限至 0~500）。",
       "params": {
-        "value": "目标勇气点数值（0~500）"
+        "value": "目标 Brave Gauge 数值（0~500）"
       },
       "return_doc": "固定返回 0"
     },
     "sora.btl.set_overdrive_point": {
-      "doc": "直接设置指定角色的超频能量槽数值（范围 0~100）。",
+      "doc": "直接设置指定角色的 Overdrive 能量槽数值（范围 0~100）。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
-        "value": "目标超频能量值（0~100）"
+        "value": "目标 Overdrive 数值（0~100）"
       },
       "return_doc": "固定返回 0"
     },
@@ -5551,28 +5551,28 @@
       }
     },
     "sora.screen.dof_set_enable": {
-      "doc": "开启或关闭镜头景深（DOF）背景虚化后处理效果。",
+      "doc": "开启或关闭镜头 DOF 景深虚化后处理效果。",
       "params": {
-        "enabled": "景深开关（非 0 开启，0 关闭）"
+        "enabled": "DOF 开关（非 0 开启，0 关闭）"
       }
     },
     "sora.screen.dof_set_blur_level": {
-      "doc": "平滑调整景深（DOF）焦外虚化的模糊程度。",
+      "doc": "平滑调整 DOF 焦外虚化的模糊程度。",
       "params": {
-        "target": "目标景深虚化强度",
+        "target": "目标 DOF 虚化强度",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
       }
     },
     "sora.screen.dof_set_focus_camera_look": {
-      "doc": "将景深（DOF）对焦距离平滑切换为自动跟随相机注视点。",
+      "doc": "将 DOF 对焦距离平滑切换为自动跟随相机注视点。",
       "params": {
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
       }
     },
     "sora.screen.dof_set_focus_chr": {
-      "doc": "将景深（DOF）焦点对准指定角色（或其骨骼节点），可选择是否持续追焦。",
+      "doc": "将 DOF 焦点对准指定角色（或其骨骼节点），可选择是否持续追焦。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "node_name": "对焦骨骼节点名（空串使用角色中心）",
@@ -5585,7 +5585,7 @@
       }
     },
     "sora.screen.dof_set_focus_pos": {
-      "doc": "将景深（DOF）焦点平滑对准指定的世界空间坐标点。",
+      "doc": "将 DOF 焦点平滑对准指定的世界空间坐标点。",
       "params": {
         "x": "焦点世界坐标 X",
         "y": "焦点世界坐标 Y",
@@ -5595,7 +5595,7 @@
       }
     },
     "sora.screen.dof_set_focus_range": {
-      "doc": "平滑设置景深（DOF）清晰合焦区间的近端与远端范围宽度。",
+      "doc": "平滑设置 DOF 清晰合焦区间的近端与远端范围宽度。",
       "params": {
         "start": "近端清晰区间偏移",
         "end_val": "远端清晰区间偏移",
@@ -5665,7 +5665,7 @@
       }
     },
     "sora.screen.dof_set_near_fade_exp": {
-      "doc": "平滑调整景深（DOF）近景虚化的过渡衰减指数。",
+      "doc": "平滑调整 DOF 近景虚化的过渡衰减指数。",
       "params": {
         "value": "近景虚化衰减指数",
         "duration": "插值过渡时长（秒，0 为立即生效）",
@@ -5673,7 +5673,7 @@
       }
     },
     "sora.screen.dof_set_far_fade_exp": {
-      "doc": "平滑调整景深（DOF）远景虚化的过渡衰减指数。",
+      "doc": "平滑调整 DOF 远景虚化的过渡衰减指数。",
       "params": {
         "value": "远景虚化衰减指数",
         "duration": "插值过渡时长（秒，0 为立即生效）",
@@ -5708,34 +5708,34 @@
       }
     },
     "sora.avoice.play": {
-      "doc": "请求播放指定编号的地图主动语音（Active Voice）对话。",
+      "doc": "请求播放指定编号的地图 Active Voice 对话。",
       "params": {
-        "avoice_id": "主动语音条目编号",
+        "avoice_id": "Active Voice 条目编号",
         "unused_opt": "是否检查触发标志位等附加选项"
       }
     },
     "sora.avoice.wait": {
-      "doc": "挂起当前线程，直到指定编号（或任意）主动语音在播放队列中结束。",
+      "doc": "挂起当前线程，直到指定编号（或任意）Active Voice 在播放队列中结束。",
       "params": {
-        "avoice_id": "要等待的主动语音编号（0 表示等待队列全部播完）"
+        "avoice_id": "要等待的 Active Voice 编号（0 表示等待队列全部播完）"
       }
     },
     "sora.avoice.play_general": {
-      "doc": "按情景类别自动挑选并触发一条通用主动语音（如开箱、发现地点、天气变化）。",
+      "doc": "按情景类别自动挑选并触发一条通用 Active Voice（如开箱、发现地点、天气变化）。",
       "params": {
-        "kind": "通用主动语音情景类别编号",
+        "kind": "通用 Active Voice 情景类别编号",
         "options": "触发条件选项参数"
       },
       "return_doc": "成功受理播放请求时返回 true"
     },
     "sora.avoice.clear": {
-      "doc": "立即中止当前播放并清空所有排队中的主动语音。",
+      "doc": "立即中止当前播放并清空所有排队中的 Active Voice。",
       "params": {}
     },
     "sora.avoice.is_play": {
-      "doc": "检查指定编号的主动语音当前是否仍在播放或排队中。",
+      "doc": "检查指定编号的 Active Voice 当前是否仍在播放或排队中。",
       "params": {
-        "avoice_id": "待查询的主动语音编号（0 检查是否有任意主动语音）"
+        "avoice_id": "待查询的 Active Voice 编号（0 检查是否有任意 Active Voice）"
       },
       "return_doc": "仍在播放或排队中时返回 true"
     },
@@ -5790,11 +5790,11 @@
       "params": {}
     },
     "sora.ui.open_cinema_frame": {
-      "doc": "打开剧情演出用的上下电影黑边（宽银幕遮幅）。",
+      "doc": "打开剧情演出用的 Cinema Frame（上下电影黑边）。",
       "params": {}
     },
     "sora.ui.close_cinema_frame": {
-      "doc": "收起并关闭上下电影黑边遮幅。",
+      "doc": "收起并关闭 Cinema Frame（上下电影黑边）。",
       "params": {}
     },
     "sora.ui.wait_button": {
@@ -5808,17 +5808,17 @@
       }
     },
     "sora.ui.create_cutin": {
-      "doc": "创建一个离屏渲染插画窗口（如通信画中画、切入特写窗）。",
+      "doc": "创建一个离屏渲染 Cutin 窗口（如通信画中画、切入特写窗）。",
       "params": {
-        "id": "插画窗口槽位编号",
-        "size": "插画缓冲尺寸规格编号",
+        "id": "Cutin 窗口槽位编号",
+        "size": "Cutin 缓冲尺寸规格编号",
         "offscreen_id": "绑定的离屏渲染视图编号"
       }
     },
     "sora.ui.set_cutin_vertex": {
-      "doc": "平滑调整插画窗口四个顶点之一的屏幕坐标（支持梯形/斜切分镜）。",
+      "doc": "平滑调整 Cutin 窗口四个顶点之一的屏幕坐标（支持梯形/斜切分镜）。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "corner": "顶点索引（0~3 对应四个角）",
         "x": "目标顶点屏幕坐标 X",
         "y": "目标顶点屏幕坐标 Y",
@@ -5827,30 +5827,30 @@
       }
     },
     "sora.ui.cutin_add_chr": {
-      "doc": "将指定角色加入到插画窗口的离屏渲染角色列表中。",
+      "doc": "将指定角色加入到 Cutin 窗口的离屏渲染角色列表中。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "chara_id": "目标角色 ID（支持 sora.chara.*）"
       }
     },
     "sora.ui.open_cutin": {
-      "doc": "以指定过渡时长打开并展示插画窗口。",
+      "doc": "以指定过渡时长打开并展示 Cutin 窗口。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "seconds": "展开动画时长（秒）"
       }
     },
     "sora.ui.close_cutin": {
-      "doc": "以指定过渡时长收起并关闭插画窗口。",
+      "doc": "以指定过渡时长收起并关闭 Cutin 窗口。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "seconds": "收起动画时长（秒）"
       }
     },
     "sora.ui.move_cutin": {
-      "doc": "平滑平移整个插画窗口到新的屏幕坐标位置。",
+      "doc": "平滑平移整个 Cutin 窗口到新的屏幕坐标位置。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "x": "目标屏幕坐标 X",
         "y": "目标屏幕坐标 Y",
         "duration": "插值过渡时长（秒，0 为立即生效）",
@@ -5867,9 +5867,9 @@
       }
     },
     "sora.ui.set_cutin_back_color": {
-      "doc": "设置插画窗口离屏渲染缓冲区的背景清屏颜色与透明度开关。",
+      "doc": "设置 Cutin 窗口离屏渲染缓冲区的背景清屏颜色与透明度开关。",
       "params": {
-        "cutin_id": "插画窗口槽位编号",
+        "cutin_id": "Cutin 窗口槽位编号",
         "red": "背景红色分量（0.0~1.0）",
         "green": "背景绿色分量（0.0~1.0）",
         "blue": "背景蓝色分量（0.0~1.0）",
@@ -5877,9 +5877,9 @@
       }
     },
     "sora.ui.set_cutin_alpha": {
-      "doc": "平滑调整插画窗口的整体不透明度。",
+      "doc": "平滑调整 Cutin 窗口的整体不透明度。",
       "params": {
-        "cutin_id": "插画窗口槽位编号",
+        "cutin_id": "Cutin 窗口槽位编号",
         "alpha": "目标不透明度（0.0 全透明，1.0 不透明）",
         "duration": "插值过渡时长（秒，0 为立即生效）",
         "curve": "缓动曲线类型（0 为线性，其余为缓入/缓出曲线）"
@@ -5923,17 +5923,17 @@
       "params": {}
     },
     "sora.ui.set_cutin_dynamic_resolution": {
-      "doc": "配置插画窗口离屏渲染的分辨率缩放比例与渲染预算。",
+      "doc": "配置 Cutin 窗口离屏渲染的分辨率缩放比例与渲染预算。",
       "params": {
-        "id": "插画窗口槽位编号",
+        "id": "Cutin 窗口槽位编号",
         "scale": "渲染分辨率缩放倍率",
         "budget": "动态分辨率调节预算参数"
       }
     },
     "sora.ui.show_tips": {
-      "doc": "在画面上弹出一条定时自动消失的简短操作/玩法提示。",
+      "doc": "在画面上弹出一条定时自动消失的 Tips 提示横幅。",
       "params": {
-        "id": "提示条目编号",
+        "id": "Tips 条目编号",
         "seconds": "显示持续时长（秒）"
       }
     },
@@ -6195,15 +6195,15 @@
       "params": {}
     },
     "sora.game.end_uds_activity": {
-      "doc": "结束平台活动卡片追踪（主机平台兼容接口，当前版本为空操作）。",
+      "doc": "结束平台 UDS Activity 追踪（主机平台兼容接口，当前版本为空操作）。",
       "params": {
-        "activity_id": "平台活动标识字符串"
+        "activity_id": "UDS Activity 标识字符串"
       }
     },
     "sora.game.start_uds_activity": {
-      "doc": "开始平台活动卡片追踪（主机平台兼容接口，当前版本为空操作）。",
+      "doc": "开始平台 UDS Activity 追踪（主机平台兼容接口，当前版本为空操作）。",
       "params": {
-        "activity_id": "平台活动标识字符串"
+        "activity_id": "UDS Activity 标识字符串"
       }
     },
     "sora.game.change_high_speed_mode_disable": {
@@ -6241,7 +6241,7 @@
       "return_doc": "手册操作标志位掩码（未打开时返回 0）"
     },
     "sora.game.update_tips_unlock": {
-      "doc": "扫描全部玩法提示表的解锁条件，将已满足条件的条目置为已解锁。",
+      "doc": "扫描全部 Tips 表的解锁条件，将已满足条件的条目置为已解锁。",
       "params": {}
     },
     "sora.game.set_foot_print_chr": {

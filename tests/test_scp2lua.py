@@ -339,12 +339,12 @@ class TestParserAndRegistry(unittest.TestCase):
         meta_en = generate_sora_meta_lua(reg, sigs, locales["en"], locales["en"])
         self.assertIn(
             "---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。\n"
-            "---原版封装: `chr_wait_animeclip_frame`（组 1 #26）",
+            "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
             meta_zh,
         )
         self.assertIn(
             "---Wait until the character animation on the given layer reaches the target frame (30 FPS).\n"
-            "---Wrapper: `chr_wait_animeclip_frame` (Group 1 #26)",
+            "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
             meta_en,
         )
 

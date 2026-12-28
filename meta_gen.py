@@ -12,15 +12,15 @@ from .lua_codegen import escape_lua_string
 
 
 DEFAULT_EN_UI: Dict[str, str] = {
-    "wrapper_label": "Wrapper",
-    "wrapper_meta_fmt": "Wrapper: `{wrapper}` (Group {group} #{command})",
-    "raw_meta_fmt": "Command: Group {group} #{command}",
+    "wrapper_label": "SCP",
+    "wrapper_meta_fmt": "SCP: `{wrapper}` (`sora.cmd({group}, {command})`)",
+    "raw_meta_fmt": "Command: `sora.cmd({group}, {command})`",
     "default_label": "default",
     "default_fmt": " (default {value})",
-    "varout_label": "output reference (varout)",
-    "varout_fmt": " (output reference)",
+    "varout_label": "varout",
+    "varout_fmt": " (varout)",
     "chara_table_doc": "Special character ID constants",
-    "group_table_fmt": "Command group {gid} ({count} commands)",
+    "group_table_fmt": "CommandGroup {gid} ({count} commands)",
 }
 
 DEFAULT_BUILTINS_EN: List[Dict[str, Any]] = [

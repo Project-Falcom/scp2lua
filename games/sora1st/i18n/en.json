@@ -2,15 +2,15 @@
   "version": 1,
   "lang": "en",
   "ui": {
-    "wrapper_label": "Wrapper",
-    "wrapper_meta_fmt": "Wrapper: `{wrapper}` (Group {group} #{command})",
-    "raw_meta_fmt": "Command: Group {group} #{command}",
+    "wrapper_label": "SCP",
+    "wrapper_meta_fmt": "SCP: `{wrapper}` (`sora.cmd({group}, {command})`)",
+    "raw_meta_fmt": "Command: `sora.cmd({group}, {command})`",
     "default_label": "default",
     "default_fmt": " (default {value})",
-    "varout_label": "output reference (varout)",
-    "varout_fmt": " (output reference)",
+    "varout_label": "varout",
+    "varout_fmt": " (varout)",
     "chara_table_doc": "Special character ID constants",
-    "group_table_fmt": "Command group {gid} ({count} commands)"
+    "group_table_fmt": "CommandGroup {gid} ({count} commands)"
   },
   "chara": {
     "OWNER": "Character owning the current script (65534)",
