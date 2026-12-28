@@ -37,7 +37,49 @@
     "BATTLE_ACTION_TARGETS": "Current action target list (65515)",
     "BATTLE_ACTION_TARGET": "Current primary action target (65516)",
     "BATTLE_CURRENT": "Current battle character context (65517)",
-    "BATTLE_TURN": "Turn-owner battle character (65518)"
+    "BATTLE_TURN": "Turn-owner battle character (65518)",
+    "BATTLE_FLANK": "Battle target transform: flank position (65486)",
+    "BATTLE_SELF_YAW": "Battle target transform: self yaw / actor position (65487)",
+    "BATTLE_FIELD": "Battle target transform: turn-battle arena reference point (65488)",
+    "BATTLE_ACTION_START": "Battle target transform: action start position (65489)",
+    "BATTLE_FREE_POS": "Battle target transform: selected free target point (65509)",
+    "BATTLE_SUMMON": "Summoned battle character slot (65511)",
+    "BATTLE_ROTATION": "Battle target transform: target rotation reference (65512)",
+    "BATTLE_PRE_POS": "Battle target transform: saved pre-action position from btl.set_pre_pos (65513)",
+    "BATTLE_TARGETS_CENTER": "Battle target transform: center of current action targets (65519)",
+    "BATTLE_GROUND": "Battle target transform: ground reference point (65520)",
+    "ALL_STATUS": "All party/character status entries for chrstatus commands (65530)",
+    "PLAYER_PARTY": "Player with follower warp (chr.set_pos) / active party (chrstatus) (65531)",
+    "BATTLE_ALLY_0": "Battle allied unit slot 0 (65440)",
+    "BATTLE_ALLY_1": "Battle allied unit slot 1 (65441)",
+    "BATTLE_ALLY_2": "Battle allied unit slot 2 (65442)",
+    "BATTLE_ALLY_3": "Battle allied unit slot 3 (65443)",
+    "BATTLE_ALLY_4": "Battle allied unit slot 4 (65444)",
+    "BATTLE_ALLY_5": "Battle allied unit slot 5 (65445)",
+    "BATTLE_ALLY_6": "Battle allied unit slot 6 (65446)",
+    "BATTLE_ALLY_7": "Battle allied unit slot 7 (65447)",
+    "BATTLE_ENEMY_0": "Battle enemy unit slot 0 (65460)",
+    "BATTLE_ENEMY_1": "Battle enemy unit slot 1 (65461)",
+    "BATTLE_ENEMY_2": "Battle enemy unit slot 2 (65462)",
+    "BATTLE_ENEMY_3": "Battle enemy unit slot 3 (65463)",
+    "BATTLE_ENEMY_4": "Battle enemy unit slot 4 (65464)",
+    "BATTLE_ENEMY_5": "Battle enemy unit slot 5 (65465)",
+    "BATTLE_ENEMY_6": "Battle enemy unit slot 6 (65466)",
+    "BATTLE_ENEMY_7": "Battle enemy unit slot 7 (65467)",
+    "BATTLE_ENEMY_8": "Battle enemy unit slot 8 (65468)",
+    "BATTLE_ENEMY_9": "Battle enemy unit slot 9 (65469)",
+    "OWNED_0": "Script-owned temporary actor slot 0 (22000)",
+    "OWNED_1": "Script-owned temporary actor slot 1 (22001)",
+    "OWNED_2": "Script-owned temporary actor slot 2 (22002)",
+    "OWNED_3": "Script-owned temporary actor slot 3 (22003)",
+    "OWNED_4": "Script-owned temporary actor slot 4 (22004)",
+    "OWNED_5": "Script-owned temporary actor slot 5 (22005)",
+    "OWNED_6": "Script-owned temporary actor slot 6 (22006)",
+    "OWNED_7": "Script-owned temporary actor slot 7 (22007)",
+    "OWNED_8": "Script-owned temporary actor slot 8 (22008)",
+    "OWNED_9": "Script-owned temporary actor slot 9 (22009)",
+    "POPUP_PROXY": "Popup proxy actor slot (22010)",
+    "OWNED_11": "Script-owned temporary actor slot 11 (22011)"
   },
   "enums": {
     "mes_code": {
@@ -95,7 +137,8 @@
         "EYE": "Camera eye position",
         "ROTATION": "Camera rotation",
         "DISTANCE": "Camera distance",
-        "FOV": "Camera field of view"
+        "FOV": "Camera field of view",
+        "ALL": "All camera channels"
       }
     },
     "event_mode": {
@@ -104,6 +147,7 @@
         "EVENT": "Standard cutscene event mode",
         "TALK": "Standard NPC talk mode",
         "TALK_CAMERA": "Talk mode with dialogue camera",
+        "GENERAL_EVENT": "General event mode",
         "EVENT_KEEP_PARTY": "Cutscene event mode keeping active party visible"
       }
     },

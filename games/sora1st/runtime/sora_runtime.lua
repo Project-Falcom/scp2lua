@@ -155,6 +155,48 @@ sora.chara = {
     BATTLE_ACTION_TARGET = 65516, -- Current primary action target (65516)
     BATTLE_CURRENT = 65517, -- Current battle character context (65517)
     BATTLE_TURN = 65518, -- Turn-owner battle character (65518)
+    BATTLE_FLANK = 65486, -- Battle target transform: flank position (65486)
+    BATTLE_SELF_YAW = 65487, -- Battle target transform: self yaw / actor position (65487)
+    BATTLE_FIELD = 65488, -- Battle target transform: turn-battle arena reference point (65488)
+    BATTLE_ACTION_START = 65489, -- Battle target transform: action start position (65489)
+    BATTLE_FREE_POS = 65509, -- Battle target transform: selected free target point (65509)
+    BATTLE_SUMMON = 65511, -- Summoned battle character slot (65511)
+    BATTLE_ROTATION = 65512, -- Battle target transform: target rotation reference (65512)
+    BATTLE_PRE_POS = 65513, -- Battle target transform: saved pre-action position from btl.set_pre_pos (65513)
+    BATTLE_TARGETS_CENTER = 65519, -- Battle target transform: center of current action targets (65519)
+    BATTLE_GROUND = 65520, -- Battle target transform: ground reference point (65520)
+    ALL_STATUS = 65530, -- All party/character status entries for chrstatus commands (65530)
+    PLAYER_PARTY = 65531, -- Player with follower warp (chr.set_pos) / active party (chrstatus) (65531)
+    BATTLE_ALLY_0 = 65440, -- Battle allied unit slot 0 (65440)
+    BATTLE_ALLY_1 = 65441, -- Battle allied unit slot 1 (65441)
+    BATTLE_ALLY_2 = 65442, -- Battle allied unit slot 2 (65442)
+    BATTLE_ALLY_3 = 65443, -- Battle allied unit slot 3 (65443)
+    BATTLE_ALLY_4 = 65444, -- Battle allied unit slot 4 (65444)
+    BATTLE_ALLY_5 = 65445, -- Battle allied unit slot 5 (65445)
+    BATTLE_ALLY_6 = 65446, -- Battle allied unit slot 6 (65446)
+    BATTLE_ALLY_7 = 65447, -- Battle allied unit slot 7 (65447)
+    BATTLE_ENEMY_0 = 65460, -- Battle enemy unit slot 0 (65460)
+    BATTLE_ENEMY_1 = 65461, -- Battle enemy unit slot 1 (65461)
+    BATTLE_ENEMY_2 = 65462, -- Battle enemy unit slot 2 (65462)
+    BATTLE_ENEMY_3 = 65463, -- Battle enemy unit slot 3 (65463)
+    BATTLE_ENEMY_4 = 65464, -- Battle enemy unit slot 4 (65464)
+    BATTLE_ENEMY_5 = 65465, -- Battle enemy unit slot 5 (65465)
+    BATTLE_ENEMY_6 = 65466, -- Battle enemy unit slot 6 (65466)
+    BATTLE_ENEMY_7 = 65467, -- Battle enemy unit slot 7 (65467)
+    BATTLE_ENEMY_8 = 65468, -- Battle enemy unit slot 8 (65468)
+    BATTLE_ENEMY_9 = 65469, -- Battle enemy unit slot 9 (65469)
+    OWNED_0 = 22000, -- Script-owned temporary actor slot 0 (22000)
+    OWNED_1 = 22001, -- Script-owned temporary actor slot 1 (22001)
+    OWNED_2 = 22002, -- Script-owned temporary actor slot 2 (22002)
+    OWNED_3 = 22003, -- Script-owned temporary actor slot 3 (22003)
+    OWNED_4 = 22004, -- Script-owned temporary actor slot 4 (22004)
+    OWNED_5 = 22005, -- Script-owned temporary actor slot 5 (22005)
+    OWNED_6 = 22006, -- Script-owned temporary actor slot 6 (22006)
+    OWNED_7 = 22007, -- Script-owned temporary actor slot 7 (22007)
+    OWNED_8 = 22008, -- Script-owned temporary actor slot 8 (22008)
+    OWNED_9 = 22009, -- Script-owned temporary actor slot 9 (22009)
+    POPUP_PROXY = 22010, -- Popup proxy actor slot (22010)
+    OWNED_11 = 22011, -- Script-owned temporary actor slot 11 (22011)
 }
 
 -- Multi-locale name-to-ID lookup tables (populated at runtime from runtime/id/*.lua if present)
@@ -213,6 +255,7 @@ sora.camera_part = {
     ROTATION = 0x4, -- Camera rotation
     DISTANCE = 0x8, -- Camera distance
     FOV = 0x10, -- Camera field of view
+    ALL = 0xFFFF, -- All camera channels
 }
 
 -- Character actor state flag bits
@@ -388,6 +431,7 @@ sora.event_mode = {
     EVENT = 1, -- Standard cutscene event mode
     TALK = 2, -- Standard NPC talk mode
     TALK_CAMERA = 3, -- Talk mode with dialogue camera
+    GENERAL_EVENT = 4, -- General event mode
     EVENT_KEEP_PARTY = 100, -- Cutscene event mode keeping active party visible
 }
 

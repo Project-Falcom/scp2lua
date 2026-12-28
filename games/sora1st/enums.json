@@ -182,6 +182,10 @@
         {
           "name": "FOV",
           "value": 16
+        },
+        {
+          "name": "ALL",
+          "value": 65535
         }
       ]
     },
@@ -199,6 +203,10 @@
         {
           "name": "TALK_CAMERA",
           "value": 3
+        },
+        {
+          "name": "GENERAL_EVENT",
+          "value": 4
         },
         {
           "name": "EVENT_KEEP_PARTY",

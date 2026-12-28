@@ -206,6 +206,9 @@ def _format_enum_int(val: int, enum_name: str, enums: Optional[Dict[str, EnumSpe
     if not espec.is_flags:
         m = espec.value_to_name.get(val)
         return f"sora.{enum_name}.{m}" if m is not None else None
+    exact = espec.value_to_name.get(val)
+    if exact is not None:
+        return f"sora.{enum_name}.{exact}"
     if val <= 0:
         return None
     rem = val

@@ -2208,7 +2208,7 @@ function _camera.fov(fov, duration, curve, camera_id) end
 ---挂起当前线程，直到相机指定通道的插值运动全部完成。
 ---
 ---SCP: `camera_wait` (`sora.cmd(2, 5)`)
----@param part_mask? sora.camera_part|integer 待等待的相机通道掩码（如注视点、旋转、距离、FOV 等位组合）（默认 0xFFFF）
+---@param part_mask? sora.camera_part|integer 待等待的相机通道掩码（如注视点、旋转、距离、FOV 等位组合）（默认 sora.camera_part.ALL）
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.wait(part_mask, camera_id) end
 
@@ -6378,6 +6378,90 @@ sora.chara = {
     BATTLE_CURRENT = 65517,
     ---战斗回合角色 (65518)
     BATTLE_TURN = 65518,
+    ---战斗位置目标：侧翼位置 (65486)
+    BATTLE_FLANK = 65486,
+    ---战斗位置目标：自身朝向与位置 (65487)
+    BATTLE_SELF_YAW = 65487,
+    ---战斗位置目标：回合战斗场地基准点 (65488)
+    BATTLE_FIELD = 65488,
+    ---战斗位置目标：行动起始位置 (65489)
+    BATTLE_ACTION_START = 65489,
+    ---战斗位置目标：自由选定目标点 (65509)
+    BATTLE_FREE_POS = 65509,
+    ---战斗召唤角色槽位 (65511)
+    BATTLE_SUMMON = 65511,
+    ---战斗位置目标：目标旋转基准点 (65512)
+    BATTLE_ROTATION = 65512,
+    ---战斗位置目标：行动前保存位置，对应 btl.set_pre_pos (65513)
+    BATTLE_PRE_POS = 65513,
+    ---战斗位置目标：行动目标群中心点 (65519)
+    BATTLE_TARGETS_CENTER = 65519,
+    ---战斗位置目标：地面基准点 (65520)
+    BATTLE_GROUND = 65520,
+    ---全部角色状态槽位，用于 chrstatus 命令 (65530)
+    ALL_STATUS = 65530,
+    ---玩家带跟随者瞬移（chr.set_pos）/ 当前队伍（chrstatus）(65531)
+    PLAYER_PARTY = 65531,
+    ---战斗我方槽位 0 (65440)
+    BATTLE_ALLY_0 = 65440,
+    ---战斗我方槽位 1 (65441)
+    BATTLE_ALLY_1 = 65441,
+    ---战斗我方槽位 2 (65442)
+    BATTLE_ALLY_2 = 65442,
+    ---战斗我方槽位 3 (65443)
+    BATTLE_ALLY_3 = 65443,
+    ---战斗我方槽位 4 (65444)
+    BATTLE_ALLY_4 = 65444,
+    ---战斗我方槽位 5 (65445)
+    BATTLE_ALLY_5 = 65445,
+    ---战斗我方槽位 6 (65446)
+    BATTLE_ALLY_6 = 65446,
+    ---战斗我方槽位 7 (65447)
+    BATTLE_ALLY_7 = 65447,
+    ---战斗敌方槽位 0 (65460)
+    BATTLE_ENEMY_0 = 65460,
+    ---战斗敌方槽位 1 (65461)
+    BATTLE_ENEMY_1 = 65461,
+    ---战斗敌方槽位 2 (65462)
+    BATTLE_ENEMY_2 = 65462,
+    ---战斗敌方槽位 3 (65463)
+    BATTLE_ENEMY_3 = 65463,
+    ---战斗敌方槽位 4 (65464)
+    BATTLE_ENEMY_4 = 65464,
+    ---战斗敌方槽位 5 (65465)
+    BATTLE_ENEMY_5 = 65465,
+    ---战斗敌方槽位 6 (65466)
+    BATTLE_ENEMY_6 = 65466,
+    ---战斗敌方槽位 7 (65467)
+    BATTLE_ENEMY_7 = 65467,
+    ---战斗敌方槽位 8 (65468)
+    BATTLE_ENEMY_8 = 65468,
+    ---战斗敌方槽位 9 (65469)
+    BATTLE_ENEMY_9 = 65469,
+    ---脚本临时角色槽位 0 (22000)
+    OWNED_0 = 22000,
+    ---脚本临时角色槽位 1 (22001)
+    OWNED_1 = 22001,
+    ---脚本临时角色槽位 2 (22002)
+    OWNED_2 = 22002,
+    ---脚本临时角色槽位 3 (22003)
+    OWNED_3 = 22003,
+    ---脚本临时角色槽位 4 (22004)
+    OWNED_4 = 22004,
+    ---脚本临时角色槽位 5 (22005)
+    OWNED_5 = 22005,
+    ---脚本临时角色槽位 6 (22006)
+    OWNED_6 = 22006,
+    ---脚本临时角色槽位 7 (22007)
+    OWNED_7 = 22007,
+    ---脚本临时角色槽位 8 (22008)
+    OWNED_8 = 22008,
+    ---脚本临时角色槽位 9 (22009)
+    OWNED_9 = 22009,
+    ---气泡/挂件代理角色槽位 (22010)
+    POPUP_PROXY = 22010,
+    ---脚本临时角色槽位 11 (22011)
+    OWNED_11 = 22011,
 }
 
 ---脚本异步块执行模式（用于 `sys.begin_async`）
@@ -6461,6 +6545,8 @@ sora.camera_part = {
     DISTANCE = 0x8,
     ---相机视野角 (FOV)
     FOV = 0x10,
+    ---全部相机通道
+    ALL = 0xFFFF,
 }
 
 ---角色状态标志位（用于 `chr.set_flag` / `reset_flag` / `check_flag` / `create`）
@@ -6784,6 +6870,8 @@ sora.event_mode = {
     TALK = 2,
     ---带对话镜头的对话模式
     TALK_CAMERA = 3,
+    ---通用剧情事件模式
+    GENERAL_EVENT = 4,
     ---剧情演出模式（保留当前队伍不隐藏）
     EVENT_KEEP_PARTY = 100,
 }

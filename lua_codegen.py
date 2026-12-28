@@ -144,6 +144,9 @@ def _format_enum_literal(val: int, enum_name: str, enums: Dict[str, EnumSpec]) -
     if not espec.is_flags:
         m = espec.value_to_name.get(val)
         return f"sora.{enum_name}.{m}" if m is not None else None
+    exact = espec.value_to_name.get(val)
+    if exact is not None:
+        return f"sora.{enum_name}.{exact}"
     if val <= 0:
         return None
     rem = val
@@ -157,6 +160,26 @@ def _format_enum_literal(val: int, enum_name: str, enums: Dict[str, EnumSpec]) -
     if rem != 0:
         parts.append(f"0x{rem:X}")
     return " | ".join(parts)
+
+
+def _format_flag_expr(expr: Expr, enum_name: str, enums: Dict[str, EnumSpec]) -> Optional[str]:
+    """Fold integer literals and nested BIT_OR chains for flag enums."""
+    espec = enums.get(enum_name)
+    if espec is None or not espec.is_flags:
+        return None
+    iv = _extract_int_literal(expr)
+    if iv is not None:
+        return _format_enum_literal(iv, enum_name, enums)
+    if isinstance(expr, BinaryExpr) and expr.op == Opcode.BIT_OR:
+        left_folded = _format_flag_expr(expr.left, enum_name, enums)
+        right_folded = _format_flag_expr(expr.right, enum_name, enums)
+        if left_folded is None and right_folded is None:
+            return None
+        p_or = PREC[Opcode.BIT_OR]
+        ls = left_folded if left_folded is not None else emit_expr(expr.left, p_or, False, symbolize_ids=False)
+        rs = right_folded if right_folded is not None else emit_expr(expr.right, p_or + 1, False, symbolize_ids=False)
+        return f"{ls} | {rs}"
+    return None
 
 
 def _emit_sora_call_args(target: str, args: List[Expr]) -> str:
@@ -174,15 +197,22 @@ def _emit_sora_call_args(target: str, args: List[Expr]) -> str:
     for idx, a in enumerate(args[:fixed_count]):
         pspec = sig.params[idx]
         if pspec.enum and pspec.enum != "chara":
-            iv = _extract_int_literal(a)
-            if iv is not None:
-                folded = _format_enum_literal(iv, pspec.enum, enums)
+            espec = enums.get(pspec.enum)
+            if espec is not None and espec.is_flags:
+                folded = _format_flag_expr(a, pspec.enum, enums)
                 if folded is not None:
                     out_args.append(folded)
                     continue
+            else:
+                iv = _extract_int_literal(a)
+                if iv is not None:
+                    folded = _format_enum_literal(iv, pspec.enum, enums)
+                    if folded is not None:
+                        out_args.append(folded)
+                        continue
             out_args.append(emit_expr(a, 0, False, symbolize_ids=False))
         else:
-            use_sym = sym_args if pspec.enum != "chara" else True
+            use_sym = pspec.enum == "chara"
             out_args.append(emit_expr(a, 0, False, symbolize_ids=use_sym))
 
     # Variadic parameters (e.g. sora.mes.message/talk/popup with sora.mes_code)

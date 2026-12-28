@@ -243,7 +243,7 @@ class TestParserAndRegistry(unittest.TestCase):
                     self.assertLessEqual(len(line), 170, f"Overlong @param line in {meta_path}: {line}")
                 if "part_mask?" in line:
                     self.assertNotIn("sora.chara.NONE", line)
-                    self.assertIn("0xFFFF", line)
+                    self.assertIn("sora.camera_part.ALL", line)
 
         with open(luarc_path, "r", encoding="utf-8") as fh:
             cfg = json.load(fh)
@@ -889,6 +889,9 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
                     ParamSpec("count", "integer"),
                 ),
             ),
+            "sora.camera.wait": CommandSignature(
+                params=(ParamSpec("part_mask", "integer", enum="camera_part"),),
+            ),
             "sora.mes.message": CommandSignature(
                 params=(ParamSpec("speaker_id", "integer", enum="chara"),),
                 variadic_type="integer|number|string",
@@ -897,7 +900,16 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
         }
         enums = {
             "fade_mode": EnumSpec("fade_mode", False, (EnumValue("BLACK", 0), EnumValue("WHITE", 1))),
-            "chr_flag": EnumSpec("chr_flag", True, (EnumValue("HIDDEN", 2), EnumValue("NO_COLLISION", 4))),
+            "chr_flag": EnumSpec(
+                "chr_flag",
+                True,
+                (EnumValue("HIDDEN", 2), EnumValue("NO_COLLISION", 4), EnumValue("FREE_Y", 8)),
+            ),
+            "camera_part": EnumSpec(
+                "camera_part",
+                True,
+                (EnumValue("TARGET", 1), EnumValue("ALL", 0xFFFF)),
+            ),
             "mes_code": EnumSpec(
                 "mes_code",
                 False,
@@ -915,6 +927,21 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
             EvalCallStmt(CallExpr("sora", "sora.fade.fade_in", [self._int_lit(0), self._int_lit(0)])),
             EvalCallStmt(CallExpr("sora", "sora.chr.set_flag", [self._int_lit(1), self._int_lit(6)])),
             EvalCallStmt(CallExpr("sora", "sora.chr.set_flag", [self._int_lit(1), self._int_lit(0x40000002)])),
+            EvalCallStmt(
+                CallExpr(
+                    "sora",
+                    "sora.chr.set_flag",
+                    [
+                        self._int_lit(1),
+                        BinaryExpr(
+                            Opcode.BIT_OR,
+                            BinaryExpr(Opcode.BIT_OR, self._int_lit(8), self._int_lit(2)),
+                            self._int_lit(4),
+                        ),
+                    ],
+                )
+            ),
+            EvalCallStmt(CallExpr("sora", "sora.camera.wait", [self._int_lit(0xFFFF)])),
             EvalCallStmt(CallExpr("sora", "sora.item.add", [self._int_lit(342), self._int_lit(1)])),
             EvalCallStmt(
                 CallExpr(
@@ -959,6 +986,11 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
         self.assertIn("sora.fade.fade_in(0, sora.fade_mode.BLACK)", src)
         self.assertIn("sora.chr.set_flag(1, sora.chr_flag.HIDDEN | sora.chr_flag.NO_COLLISION)", src)
         self.assertIn("sora.chr.set_flag(1, sora.chr_flag.HIDDEN | 0x40000000)", src)
+        self.assertIn(
+            "sora.chr.set_flag(1, sora.chr_flag.FREE_Y | sora.chr_flag.HIDDEN | sora.chr_flag.NO_COLLISION)",
+            src,
+        )
+        self.assertIn("sora.camera.wait(sora.camera_part.ALL)", src)
         self.assertIn("sora.item.add(342, 1) -- 红耀石·第１卷", src)
         self.assertIn(
             'sora.mes.message(10031, sora.mes_code.VOICE, 10, "获得", sora.mes_code.ITEM, 342, sora.mes_code.NEWLINE, "完") -- 红耀石·第１卷',
