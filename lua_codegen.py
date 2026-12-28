@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from contextvars import ContextVar
 import re
 from typing import Dict, FrozenSet, List, Optional, Set, Tuple
@@ -31,6 +32,7 @@ from .ir_builder import (
     GlobalExpr,
     GotoScriptStmt,
     IrFunction,
+    JumpStmt,
     LineStmt,
     LiteralExpr,
     RegAssignStmt,
@@ -1057,12 +1059,88 @@ def _fold_leftmost_temps(
     return out
 
 
+def _assign_label_names(ir_fn: IrFunction, nodes: List[CfgNode]) -> Dict[int, str]:
+    """Assign deterministic, readable function-scoped label names (`<FnName>_<role>[_N]`)."""
+    label_order: List[int] = []
+    label_pos: Dict[int, int] = {}
+    goto_positions: Dict[int, List[int]] = {}
+    precedes_while: Set[int] = set()
+    inside_while: Set[int] = set()
+    seq_idx = 0
+
+    def walk(seq: List[CfgNode], in_while: bool) -> None:
+        nonlocal seq_idx
+        for i, node in enumerate(seq):
+            seq_idx += 1
+            if isinstance(node, LabelNode):
+                if node.pc not in label_pos:
+                    label_order.append(node.pc)
+                    label_pos[node.pc] = seq_idx
+                if in_while:
+                    inside_while.add(node.pc)
+                if i + 1 < len(seq) and isinstance(seq[i + 1], WhileNode):
+                    precedes_while.add(node.pc)
+            elif isinstance(node, GotoNode):
+                goto_positions.setdefault(node.target_pc, []).append(seq_idx)
+            elif isinstance(node, IfNode):
+                walk(node.then_body, in_while)
+                for _ec, eb in node.elifs:
+                    walk(eb, in_while)
+                walk(node.else_body, in_while)
+            elif isinstance(node, WhileNode):
+                walk(node.body, True)
+
+    walk(nodes, False)
+    if not label_order:
+        return {}
+
+    roles: Dict[int, str] = {}
+    for pc in label_order:
+        bb = ir_fn.blocks.get(pc)
+        term = bb.stmts[-1] if (bb is not None and bb.stmts) else None
+        is_exit = isinstance(term, (ReturnStmt, GotoScriptStmt))
+        is_backward = any(gpos > label_pos[pc] for gpos in goto_positions.get(pc, []))
+
+        if pc in precedes_while or (is_backward and not is_exit):
+            roles[pc] = "loop"
+        elif is_exit:
+            roles[pc] = "exit"
+        elif pc in inside_while and isinstance(term, JumpStmt) and (
+            term.target_pc in precedes_while or term.target_pc <= pc
+        ):
+            roles[pc] = "continue"
+        else:
+            roles[pc] = "merge"
+
+    fn_prefix = sanitize_ident(ir_fn.scp.name)
+    role_totals = Counter(roles.values())
+    role_seen: Counter[str] = Counter()
+    used_names: Set[str] = set()
+    label_names: Dict[int, str] = {}
+
+    for pc in label_order:
+        role = roles[pc]
+        if role_totals[role] == 1:
+            cand = f"{fn_prefix}_{role}"
+        else:
+            role_seen[role] += 1
+            cand = f"{fn_prefix}_{role}_{role_seen[role]}"
+        while cand in used_names:
+            role_seen[role] += 1
+            cand = f"{fn_prefix}_{role}_{role_seen[role]}"
+        used_names.add(cand)
+        label_names[pc] = cand
+
+    return label_names
+
+
 def _emit_nodes(
     nodes: List[CfgNode],
     level: int,
     capture_r0: bool,
     is_fn_top: bool = False,
     inline_local_sites: Optional[Set[Tuple[int, int]]] = None,
+    label_names: Optional[Dict[int, str]] = None,
 ) -> List[str]:
     indent = "    " * level
     lines: List[str] = []
@@ -1077,13 +1155,15 @@ def _emit_nodes(
         if isinstance(node, LabelNode):
             if prev_kind not in (None, "label"):
                 _append_blank(lines)
-            lines.append(f"{indent}::L_{node.pc:06X}::")
+            lname = label_names.get(node.pc, f"L_{node.pc:06X}") if label_names else f"L_{node.pc:06X}"
+            lines.append(f"{indent}::{lname}::")
             prev_kind = "label"
 
         elif isinstance(node, GotoNode):
             if prev_kind not in (None, "label"):
                 _append_blank(lines)
-            lines.append(f"{indent}goto L_{node.target_pc:06X}")
+            lname = label_names.get(node.target_pc, f"L_{node.target_pc:06X}") if label_names else f"L_{node.target_pc:06X}"
+            lines.append(f"{indent}goto {lname}")
             prev_kind = "stmt"
 
         elif isinstance(node, BreakNode):
@@ -1153,19 +1233,19 @@ def _emit_nodes(
             if prev_kind not in (None, "label", "switch_setup"):
                 _append_blank(lines)
             lines.extend(_emit_cond_header(indent, "if", node.cond))
-            prev_branch_lines = _emit_nodes(node.then_body, level + 1, capture_r0)
+            prev_branch_lines = _emit_nodes(node.then_body, level + 1, capture_r0, label_names=label_names)
             lines.extend(prev_branch_lines)
             for ec, eb in node.elifs:
                 if prev_branch_lines:
                     _append_blank(lines)
                 lines.extend(_emit_cond_header(indent, "elseif", ec))
-                prev_branch_lines = _emit_nodes(eb, level + 1, capture_r0)
+                prev_branch_lines = _emit_nodes(eb, level + 1, capture_r0, label_names=label_names)
                 lines.extend(prev_branch_lines)
             if node.else_body:
                 if node.elifs and prev_branch_lines:
                     _append_blank(lines)
                 lines.append(f"{indent}else")
-                lines.extend(_emit_nodes(node.else_body, level + 1, capture_r0))
+                lines.extend(_emit_nodes(node.else_body, level + 1, capture_r0, label_names=label_names))
             lines.append(f"{indent}end")
             prev_kind = "block"
 
@@ -1176,7 +1256,7 @@ def _emit_nodes(
                 lines.append(f"{indent}while true do")
             else:
                 lines.extend(_emit_cond_header(indent, "while", node.cond, suffix="do"))
-            lines.extend(_emit_nodes(node.body, level + 1, capture_r0))
+            lines.extend(_emit_nodes(node.body, level + 1, capture_r0, label_names=label_names))
             lines.append(f"{indent}end")
             prev_kind = "block"
 
@@ -1230,7 +1310,15 @@ def generate_lua_function(ir_fn: IrFunction) -> List[str]:
     for rv in ref_locals:
         decl_lines.append(f"    local {rv} = sora.ref(0)")
 
-    body_lines = _emit_nodes(nodes, 1, capture_r0, is_fn_top=True, inline_local_sites=inline_local_sites)
+    label_names = _assign_label_names(ir_fn, nodes)
+    body_lines = _emit_nodes(
+        nodes,
+        1,
+        capture_r0,
+        is_fn_top=True,
+        inline_local_sites=inline_local_sites,
+        label_names=label_names,
+    )
 
     sections = [s for s in (default_lines, decl_lines, body_lines) if s]
     for s_idx, sec in enumerate(sections):

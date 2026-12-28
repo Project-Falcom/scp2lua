@@ -13,6 +13,7 @@ from .ir_builder import (
     GotoScriptStmt,
     IrFunction,
     JumpStmt,
+    LineStmt,
     LiteralExpr,
     ReturnStmt,
     Stmt,
@@ -498,11 +499,10 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
             if bpc not in emitted:
                 nodes.extend(emit_region(bpc, None, None, None, None))
 
-        return _prune_labels(nodes, needed_labels)
+        return _finalize_cfg_nodes(nodes, blocks)
 
     def _emit_flat_fallback() -> List[CfgNode]:
         """Provably valid Lua 5.4 top-level label/goto CFG fallback (depth 0 everywhere)."""
-        needed: Set[int] = set()
         out: List[CfgNode] = []
         for idx, bpc in enumerate(order):
             bb = blocks[bpc]
@@ -514,15 +514,12 @@ def structure_function(ir_fn: IrFunction) -> List[CfgNode]:
             term = bb.stmts[-1] if bb.stmts else None
             if isinstance(term, JumpStmt):
                 if term.target_pc != next_pc:
-                    needed.add(term.target_pc)
                     out.append(GotoNode(term.target_pc))
             elif isinstance(term, BranchStmt):
-                needed.add(term.true_pc)
                 out.append(IfNode(cond=term.cond, then_body=[GotoNode(term.true_pc)]))
                 if term.false_pc != next_pc:
-                    needed.add(term.false_pc)
                     out.append(GotoNode(term.false_pc))
-        return _prune_labels(out, needed)
+        return _finalize_cfg_nodes(out, blocks)
 
     # Iteratively pin any label that was illegally targeted across Lua 5.4 block boundaries
     forbidden: Set[int] = set()
@@ -616,6 +613,145 @@ def _const_bool(expr: Expr) -> Optional[bool]:
             return int(tv.float_val) != 0
         return False
     return None
+
+
+def _single_exit_stmt(bb: BasicBlock) -> Optional[Stmt]:
+    """Return the sole ReturnStmt/GotoScriptStmt if bb contains no other executable statements."""
+    code = [st for st in bb.stmts if not isinstance(st, LineStmt)]
+    if len(code) == 1 and isinstance(code[0], (ReturnStmt, GotoScriptStmt)):
+        return code[0]
+    return None
+
+
+def _has_any_label(node: CfgNode) -> bool:
+    if isinstance(node, LabelNode):
+        return True
+    if isinstance(node, IfNode):
+        return (
+            any(_has_any_label(n) for n in node.then_body)
+            or any(any(_has_any_label(n) for n in eb) for _, eb in node.elifs)
+            or any(_has_any_label(n) for n in node.else_body)
+        )
+    if isinstance(node, WhileNode):
+        return any(_has_any_label(n) for n in node.body)
+    return False
+
+
+def _eliminate_fallthrough_gotos(nodes: List[CfgNode], fallthrough_label: Optional[int]) -> List[CfgNode]:
+    """Drop redundant `goto L` statements whose immediate fallthrough target is already `::L::`."""
+    out: List[CfgNode] = []
+    count = len(nodes)
+    for idx, node in enumerate(nodes):
+        next_lbl: Optional[int] = fallthrough_label
+        for j in range(idx + 1, count):
+            nxt = nodes[j]
+            if isinstance(nxt, LabelNode):
+                next_lbl = nxt.pc
+                break
+            if isinstance(nxt, StmtsNode) and not any(not isinstance(st, LineStmt) for st in nxt.stmts):
+                continue
+            next_lbl = None
+            break
+
+        if isinstance(node, GotoNode):
+            if next_lbl == node.target_pc:
+                continue
+            out.append(node)
+        elif isinstance(node, IfNode):
+            out.append(
+                IfNode(
+                    cond=node.cond,
+                    then_body=_eliminate_fallthrough_gotos(node.then_body, next_lbl),
+                    elifs=[(ec, _eliminate_fallthrough_gotos(eb, next_lbl)) for ec, eb in node.elifs],
+                    else_body=_eliminate_fallthrough_gotos(node.else_body, next_lbl),
+                )
+            )
+        elif isinstance(node, WhileNode):
+            # Falling off the end of a while body loops back to the header, never to outer next_lbl
+            out.append(WhileNode(cond=node.cond, body=_eliminate_fallthrough_gotos(node.body, None)))
+        else:
+            out.append(node)
+    return out
+
+
+def _inline_single_exit_gotos(nodes: List[CfgNode], blocks: Dict[int, BasicBlock]) -> List[CfgNode]:
+    """Inline `goto L` directly as `return ...` / `goto_script` when target block is a single exit stmt."""
+    out: List[CfgNode] = []
+    for node in nodes:
+        if isinstance(node, GotoNode):
+            bb = blocks.get(node.target_pc)
+            exit_st = _single_exit_stmt(bb) if bb is not None else None
+            if exit_st is not None:
+                out.append(StmtsNode([exit_st]))
+                continue
+            out.append(node)
+        elif isinstance(node, IfNode):
+            out.append(
+                IfNode(
+                    cond=node.cond,
+                    then_body=_inline_single_exit_gotos(node.then_body, blocks),
+                    elifs=[(ec, _inline_single_exit_gotos(eb, blocks)) for ec, eb in node.elifs],
+                    else_body=_inline_single_exit_gotos(node.else_body, blocks),
+                )
+            )
+        elif isinstance(node, WhileNode):
+            out.append(WhileNode(cond=node.cond, body=_inline_single_exit_gotos(node.body, blocks)))
+        else:
+            out.append(node)
+    return out
+
+
+def _collect_goto_targets(nodes: List[CfgNode]) -> Set[int]:
+    targets: Set[int] = set()
+
+    def walk(seq: List[CfgNode]) -> None:
+        for node in seq:
+            if isinstance(node, GotoNode):
+                targets.add(node.target_pc)
+            elif isinstance(node, IfNode):
+                walk(node.then_body)
+                for _, eb in node.elifs:
+                    walk(eb)
+                walk(node.else_body)
+            elif isinstance(node, WhileNode):
+                walk(node.body)
+
+    walk(nodes)
+    return targets
+
+
+def _trim_unreachable(nodes: List[CfgNode]) -> List[CfgNode]:
+    """Drop dead label-free nodes immediately following an unconditionally terminating node."""
+    out: List[CfgNode] = []
+    dead = False
+    for node in nodes:
+        if dead:
+            if _has_any_label(node):
+                dead = False
+            else:
+                continue
+        if isinstance(node, IfNode):
+            node = IfNode(
+                cond=node.cond,
+                then_body=_trim_unreachable(node.then_body),
+                elifs=[(ec, _trim_unreachable(eb)) for ec, eb in node.elifs],
+                else_body=_trim_unreachable(node.else_body),
+            )
+        elif isinstance(node, WhileNode):
+            node = WhileNode(cond=node.cond, body=_trim_unreachable(node.body))
+        out.append(node)
+        if _always_terminates([node]):
+            dead = True
+    return out
+
+
+def _finalize_cfg_nodes(nodes: List[CfgNode], blocks: Dict[int, BasicBlock]) -> List[CfgNode]:
+    nodes = _eliminate_fallthrough_gotos(nodes, None)
+    nodes = _inline_single_exit_gotos(nodes, blocks)
+    nodes = _prune_labels(nodes, _collect_goto_targets(nodes))
+    nodes = _trim_unreachable(nodes)
+    nodes = _eliminate_fallthrough_gotos(nodes, None)
+    return _prune_labels(nodes, _collect_goto_targets(nodes))
 
 
 def _prune_labels(nodes: List[CfgNode], needed: Set[int]) -> List[CfgNode]:

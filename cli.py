@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 from typing import Iterator, Optional, Tuple
@@ -170,7 +171,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
             lua_src, fn_cnt, fld_cnt = decompile_bytes(raw, rel, reg, emit_lines=args.emit_lines)
             total_funcs += fn_cnt
             total_folded += fld_cnt
-            total_gotos += lua_src.count("goto L_")
+            total_gotos += len(re.findall(r"(?m)^\s*goto\s+\w+", lua_src))
             if args.output_dir:
                 out_rel = os.path.splitext(rel)[0] + ".lua"
                 out_path = os.path.join(args.output_dir, out_rel)

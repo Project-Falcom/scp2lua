@@ -394,7 +394,7 @@ def _extract_case_args(fn: ScpFunction, lua_body: str = "", max_imms: int = 3) -
 def _classify_function(fn: ScpFunction, lua_text_fn: str) -> Set[str]:
     tags: Set[str] = set()
     ops = {ins.opcode for ins in fn.instructions}
-    if "goto L_" in lua_text_fn:
+    if re.search(r"(?m)^\s*goto\s+\w+", lua_text_fn):
         tags.add("goto")
     if Opcode.PUSH_ADDRESS in ops or Opcode.PUSH_DEREFERENCE in ops or Opcode.STORE_DEREFERENCE in ops:
         tags.add("varout_ref")
