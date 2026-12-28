@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import struct
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .pac_reader import read_pac_file
 
@@ -14,9 +14,24 @@ TABLE_SECTION_COUNT_OFFSET = 4
 TABLE_SECTION_SIZE = 0x50
 TABLE_SECTION_NAME_CAP = 0x44
 
-# ItemTableData row layout
-ITEM_ROW_ID_OFFSET = 0x00
-ITEM_ROW_NAME_PTR_OFFSET = 0xC8
+# Known FDK table row layouts: (section_name, id_fmt, id_offset, name_ptr_offset, subtitle_ptr_offset)
+TABLE_SPECS: Dict[str, Tuple[str, str, str, int, int, Optional[int]]] = {
+    "item": ("t_item.tbl", "ItemTableData", "<I", 0x00, 0xC8, None),
+    "skill": ("t_skill.tbl", "SkillParam", "<H", 0x00, 0x98, None),
+    "quest": ("t_quest.tbl", "QuestTitle", "<H", 0x00, 0x08, None),
+    "chara_name": ("t_name.tbl", "NameTableData", "<H", 0x00, 0x08, None),
+    "bgm": ("t_bgm.tbl", "BGMTableData", "<I", 0x00, 0x08, None),
+    "se": ("t_se.tbl", "SETableData", "<I", 0x00, 0x08, None),
+    "voice": ("t_voice.tbl", "VoiceTableData", "<I", 0x00, 0x08, 0x20),
+}
+
+# Locale directory suffix -> display tag in multi-locale exports
+DEFAULT_TABLE_LOCALES: Tuple[Tuple[str, str], ...] = (
+    ("sc", "ZH"),
+    ("tc", "ZW"),
+    ("kr", "KR"),
+    ("en", "EN"),
+)
 
 _MARKUP_TAG_RE = re.compile(r"<[^>]+>")
 
@@ -50,41 +65,83 @@ def read_cstr(raw: bytes, offset: int) -> str:
     return raw[offset:end].decode("utf-8", errors="replace")
 
 
-def parse_item_names(raw: bytes) -> Dict[int, str]:
-    """Extract {item_id: display_name} from a t_item.tbl binary buffer."""
+def _clean_text(text: str) -> str:
+    cleaned = _MARKUP_TAG_RE.sub("", text)
+    cleaned = cleaned.replace("\r", " ").replace("\n", " ")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+def parse_table_entries(
+    raw: bytes,
+    section_name: str,
+    id_fmt: str,
+    id_offset: int,
+    name_ptr_offset: int,
+    subtitle_ptr_offset: Optional[int] = None,
+) -> Dict[int, Tuple[str, str]]:
+    """Extract {id: (name, subtitle)} from a binary .tbl section."""
     sections = parse_tbl_sections(raw)
-    sec = sections.get("ItemTableData")
+    sec = sections.get(section_name)
     if sec is None:
         return {}
     rows_off, row_stride, row_count = sec
-    if row_stride < ITEM_ROW_NAME_PTR_OFFSET + 8:
+    min_req = max(id_offset + struct.calcsize(id_fmt), name_ptr_offset + 8)
+    if subtitle_ptr_offset is not None:
+        min_req = max(min_req, subtitle_ptr_offset + 8)
+    if row_stride < min_req:
         return {}
-    out: Dict[int, str] = {}
+    out: Dict[int, Tuple[str, str]] = {}
     for i in range(row_count):
         base = rows_off + i * row_stride
-        if base + ITEM_ROW_NAME_PTR_OFFSET + 8 > len(raw):
+        if base + min_req > len(raw):
             break
-        (item_id,) = struct.unpack_from("<I", raw, base + ITEM_ROW_ID_OFFSET)
-        (name_off,) = struct.unpack_from("<Q", raw, base + ITEM_ROW_NAME_PTR_OFFSET)
-        name = read_cstr(raw, name_off).strip()
-        if name:
-            clean = _MARKUP_TAG_RE.sub("", name).replace("\r", " ").replace("\n", " ").strip()
-            if clean:
-                out[item_id] = clean
+        (row_id,) = struct.unpack_from(id_fmt, raw, base + id_offset)
+        (name_off,) = struct.unpack_from("<Q", raw, base + name_ptr_offset)
+        name = _clean_text(read_cstr(raw, name_off))
+        sub = ""
+        if subtitle_ptr_offset is not None:
+            (sub_off,) = struct.unpack_from("<Q", raw, base + subtitle_ptr_offset)
+            sub = _clean_text(read_cstr(raw, sub_off))
+        if name or sub:
+            out[int(row_id)] = (name, sub)
     return out
 
 
-def _table_entry_candidates(script_prefix: str) -> List[str]:
-    """Derive likely t_item.tbl entry paths inside PACs for a script prefix."""
+def parse_item_names(raw: bytes) -> Dict[int, str]:
+    """Extract {item_id: display_name} from a t_item.tbl binary buffer."""
+    _, sec_name, id_fmt, id_off, name_off, _ = TABLE_SPECS["item"]
+    entries = parse_table_entries(raw, sec_name, id_fmt, id_off, name_off)
+    return {k: v[0] for k, v in entries.items() if v[0]}
+
+
+def _read_tbl_bytes(game_dir: str, rel_path: str) -> Optional[bytes]:
+    """Read a .tbl file from game_dir, preferring loose files over PAC archives."""
+    loose = os.path.join(game_dir, rel_path)
+    if os.path.isfile(loose):
+        try:
+            with open(loose, "rb") as fh:
+                return fh.read()
+        except OSError:
+            pass
+    try:
+        return read_pac_file(game_dir, rel_path)
+    except (FileNotFoundError, KeyError, OSError, ValueError):
+        return None
+
+
+def _table_entry_candidates(script_prefix: str, filename: str = "t_item.tbl") -> List[str]:
+    """Derive likely .tbl entry paths inside PACs for a script prefix."""
     m = re.match(r"^script_([a-z0-9]+)/?$", script_prefix.strip().lower())
     cands: List[str] = []
     if m:
         lang_tag = m.group(1)
-        cands.append(f"table_{lang_tag}/t_item.tbl")
-    cands.append("table/t_item.tbl")
-    for fallback in ("table_sc/t_item.tbl", "table_tc/t_item.tbl", "table_kr/t_item.tbl", "table_en/t_item.tbl"):
-        if fallback not in cands:
-            cands.append(fallback)
+        cands.append(f"table_{lang_tag}/{filename}")
+    cands.append(f"table/{filename}")
+    for suffix, _ in DEFAULT_TABLE_LOCALES:
+        cand = f"table_{suffix}/{filename}"
+        if cand not in cands:
+            cands.append(cand)
     return cands
 
 
@@ -95,23 +152,85 @@ def load_item_names_from_game_dir(
     """Load {item_id: display_name} from t_item.tbl inside game_dir (or return {} if unavailable)."""
     if not game_dir or not os.path.isdir(game_dir):
         return {}
-    for rel in _table_entry_candidates(script_prefix):
-        # First check loose file
-        loose = os.path.join(game_dir, rel)
-        if os.path.isfile(loose):
-            try:
-                with open(loose, "rb") as fh:
-                    names = parse_item_names(fh.read())
-                if names:
-                    return names
-            except OSError:
-                pass
-        # Then check PAC archives (read_pac_file searches pac/ and subdirectories)
-        try:
-            raw = read_pac_file(game_dir, rel)
+    for rel in _table_entry_candidates(script_prefix, "t_item.tbl"):
+        raw = _read_tbl_bytes(game_dir, rel)
+        if raw is not None:
             names = parse_item_names(raw)
             if names:
                 return names
-        except (FileNotFoundError, KeyError, OSError, ValueError):
-            continue
     return {}
+
+
+def format_multilocale_label(
+    by_tag: Dict[str, str],
+    tag_order: Sequence[str] = ("ZH", "ZW", "KR", "EN"),
+    *,
+    dedupe_identical: bool = False,
+) -> str:
+    """Format per-locale names as `ZH: ... | ZW: ... | KR: ...`."""
+    ordered = [(tag, by_tag[tag]) for tag in tag_order if tag in by_tag and by_tag[tag]]
+    if not ordered:
+        return ""
+    if dedupe_identical:
+        unique_vals = {v for _, v in ordered}
+        if len(unique_vals) == 1:
+            return ordered[0][1]
+    return " | ".join(f"{tag}: {val}" for tag, val in ordered)
+
+
+def load_multilocale_tables_from_game_dir(
+    game_dir: Optional[str],
+    table_keys: Sequence[str] = ("item", "skill", "quest", "chara_name", "bgm", "se", "voice"),
+    locales: Sequence[Tuple[str, str]] = DEFAULT_TABLE_LOCALES,
+) -> Tuple[Dict[str, Dict[int, Dict[str, Tuple[str, str]]]], List[str]]:
+    """Load selected FDK tables across all present locale PACs/folders in game_dir.
+
+    Returns (tables, detected_tags), where:
+      tables[table_key][row_id][locale_tag] = (name, subtitle)
+      detected_tags = list of locale display tags (e.g. ["ZH", "ZW", "KR"]) actually found.
+    """
+    result: Dict[str, Dict[int, Dict[str, Tuple[str, str]]]] = {k: {} for k in table_keys}
+    if not game_dir or not os.path.isdir(game_dir):
+        return result, []
+
+    detected_tags: List[str] = []
+    for suffix, tag in locales:
+        found_any_for_locale = False
+        for tkey in table_keys:
+            if tkey not in TABLE_SPECS:
+                continue
+            filename, sec_name, id_fmt, id_off, name_off, sub_off = TABLE_SPECS[tkey]
+            raw = _read_tbl_bytes(game_dir, f"table_{suffix}/{filename}")
+            if raw is None:
+                continue
+            entries = parse_table_entries(raw, sec_name, id_fmt, id_off, name_off, sub_off)
+            if not entries:
+                continue
+            found_any_for_locale = True
+            tmap = result[tkey]
+            for rid, pair in entries.items():
+                tmap.setdefault(rid, {})[tag] = pair
+        if found_any_for_locale:
+            detected_tags.append(tag)
+
+    # Fallback: single unprefixed table/ directory when no table_<lang>/ archives exist
+    if not detected_tags:
+        found_plain = False
+        for tkey in table_keys:
+            if tkey not in TABLE_SPECS:
+                continue
+            filename, sec_name, id_fmt, id_off, name_off, sub_off = TABLE_SPECS[tkey]
+            raw = _read_tbl_bytes(game_dir, f"table/{filename}")
+            if raw is None:
+                continue
+            entries = parse_table_entries(raw, sec_name, id_fmt, id_off, name_off, sub_off)
+            if not entries:
+                continue
+            found_plain = True
+            tmap = result[tkey]
+            for rid, pair in entries.items():
+                tmap.setdefault(rid, {})["DEFAULT"] = pair
+        if found_plain:
+            detected_tags.append("DEFAULT")
+
+    return result, detected_tags

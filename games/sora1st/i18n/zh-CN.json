@@ -512,13 +512,13 @@
       }
     },
     "sora.sys.call_thread": {
-      "doc": "在指定角色或系统线程槽上启动一个脚本函数。",
+      "doc": "在指定角色或系统线程槽上启动一个脚本函数。\n\n变参 `...` 按目标函数参数表依次传入（支持整数、浮点、字符串或 `sora.ref(...)` varout 引用），省略末尾项沿用默认值。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*，高 4 位非 0 的槽位使用全局线程）",
         "thread_slot": "线程槽编号（高 4 位非 0 时使用脚本管理器线程）",
         "func_target": "目标函数名（支持 \"脚本名.函数名\" 或当前脚本内的 \"函数名\"）"
       },
-      "variadic_doc": "按目标脚本函数参数表依次传入的实参（支持整数、浮点、字符串或 `sora.ref(...)` varout 引用；省略末尾项沿用函数默认值）"
+      "variadic_doc": "传递给目标脚本函数的实参列表（支持 `sora.ref(...)` varout）"
     },
     "sora.sys.terminate": {
       "doc": "强制终止指定角色线程槽上正在运行的脚本线程。",
@@ -1264,13 +1264,13 @@
       }
     },
     "sora.chr.play_anime": {
-      "doc": "在角色指定线程槽上启动一条 Ani 动画脚本函数。",
+      "doc": "在角色指定线程槽上启动一条 Ani 动画脚本函数。\n\n可选变参 `[a0[, a1[, flags]]]` 依次传入目标 Ani 函数的第 1、第 2 参数及调用标志位，省略项沿用默认值。",
       "params": {
         "chara_id": "目标角色 ID（支持 sora.chara.*）",
         "thread_slot": "运行 Ani 函数的线程槽编号",
         "func_name": "Ani 函数名（如 \"AniWait\"、\"AniEv...\"）"
       },
-      "variadic_doc": "可选参数 `[a0[, a1[, flags]]]`：依次传入目标 Ani 函数的第 1、第 2 参数及调用标志位；省略的项自动使用该 Ani 函数声明的默认值"
+      "variadic_doc": "可选 Ani 参数 `[a0[, a1[, flags]]]`"
     },
     "sora.chr.is_play_ani": {
       "doc": "检查角色指定线程槽当前是否正在运行指定的 Ani 函数。",
@@ -3237,11 +3237,11 @@
       "params": {}
     },
     "sora.mes.message": {
-      "doc": "在指定说话角色头顶弹出对话气泡显示消息，并记入对话履历。",
+      "doc": "在指定说话角色头顶弹出对话气泡显示消息，并记入对话履历。\n\n**变参 `...` 说明**\n- 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签\n- 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红\n- 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：\n  - VOICE / VOICE_3D：语音 ID\n  - ITEM：道具 ID\n  - SKILL：战技 ID\n  - NUMBER / FULLWIDTH_NUMBER：数值",
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示无绑定角色）"
       },
-      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
+      "variadic_doc": "文本片段与控制码序列"
     },
     "sora.mes.wait_prompt": {
       "doc": "挂起当前线程，直到当前打开的对话窗口等待玩家确认并关闭。",
@@ -3272,11 +3272,11 @@
       "params": {}
     },
     "sora.mes.popup": {
-      "doc": "显示屏幕底部字幕消息，并按设置记入对话履历。",
+      "doc": "显示屏幕底部字幕消息，并按设置记入对话履历。\n\n**变参 `...` 说明**\n- 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签\n- 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红\n- 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：\n  - VOICE / VOICE_3D：语音 ID\n  - ITEM：道具 ID\n  - SKILL：战技 ID\n  - NUMBER / FULLWIDTH_NUMBER：数值",
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示旁白/无角色）"
       },
-      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
+      "variadic_doc": "文本片段与控制码序列"
     },
     "sora.mes.subtitle_close_wait": {
       "doc": "挂起当前线程，直到指定角色的字幕显示结束并关闭。",
@@ -3285,11 +3285,11 @@
       }
     },
     "sora.mes.talk": {
-      "doc": "在主对话框中显示角色台词，并记入对话履历。",
+      "doc": "在主对话框中显示角色台词，并记入对话履历。\n\n**变参 `...` 说明**\n- 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签\n- 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红\n- 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：\n  - VOICE / VOICE_3D：语音 ID\n  - ITEM：道具 ID\n  - SKILL：战技 ID\n  - NUMBER / FULLWIDTH_NUMBER：数值",
       "params": {
         "speaker_id": "说话角色 ID（sora.chara.NONE 表示旁白/无角色名）"
       },
-      "variadic_doc": "按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数"
+      "variadic_doc": "文本片段与控制码序列"
     },
     "sora.mes.close_wait": {
       "doc": "挂起当前线程，直到指定角色的主对话窗口关闭。",

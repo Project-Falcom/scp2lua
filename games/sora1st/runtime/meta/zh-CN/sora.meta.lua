@@ -8,88 +8,106 @@
 local _sys = {}
 
 ---查询指定系统标志位是否已置位。
+---
 ---SCP: `flag` (`sora.cmd(0, 0)`)
 ---@param flag_id integer 系统标志位编号
 ---@return boolean 标志位当前状态（已置位返回 true，否则返回 false）
 function _sys.flag(flag_id) end
 
 ---将指定系统标志位置为开启状态。
+---
 ---SCP: `set_flag` (`sora.cmd(0, 1)`)
 ---@param flag_id integer 系统标志位编号
 function _sys.set_flag(flag_id) end
 
 ---清除指定系统标志位（置为关闭状态）。
+---
 ---SCP: `reset_flag` (`sora.cmd(0, 2)`)
 ---@param flag_id integer 系统标志位编号
 function _sys.reset_flag(flag_id) end
 
 ---在指定角色或系统线程槽上启动一个脚本函数。
+---
 ---SCP: `sys_call_thread` (`sora.cmd(0, 3)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*，高 4 位非 0 的槽位使用全局线程）
+---
+--- 变参 `...` 按目标函数参数表依次传入（支持整数、浮点、字符串或 `sora.ref(...)` varout 引用），省略末尾项沿用默认值。
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*，高 4 位非 0 的槽位使用全局线程）
 ---@param thread_slot integer 线程槽编号（高 4 位非 0 时使用脚本管理器线程）
 ---@param func_target string 目标函数名（支持 "脚本名.函数名" 或当前脚本内的 "函数名"）
----@param ... integer|number|string|SoraRef 按目标脚本函数参数表依次传入的实参（支持整数、浮点、字符串或 `sora.ref(...)` varout 引用；省略末尾项沿用函数默认值）
+---@param ... integer|number|string|SoraRef 传递给目标脚本函数的实参列表（支持 `sora.ref(...)` varout）
 function _sys.call_thread(chara_id, thread_slot, func_target, ...) end
 
 ---强制终止指定角色线程槽上正在运行的脚本线程。
+---
 ---SCP: `terminate` (`sora.cmd(0, 4)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param thread_slot integer 要终止的线程槽编号
 function _sys.terminate(chara_id, thread_slot) end
 
 ---挂起当前线程，直到目标角色指定线程槽上的脚本执行结束。
+---
 ---SCP: `wait_terminate` (`sora.cmd(0, 5)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param thread_slot integer 要等待结束的线程槽编号
 function _sys.wait_terminate(chara_id, thread_slot) end
 
 ---按线程时间等待指定秒数（受游戏倍速缩放影响）。
+---
 ---SCP: `wait` (`sora.cmd(0, 6)`)
 ---@param seconds number 等待时长（秒）
 function _sys.wait(seconds) end
 
 ---按线程时间等待指定帧数（按 30 FPS 换算，受游戏倍速缩放影响）。
+---
 ---SCP: `wait_f` (`sora.cmd(0, 7)`)
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_f(frames) end
 
 ---批量清除连续区间内的全部系统标志位（包含首尾编号）。
+---
 ---SCP: `reset_flag_range` (`sora.cmd(0, 9)`)
 ---@param first_flag integer 起始标志位编号（含）
 ---@param last_flag integer 结束标志位编号（含）
 function _sys.reset_flag_range(first_flag, last_flag) end
 
 ---按格式化字符串输出调试日志（发行版中默认为空操作）。
+---
 ---SCP: `sys_printf` (`sora.cmd(0, 10)`)
 ---@param format_str string 格式化模板字符串
 ---@param ... integer|number|string 按顺序对应 `format_str` 中格式化占位符（如 `%d`、`%f`、`%s`）的实参列表
 function _sys.printf(format_str, ...) end
 
 ---读取指定编号的 GlobalWork 全局变量值。
+---
 ---SCP: `global_work` (`sora.cmd(0, 12)`)
 ---@param work_id integer GlobalWork 变量编号
 ---@return integer|number|string|nil 该 GlobalWork 当前保存的值
 function _sys.global_work(work_id) end
 
 ---登记当前脚本线程结束时自动调用的收尾回调函数（无参）。
+---
 ---SCP: `set_end_hook_function` (`sora.cmd(0, 14)`)
 ---@param name string 收尾回调函数名
 function _sys.set_end_hook_function(name) end
 
 ---取消当前脚本线程最近一次登记的结束回调函数。
+---
 ---SCP: `reset_end_hook_function` (`sora.cmd(0, 15)`)
 function _sys.reset_end_hook_function() end
 
 ---同 sora.sys.begin_async。开始异步脚本块，使块内命令在不阻塞当前流程的情况下并行推进。
+---
 ---SCP: `begin_async` (`sora.cmd(0, 16)`)
 ---@param mode? sora.async_mode|integer 异步执行模式标志（默认 sora.async_mode.NONE）
 function _sys.begin_async_16(mode) end
 
 ---同 sora.sys.end_async。结束当前异步脚本块，并在必要时同步等待块内任务完成。
+---
 ---SCP: `end_async` (`sora.cmd(0, 17)`)
 function _sys.end_async_17() end
 
 ---同 sora.sys.set_game_speed。平滑调整游戏或指定通道的时间流速倍率。
+---
 ---SCP: `set_game_speed` (`sora.cmd(0, 18)`)
 ---@param value number 目标时间倍率（1.0 为正常速度，0.5 为半速）
 ---@param duration? number 倍率过渡时长（秒）（默认 0.0）
@@ -98,6 +116,7 @@ function _sys.end_async_17() end
 function _sys.set_game_speed_18(value, duration, curve, index) end
 
 ---在指定区间内生成随机数（两端均为整数时返回整数，否则返回浮点数）。
+---
 ---SCP: `rand` (`sora.cmd(0, 19)`)
 ---@param low integer|number|string 随机范围下限
 ---@param high integer|number|string 随机范围上限
@@ -105,24 +124,28 @@ function _sys.set_game_speed_18(value, duration, curve, index) end
 function _sys.rand(low, high) end
 
 ---同 sora.sys.math_sin。计算指定弧度角的正弦值。
+---
 ---SCP: `math_sin` (`sora.cmd(0, 20)`)
 ---@param radians number 输入角度（弧度）
 ---@return number 正弦结果
 function _sys.math_sin_20(radians) end
 
 ---同 sora.sys.math_cos。计算指定弧度角的余弦值。
+---
 ---SCP: `math_cos` (`sora.cmd(0, 21)`)
 ---@param radians number 输入角度（弧度）
 ---@return number 余弦结果
 function _sys.math_cos_21(radians) end
 
 ---同 sora.sys.math_sqrt。计算非负数值的平方根。
+---
 ---SCP: `math_sqrt` (`sora.cmd(0, 23)`)
 ---@param value number 被开方数值
 ---@return number 平方根结果
 function _sys.math_sqrt_23(value) end
 
 ---同 sora.sys.math_pow。计算底数的指定次幂。
+---
 ---SCP: `math_pow` (`sora.cmd(0, 24)`)
 ---@param base number 底数
 ---@param exponent number 指数
@@ -130,6 +153,7 @@ function _sys.math_sqrt_23(value) end
 function _sys.math_pow_24(base, exponent) end
 
 ---返回两个值中的较小者。
+---
 ---SCP: `math_min` (`sora.cmd(0, 25)`)
 ---@param left integer|number|string 第一个待比较值
 ---@param right integer|number|string 第二个待比较值
@@ -137,6 +161,7 @@ function _sys.math_pow_24(base, exponent) end
 function _sys.math_min(left, right) end
 
 ---同 sora.sys.math_max。返回两个值中的较大者。
+---
 ---SCP: `math_max` (`sora.cmd(0, 26)`)
 ---@param left integer|number|string 第一个待比较值
 ---@param right integer|number|string 第二个待比较值
@@ -144,40 +169,48 @@ function _sys.math_min(left, right) end
 function _sys.math_max_26(left, right) end
 
 ---同 sora.sys.wait_i。按真实帧时间等待指定帧数（按 30 FPS 换算，不受游戏倍速缩放影响）。
+---
 ---SCP: `wait_i` (`sora.cmd(0, 27)`)
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_i_27(frames) end
 
 ---清零并启动系统计时器。
+---
 ---SCP: `start_timer` (`sora.cmd(0, 28)`)
 function _sys.start_timer() end
 
 ---停止系统计时器。
+---
 ---SCP: `stop_timer` (`sora.cmd(0, 29)`)
 function _sys.stop_timer() end
 
 ---挂起当前线程，直到系统计时器累计时间达到指定秒数。
+---
 ---SCP: `wait_timer` (`sora.cmd(0, 30)`)
 ---@param duration number 目标累计时长（秒）
 function _sys.wait_timer(duration) end
 
 ---获取系统计时器当前的累计秒数。
+---
 ---SCP: `get_timer` (`sora.cmd(0, 31)`)
 ---@return number 当前累计时间（秒）
 function _sys.get_timer() end
 
 ---同 sora.sys.get_deltatime。获取当前帧的经过时间（秒）。
+---
 ---SCP: `get_deltatime` (`sora.cmd(0, 32)`)
 ---@return number 当前帧时间步长（秒）
 function _sys.get_deltatime_32() end
 
 ---同 sora.sys.info。查询系统输入状态或系统设置项（如玩家移动方向、语音语言、服装应用开关等）。
+---
 ---SCP: `sys_info` (`sora.cmd(0, 35)`)
 ---@param info_id sora.sys_info|integer 查询项编号（1 移动中、2/3 移动摇杆 X/Y、4 语音语言、5 服装设置等）
 ---@return integer|number 查询结果数值
 function _sys.info_35(info_id) end
 
 ---同 sora.sys.math_atan2。计算坐标 (y, x) 对应的方位角，返回值为角度制（度）。
+---
 ---SCP: `math_atan2` (`sora.cmd(0, 36)`)
 ---@param y number 纵坐标分量 Y
 ---@param x number 横坐标分量 X
@@ -185,36 +218,43 @@ function _sys.info_35(info_id) end
 function _sys.math_atan2_36(y, x) end
 
 ---计算数值的绝对值。
+---
 ---SCP: `math_abs` (`sora.cmd(0, 39)`)
 ---@param value integer|number|string 输入数值
 ---@return integer|number 绝对值结果
 function _sys.math_abs(value) end
 
 ---写入指定编号的 GlobalWork 全局变量。
+---
 ---SCP: `set_global_work` (`sora.cmd(0, 41)`)
 ---@param work_id integer GlobalWork 变量编号
 ---@param value integer|number|string 要写入的值
 function _sys.set_global_work(work_id, value) end
 
 ---同 sora.sys.set_end_hook_function。登记当前脚本线程结束时自动调用的收尾回调函数（无参）。
+---
 ---SCP: `set_end_hook_function` (`sora.cmd(0, 42)`)
 ---@param name string 收尾回调函数名
 function _sys.set_end_hook_function_42(name) end
 
 ---同 sora.sys.reset_end_hook_function。取消当前脚本线程最近一次登记的结束回调函数。
+---
 ---SCP: `reset_end_hook_function` (`sora.cmd(0, 43)`)
 function _sys.reset_end_hook_function_43() end
 
 ---开始异步脚本块，使块内命令在不阻塞当前流程的情况下并行推进。
+---
 ---SCP: `begin_async` (`sora.cmd(0, 44)`)
 ---@param mode? sora.async_mode|integer 异步执行模式标志（默认 sora.async_mode.NONE）
 function _sys.begin_async(mode) end
 
 ---结束当前异步脚本块，并在必要时同步等待块内任务完成。
+---
 ---SCP: `end_async` (`sora.cmd(0, 45)`)
 function _sys.end_async() end
 
 ---平滑调整游戏或指定通道的时间流速倍率。
+---
 ---SCP: `set_game_speed` (`sora.cmd(0, 46)`)
 ---@param value number 目标时间倍率（1.0 为正常速度，0.5 为半速）
 ---@param duration? number 倍率过渡时长（秒）（默认 0.0）
@@ -223,6 +263,7 @@ function _sys.end_async() end
 function _sys.set_game_speed(value, duration, curve, index) end
 
 ---同 sora.sys.rand。在指定区间内生成随机数（两端均为整数时返回整数，否则返回浮点数）。
+---
 ---SCP: `rand` (`sora.cmd(0, 47)`)
 ---@param low integer|number|string 随机范围下限
 ---@param high integer|number|string 随机范围上限
@@ -230,24 +271,28 @@ function _sys.set_game_speed(value, duration, curve, index) end
 function _sys.rand_47(low, high) end
 
 ---计算指定弧度角的正弦值。
+---
 ---SCP: `math_sin` (`sora.cmd(0, 48)`)
 ---@param radians number 输入角度（弧度）
 ---@return number 正弦结果
 function _sys.math_sin(radians) end
 
 ---计算指定弧度角的余弦值。
+---
 ---SCP: `math_cos` (`sora.cmd(0, 49)`)
 ---@param radians number 输入角度（弧度）
 ---@return number 余弦结果
 function _sys.math_cos(radians) end
 
 ---计算非负数值的平方根。
+---
 ---SCP: `math_sqrt` (`sora.cmd(0, 51)`)
 ---@param value number 被开方数值
 ---@return number 平方根结果
 function _sys.math_sqrt(value) end
 
 ---计算底数的指定次幂。
+---
 ---SCP: `math_pow` (`sora.cmd(0, 52)`)
 ---@param base number 底数
 ---@param exponent number 指数
@@ -255,6 +300,7 @@ function _sys.math_sqrt(value) end
 function _sys.math_pow(base, exponent) end
 
 ---同 sora.sys.math_min。返回两个值中的较小者。
+---
 ---SCP: `math_min` (`sora.cmd(0, 53)`)
 ---@param left integer|number|string 第一个待比较值
 ---@param right integer|number|string 第二个待比较值
@@ -262,6 +308,7 @@ function _sys.math_pow(base, exponent) end
 function _sys.math_min_53(left, right) end
 
 ---返回两个值中的较大者。
+---
 ---SCP: `math_max` (`sora.cmd(0, 54)`)
 ---@param left integer|number|string 第一个待比较值
 ---@param right integer|number|string 第二个待比较值
@@ -269,48 +316,58 @@ function _sys.math_min_53(left, right) end
 function _sys.math_max(left, right) end
 
 ---按真实帧时间等待指定帧数（按 30 FPS 换算，不受游戏倍速缩放影响）。
+---
 ---SCP: `wait_i` (`sora.cmd(0, 55)`)
 ---@param frames number 等待帧数（30 FPS 基准）
 function _sys.wait_i(frames) end
 
 ---同 sora.sys.start_timer。清零并启动系统计时器。
+---
 ---SCP: `start_timer` (`sora.cmd(0, 56)`)
 function _sys.start_timer_56() end
 
 ---同 sora.sys.stop_timer。停止系统计时器。
+---
 ---SCP: `stop_timer` (`sora.cmd(0, 57)`)
 function _sys.stop_timer_57() end
 
 ---同 sora.sys.wait_timer。挂起当前线程，直到系统计时器累计时间达到指定秒数。
+---
 ---SCP: `wait_timer` (`sora.cmd(0, 58)`)
 ---@param duration number 目标累计时长（秒）
 function _sys.wait_timer_58(duration) end
 
 ---同 sora.sys.get_timer。获取系统计时器当前的累计秒数。
+---
 ---SCP: `get_timer` (`sora.cmd(0, 59)`)
 ---@return number 当前累计时间（秒）
 function _sys.get_timer_59() end
 
 ---获取当前帧的经过时间（秒）。
+---
 ---SCP: `get_deltatime` (`sora.cmd(0, 60)`)
 ---@return number 当前帧时间步长（秒）
 function _sys.get_deltatime() end
 
 ---显示画面上的载入中提示（Now Loading）。
+---
 ---SCP: `show_now_loading` (`sora.cmd(0, 61)`)
 function _sys.show_now_loading() end
 
 ---隐藏画面上的载入中提示（Now Loading）。
+---
 ---SCP: `hide_now_loading` (`sora.cmd(0, 62)`)
 function _sys.hide_now_loading() end
 
 ---查询系统输入状态或系统设置项（如玩家移动方向、语音语言、服装应用开关等）。
+---
 ---SCP: `sys_info` (`sora.cmd(0, 63)`)
 ---@param info_id sora.sys_info|integer 查询项编号（1 移动中、2/3 移动摇杆 X/Y、4 语音语言、5 服装设置等）
 ---@return integer|number 查询结果数值
 function _sys.info(info_id) end
 
 ---计算坐标 (y, x) 对应的方位角，返回值为角度制（度）。
+---
 ---SCP: `math_atan2` (`sora.cmd(0, 64)`)
 ---@param y number 纵坐标分量 Y
 ---@param x number 横坐标分量 X
@@ -318,14 +375,16 @@ function _sys.info(info_id) end
 function _sys.math_atan2(y, x) end
 
 ---检查指定角色的线程槽是否正在运行脚本（提供函数名时同时校验函数名匹配）。
+---
 ---SCP: `is_execute` (`sora.cmd(0, 65)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 线程槽编号
 ---@param name? string 要匹配的函数名（空字符串表示不限函数名）（默认 ""）
 ---@return boolean 目标线程正在运行（且函数名匹配）时返回 true
 function _sys.is_execute(chara_id, slot, name) end
 
 ---按真实时间等待指定秒数（不受游戏倍速缩放影响）。
+---
 ---SCP: `wait_t` (`sora.cmd(0, 66)`)
 ---@param seconds number 等待时长（秒）
 function _sys.wait_t(seconds) end
@@ -334,8 +393,9 @@ function _sys.wait_t(seconds) end
 local _chr = {}
 
 ---立即将角色传送到指定世界坐标并设置朝向角。
+---
 ---SCP: `chr_set_pos` (`sora.cmd(1, 0)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 世界坐标 X
 ---@param y number 世界坐标 Y（高度）
 ---@param z number 世界坐标 Z
@@ -343,43 +403,49 @@ local _chr = {}
 function _chr.set_pos(chara_id, x, y, z, yaw) end
 
 ---立即设置角色模型的三轴欧拉旋转角（单位：度）并复位动态骨骼。
+---
 ---SCP: `chr_set_rot` (`sora.cmd(1, 1)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 绕 X 轴旋转角（度）
 ---@param y number 绕 Y 轴旋转角（度）
 ---@param z number 绕 Z 轴旋转角（度）
 function _chr.set_rot(chara_id, x, y, z) end
 
 ---为角色（或角色组）置位指定的角色状态标志位。
+---
 ---SCP: `chr_set_flag` (`sora.cmd(1, 2)`)
----@param chara_id sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
 ---@param flags sora.chr_flag|integer 要置位的角色状态标志位掩码
 function _chr.set_flag(chara_id, flags) end
 
 ---为角色（或角色组）清除指定的角色状态标志位。
+---
 ---SCP: `chr_reset_flag` (`sora.cmd(1, 3)`)
----@param chara_id sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
 ---@param flags sora.chr_flag|integer 要清除的角色状态标志位掩码
 function _chr.reset_flag(chara_id, flags) end
 
 ---让角色头部/视线平滑转向指定的相对水平与俯仰角度。
+---
 ---SCP: `chr_look_dir` (`sora.cmd(1, 4)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param angle_a number 水平偏转角（度）
 ---@param angle_b number 垂直俯仰角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_dir(chara_id, angle_a, angle_b, duration) end
 
 ---让角色的头部与视线平滑转向并注视另一名目标角色。
+---
 ---SCP: `chr_look_chr` (`sora.cmd(1, 5)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_chr(chara_id, target_id, duration) end
 
 ---让角色的头部与视线平滑转向并注视指定的世界坐标点。
+---
 ---SCP: `chr_look_pos` (`sora.cmd(1, 6)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 注视点世界坐标 X
 ---@param y number 注视点世界坐标 Y
 ---@param z number 注视点世界坐标 Z
@@ -387,21 +453,24 @@ function _chr.look_chr(chara_id, target_id, duration) end
 function _chr.look_pos(chara_id, x, y, z, duration) end
 
 ---让角色头部平滑侧倾（歪头）到指定滚转角度。
+---
 ---SCP: `chr_look_roll` (`sora.cmd(1, 7)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param angle number 头部侧倾滚转角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_roll(chara_id, angle, duration) end
 
 ---将角色的头部与视线注视平滑复位回正面默认姿态。
+---
 ---SCP: `chr_look_reset` (`sora.cmd(1, 8)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.look_reset(chara_id, duration) end
 
 ---命令角色向指定世界坐标直线移动。
+---
 ---SCP: `chr_move_to` (`sora.cmd(1, 9)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 目标世界坐标 X
 ---@param y number 目标世界坐标 Y
 ---@param z number 目标世界坐标 Z
@@ -411,8 +480,9 @@ function _chr.look_reset(chara_id, duration) end
 function _chr.move_to(chara_id, x, y, z, speed, gait, flags) end
 
 ---命令角色沿当前正面朝向前进指定距离。
+---
 ---SCP: `chr_move_forward` (`sora.cmd(1, 10)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param distance number 前进距离（负值为后退）
 ---@param speed number 移动速度
 ---@param gait? sora.chr_gait|integer 移动步态类型（如 0 走、1 跑等）（默认 sora.chr_gait.WALK）
@@ -420,26 +490,30 @@ function _chr.move_to(chara_id, x, y, z, speed, gait, flags) end
 function _chr.move_forward(chara_id, distance, speed, gait, flags) end
 
 ---挂起当前线程，直到角色的当前移动或跳跃动作结束。
+---
 ---SCP: `chr_wait_move` (`sora.cmd(1, 11)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_move(chara_id) end
 
 ---中止角色的当前移动，并按指定时间淡出回到待机动作。
+---
 ---SCP: `chr_stop_move` (`sora.cmd(1, 12)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param blend_time number 动作切回待机的淡出混合时间（秒）
 function _chr.stop_move(chara_id, blend_time) end
 
 ---设置角色下一次或当前移动的起步加速与到点减速时长。
+---
 ---SCP: `chr_set_move_easing` (`sora.cmd(1, 13)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration number 起步加速时长（秒）
 ---@param decel_time number 到点减速时长（秒）
 function _chr.set_move_easing(chara_id, duration, decel_time) end
 
 ---让角色平滑转身到指定的绝对水平偏航角。
+---
 ---SCP: `chr_turn_to` (`sora.cmd(1, 14)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param yaw number 目标水平朝向角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param flags? sora.chr_turn_flag|integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
@@ -447,43 +521,49 @@ function _chr.set_move_easing(chara_id, duration, decel_time) end
 function _chr.turn_to(chara_id, yaw, duration, flags, curve) end
 
 ---让角色（或角色组）平滑转身面向指定目标角色。
+---
 ---SCP: `chr_turn_to_chr` (`sora.cmd(1, 15)`)
----@param group sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param group sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param flags? sora.chr_turn_flag|integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _chr.turn_to_chr(group, target, duration, flags, curve) end
 
 ---挂起当前线程，直到角色的转向插值完成。
+---
 ---SCP: `chr_wait_turn` (`sora.cmd(1, 16)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_turn(chara_id) end
 
 ---清空角色待执行的曲线路径点列表。
+---
 ---SCP: `chr_curve_reset` (`sora.cmd(1, 17)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.curve_reset(chara_id) end
 
 ---向角色的曲线路径列表追加一个世界坐标途经点。
+---
 ---SCP: `chr_curve_add` (`sora.cmd(1, 18)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 途经点世界坐标 X
 ---@param y number 途经点世界坐标 Y
 ---@param z number 途经点世界坐标 Z
 function _chr.curve_add(chara_id, x, y, z) end
 
 ---命令角色沿已通过 curve_add 添加的曲线路径依次移动。
+---
 ---SCP: `chr_curve_to` (`sora.cmd(1, 19)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param speed number 沿路径移动的速度
 ---@param gait? sora.chr_gait|integer 移动步态类型（如 0 走、1 跑等）（默认 sora.chr_gait.WALK）
 ---@param flags? sora.chr_move_flag|integer 移动行为标志位（如忽略碰撞、不自动转向等）（默认 0）
 function _chr.curve_to(chara_id, speed, gait, flags) end
 
 ---平滑调整角色模型的颜色乘算染色通道（RGB）。
+---
 ---SCP: `chr_set_color` (`sora.cmd(1, 20)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param red number 红色通道乘数（1.0 为原色）
 ---@param green number 绿色通道乘数（1.0 为原色）
 ---@param blue number 蓝色通道乘数（1.0 为原色）
@@ -494,16 +574,18 @@ function _chr.curve_to(chara_id, speed, gait, flags) end
 function _chr.set_color(chara_id, red, green, blue, duration, curve, index, enabled) end
 
 ---平滑调整角色（或角色组）的整体不透明度。
+---
 ---SCP: `chr_set_alpha` (`sora.cmd(1, 21)`)
----@param group sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param group sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
 ---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.set_alpha(group, alpha, duration, curve) end
 
 ---平滑调整角色模型的高光/自发光附加色通道（RGB）。
+---
 ---SCP: `chr_set_specular` (`sora.cmd(1, 22)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param red number 红色分量
 ---@param green number 绿色分量
 ---@param blue number 蓝色分量
@@ -514,8 +596,9 @@ function _chr.set_alpha(group, alpha, duration, curve) end
 function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, enabled) end
 
 ---在指定动画层上播放角色的骨骼动画片段。
+---
 ---SCP: `chr_play_animeclip` (`sora.cmd(1, 23)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param clip_name string 动画片段名称
 ---@param blend_time number 与上一动作的淡入混合时长（秒）
 ---@param loop? integer 播放循环标志（0 单次播放，非 0 循环等）（默认 0）
@@ -523,70 +606,80 @@ function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, e
 function _chr.play_animeclip(chara_id, clip_name, blend_time, loop, layer) end
 
 ---将角色指定动画层上的动画淡出并停止。
+---
 ---SCP: `chr_stop_animeclip` (`sora.cmd(1, 24)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param fade_time number 动画淡出混合时长（秒）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.stop_animeclip(chara_id, fade_time, layer) end
 
 ---挂起当前线程，直到角色指定动画层的单次动画播放结束。
+---
 ---SCP: `chr_wait_animeclip` (`sora.cmd(1, 25)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return integer 等待结束时的完成状态码（1 表示正常播完）
 function _chr.wait_animeclip(chara_id, layer) end
 
 ---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。
+---
 ---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param frame number 目标帧数（按 30 FPS 换算）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return integer 等待结果状态码（1 表示到达目标帧）
 function _chr.wait_animeclip_frame(chara_id, frame, layer) end
 
 ---同 sora.chr.wait_animeclip_frame。仅当指定层当前正在播放指定名称的动画时，才等待至目标帧。
+---
 ---SCP: `chr_wait_animeclip_frame_by_name` (`sora.cmd(1, 26)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param frame number 目标帧数（按 30 FPS 换算）
 ---@param clip_name string 要求匹配的动画片段名称（不匹配则立即返回）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.wait_animeclip_frame_by_name(chara_id, frame, clip_name, layer) end
 
 ---设置角色指定动画层的播放速度倍率。
+---
 ---SCP: `chr_set_animeclip_speed` (`sora.cmd(1, 27)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param speed number 动画播放倍率（1.0 为原速，0 为暂停）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_speed(chara_id, speed, layer) end
 
 ---在当前场景动态创建一名角色实体，并加载其模型与状态数据。
+---
 ---SCP: `chr_create` (`sora.cmd(1, 28)`)
----@param chara_id sora.chara|integer 要分配的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要分配的角色 ID
 ---@param model? string 角色模型资源名（如 "chr0000"）（默认 ""）
 ---@param status_name? string 角色状态表条目名（空字符串使用默认）（默认 ""）
 ---@param state_flags? sora.chr_flag|integer 创建时附带的初始角色状态标志位（默认 0）
 function _chr.create(chara_id, model, status_name, state_flags) end
 
 ---从场景中销毁并释放指定角色及其关联资源。
+---
 ---SCP: `chr_release` (`sora.cmd(1, 29)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.release(chara_id) end
 
 ---查询角色的运行时属性（坐标、朝向、半径、模型状态、AI 参数等）。
+---
 ---SCP: `chr_info` (`sora.cmd(1, 30)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param info_id sora.chr_info|integer 角色属性查询编号
 ---@return integer|number 对应的整数或浮点属性值
 function _chr.info(chara_id, info_id) end
 
 ---按位掩码检测角色状态标志位（返回当前状态位与掩码的按位与结果）。
+---
 ---SCP: `chr_check_flag` (`sora.cmd(1, 31)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param mask sora.chr_flag|integer 要检测的状态标志位掩码
 ---@return integer 按位与结果（非 0 表示对应标志已置位）
 function _chr.check_flag(chara_id, mask) end
 
 ---向当前脚本所属角色的动画表登记一条可按组加载的动画定义。
+---
 ---SCP: `chr_add_animeclip_table` (`sora.cmd(1, 32)`)
 ---@param group integer 动画分组编号
 ---@param file string 动画文件资源路径
@@ -596,8 +689,9 @@ function _chr.check_flag(chara_id, mask) end
 function _chr.add_animeclip_table(group, file, name, include_node, exclude_node) end
 
 ---立即为指定角色异步加载一条骨骼动画资源并注册名称。
+---
 ---SCP: `chr_load_animeclip` (`sora.cmd(1, 33)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param file string 动画文件资源路径
 ---@param name string 登记后的动画片段名
 ---@param include_node? string 仅应用动画的骨骼节点过滤（空串表示全部）（默认 ""）
@@ -605,125 +699,145 @@ function _chr.add_animeclip_table(group, file, name, include_node, exclude_node)
 function _chr.load_animeclip(chara_id, file, name, include_node, exclude_node) end
 
 ---按名称卸载并释放角色已加载的单条骨骼动画。
+---
 ---SCP: `chr_release_animeclip` (`sora.cmd(1, 34)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要释放的动画片段名
 function _chr.release_animeclip(chara_id, name) end
 
 ---批量加载角色动画表中属于指定分组的全部动画资源。
+---
 ---SCP: `chr_load_animeclip_group` (`sora.cmd(1, 35)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param group integer 动画分组编号
 function _chr.load_animeclip_group(chara_id, group) end
 
 ---批量释放角色动画表中属于指定分组的全部已加载动画资源。
+---
 ---SCP: `chr_release_animeclip_group` (`sora.cmd(1, 36)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param group integer 动画分组编号
 function _chr.release_animeclip_group(chara_id, group) end
 
 ---预加载指定角色动画脚本函数所依赖的全部动画资源。
+---
 ---SCP: `chr_load_animeclip_by_anifunc` (`sora.cmd(1, 37)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param func_name string 动画脚本函数名
 function _chr.load_animeclip_by_anifunc(chara_id, func_name) end
 
 ---释放指定角色动画脚本函数所预加载的动画资源。
+---
 ---SCP: `chr_release_animeclip_by_anifunc` (`sora.cmd(1, 38)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param func_name string 动画脚本函数名
 function _chr.release_animeclip_by_anifunc(chara_id, func_name) end
 
 ---将角色指定动画层的播放进度直接跳转到指定帧（30 FPS 基准）。
+---
 ---SCP: `chr_set_animeclip_frame` (`sora.cmd(1, 39)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param frame number 目标帧位置（按 30 FPS 换算）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_frame(chara_id, frame, layer) end
 
 ---获取角色指定动画层当前已播放到的帧数（30 FPS 基准）。
+---
 ---SCP: `chr_get_animeclip_frame` (`sora.cmd(1, 40)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return number 当前动画帧位置（30 FPS 基准）
 function _chr.get_animeclip_frame(chara_id, layer) end
 
 ---按归一化进度比例（0.0~1.0）跳转角色指定动画层的播放位置。
+---
 ---SCP: `chr_set_animeclip_frame_ratio` (`sora.cmd(1, 41)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param progress number 归一化播放进度（0.0 为开头，1.0 为结尾）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_frame_ratio(chara_id, progress, layer) end
 
 ---获取角色指定动画层当前的归一化播放进度（0.0~1.0）。
+---
 ---SCP: `chr_get_animeclip_frame_ratio` (`sora.cmd(1, 42)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return number 归一化播放进度（0.0~1.0）
 function _chr.get_animeclip_frame_ratio(chara_id, layer) end
 
 ---检查角色指定动画层当前是否正在播放目标名称的动画片段。
+---
 ---SCP: `chr_is_play_animeclip` (`sora.cmd(1, 43)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要检查的动画片段名（空字符串表示检查任意动画）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return boolean 正在播放对应动画时返回 true
 function _chr.is_play_animeclip(chara_id, name, layer) end
 
 ---设置角色指定动画层动作过渡时的混合缓动曲线类型。
+---
 ---SCP: `chr_set_animeclip_blend_easing` (`sora.cmd(1, 44)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param curve sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_blend_easing(chara_id, curve, layer) end
 
 ---设置角色指定动画层的混合叠加模式（如覆盖混合、增量叠加等）。
+---
 ---SCP: `chr_set_animeclip_blend_type` (`sora.cmd(1, 45)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param mode integer 动画层混合模式编号
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_blend_type(chara_id, mode, layer) end
 
 ---挂起当前线程，直到角色指定动画层的循环动画完成当前周期（循环计数增加）。
+---
 ---SCP: `chr_wait_animeclip_loop` (`sora.cmd(1, 46)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.wait_animeclip_loop(chara_id, layer) end
 
 ---在角色指定线程槽上启动一条 Ani 动画脚本函数。
+---
 ---SCP: `chr_play_anime` (`sora.cmd(1, 47)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---
+--- 可选变参 `[a0[, a1[, flags]]]` 依次传入目标 Ani 函数的第 1、第 2 参数及调用标志位，省略项沿用默认值。
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param thread_slot integer 运行 Ani 函数的线程槽编号
 ---@param func_name string Ani 函数名（如 "AniWait"、"AniEv..."）
----@param ... integer|number|string 可选参数 `[a0[, a1[, flags]]]`：依次传入目标 Ani 函数的第 1、第 2 参数及调用标志位；省略的项自动使用该 Ani 函数声明的默认值
+---@param ... integer|number|string 可选 Ani 参数 `[a0[, a1[, flags]]]`
 function _chr.play_anime(chara_id, thread_slot, func_name, ...) end
 
 ---检查角色指定线程槽当前是否正在运行指定的 Ani 函数。
+---
 ---SCP: `chr_is_play_ani` (`sora.cmd(1, 48)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 线程槽编号
 ---@param name string 要匹配的 Ani 函数名
 ---@return boolean 指定线程正在运行该函数时返回 true
 function _chr.is_play_ani(chara_id, slot, name) end
 
 ---开启或关闭角色自带点光源或模型内指定名称的光源。
+---
 ---SCP: `chr_set_pointlight_enable` (`sora.cmd(1, 50)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param enabled integer 光源开关（非 0 开启，0 关闭）
 ---@param name? string 光源名称（空串操作角色主光源，"*" 操作模型全部光源）（默认 ""）
 function _chr.set_pointlight_enable(chara_id, enabled, name) end
 
 ---平滑调整角色指定部位 IK 解算器的生效权重。
+---
 ---SCP: `chr_set_ik_influence` (`sora.cmd(1, 56)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 ---@param weight number 目标权重（0.0 关闭，1.0 完全生效）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.set_ik_influence(chara_id, name, weight, duration) end
 
 ---设置角色手臂/肢体 IK 的目标坐标位置并平滑过渡。
+---
 ---SCP: `chr_set_arm_ik_target_pos` (`sora.cmd(1, 57)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 ---@param x number 目标位置 X
 ---@param y number 目标位置 Y
@@ -733,15 +847,17 @@ function _chr.set_ik_influence(chara_id, name, weight, duration) end
 function _chr.set_arm_ik_target_pos(chara_id, name, x, y, z, duration, mode) end
 
 ---平滑清除角色手臂/肢体 IK 的自定义目标位置并恢复原动画姿态。
+---
 ---SCP: `chr_reset_arm_ik_target_pos` (`sora.cmd(1, 58)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 
 ---启动基于骨骼节点位移约束的角色跟随移动（常用于贴合动画位移）。
+---
 ---SCP: `chr_start_constrain_move` (`sora.cmd(1, 59)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 驱动位移的基准骨骼节点名
 ---@param mode? integer 约束移动模式编号（默认 0）
 ---@param scale? number 位移缩放系数（默认 1.0）
@@ -749,13 +865,15 @@ function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 function _chr.start_constrain_move(chara_id, name, mode, scale, layer) end
 
 ---停止并清除角色当前的骨骼位移约束状态。
+---
 ---SCP: `chr_reset_constrain_move` (`sora.cmd(1, 60)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.reset_constrain_move(chara_id) end
 
 ---将角色指定 IK 末端锁定（固定）在当前世界位置或解除锁定。
+---
 ---SCP: `chr_pin_ik` (`sora.cmd(1, 61)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 ---@param enabled integer 锁定开关（非 0 锁定，0 解锁）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -763,47 +881,53 @@ function _chr.reset_constrain_move(chara_id) end
 function _chr.pin_ik(chara_id, name, enabled, duration, keep) end
 
 ---将角色指定 IK 末端绑定到另一角色的骨骼节点加局部偏移处。
+---
 ---SCP: `chr_attach_ik` (`sora.cmd(1, 62)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 ---@param node_name string 目标角色上的骨骼节点名
 ---@param x? number 附加局部偏移 X（默认 0.0）
 ---@param y? number 附加局部偏移 Y（默认 0.0）
 ---@param z? number 附加局部偏移 Z（默认 0.0）
----@param target_id? sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
+---@param target_id? sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
 function _chr.attach_ik(chara_id, name, node_name, x, y, z, target_id) end
 
 ---解除角色指定 IK 末端的节点附着绑定。
+---
 ---SCP: `chr_detach_ik` (`sora.cmd(1, 63)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string IK 解算器名称
 function _chr.detach_ik(chara_id, name) end
 
 ---控制 Look IK 中指定骨骼关节是否跳过旋转（锁定不动）。
+---
 ---SCP: `chr_set_look_ik_node_lock` (`sora.cmd(1, 64)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string Look IK 关节对应的骨骼节点名
 ---@param skip integer 跳过标志（非 0 锁定该关节并复位为单位旋转，0 恢复参与）
 function _chr.set_look_ik_node_lock(chara_id, name, skip) end
 
 ---平滑调整角色 Look IK（头部/眼球注视）的整体影响权重。
+---
 ---SCP: `chr_set_look_ik_influence` (`sora.cmd(1, 65)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param weight number 目标权重（负值按默认 0.5 处理）
 ---@param duration number 淡入/淡出时长（秒，非正数时权重立即置为 1.0）
 function _chr.set_look_ik_influence(chara_id, weight, duration) end
 
 ---让角色的头部与视线平滑转向并注视当前游戏镜头。
+---
 ---SCP: `chr_look_camera` (`sora.cmd(1, 66)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param index? integer 目标相机控制器编号（-1 为当前主相机）（默认 -1）
 function _chr.look_camera(chara_id, duration, index) end
 
 ---命令角色（或角色组）向指定目标角色移动，停留在设定的安全间距外。
+---
 ---SCP: `chr_move_to_chr` (`sora.cmd(1, 67)`)
----@param group sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param group sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param speed number 移动速度
 ---@param distance number 到达目标时的保留间距
 ---@param gait? sora.chr_gait|integer 移动步态类型（如 0 走、1 跑等）（默认 sora.chr_gait.WALK）
@@ -811,9 +935,10 @@ function _chr.look_camera(chara_id, duration, index) end
 function _chr.move_to_chr(group, target, speed, distance, gait, flags) end
 
 ---命令角色移动到相对目标角色朝向偏移后的位置（或建立跟随移动）。
+---
 ---SCP: `chr_move_to_chr_pos` (`sora.cmd(1, 68)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param offset_x number 相对目标朝向的局部偏移 X
 ---@param offset_y number 相对目标朝向的局部偏移 Y
 ---@param offset_z number 相对目标朝向的局部偏移 Z
@@ -823,13 +948,15 @@ function _chr.move_to_chr(group, target, speed, distance, gait, flags) end
 function _chr.move_to_chr_pos(chara_id, target_id, offset_x, offset_y, offset_z, speed, gait, flags) end
 
 ---立即中止角色当前正在进行的转向插值。
+---
 ---SCP: `chr_stop_turn` (`sora.cmd(1, 69)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_turn(chara_id) end
 
 ---让角色以指定世界坐标为中心、在给定半径范围内随机徘徊移动。
+---
 ---SCP: `chr_free_move` (`sora.cmd(1, 70)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param center_x number 徘徊中心世界坐标 X
 ---@param center_y number 徘徊中心世界坐标 Y
 ---@param center_z number 徘徊中心世界坐标 Z
@@ -840,8 +967,9 @@ function _chr.stop_turn(chara_id) end
 function _chr.free_move(chara_id, center_x, center_y, center_z, radius, speed, gait, flags) end
 
 ---让角色以自身初始基准位置为中心、在给定半径内随机徘徊移动。
+---
 ---SCP: `chr_free_move_base_pos` (`sora.cmd(1, 71)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param radius number 允许随机移动的最大半径
 ---@param speed number 移动速度
 ---@param gait? sora.chr_gait|integer 移动步态类型（如 0 走、1 跑等）（默认 sora.chr_gait.WALK）
@@ -849,43 +977,49 @@ function _chr.free_move(chara_id, center_x, center_y, center_z, radius, speed, g
 function _chr.free_move_base_pos(chara_id, radius, speed, gait, flags) end
 
 ---为角色异步加载一个附加物模型（如武器、道具、饰品）并存入指定槽位。
+---
 ---SCP: `chr_attach_load_model` (`sora.cmd(1, 72)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param model string 附加物模型资源名
 ---@param flags? integer 加载与初始化选项标志位（默认 0）
 function _chr.attach_load_model(chara_id, id, model, flags) end
 
 ---删除并释放角色指定槽位的附加物模型。
+---
 ---SCP: `chr_attach_release_obj` (`sora.cmd(1, 73)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 function _chr.attach_release_obj(chara_id, id) end
 
 ---将已加载的附加物挂载到角色的指定骨骼节点上。
+---
 ---SCP: `chr_attach_obj` (`sora.cmd(1, 74)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param parent_node string 角色身上的父骨骼节点名
 ---@param child_node string 附加物自身用于对齐的子节点名（空串表示根节点）
 function _chr.attach_obj(chara_id, id, parent_node, child_node) end
 
 ---将角色指定槽位的附加物从骨骼上卸下（不销毁模型，保持当前世界位置）。
+---
 ---SCP: `chr_detach_obj` (`sora.cmd(1, 75)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 function _chr.detach_obj(chara_id, id) end
 
 ---保留的附加物动画绑定接口（当前引擎版本中为空操作）。
+---
 ---SCP: `chr_attach_bind_chr_animeclip` (`sora.cmd(1, 76)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param unused_1 integer|number|string 保留未使用参数 1
 ---@param unused_2 integer|number|string 保留未使用参数 2
 function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 
 ---在角色指定附加物的动画层上播放骨骼动画片段。
+---
 ---SCP: `chr_attach_play_animeclip` (`sora.cmd(1, 77)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param clip_name string 附加物动画片段名
 ---@param blend_time number 淡入混合时长（秒）
@@ -894,31 +1028,35 @@ function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 function _chr.attach_play_animeclip(chara_id, attach_id, clip_name, blend_time, flags, layer) end
 
 ---挂起当前线程，直到角色指定附加物该层的动画播放完成。
+---
 ---SCP: `chr_attach_wait_animeclip` (`sora.cmd(1, 79)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_wait_animeclip(chara_id, attach_id, layer) end
 
 ---将角色指定附加物动画层的进度跳转到指定帧（30 FPS 基准）。
+---
 ---SCP: `chr_attach_set_animeclip_frame` (`sora.cmd(1, 81)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param frame number 目标帧位置（30 FPS 基准）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_set_animeclip_frame(chara_id, attach_id, frame, layer) end
 
 ---设置角色指定附加物动画层的播放倍速。
+---
 ---SCP: `chr_attach_set_animeclip_speed` (`sora.cmd(1, 84)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param speed number 动画播放倍率（1.0 为原速）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_set_animeclip_speed(chara_id, attach_id, speed, layer) end
 
 ---平滑调整角色指定附加物的三维缩放/色彩通道乘数。
+---
 ---SCP: `chr_attach_set_color` (`sora.cmd(1, 88)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param x number X / 红色分量
 ---@param y number Y / 绿色分量
@@ -928,8 +1066,9 @@ function _chr.attach_set_animeclip_speed(chara_id, attach_id, speed, layer) end
 function _chr.attach_set_color(chara_id, id, x, y, z, duration, curve) end
 
 ---平滑调整角色指定附加物的不透明度。
+---
 ---SCP: `chr_attach_set_alpha` (`sora.cmd(1, 89)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -937,8 +1076,9 @@ function _chr.attach_set_color(chara_id, id, x, y, z, duration, curve) end
 function _chr.attach_set_alpha(chara_id, attach_id, alpha, duration, curve) end
 
 ---平滑调整角色指定附加物的高光/自发光附加色（RGB）。
+---
 ---SCP: `chr_attach_set_specular` (`sora.cmd(1, 90)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param x number 高光红色分量
 ---@param y number 高光绿色分量
@@ -948,8 +1088,9 @@ function _chr.attach_set_alpha(chara_id, attach_id, alpha, duration, curve) end
 function _chr.attach_set_specular(chara_id, id, x, y, z, duration, curve) end
 
 ---平滑调整角色指定附加物的 Rim Light（边缘光）强度。
+---
 ---SCP: `chr_attach_set_rim_power` (`sora.cmd(1, 91)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param rim_power number 目标 Rim Light 强度
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -957,8 +1098,9 @@ function _chr.attach_set_specular(chara_id, id, x, y, z, duration, curve) end
 function _chr.attach_set_rim_power(chara_id, attach_id, rim_power, duration, curve) end
 
 ---平滑调整角色指定附加物的光学迷彩/折射隐身强度。
+---
 ---SCP: `chr_attach_set_stealth` (`sora.cmd(1, 92)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param refraction number 目标折射/隐身强度（0.0 为正常显示）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -966,8 +1108,9 @@ function _chr.attach_set_rim_power(chara_id, attach_id, rim_power, duration, cur
 function _chr.attach_set_stealth(chara_id, attach_id, refraction, duration, curve) end
 
 ---设置角色指定附加物相对挂接骨骼的局部平移、旋转（度）与缩放变换。
+---
 ---SCP: `chr_attach_set_offset` (`sora.cmd(1, 93)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param translation_x number 局部平移 X
 ---@param translation_y number 局部平移 Y
@@ -981,14 +1124,16 @@ function _chr.attach_set_stealth(chara_id, attach_id, refraction, duration, curv
 function _chr.attach_set_offset(chara_id, id, translation_x, translation_y, translation_z, angle_x, angle_y, angle_z, scale_x, scale_y, scale_z) end
 
 ---通过表情指令串切换角色的面部表情、口型或眼部动作。
+---
 ---SCP: `chr_face` (`sora.cmd(1, 94)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param text string 表情控制指令字符串
 function _chr.face(chara_id, text) end
 
 ---平滑调整角色头发、衣摆等 Dynamic Bone 的物理生效权重。
+---
 ---SCP: `chr_set_dynamic_bone_influence` (`sora.cmd(1, 95)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标物理权重（0.0 冻结跟随动画，1.0 完全物理摆动）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param name? string Dynamic Bone 或根骨骼名称（空串表示全部）（默认 ""）
@@ -996,28 +1141,32 @@ function _chr.face(chara_id, text) end
 function _chr.set_dynamic_bone_influence(chara_id, value, duration, name, flags) end
 
 ---开启或关闭角色模型上指定 Dynamic Bone 碰撞体（空名称操作全部）。
+---
 ---SCP: `chr_set_dynamic_bone_collider_enable` (`sora.cmd(1, 96)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param enabled number 碰撞体开关（非 0 开启，0 禁用）
 ---@param collider_name? string 碰撞体名称（空字符串表示全部碰撞体）（默认 ""）
 function _chr.set_dynamic_bone_collider_enable(chara_id, enabled, collider_name) end
 
 ---复位角色（或角色组）的 Dynamic Bone 物理状态，防止瞬移后头发衣摆穿模。
+---
 ---SCP: `chr_reset_dynamic_bone` (`sora.cmd(1, 97)`)
----@param chara_id sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
 ---@param level? integer 复位等级（默认 1）
 ---@param frames? integer 复位后稳定步进帧数（默认 1）
 function _chr.reset_dynamic_bone(chara_id, level, frames) end
 
 ---设置角色 Dynamic Bone 对角色位移的惯性响应灵敏度。
+---
 ---SCP: `chr_set_dynamic_bone_move_sensitivity` (`sora.cmd(1, 98)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 惯性灵敏度系数（负值恢复默认 0.2）
 function _chr.set_dynamic_bone_move_sensitivity(chara_id, value) end
 
 ---平滑调整角色或场景渲染器的主光照入射方向角。
+---
 ---SCP: `chr_set_light_rot` (`sora.cmd(1, 99)`)
----@param chara_id sora.chara|integer 目标角色 ID（sora.chara.NONE 表示调整场景或离屏渲染器主光）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示调整场景或离屏渲染器主光）
 ---@param x number 光照俯仰角 X（度）
 ---@param y number 光照偏航角 Y（度）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -1026,8 +1175,9 @@ function _chr.set_dynamic_bone_move_sensitivity(chara_id, value) end
 function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 
 ---同 sora.chr.set_light_rot。省略视图编号的 5 参数便捷重载（默认作用于主地图场景或目标角色）。
+---
 ---SCP: `chr_set_light_rot` (`sora.cmd(1, 99)`)
----@param chara_id sora.chara|integer 目标角色 ID（sora.chara.NONE 表示调整主地图场景光）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示调整主地图场景光）
 ---@param x number 光照俯仰角 X
 ---@param y? number 光照偏航角 Y（默认 0.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
@@ -1035,76 +1185,88 @@ function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 function _chr.set_light_rot_99(chara_id, x, y, duration, curve) end
 
 ---将角色或场景渲染器的光照方向重置回默认值。
+---
 ---SCP: `chr_reset_light_rot` (`sora.cmd(1, 100)`)
----@param chara_id sora.chara|integer 目标角色 ID（sora.chara.NONE 表示重置场景或离屏渲染器主光）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示重置场景或离屏渲染器主光）
 ---@param view? integer 离屏视图编号（仅角色为 sora.chara.NONE 时生效，-1 表示主地图场景）（默认 -1）
 function _chr.reset_light_rot(chara_id, view) end
 
 ---同 sora.chr.reset_light_rot。省略视图编号的单参数便捷重载。
+---
 ---SCP: `chr_reset_light_rot` (`sora.cmd(1, 100)`)
----@param chara_id? sora.chara|integer 目标角色 ID（sora.chara.NONE 表示重置主地图场景光）（默认 -1）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示重置主地图场景光）（默认 -1）
 function _chr.reset_light_rot_100(chara_id) end
 
 ---在动作脚本中开启玩家攻击时的自动索敌追踪转向角度与转速。
+---
 ---SCP: `chr_allow_attack_homing_rot` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param homing_angle_deg number 最大自动索敌追踪角（度）
 ---@param homing_turn_speed_deg number 追踪转向角速度（度/秒）
 function _chr.allow_attack_homing_rot(chara_id, homing_angle_deg, homing_turn_speed_deg) end
 
 ---在动作脚本中允许或禁止玩家在攻击期间通过摇杆微调朝向。
+---
 ---SCP: `chr_allow_attack_lever` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param enabled number 摇杆微调开关（非 0 允许，0 禁止）
 function _chr.allow_attack_lever(chara_id, enabled) end
 
 ---在动作脚本中设置玩家攻击期间手动转向的最大角度限制。
+---
 ---SCP: `chr_allow_attack_turn_rot` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param turn_limit_deg number 允许的最大转向角度（度）
 function _chr.allow_attack_turn_rot(chara_id, turn_limit_deg) end
 
 ---在动作脚本中开放玩家动作取消窗口（允许打断当前动作执行闪避、移动等）。
+---
 ---SCP: `chr_allow_controll` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param cancel_mask? integer 允许取消的动作类型位掩码（默认 sora.chara.NONE）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param cancel_mask? integer 允许取消的动作类型位掩码（默认 65535）
 function _chr.allow_controll(chara_id, cancel_mask) end
 
 ---在动作脚本中触发或开放下一段连击动作的衔接窗口。
+---
 ---SCP: `chr_allow_next_attack` (`sora.cmd(1, 102)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param input? integer 允许衔接的输入动作类型编号（默认 sora.chara.NONE）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param input? integer 允许衔接的输入动作类型编号（默认 65535）
 function _chr.allow_next_attack(chara_id, input) end
 
 ---在动作脚本中设置玩家可预输入的后续动作类型掩码。
+---
 ---SCP: `chr_allow_next_attack_input` (`sora.cmd(1, 103)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 接受预输入的动作标志位掩码（默认 sora.chara.NONE）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param flags? integer 接受预输入的动作标志位掩码（默认 65535）
 function _chr.allow_next_attack_input(chara_id, flags) end
 
 ---为玩家角色设置无敌免伤持续时长（秒）。
+---
 ---SCP: `chr_set_disable_damage_time` (`sora.cmd(1, 104)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 无敌持续时长（秒）
 function _chr.set_disable_damage_time(chara_id, value) end
 
 ---为玩家角色设置霸体（不受受击硬直）持续时长（秒）。
+---
 ---SCP: `chr_set_super_armor_time` (`sora.cmd(1, 104)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 霸体持续时长（秒）
 function _chr.set_super_armor_time(chara_id, value) end
 
 ---平滑调整角色指定动画层的混合权重。
+---
 ---SCP: `chr_set_animeclip_weight` (`sora.cmd(1, 105)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param weight number 目标层权重（0.0~1.0）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_weight(chara_id, weight, duration, layer) end
 
 ---平滑调整角色模型的 Rim Light（边缘光）强度通道。
+---
 ---SCP: `chr_set_rim_power` (`sora.cmd(1, 106)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标 Rim Light 强度
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
@@ -1113,51 +1275,58 @@ function _chr.set_animeclip_weight(chara_id, weight, duration, layer) end
 function _chr.set_rim_power(chara_id, value, duration, curve, index, alternate) end
 
 ---平滑调整角色模型的光学迷彩/折射隐身强度。
+---
 ---SCP: `chr_set_stealth` (`sora.cmd(1, 107)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标隐身折射强度（0.0 为正常显示）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.set_stealth(chara_id, value, duration, curve) end
 
 ---动态修改指定角色的对话触发脚本函数与交互提示文字。
+---
 ---SCP: `chr_set_talk_event` (`sora.cmd(1, 108)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param script_name string 对话脚本函数名（支持 "脚本名.函数名"）
 ---@param func_name? string 角色头顶或交互气泡的提示文本（空串保留默认）（默认 ""）
 function _chr.set_talk_event(chara_id, script_name, func_name) end
 
 ---检查角色的当前模型资源名是否与指定名称一致。
+---
 ---SCP: `chr_check_asset_name` (`sora.cmd(1, 109)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 待比对的模型资源名（如 "chr0000"）
 ---@return boolean 模型资源名匹配时返回 true
 function _chr.check_asset_name(chara_id, name) end
 
 ---检查角色的状态表条目名是否与指定名称一致。
+---
 ---SCP: `chr_check_status_id` (`sora.cmd(1, 110)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 待比对的状态表条目名
 ---@return boolean 状态表条目名匹配时返回 true
 function _chr.check_status_id(chara_id, name) end
 
 ---计算角色到目标角色（或战斗目标）之间扣除双方碰撞半径后的边缘距离。
+---
 ---SCP: `chr_get_distance` (`sora.cmd(1, 111)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@return number 双方边缘间距（米）
 function _chr.get_distance(chara_id, target) end
 
 ---以已有角色为模板复制生成一名分身/克隆角色实体。
+---
 ---SCP: `chr_create_clone` (`sora.cmd(1, 112)`)
----@param chara_id sora.chara|integer 要分配给克隆体的新角色 ID
----@param id sora.chara|integer 作为模板的源角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要分配给克隆体的新角色 ID
+---@param id sora.chara|sora.chara_name_id|integer 作为模板的源角色 ID
 ---@param state_flags sora.chr_flag|integer 克隆体的初始角色状态标志位
 function _chr.create_clone(chara_id, id, state_flags) end
 
 ---命令角色沿抛物线跳跃到指定的世界坐标落点。
+---
 ---SCP: `chr_jump_to` (`sora.cmd(1, 113)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 落点世界坐标 X
 ---@param y number 落点世界坐标 Y
 ---@param z number 落点世界坐标 Z
@@ -1168,9 +1337,10 @@ function _chr.create_clone(chara_id, id, state_flags) end
 function _chr.jump_to(chara_id, x, y, z, height, gravity, gait, flags) end
 
 ---命令角色沿抛物线跳跃到目标角色附近（保持指定间距）。
+---
 ---SCP: `chr_jump_to_chr` (`sora.cmd(1, 115)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param spacing number 落地时与目标保持的边缘间距
 ---@param height number 跳跃最高点相对高度
 ---@param gravity number 重力加速度参数
@@ -1179,14 +1349,16 @@ function _chr.jump_to(chara_id, x, y, z, height, gravity, gait, flags) end
 function _chr.jump_to_chr(chara_id, target_id, spacing, height, gravity, gait, flags) end
 
 ---获取角色当前跳跃距离到达最高点还剩余的时间（秒）。
+---
 ---SCP: `chr_get_jump_max_height_time_remain` (`sora.cmd(1, 117)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return number 距离最高点的剩余时间（秒，未跳跃或已过最高点时为 0）
 function _chr.get_jump_max_height_time_remain(chara_id) end
 
 ---为角色动画注册一条帧触发的脚步声/落脚特效事件。
+---
 ---SCP: `chr_add_foot_step` (`sora.cmd(1, 118)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param frame integer 触发帧位置（30 FPS 基准）
 ---@param layer integer 动画层索引（0 为主动作层）
 ---@param node_name string 对应的脚部骨骼节点名
@@ -1195,20 +1367,23 @@ function _chr.get_jump_max_height_time_remain(chara_id) end
 function _chr.add_foot_step(chara_id, frame, layer, node_name, flags, kind) end
 
 ---清空角色已注册的全部动画脚步事件。
+---
 ---SCP: `chr_clear_foot_step` (`sora.cmd(1, 119)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.clear_foot_step(chara_id) end
 
 ---临时覆盖指定角色在对话窗口与界面中显示的名称。
+---
 ---SCP: `chr_set_display_name` (`sora.cmd(1, 120)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 新的显示名称（空字符串恢复默认名称）
 function _chr.set_display_name(chara_id, name) end
 
 ---对目标角色施加击退位移效果（沿施力者指向目标的方向推开）。
+---
 ---SCP: `chr_knockback` (`sora.cmd(1, 121)`)
----@param first_id sora.chara|integer 受击退的目标角色 ID（支持 sora.chara.*）
----@param second_id sora.chara|integer 击退来源/施力方向参考角色 ID
+---@param first_id sora.chara|sora.chara_name_id|integer 受击退的目标角色 ID（支持 sora.chara.*）
+---@param second_id sora.chara|sora.chara_name_id|integer 击退来源/施力方向参考角色 ID
 ---@param power number 击退总距离或力度
 ---@param duration number 击退持续时长（秒）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.EASE_OUT）
@@ -1216,8 +1391,9 @@ function _chr.set_display_name(chara_id, name) end
 function _chr.knockback(first_id, second_id, power, duration, curve, ratio) end
 
 ---让角色模型在原地剧烈抖动（常用于受击硬直或震惊演出）。
+---
 ---SCP: `chr_vibrate` (`sora.cmd(1, 122)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number X 方向抖动幅度
 ---@param y number Y 方向抖动幅度
 ---@param z number Z 方向抖动幅度
@@ -1225,8 +1401,9 @@ function _chr.knockback(first_id, second_id, power, duration, curve, ratio) end
 function _chr.vibrate(chara_id, x, y, z, duration) end
 
 ---调整指定角色的局部时间流速倍率（支持延迟触发与平滑过渡）。
+---
 ---SCP: `chr_set_speed` (`sora.cmd(1, 123)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标时间倍率（1.0 为原速，0.0 为静止）
 ---@param delay? number 开始过渡前的延迟时间（秒）（默认 0.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -1234,56 +1411,64 @@ function _chr.vibrate(chara_id, x, y, z, duration) end
 function _chr.set_speed(chara_id, value, delay, duration, curve) end
 
 ---查询角色动画脚本运行时的参数值。
+---
 ---SCP: `chr_get_ani_param` (`sora.cmd(1, 124)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param key integer 动画参数类型编号
 ---@param index integer 子项索引
 ---@return number 查询到的浮点参数值
 function _chr.get_ani_param(chara_id, key, index) end
 
 ---设置角色允许触发对话交互的额外距离余量。
+---
 ---SCP: `chr_set_talk_distance` (`sora.cmd(1, 125)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 对话触发距离余量（非正数时恢复默认 0.75）
 function _chr.set_talk_distance(chara_id, value) end
 
 ---平滑调整角色的碰撞体半径。
+---
 ---SCP: `chr_set_collision_radius` (`sora.cmd(1, 126)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标碰撞半径
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.set_collision_radius(chara_id, value, duration, curve) end
 
 ---将角色的碰撞体半径平滑恢复为角色默认值。
+---
 ---SCP: `chr_reset_collision_radius` (`sora.cmd(1, 127)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.reset_collision_radius(chara_id, duration, curve) end
 
 ---立即强制刷新一次角色模型与骨骼变换矩阵。
+---
 ---SCP: `chr_update` (`sora.cmd(1, 128)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.update(chara_id) end
 
 ---为角色模型的指定骨骼节点创建程序化骨骼覆盖控制器。
+---
 ---SCP: `chr_create_joint_controller` (`sora.cmd(1, 129)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 模型骨骼或节点名称（空字符串表示根节点）
 function _chr.create_joint_controller(chara_id, name) end
 
 ---淡出并删除角色指定骨骼节点的程序化覆盖控制器。
+---
 ---SCP: `chr_delete_joint_controller` (`sora.cmd(1, 130)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param duration? number 权重淡出时长（秒，0 为立即移除）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.delete_joint_controller(chara_id, name, duration, curve) end
 
 ---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部平移偏移。
+---
 ---SCP: `chr_set_joint_pos` (`sora.cmd(1, 131)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param x number 局部平移 X
 ---@param y number 局部平移 Y
@@ -1294,8 +1479,9 @@ function _chr.delete_joint_controller(chara_id, name, duration, curve) end
 function _chr.set_joint_pos(chara_id, node_name, x, y, z, duration, curve, flags) end
 
 ---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部欧拉旋转角（度）。
+---
 ---SCP: `chr_set_joint_rot` (`sora.cmd(1, 132)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param rot_x number 局部旋转 X（度）
 ---@param rot_y number 局部旋转 Y（度）
@@ -1306,8 +1492,9 @@ function _chr.set_joint_pos(chara_id, node_name, x, y, z, duration, curve, flags
 function _chr.set_joint_rot(chara_id, node_name, rot_x, rot_y, rot_z, duration, curve, flags) end
 
 ---通过骨骼覆盖控制器平滑调整指定骨骼节点的局部缩放比例。
+---
 ---SCP: `chr_set_joint_scl` (`sora.cmd(1, 133)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param scale_x number 局部缩放 X
 ---@param scale_y number 局部缩放 Y
@@ -1318,8 +1505,9 @@ function _chr.set_joint_rot(chara_id, node_name, rot_x, rot_y, rot_z, duration, 
 function _chr.set_joint_scl(chara_id, node_name, scale_x, scale_y, scale_z, duration, curve, flags) end
 
 ---命令角色沿当前朝向带加速与减速过程向前（或向后）滑行一段距离。
+---
 ---SCP: `chr_move_forward_accelerate` (`sora.cmd(1, 134)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param speed number 峰值移动速度（负值表示沿反方向退行）
 ---@param accel_time number 加速段时长（秒）
 ---@param decel_time number 减速段时长（秒，负值表示持续滑行不减速）
@@ -1328,14 +1516,16 @@ function _chr.set_joint_scl(chara_id, node_name, scale_x, scale_y, scale_z, dura
 function _chr.move_forward_accelerate(chara_id, speed, accel_time, decel_time, gait, flags) end
 
 ---挂起当前线程，直到角色的当前转向进度达到指定归一化比例（0.0~1.0）。
+---
 ---SCP: `chr_wait_turn_ratio` (`sora.cmd(1, 135)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param target number 目标转向完成比例（0.0~1.0）
 function _chr.wait_turn_ratio(chara_id, target) end
 
 ---命令角色沿地图中预置的命名路径对象移动。
+---
 ---SCP: `chr_move_to_path` (`sora.cmd(1, 136)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param path_name string 地图路径对象名称
 ---@param speed number 沿路径移动速度
 ---@param start_distance? number 路径起始进度位置（默认 -1.0）
@@ -1346,9 +1536,10 @@ function _chr.wait_turn_ratio(chara_id, target) end
 function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, flags, turn_rate, end_distance) end
 
 ---在角色头顶弹出情绪气泡图标（如感叹号、问号、汗滴、音符等）。
+---
 ---SCP: `chr_show_emotion` (`sora.cmd(1, 137)`)
 ---@param emotion_id integer 情绪图标类型编号
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param offset_x number 相对头顶的显示偏移 X
 ---@param offset_y number 相对头顶的显示偏移 Y
 ---@param offset_z number 相对头顶的显示偏移 Z
@@ -1357,40 +1548,46 @@ function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, fla
 function _chr.show_emotion(emotion_id, chara_id, offset_x, offset_y, offset_z, scale, flags) end
 
 ---挂起当前线程，直到角色头顶当前打开的情绪图标演出结束并关闭。
+---
 ---SCP: `chr_wait_emotion` (`sora.cmd(1, 138)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.wait_emotion(chara_id) end
 
 ---立即关闭角色头顶正在显示的情绪图标。
+---
 ---SCP: `chr_stop_emotion` (`sora.cmd(1, 139)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_emotion(chara_id) end
 
 ---将另一名角色挂接到主角色的指定骨骼节点上随其运动。
+---
 ---SCP: `chr_attach_chr` (`sora.cmd(1, 140)`)
----@param chara_id sora.chara|integer 作为承载父级的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 作为承载父级的角色 ID（支持 sora.chara.*）
 ---@param node_name string 父角色上的挂接骨骼节点名
----@param other_chara_id sora.chara|integer 要被挂接的子角色 ID
+---@param other_chara_id sora.chara|sora.chara_name_id|integer 要被挂接的子角色 ID
 ---@param offset_x? number 相对挂接节点的偏移 X（默认 0.0）
 ---@param offset_y? number 相对挂接节点的偏移 Y（默认 0.0）
 ---@param offset_z? number 相对挂接节点的偏移 Z（默认 0.0）
 function _chr.attach_chr(chara_id, node_name, other_chara_id, offset_x, offset_y, offset_z) end
 
 ---解除两名角色之间的骨骼挂接绑定关系。
+---
 ---SCP: `chr_detach_chr` (`sora.cmd(1, 141)`)
----@param chara_id sora.chara|integer 父角色 ID（支持 sora.chara.*）
----@param chara_id_2 sora.chara|integer 要解绑的子角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 父角色 ID（支持 sora.chara.*）
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer 要解绑的子角色 ID
 function _chr.detach_chr(chara_id, chara_id_2) end
 
 ---切换角色的材质替换模式（如石像化、全息、特效覆盖等）。
+---
 ---SCP: `chr_replace_material` (`sora.cmd(1, 142)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param mode integer 材质替换模式编号（0 恢复原材质）
 function _chr.replace_material(chara_id, mode) end
 
 ---为移动中的角色配置前方障碍/避让感应区域及停顿恢复参数。
+---
 ---SCP: `chr_set_move_sensor` (`sora.cmd(1, 143)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param center_x number 感应盒中心局部偏移 X
 ---@param center_y number 感应盒中心局部偏移 Y
 ---@param center_z number 感应盒中心局部偏移 Z
@@ -1402,16 +1599,18 @@ function _chr.replace_material(chara_id, mode) end
 function _chr.set_move_sensor(chara_id, center_x, center_y, center_z, half_extent_x, half_extent_z, stop_fade, wait_limit, restart_accel_time) end
 
 ---设置角色静止站立时的避让/占位形状类型与尺寸参数。
+---
 ---SCP: `chr_set_stand_type` (`sora.cmd(1, 144)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param stand_type integer 站立占位类型编号
 ---@param param_a? number 占位长度参数（默认 0.0）
 ---@param param_b? number 占位宽度参数（默认 0.0）
 function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 
 ---获取角色指定骨骼节点的三维坐标，并通过输出参数写回。
+---
 ---SCP: `chr_get_joint_pos` (`sora.cmd(1, 145)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param out_x SoraRef 输出坐标 X (varout)
 ---@param out_y SoraRef 输出坐标 Y (varout)
@@ -1420,15 +1619,17 @@ function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 function _chr.get_joint_pos(chara_id, node_name, out_x, out_y, out_z, flags) end
 
 ---加载并合并一份附加动画脚本（ani/<名称>）到角色的可调用函数表中。
+---
 ---SCP: `chr_merge_ani_script` (`sora.cmd(1, 146)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 附加动画脚本名（不含目录前缀）
 function _chr.merge_ani_script(chara_id, name) end
 
 ---让角色（或角色组）平滑转身到与目标角色相同的朝向（可叠加角度偏移）。
+---
 ---SCP: `chr_turn_to_fit_chr` (`sora.cmd(1, 147)`)
----@param group sora.chara|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param group sora.chara|sora.chara_name_id|integer 目标角色 ID 或角色组 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param offset? number 相对目标朝向叠加的偏航角偏移（度）（默认 0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
 ---@param flags? sora.chr_turn_flag|integer 转向行为标志位（如最短路径、顺/逆时针等）（默认 0）
@@ -1436,41 +1637,47 @@ function _chr.merge_ani_script(chara_id, name) end
 function _chr.turn_to_fit_chr(group, target, offset, duration, flags, curve) end
 
 ---获取角色指定动画层当前的播放速度倍率。
+---
 ---SCP: `chr_get_animeclip_speed` (`sora.cmd(1, 148)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return number 当前动画播放倍率（角色不存在时返回 0.0）
 function _chr.get_animeclip_speed(chara_id, layer) end
 
 ---检查指定角色已挂载的动画脚本中是否存在目标函数。
+---
 ---SCP: `chr_has_ani_function` (`sora.cmd(1, 150)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要查询的动画脚本函数名
 ---@return boolean 存在该函数时返回 true
 function _chr.has_ani_function(chara_id, name) end
 
 ---检查指定 ID 的角色实体当前是否存在于场景中。
+---
 ---SCP: `chr_is_exist` (`sora.cmd(1, 151)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return boolean 角色存在时返回 true
 function _chr.is_exist(chara_id) end
 
 ---切换角色的模型外观/服装皮肤（支持同步或异步加载，并自动刷新战斗头像与挂件）。
+---
 ---SCP: `chr_change_skin` (`sora.cmd(1, 158)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param skin? string 目标皮肤/模型资源名（默认 ""）
 ---@param immediate? integer 是否使用后台异步任务切换（非 0 走读取线程异步加载）（默认 0）
 function _chr.change_skin(chara_id, skin, immediate) end
 
 ---查询角色当前是否处于拔出武器的武装状态。
+---
 ---SCP: `chr_is_armed` (`sora.cmd(1, 159)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return integer 武装状态值（非 0 表示已拔出武器）
 function _chr.is_armed(chara_id) end
 
 ---将角色挂接到地图物体的指定骨骼节点上随地图物体移动（如电梯、船只、飞艇）。
+---
 ---SCP: `chr_attach_to_map_obj` (`sora.cmd(1, 160)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属地图物体）
 ---@param node_name string 地图物体模型上的挂接节点名
 ---@param x number 相对挂接节点的局部偏移 X
@@ -1479,21 +1686,24 @@ function _chr.is_armed(chara_id) end
 function _chr.attach_to_map_obj(chara_id, object_name, node_name, x, y, z) end
 
 ---解除角色与地图物体的挂接关系，并将当前世界坐标与朝向回写至角色。
+---
 ---SCP: `chr_detach_from_map_obj` (`sora.cmd(1, 161)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.detach_from_map_obj(chara_id) end
 
 ---平滑调整风场对角色头发、衣摆动态骨骼的影响强度。
+---
 ---SCP: `chr_set_wind_influence` (`sora.cmd(1, 162)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标风力影响强度
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _chr.set_wind_influence(chara_id, value, duration, curve) end
 
 ---设置角色移动速度与步态动画播放速率之间的映射范围。
+---
 ---SCP: `chr_adjust_motion_speed_by_move_to_speed` (`sora.cmd(1, 163)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param min_move_speed number 映射下限对应的移动速度
 ---@param max_move_speed number 映射上限对应的移动速度
 ---@param min_motion_speed number 下限对应的最小动画倍率
@@ -1501,8 +1711,9 @@ function _chr.set_wind_influence(chara_id, value, duration, curve) end
 function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max_move_speed, min_motion_speed, max_motion_speed) end
 
 ---设置角色移动结束停步时的自动收尾转向角度与混合参数。
+---
 ---SCP: `chr_set_move_end_turn` (`sora.cmd(1, 164)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param turn_angle number 目标收尾转向角度（度）
 ---@param turn_speed number 收尾转向速度/角度参数（度）
 ---@param turn_mode? integer 收尾转向模式编号（默认 3）
@@ -1510,8 +1721,9 @@ function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max
 function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, blend_time) end
 
 ---手动覆盖角色模型用于视锥剔除的 AABB 包围盒。
+---
 ---SCP: `chr_set_bounding` (`sora.cmd(1, 165)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param min_x number 包围盒最小点 X
 ---@param min_y number 包围盒最小点 Y
 ---@param min_z number 包围盒最小点 Z
@@ -1521,78 +1733,89 @@ function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, ble
 function _chr.set_bounding(chara_id, min_x, min_y, min_z, max_x, max_y, max_z) end
 
 ---将角色模型的包围盒恢复为模型资源默认定义。
+---
 ---SCP: `chr_reset_bounding` (`sora.cmd(1, 166)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.reset_bounding(chara_id) end
 
 ---显示或隐藏角色模型中指定名称的网格节点（如武器、帽子、道具部件）。
+---
 ---SCP: `chr_set_node_visible` (`sora.cmd(1, 169)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要控制显隐的网格节点名
 ---@param value integer 显示开关（非 0 显示，0 隐藏）
 function _chr.set_node_visible(chara_id, name, value) end
 
 ---为角色绑定商店交互脚本与商店入口参数。
+---
 ---SCP: `chr_set_shop_function` (`sora.cmd(1, 170)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param script_name string 商店脚本名或函数名
 ---@param func_name string 商店入口函数名
 ---@param extra_name? string 附加标识或提示文本（默认 ""）
 function _chr.set_shop_function(chara_id, script_name, func_name, extra_name) end
 
 ---检查角色当前是否已挂接指定模型资源（提供父节点名时同时校验挂接位置）。
+---
 ---SCP: `chr_is_attach_asset` (`sora.cmd(1, 171)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param model_name string 要检查的附加物模型资源名
 ---@param node_name? string 要求匹配的父骨骼节点名（空串表示不限节点）（默认 ""）
 ---@return integer 已挂接匹配模型时返回 1，否则返回 0
 function _chr.is_attach_asset(chara_id, model_name, node_name) end
 
 ---从指定模型资源加载一组材质替换方案并登记到角色的替换槽位。
+---
 ---SCP: `chr_load_replace_material` (`sora.cmd(1, 172)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 材质替换条目槽位编号
 ---@param model_name string 提供替换材质的模型资源名
 function _chr.load_replace_material(chara_id, id, model_name) end
 
 ---卸载并移除角色指定槽位的材质替换条目。
+---
 ---SCP: `chr_release_replace_material` (`sora.cmd(1, 173)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param entry integer 要移除的材质替换条目编号
 function _chr.release_replace_material(chara_id, entry) end
 
 ---启用或停用角色指定槽位的已加载材质替换效果。
+---
 ---SCP: `chr_set_replace_material_enable` (`sora.cmd(1, 174)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 材质替换条目槽位编号
 ---@param enabled integer 启用开关（非 0 启用，0 停用）
 function _chr.set_replace_material_enable(chara_id, id, enabled) end
 
 ---检查角色当前加载的模型中是否存在指定名称的骨骼或网格节点。
+---
 ---SCP: `chr_is_node_exist` (`sora.cmd(1, 175)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要检查的节点名称
 ---@return boolean 模型中存在该节点时返回 true
 function _chr.is_node_exist(chara_id, name) end
 
 ---获取角色指定动画层当前动画片段的总时长（秒）。
+---
 ---SCP: `chr_get_animeclip_time_length` (`sora.cmd(1, 176)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return number 当前动画片段总时长（秒，无动画或角色不存在时为 0.0）
 function _chr.get_animeclip_time_length(chara_id, layer) end
 
 ---检测指定角色前方视野扇区内是否存在其他活跃角色。
+---
 ---SCP: `chr_is_other_chr_nearby` (`sora.cmd(1, 177)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param range number 检测最大边缘距离
 ---@param max_angle? number 前方视野半角（度，负值按 180 度全周检测）（默认 -1）
 ---@return integer|number 检测到附近有其他角色时返回 1，否则返回 0
 function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 
 ---在角色模型上创建一个平面型动态骨骼碰撞体（防止衣摆穿透地面或坐椅）。
+---
 ---SCP: `chr_create_dynamic_bone_collider_plane` (`sora.cmd(1, 178)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 碰撞体编号
 ---@param point_x number 平面基准点 X
 ---@param point_y number 平面基准点 Y
@@ -1605,19 +1828,22 @@ function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 function _chr.create_dynamic_bone_collider_plane(chara_id, id, point_x, point_y, point_z, angle_x, angle_y, angle_z, name, flags) end
 
 ---删除角色模型上指定编号的自定义动态骨骼碰撞体。
+---
 ---SCP: `chr_delete_dynamic_bone_collider` (`sora.cmd(1, 179)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 要删除的碰撞体编号
 function _chr.delete_dynamic_bone_collider(chara_id, id) end
 
 ---暂停或恢复角色当前正在执行的路径/目标移动。
+---
 ---SCP: `chr_pause_move` (`sora.cmd(1, 181)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param pause integer 暂停开关（非 0 暂停，0 恢复）
 ---@param duration number 停顿或恢复动作的混合时长（秒）
 function _chr.pause_move(chara_id, pause, duration) end
 
 ---设置地图场景渲染器 SSAO 的光源投影方向向量。
+---
 ---SCP: `chr_set_shadow_dir` (`sora.cmd(1, 182)`)
 ---@param x number 方向向量 X 分量
 ---@param y number 方向向量 Y 分量
@@ -1625,16 +1851,18 @@ function _chr.pause_move(chara_id, pause, duration) end
 function _chr.set_shadow_dir(x, y, z) end
 
 ---让角色平滑转身面向当前游戏镜头所在方向。
+---
 ---SCP: `chr_turn_to_camera` (`sora.cmd(1, 185)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
 ---@param length? number 镜头方向参考偏移/距离参数（默认 0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _chr.turn_to_camera(chara_id, duration, length, curve) end
 
 ---让角色平滑转身面向周围视野开阔、无墙体遮挡的安全方向。
+---
 ---SCP: `chr_turn_to_safety_angle` (`sora.cmd(1, 185)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration number 转向检测与插值主时长（秒）
 ---@param length number 障碍探测射线长度
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
@@ -1645,16 +1873,18 @@ function _chr.turn_to_camera(chara_id, duration, length, curve) end
 function _chr.turn_to_safety_angle(chara_id, duration, length, curve, offset, duration_2, flags, curve_2) end
 
 ---获取角色本帧实际移动的三维距离或折算后的实时移动速率。
+---
 ---SCP: `chr_get_move_distance` (`sora.cmd(1, 186)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param use_value? integer 是否读取实际位移（非 0 读取，0 返回 0）（默认 1）
 ---@param per_second? integer 是否换算为每秒速率（非 0 除以帧时间步长）（默认 1）
 ---@return number 三维移动距离或瞬时速率
 function _chr.get_move_distance(chara_id, use_value, per_second) end
 
 ---开启角色眼球的自然随机微动（扫视/眨眼抖动），增加站姿生动感。
+---
 ---SCP: `chr_start_eye_dart` (`sora.cmd(1, 188)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param range_x number 水平眼球偏转幅度
 ---@param range_y number 垂直眼球偏转幅度
 ---@param wait_min number 两次眼球微动之间的最短间隔（秒）
@@ -1662,17 +1892,20 @@ function _chr.get_move_distance(chara_id, use_value, per_second) end
 function _chr.start_eye_dart(chara_id, range_x, range_y, wait_min, wait_max) end
 
 ---同 sora.chr.start_eye_dart。以零幅度关闭角色的眼球随机微动。
+---
 ---SCP: `chr_stop_eye_dart` (`sora.cmd(1, 188)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.stop_eye_dart(chara_id) end
 
 ---设置角色视线 IK 旋转追踪的后置插值平滑权重（0.0~1.0）。
+---
 ---SCP: `chr_set_look_ik_interpolate_speed` (`sora.cmd(1, 189)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value? number 插值平滑系数（超出 0~1 范围时默认 0.1）（默认 -1）
 function _chr.set_look_ik_interpolate_speed(chara_id, value) end
 
 ---覆盖替换当前脚本所属角色动画表中已登记的指定动画条目。
+---
 ---SCP: `chr_replace_animeclip_table` (`sora.cmd(1, 190)`)
 ---@param group integer 动画分组编号
 ---@param file string 新的动画文件资源路径
@@ -1682,38 +1915,43 @@ function _chr.set_look_ik_interpolate_speed(chara_id, value) end
 function _chr.replace_animeclip_table(group, file, name, include_node, exclude_node) end
 
 ---检查角色的动画表或动画播放器中是否包含指定名称的动画片段。
+---
 ---SCP: `chr_has_animeclip` (`sora.cmd(1, 191)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要查询的动画片段名
 ---@return boolean 角色拥有该动画片段时返回 true
 function _chr.has_animeclip(chara_id, name) end
 
 ---为角色指定附加物从模型资源加载一组材质替换方案。
+---
 ---SCP: `chr_attach_load_replace_material` (`sora.cmd(1, 192)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param attach_id integer 附加物槽位编号
 ---@param id integer 材质替换条目槽位编号
 ---@param model_name string 提供替换材质的模型资源名
 function _chr.attach_load_replace_material(chara_id, attach_id, id, model_name) end
 
 ---移除角色指定附加物上的材质替换条目。
+---
 ---SCP: `chr_attach_release_replace_material` (`sora.cmd(1, 193)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param entry integer 要移除的材质替换条目编号
 function _chr.attach_release_replace_material(chara_id, id, entry) end
 
 ---启用或停用角色指定附加物上已加载的材质替换条目。
+---
 ---SCP: `chr_attach_set_replace_material_enable` (`sora.cmd(1, 194)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param entry_id integer 材质替换条目槽位编号
 ---@param enabled integer 启用开关（非 0 启用，0 停用）
 function _chr.attach_set_replace_material_enable(chara_id, id, entry_id, enabled) end
 
 ---平滑调整角色指定骨骼节点程序化覆盖控制器的混合权重。
+---
 ---SCP: `chr_set_joint_weight` (`sora.cmd(1, 195)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 模型骨骼或节点名称（空字符串表示根节点）
 ---@param weight number 目标覆盖权重（0.0~1.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -1721,8 +1959,9 @@ function _chr.attach_set_replace_material_enable(chara_id, id, entry_id, enabled
 function _chr.set_joint_weight(chara_id, name, weight, duration, curve) end
 
 ---平滑调整角色指定附加物模型上动态骨骼的物理影响权重。
+---
 ---SCP: `chr_attach_set_dynamic_bone_influence` (`sora.cmd(1, 196)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param value number 目标物理权重（0.0~1.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -1730,21 +1969,24 @@ function _chr.set_joint_weight(chara_id, name, weight, duration, curve) end
 function _chr.attach_set_dynamic_bone_influence(chara_id, id, value, duration, name) end
 
 ---覆盖角色模型投影的阴影偏移距离，用于修正自阴影瑕疵。
+---
 ---SCP: `chr_set_shadow_offset` (`sora.cmd(1, 197)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 阴影偏移距离覆盖值（不大于 -999 时恢复默认）
 function _chr.set_shadow_offset(chara_id, value) end
 
 ---锁定或解锁角色指定动态骨骼的物理模拟状态。
+---
 ---SCP: `chr_lock_dynamic_bone` (`sora.cmd(1, 201)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 动态骨骼名称
 ---@param state integer 锁定状态（非 0 锁定，0 恢复自由模拟）
 function _chr.lock_dynamic_bone(chara_id, name, state) end
 
 ---为角色视线 IK 中的指定关节设置俯仰与偏航的最大转动角度限制。
+---
 ---SCP: `chr_set_look_ik_angle_limit` (`sora.cmd(1, 202)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name string 视线 IK 关节骨骼节点名
 ---@param pitch_min number 俯仰角下限（度）
 ---@param pitch_max number 俯仰角上限（度）
@@ -1753,31 +1995,35 @@ function _chr.lock_dynamic_bone(chara_id, name, state) end
 function _chr.set_look_ik_angle_limit(chara_id, node_name, pitch_min, pitch_max, yaw_min, yaw_max) end
 
 ---检测角色当前是否位于指定地图事件触发盒范围内。
+---
 ---SCP: `chr_check_hit_event_box` (`sora.cmd(1, 205)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param index? integer 地图事件盒索引（无效索引时检测任意入口类事件盒）（默认 -1）
 ---@return integer 角色在事件盒内时返回 1，否则返回 0
 function _chr.check_hit_event_box(chara_id, index) end
 
 ---检测角色相对于指定地图事件盒朝向参考轴处于正面一侧还是背面一侧。
+---
 ---SCP: `chr_check_side_event_box` (`sora.cmd(1, 205)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param index integer 地图事件盒索引
 ---@param angle number 划分正反侧的水平参考角（度）
 ---@return integer 位于正面侧返回 1，背面侧返回 -1，重合或无效返回 0
 function _chr.check_side_event_box(chara_id, index, angle) end
 
 ---平滑调整角色模型的溶解消散特效进度。
+---
 ---SCP: `chr_set_dissolve` (`sora.cmd(1, 206)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标溶解程度（0.0 完整显示，1.0 完全消散）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.set_dissolve(chara_id, value, duration, curve) end
 
 ---平滑调整角色模型中 Driven Key 骨骼的影响权重。
+---
 ---SCP: `chr_set_driven_key_influence` (`sora.cmd(1, 207)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 目标骨骼节点名（空字符串表示全部 Driven Key）
 ---@param weight number 目标权重（0.0~1.0）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -1785,91 +2031,104 @@ function _chr.set_dissolve(chara_id, value, duration, curve) end
 function _chr.set_driven_key_influence(chara_id, name, weight, duration, flags) end
 
 ---以指定角色为所有者立即同步调用其 Ani 动画脚本函数。
+---
 ---SCP: `chr_set_node_anim_var` (`sora.cmd(1, 208)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param func_name string 要调用的 Ani 函数名
 ---@param ... integer|number|string 按目标 Ani 函数签名依次传入的实参列表（最多 32 个，支持整数、浮点、字符串）
 function _chr.set_node_anim_var(chara_id, func_name, ...) end
 
 ---挂起当前线程，直到角色指定层动画的剩余帧数不足目标帧数（30 FPS 基准）。
+---
 ---SCP: `chr_wait_animeclip_frame_from_end` (`sora.cmd(1, 209)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param frame number 距离动画结束的剩余帧数阈值（30 FPS 基准）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 ---@return integer 等待结果状态码（1 表示已达到剩余帧阈值）
 function _chr.wait_animeclip_frame_from_end(chara_id, frame, layer) end
 
 ---将角色指定骨骼节点平滑混合回模型的默认 Bind Pose。
+---
 ---SCP: `chr_node_bind_pose` (`sora.cmd(1, 212)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 要混合回 Bind Pose 的骨骼节点名
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _chr.node_bind_pose(chara_id, name, duration, curve) end
 
 ---将源角色的当前动作姿势与指定状态复制到目标角色身上。
+---
 ---SCP: `chr_clone_state` (`sora.cmd(1, 213)`)
----@param chara_id sora.chara|integer 接收姿势与状态的目标角色 ID
----@param source_id sora.chara|integer 作为复制来源的源角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 接收姿势与状态的目标角色 ID
+---@param source_id sora.chara|sora.chara_name_id|integer 作为复制来源的源角色 ID
 ---@param flags integer 要复制的状态项位掩码
 function _chr.clone_state(chara_id, source_id, flags) end
 
 ---计算角色当前正面朝向与指向目标角色方向之间的水平夹角（度）。
+---
 ---SCP: `chr_get_rotation_diff_to_other_chr` (`sora.cmd(1, 214)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param unsigned_angle? integer 是否取绝对值（非 0 返回无符号夹角，0 返回带左右正负号的夹角）（默认 1）
 ---@return number 水平朝向夹角（度）
 function _chr.get_rotation_diff_to_other_chr(chara_id, target, unsigned_angle) end
 
 ---为角色配置视野感应扇形参数（用于自动注视或发现玩家触发）。
+---
 ---SCP: `chr_set_look_event` (`sora.cmd(1, 215)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 视野事件标识或触发函数名
 ---@param value number 视野感应半径/距离
 ---@param angle number 视野张角（度）
 function _chr.set_look_event(chara_id, name, value, angle) end
 
 ---从当前脚本所属角色的动画表中移除并释放指定分组的全部动画定义。
+---
 ---SCP: `chr_clear_animeclip_table_group` (`sora.cmd(1, 216)`)
 ---@param group integer 要清空的动画分组编号
 function _chr.clear_animeclip_table_group(group) end
 
 ---向下投射地面碰撞射线，将角色的高度立即贴合到脚下地面。
+---
 ---SCP: `chr_fit_ground` (`sora.cmd(1, 217)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chr.fit_ground(chara_id) end
 
 ---检查角色指定槽位是否存在附加物（提供名称时同时比对其模型资源名）。
+---
 ---SCP: `chr_attach_check_asset_name` (`sora.cmd(1, 218)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param name string 待比对的模型资源名（空字符串仅检查槽位是否存在附加物）
 ---@return integer 存在且资源名匹配时返回 1，否则返回 0
 function _chr.attach_check_asset_name(chara_id, id, name) end
 
 ---同 sora.chr.attach_check_asset_name。仅检查角色指定槽位当前是否存在附加物。
+---
 ---SCP: `chr_is_attach_obj` (`sora.cmd(1, 218)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@return integer 槽位存在附加物时返回 1，否则返回 0
 function _chr.is_attach_obj(chara_id, id) end
 
 ---备份角色指定附加物当前的挂接节点与变换状态，供后续恢复。
+---
 ---SCP: `chr_attach_backup_state` (`sora.cmd(1, 219)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 function _chr.attach_backup_state(chara_id, id) end
 
 ---将角色指定附加物恢复到先前通过 attach_backup_state 备份的状态。
+---
 ---SCP: `chr_attach_restore_state` (`sora.cmd(1, 219)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 function _chr.attach_restore_state(chara_id, id) end
 
 ---从角色位置叠加局部偏移处向下探测地面高度，并将结果写回输出参数。
+---
 ---SCP: `chr_get_map_height` (`sora.cmd(1, 220)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param offset_x number 角色局部探测偏移 X
 ---@param offset_y number 角色局部探测偏移 Y
 ---@param offset_z number 角色局部探测偏移 Z
@@ -1878,15 +2137,17 @@ function _chr.attach_restore_state(chara_id, id) end
 function _chr.get_map_height(chara_id, offset_x, offset_y, offset_z, out_height) end
 
 ---检测两名角色之间的直线视线是否被地图地形或障碍物遮挡。
+---
 ---SCP: `chr_check_occlude` (`sora.cmd(1, 221)`)
----@param first_id sora.chara|integer 起点角色 ID（支持 sora.chara.*）
----@param second_id sora.chara|integer 终点角色 ID（支持 sora.chara.*）
+---@param first_id sora.chara|sora.chara_name_id|integer 起点角色 ID（支持 sora.chara.*）
+---@param second_id sora.chara|sora.chara_name_id|integer 终点角色 ID（支持 sora.chara.*）
 ---@return boolean 视线被遮挡时返回 true，畅通时返回 false
 function _chr.check_occlude(first_id, second_id) end
 
 ---设置角色视线 IK 自动注视附近目标时的最大有效距离。
+---
 ---SCP: `chr_set_look_distance` (`sora.cmd(1, 222)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 自动注视的最大距离
 function _chr.set_look_distance(chara_id, value) end
 
@@ -1894,6 +2155,7 @@ function _chr.set_look_distance(chara_id, value) end
 local _camera = {}
 
 ---将相机注视点（目标坐标）插值移动到指定世界坐标。
+---
 ---SCP: `camera_lookat` (`sora.cmd(2, 0)`)
 ---@param x number 目标世界坐标 X
 ---@param y number 目标世界坐标 Y
@@ -1904,6 +2166,7 @@ local _camera = {}
 function _camera.lookat(x, y, z, duration, curve, camera_id) end
 
 ---将相机视点（镜头位置）插值移动到指定世界坐标。
+---
 ---SCP: `camera_eye` (`sora.cmd(2, 1)`)
 ---@param x number 视点世界坐标 X
 ---@param y number 视点世界坐标 Y
@@ -1914,6 +2177,7 @@ function _camera.lookat(x, y, z, duration, curve, camera_id) end
 function _camera.eye(x, y, z, duration, curve, camera_id) end
 
 ---将相机旋转角插值调整到指定欧拉角（单位：度）。
+---
 ---SCP: `camera_rotate` (`sora.cmd(2, 2)`)
 ---@param rot_x number 俯仰角 X（度）
 ---@param rot_y number 偏航角 Y（度）
@@ -1924,6 +2188,7 @@ function _camera.eye(x, y, z, duration, curve, camera_id) end
 function _camera.rotate(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---将相机到注视点的距离插值调整到指定值。
+---
 ---SCP: `camera_distance` (`sora.cmd(2, 3)`)
 ---@param distance number 目标视距
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -1932,6 +2197,7 @@ function _camera.rotate(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 function _camera.distance(distance, duration, curve, camera_id) end
 
 ---将相机垂直视野角（FOV）插值调整到指定度数。
+---
 ---SCP: `camera_fov` (`sora.cmd(2, 4)`)
 ---@param fov number 目标视野角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -1940,17 +2206,20 @@ function _camera.distance(distance, duration, curve, camera_id) end
 function _camera.fov(fov, duration, curve, camera_id) end
 
 ---挂起当前线程，直到相机指定通道的插值运动全部完成。
+---
 ---SCP: `camera_wait` (`sora.cmd(2, 5)`)
----@param part_mask? sora.camera_part|integer 待等待的相机通道掩码（如注视点、旋转、距离、FOV 等位组合）（默认 sora.chara.NONE）
+---@param part_mask? sora.camera_part|integer 待等待的相机通道掩码（如注视点、旋转、距离、FOV 等位组合）（默认 0xFFFF）
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.wait(part_mask, camera_id) end
 
 ---立即同步并停止相机当前正在进行的插值运动。
+---
 ---SCP: `camera_stop` (`sora.cmd(2, 6)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.stop(camera_id) end
 
 ---仅插值调整相机的俯仰角（X 轴旋转，保持当前偏航与滚转不变）。
+---
 ---SCP: `camera_pitch` (`sora.cmd(2, 7)`)
 ---@param pitch number 目标俯仰角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -1959,18 +2228,21 @@ function _camera.stop(camera_id) end
 function _camera.pitch(pitch, duration, curve, camera_id) end
 
 ---设置离屏相机的近裁剪面距离（主相机 -1 时无效）。
+---
 ---SCP: `camera_near_plane_distance` (`sora.cmd(2, 8)`)
 ---@param near_clip number 近裁剪面距离（非正数时按默认 0.1 处理）
 ---@param id? integer 离屏相机控制器编号（默认 -1）
 function _camera.near_plane_distance(near_clip, id) end
 
 ---设置离屏相机的远裁剪面距离（主相机 -1 时无效）。
+---
 ---SCP: `camera_far_plane_distance` (`sora.cmd(2, 9)`)
 ---@param far_clip number 远裁剪面距离
 ---@param id? integer 离屏相机控制器编号（默认 -1）
 function _camera.far_plane_distance(far_clip, id) end
 
 ---在当前注视点基础上叠加世界坐标增量并平滑移动。
+---
 ---SCP: `camera_lookat2` (`sora.cmd(2, 10)`)
 ---@param offset_x number 世界坐标增量 X
 ---@param offset_y number 世界坐标增量 Y
@@ -1981,6 +2253,7 @@ function _camera.far_plane_distance(far_clip, id) end
 function _camera.lookat2(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---在当前旋转角基础上叠加欧拉角增量并平滑旋转（单位：度）。
+---
 ---SCP: `camera_rotate2` (`sora.cmd(2, 12)`)
 ---@param rot_x number 俯仰角增量 X（度）
 ---@param rot_y number 偏航角增量 Y（度）
@@ -1991,6 +2264,7 @@ function _camera.lookat2(offset_x, offset_y, offset_z, duration, curve, camera_i
 function _camera.rotate2(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---在当前视距基础上增减距离并平滑过渡（结果不小于 0）。
+---
 ---SCP: `camera_distance2` (`sora.cmd(2, 13)`)
 ---@param delta number 视距变化量（正值拉远，负值拉近）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -1999,14 +2273,16 @@ function _camera.rotate2(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 function _camera.distance2(delta, duration, curve, camera_id) end
 
 ---设置相机控制器的姿态解算方式（如注视点+距离模式或视点模式）。
+---
 ---SCP: `camera_set_calc_mode` (`sora.cmd(2, 14)`)
 ---@param mode integer 相机解算模式编号
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.set_calc_mode(mode, camera_id) end
 
 ---将相机注视点对准指定角色（或其骨骼节点）加上世界空间偏移。
+---
 ---SCP: `camera_lookat_chr` (`sora.cmd(2, 15)`)
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param node_name string 骨骼节点名（空字符串表示角色基准位置）
 ---@param offset_x number 世界空间偏移 X
 ---@param offset_y number 世界空间偏移 Y
@@ -2017,8 +2293,9 @@ function _camera.set_calc_mode(mode, camera_id) end
 function _camera.lookat_chr(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---将相机注视点对准指定角色（或其骨骼节点）加上角色局部空间偏移。
+---
 ---SCP: `camera_lookat_chr2` (`sora.cmd(2, 16)`)
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param node_name string 骨骼节点名（空字符串表示角色基准位置）
 ---@param offset_x number 角色局部偏移 X（右方向）
 ---@param offset_y number 角色局部偏移 Y（上方向）
@@ -2029,8 +2306,9 @@ function _camera.lookat_chr(target_id, node_name, offset_x, offset_y, offset_z, 
 function _camera.lookat_chr2(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---以指定角色朝向为基准设置相机旋转角（偏航角叠加角色当前朝向）。
+---
 ---SCP: `camera_rotate_chr` (`sora.cmd(2, 17)`)
----@param target_id sora.chara|integer 基准角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 基准角色或战斗目标 ID（支持 sora.chara.*）
 ---@param rot_x number 俯仰角 X（度）
 ---@param rot_y number 相对角色的偏航角 Y（度）
 ---@param rot_z number 滚转角 Z（度）
@@ -2040,17 +2318,20 @@ function _camera.lookat_chr2(target_id, node_name, offset_x, offset_y, offset_z,
 function _camera.rotate_chr(target_id, rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---重置地图相机的多角色同框接近状态或清空待避让角色列表。
+---
 ---SCP: `camera_reset_fit_charas` (`sora.cmd(2, 18)`)
 ---@param mode? integer 重置模式（1 保持不变、2 仅清空角色列表、其余停止接近并重置）（默认 0）
 function _camera.reset_fit_charas(mode) end
 
 ---将指定角色加入地图相机的同框构图/防遮挡角色列表。
+---
 ---SCP: `camera_add_fit_chara` (`sora.cmd(2, 19)`)
----@param chara_id sora.chara|integer 要加入的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 要加入的角色 ID（支持 sora.chara.*）
 ---@param radius? number 构图包围半径（默认 1.0）
 function _camera.add_fit_chara(chara_id, radius) end
 
 ---自动拉近或调整地图相机，将已登记的角色组完整收入镜头范围。
+---
 ---SCP: `camera_fit_charas` (`sora.cmd(2, 20)`)
 ---@param duration number 镜头调整时长（秒）
 ---@param min_distance? number 允许的最近视距（默认 -1.0）
@@ -2059,19 +2340,22 @@ function _camera.add_fit_chara(chara_id, radius) end
 function _camera.fit_charas(duration, min_distance, max_distance, smooth) end
 
 ---将地图相机平滑旋转至视野开阔、无地形遮挡的安全角度。
+---
 ---SCP: `camera_rotate_safety_angle` (`sora.cmd(2, 21)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _camera.rotate_safety_angle(duration, curve) end
 
 ---将战斗相机回归以指定角色为中心的中立视角。
+---
 ---SCP: `camera_battle_neutral` (`sora.cmd(2, 22)`)
 ---@param clear_side_view? integer 是否清除侧视标记（非 0 清除）（默认 1）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
----@param chara_id? sora.chara|integer 目标角色 ID（sora.chara.NONE 时聚焦当前行动角色）（默认 sora.chara.NONE）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 时聚焦当前行动角色）（默认 sora.chara.NONE）
 function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 
 ---触发镜头震动效果，可配置振幅、滚转、包络时间与周期。
+---
 ---SCP: `camera_vibrate` (`sora.cmd(2, 23)`)
 ---@param x number 水平方向振幅 X
 ---@param y number 垂直方向振幅 Y
@@ -2085,10 +2369,12 @@ function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 function _camera.vibrate(x, y, roll, fade_in, duration, fade_out, flags, period, index) end
 
 ---将当前相机状态压入状态栈，以便后续用 pop_status 恢复。
+---
 ---SCP: `camera_push_status` (`sora.cmd(2, 24)`)
 function _camera.push_status() end
 
 ---从状态栈弹出并插值恢复先前保存的相机状态。
+---
 ---SCP: `camera_pop_status` (`sora.cmd(2, 25)`)
 ---@param parts sora.camera_part|integer 要恢复的相机属性通道掩码
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -2096,6 +2382,7 @@ function _camera.push_status() end
 function _camera.pop_status(parts, duration, curve) end
 
 ---将地图相机切换为对话镜头，自动对准当前事件对话角色组。
+---
 ---SCP: `camera_set_talk_mode` (`sora.cmd(2, 26)`)
 ---@param distance number 目标镜头距离
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -2103,6 +2390,7 @@ function _camera.pop_status(parts, duration, curve) end
 function _camera.set_talk_mode(distance, duration, curve) end
 
 ---立即将地图相机切换至玩家一侧视角，注视当前对话角色组。
+---
 ---SCP: `camera_set_first_person_talk_mode` (`sora.cmd(2, 27)`)
 ---@param distance number 镜头距离
 ---@param fov_degrees number 垂直视野角（度）
@@ -2110,6 +2398,7 @@ function _camera.set_talk_mode(distance, duration, curve) end
 function _camera.set_first_person_talk_mode(distance, fov_degrees, height) end
 
 ---将地图相机调整至 LookPoint 与玩家之间的构图视角。
+---
 ---SCP: `camera_set_lp_mode` (`sora.cmd(2, 28)`)
 ---@param distance number 目标镜头距离
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -2117,12 +2406,14 @@ function _camera.set_first_person_talk_mode(distance, fov_degrees, height) end
 function _camera.set_lp_mode(distance, duration, curve) end
 
 ---立即刷新一次当前相机控制器（按 0 秒步进同步状态）。
+---
 ---SCP: `camera_update` (`sora.cmd(2, 29)`)
 function _camera.update() end
 
 ---使相机持续跟随指定角色（或其指定骨骼节点）移动。
+---
 ---SCP: `camera_follow_chr` (`sora.cmd(2, 32)`)
----@param chara_id sora.chara|integer 要跟随的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 要跟随的角色 ID（支持 sora.chara.*）
 ---@param offset_x number 跟随偏移 X
 ---@param offset_y number 跟随偏移 Y
 ---@param offset_z number 跟随偏移 Z
@@ -2131,11 +2422,13 @@ function _camera.update() end
 function _camera.follow_chr(chara_id, offset_x, offset_y, offset_z, node_name, camera_id) end
 
 ---解除相机当前的角色跟随绑定。
+---
 ---SCP: `camera_follow_chr_reset` (`sora.cmd(2, 33)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.follow_chr_reset(camera_id) end
 
 ---平滑调整相机跟随角色时的相对偏移量。
+---
 ---SCP: `camera_follow_chr_offset` (`sora.cmd(2, 34)`)
 ---@param offset_x number 目标跟随偏移 X
 ---@param offset_y number 目标跟随偏移 Y
@@ -2146,40 +2439,47 @@ function _camera.follow_chr_reset(camera_id) end
 function _camera.follow_chr_offset(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---将指定角色从地图相机的同框构图/防遮挡角色列表中移除。
+---
 ---SCP: `camera_remove_fit_chara` (`sora.cmd(2, 37)`)
----@param chara_id sora.chara|integer 要移除的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 要移除的角色 ID（支持 sora.chara.*）
 function _camera.remove_fit_chara(chara_id) end
 
 ---开启或关闭地图相机的地形碰撞检测。
+---
 ---SCP: `camera_set_atari_enable` (`sora.cmd(2, 38)`)
 ---@param enabled integer 碰撞开关（非 0 开启，0 关闭）
 function _camera.set_atari_enable(enabled) end
 
 ---开始记录相机关键帧轨道，后续相机命令将作为轨道关键帧追加。
+---
 ---SCP: `camera_keyframe_set` (`sora.cmd(2, 39)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.keyframe_set(camera_id) end
 
 ---结束关键帧记录并构建相机运动轨道准备播放。
+---
 ---SCP: `camera_keyframe_start` (`sora.cmd(2, 40)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.keyframe_start(camera_id) end
 
 ---获取指定相机当前到注视点的距离。
+---
 ---SCP: `camera_get_distance` (`sora.cmd(2, 42)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 ---@return number 当前相机视距
 function _camera.get_distance(camera_id) end
 
 ---获取指定相机当前的俯仰角（单位：度）。
+---
 ---SCP: `camera_get_pitch` (`sora.cmd(2, 43)`)
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 ---@return number 当前俯仰角（度）
 function _camera.get_pitch(camera_id) end
 
 ---将镜头平滑回归到指定角色身后的地图默认视角（沿用角色当前朝向）。
+---
 ---SCP: `camera_behind_chr` (`sora.cmd(2, 44)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param pitch number 目标俯仰角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
@@ -2187,8 +2487,9 @@ function _camera.get_pitch(camera_id) end
 function _camera.behind_chr(chara_id, pitch, duration, curve, camera) end
 
 ---将镜头平滑回归到指定角色身后的地图视角，并显式指定俯仰角与偏航角。
+---
 ---SCP: `camera_behind_chr_rotate` (`sora.cmd(2, 45)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param pitch number 目标俯仰角（度）
 ---@param yaw number 目标偏航角（度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -2197,8 +2498,9 @@ function _camera.behind_chr(chara_id, pitch, duration, curve, camera) end
 function _camera.behind_chr_rotate(chara_id, pitch, yaw, duration, curve, camera) end
 
 ---旋转相机朝向指定角色的局部目标点，并可叠加俯仰与偏航偏移。
+---
 ---SCP: `camera_rotate_to_chr` (`sora.cmd(2, 46)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param offset_x number 角色局部目标点 X
 ---@param offset_y number 角色局部目标点 Y
 ---@param offset_z number 角色局部目标点 Z
@@ -2210,6 +2512,7 @@ function _camera.behind_chr_rotate(chara_id, pitch, yaw, duration, curve, camera
 function _camera.rotate_to_chr(chara_id, offset_x, offset_y, offset_z, pitch_offset, yaw_offset, duration, curve, camera_id) end
 
 ---切换当前激活的相机控制器槽位（0 或 1）。
+---
 ---SCP: `camera_change_mode` (`sora.cmd(2, 47)`)
 ---@param index integer 相机控制器槽位编号（0 或 1）
 function _camera.change_mode(index) end
@@ -2218,17 +2521,20 @@ function _camera.change_mode(index) end
 local _event = {}
 
 ---开始剧情事件或对话演出，接管输入并初始化事件模式。
+---
 ---SCP: `event_begin` (`sora.cmd(3, 0)`)
 ---@param requested sora.event_mode|integer 事件模式编号（如 1 剧情演出、2 普通对话、100 保留队伍演出等）
 ---@param id? integer 事件编号（无指定事件时传 0）（默认 0）
 function _event.begin(requested, id) end
 
 ---结束当前剧情事件或对话演出，恢复常规控制。
+---
 ---SCP: `event_end` (`sora.cmd(3, 1)`)
 ---@param requested sora.event_mode|integer 要结束的事件模式编号（需与当前模式匹配）
 function _event.end_(requested) end
 
 ---向指定 Maya 场景播放器载入一条过场动画资源。
+---
 ---SCP: `event_maya_scene_load_animeclip` (`sora.cmd(3, 2)`)
 ---@param path string 动画资源路径
 ---@param state_name string 动画状态名称（后续播放时引用）
@@ -2236,24 +2542,28 @@ function _event.end_(requested) end
 function _event.maya_scene_load_animeclip(path, state_name, player_index) end
 
 ---停止并释放指定 Maya 场景播放器的当前动画与绑定资源。
+---
 ---SCP: `event_maya_scene_release` (`sora.cmd(3, 3)`)
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_release(player_index) end
 
 ---在指定 Maya 场景播放器中播放已载入的过场动画状态。
+---
 ---SCP: `event_maya_scene_play_animeclip` (`sora.cmd(3, 4)`)
 ---@param clip_name string 已载入的动画状态名
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_play_animeclip(clip_name, player_index) end
 
 ---挂起当前线程，直到指定 Maya 场景播放器的当前动画播放完毕。
+---
 ---SCP: `event_maya_scene_wait_animeclip` (`sora.cmd(3, 5)`)
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_wait_animeclip(player_index) end
 
 ---设置 Maya 场景播放器的世界原点与朝向（可基于目标角色叠加偏移）。
+---
 ---SCP: `event_maya_scene_set_origin` (`sora.cmd(3, 6)`)
----@param target_id sora.chara|integer 基准角色或战斗目标 ID（支持 sora.chara.*，无效时直接使用偏移）
+---@param target_id sora.chara|sora.chara_name_id|integer 基准角色或战斗目标 ID（支持 sora.chara.*，无效时直接使用偏移）
 ---@param offset_x number 原点偏移 X
 ---@param offset_y number 原点偏移 Y
 ---@param offset_z number 原点偏移 Z
@@ -2262,18 +2572,21 @@ function _event.maya_scene_wait_animeclip(player_index) end
 function _event.maya_scene_set_origin(target_id, offset_x, offset_y, offset_z, yaw_offset, player_index) end
 
 ---设置指定 Maya 场景播放器的动画播放倍速。
+---
 ---SCP: `event_maya_scene_set_animeclip_speed` (`sora.cmd(3, 7)`)
 ---@param speed number 播放速度倍率（1.0 为正常速度）
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_animeclip_speed(speed, player_index) end
 
 ---将指定 Maya 场景播放器的动画播放进度跳转到指定帧。
+---
 ---SCP: `event_maya_scene_set_animeclip_frame` (`sora.cmd(3, 8)`)
 ---@param frames number 目标帧位置
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 
 ---将游戏相机绑定到 Maya 过场动画中的指定相机节点。
+---
 ---SCP: `event_maya_scene_attach_camera` (`sora.cmd(3, 9)`)
 ---@param name string Maya 场景中的相机节点名
 ---@param index? integer Maya 场景播放器编号（默认 0）
@@ -2281,153 +2594,182 @@ function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 function _event.maya_scene_attach_camera(name, index, flags) end
 
 ---解除 Maya 过场动画的相机绑定并归还相机控制权。
+---
 ---SCP: `event_maya_scene_detach_camera` (`sora.cmd(3, 10)`)
 ---@param index? integer Maya 场景播放器编号（默认 0）
 ---@param sync? integer 解绑同步选项（位 0 置位时将当前控制器与渲染相机同步）（默认 0）
 function _event.maya_scene_detach_camera(index, sync) end
 
 ---将指定角色绑定到 Maya 过场动画的节点上随过场驱动。
+---
 ---SCP: `event_maya_scene_attach_chr` (`sora.cmd(3, 11)`)
----@param chara_id sora.chara|integer 要绑定的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 要绑定的角色 ID（支持 sora.chara.*）
 ---@param node_name string Maya 场景中的骨骼或 locator 节点名
 ---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_attach_chr(chara_id, node_name, index) end
 
 ---将指定角色从 Maya 过场动画节点上解除绑定。
+---
 ---SCP: `event_maya_scene_detach_chr` (`sora.cmd(3, 12)`)
----@param chara_id sora.chara|integer 要解绑的角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 要解绑的角色 ID（支持 sora.chara.*）
 ---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_detach_chr(chara_id, index) end
 
 ---为 Maya 场景播放器指定目标相机（主相机或离屏视图相机）。
+---
 ---SCP: `event_maya_scene_set_camera` (`sora.cmd(3, 19)`)
 ---@param view integer 离屏视图编号（负数表示使用主相机）
 ---@param index? integer Maya 场景播放器编号（默认 0）
 function _event.maya_scene_set_camera(view, index) end
 
 ---完成并收尾当前剧情事件，清理演出状态。
+---
 ---SCP: `event_finalize` (`sora.cmd(3, 20)`)
 ---@param keep_argument? integer 是否保留无缝衔接状态（非 0 时保留并复位后期效果）（默认 0）
 function _event.finalize(keep_argument) end
 
 ---跳过当前演出段并推进至事件后续阶段。
+---
 ---SCP: `event_next` (`sora.cmd(3, 21)`)
 function _event.next() end
 
 ---预约当前事件结束后的下一衔接事件。
+---
 ---SCP: `event_pre_next` (`sora.cmd(3, 22)`)
 ---@param next? integer 下一事件编号（0 表示沿用事件表配置的默认后续事件）（默认 0）
 function _event.pre_next(next) end
 
 ---检查当前事件是否处于异地地图（非事件表指定的地图）中。
+---
 ---SCP: `event_is_map_change` (`sora.cmd(3, 23)`)
 ---@return boolean 当前不在事件归属地图或无活动事件时返回 true
 function _event.is_map_change() end
 
 ---在事件完全结束前预先将镜头交还地图相机。
+---
 ---SCP: `event_pre_end` (`sora.cmd(3, 24)`)
 function _event.pre_end() end
 
 ---获取当前事件管理器的运行模式编号。
+---
 ---SCP: `event_get_mode` (`sora.cmd(3, 25)`)
 ---@return integer 当前事件模式编号
 function _event.get_mode() end
 
 ---标记事件已就绪并允许跳过，同时重置临时事件工作变量。
+---
 ---SCP: `event_skip_enable` (`sora.cmd(3, 26)`)
 function _event.skip_enable() end
 
 ---清除“跳过至事件末尾”的全跳过标记。
+---
 ---SCP: `event_reset_allskip` (`sora.cmd(3, 27)`)
 function _event.reset_allskip() end
 
 ---等待角色加载就绪后将其登记加入当前剧情演出，并更新其状态标志位。
+---
 ---SCP: `event_entry_chr` (`sora.cmd(3, 29)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param set_flags? integer 要置位的角色演出状态标志位（默认 0）
 ---@param clear_flags? integer 要清除的角色演出状态标志位（默认 0）
 function _event.entry_chr(chara_id, set_flags, clear_flags) end
 
 ---将指定角色加入默认对话角色组，并配置其对话参与状态。
+---
 ---SCP: `talk_entry` (`sora.cmd(3, 31)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param flags? integer 要置位的对话组状态标志位（默认 0）
 ---@param inactive? integer 是否以非活跃状态加入（非 0 表示非活跃）（默认 0）
 function _event.talk_entry(chara_id, flags, inactive) end
 
 ---为指定角色置位对话完成/已交谈标志位。
+---
 ---SCP: `event_set_talk_chr_flag` (`sora.cmd(3, 32)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param bits integer 要置位的对话状态位掩码
 function _event.set_talk_chr_flag(chara_id, bits) end
 
 ---清除指定角色的对话完成/已交谈标志位。
+---
 ---SCP: `event_reset_talk_chr_flag` (`sora.cmd(3, 33)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param mask integer 要清除的对话状态位掩码
 function _event.reset_talk_chr_flag(chara_id, mask) end
 
 ---清空所有常规 NPC 的对话状态标志位。
+---
 ---SCP: `event_clear_talk_chr_flag_all` (`sora.cmd(3, 34)`)
 function _event.clear_talk_chr_flag_all() end
 
 ---为当前对话组内所有符合条件的成员批量置位已交谈标志位。
+---
 ---SCP: `event_set_talk_entry_chr_flag` (`sora.cmd(3, 35)`)
 ---@param bits integer 要置位的对话状态位掩码
 function _event.set_talk_entry_chr_flag(bits) end
 
 ---将队伍成员集合站位并面向当前对话对象，准备进入对话演出。
+---
 ---SCP: `event_party_charas_ready_to_talk` (`sora.cmd(3, 36)`)
 ---@param mode integer 集合站位方式编号
 ---@param flags? integer 集合行为控制标志位（默认 0）
 function _event.party_charas_ready_to_talk(mode, flags) end
 
 ---检查指定角色是否属于当前活跃事件或对话角色组。
+---
 ---SCP: `event_is_talk_entry` (`sora.cmd(3, 37)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return boolean 角色在当前事件或对话组中时返回 true
 function _event.is_talk_entry(chara_id) end
 
 ---刷新地图上所有 NPC 头顶的对话与事件图标标记。
+---
 ---SCP: `event_update_markers` (`sora.cmd(3, 38)`)
 function _event.update_markers() end
 
 ---获取当前正在执行的剧情事件编号。
+---
 ---SCP: `event_get_id` (`sora.cmd(3, 39)`)
 ---@return integer 当前事件编号
 function _event.get_id() end
 
 ---将指定事件排入待执行事件队列。
+---
 ---SCP: `event_set_que` (`sora.cmd(3, 40)`)
 ---@param event_id integer 要排队的事件编号
 ---@param option? integer 队列触发选项标志（默认 0）
 function _event.set_que(event_id, option) end
 
 ---获取上一层嵌套对话组的组编号（无上一层时返回 0）。
+---
 ---SCP: `event_get_prev_talk_event_mode` (`sora.cmd(3, 41)`)
 ---@return integer 上一层对话组编号
 function _event.get_prev_talk_event_mode() end
 
 ---若存在事件结束后的待跳转地图，则立即执行跳转并清除该记录。
+---
 ---SCP: `event_jump_event_end_map` (`sora.cmd(3, 42)`)
 ---@return boolean 实际触发了地图跳转时返回 true
 function _event.jump_event_end_map() end
 
 ---检查是否存在事件结束后的待跳转地图。
+---
 ---SCP: `event_is_jump_event_end_map` (`sora.cmd(3, 43)`)
 ---@return boolean 存在待跳转地图时返回 true
 function _event.is_jump_event_end_map() end
 
 ---挂起当前线程，直到当前对话组内的全部角色完成加载。
+---
 ---SCP: `event_wait_talk_entry_charas_load` (`sora.cmd(3, 48)`)
 function _event.wait_talk_entry_charas_load() end
 
 ---检查当前事件是否处于无缝结束衔接模式。
+---
 ---SCP: `event_is_seamless_end` (`sora.cmd(3, 49)`)
 ---@return boolean 处于无缝结束衔接模式时返回 true
 function _event.is_seamless_end() end
 
 ---按对话组编号批量清除同组全部角色的对话标志位。
+---
 ---SCP: `event_reset_talk_chr_flag_group` (`sora.cmd(3, 51)`)
 ---@param group integer 对话组编号
 ---@param bits integer 要清除的对话状态位掩码
@@ -2437,6 +2779,7 @@ function _event.reset_talk_chr_flag_group(group, bits) end
 local _fade = {}
 
 ---启动画面淡入或淡出过渡效果（目标不透明度 0.0 为淡入显示，1.0 为淡出遮黑/白）。
+---
 ---SCP: `fade_in` (`sora.cmd(4, 0)`)
 ---@param duration number 淡入/淡出过渡时长（秒）
 ---@param mode? sora.fade_mode|integer 淡入/淡出样式与颜色模式（如黑屏、白屏、截屏混合等）（默认 sora.fade_mode.BLACK）
@@ -2445,11 +2788,13 @@ local _fade = {}
 function _fade.fade_in(duration, mode, alpha, index) end
 
 ---挂起当前线程，直到指定图层的画面淡入/淡出过渡完成。
+---
 ---SCP: `fade_wait` (`sora.cmd(4, 1)`)
 ---@param index? integer 要等待的淡入淡出图层索引（默认 0）
 function _fade.fade_wait(index) end
 
 ---挂起当前线程，直到跨场景渐变用的画面捕获帧准备完毕。
+---
 ---SCP: `fade_wait_capture` (`sora.cmd(4, 2)`)
 function _fade.fade_wait_capture() end
 
@@ -2457,59 +2802,97 @@ function _fade.fade_wait_capture() end
 local _mes = {}
 
 ---在指定说话角色头顶弹出对话气泡显示消息，并记入对话履历。
+---
 ---SCP: `mes_message` (`sora.cmd(5, 0)`)
----@param speaker_id sora.chara|integer 说话角色 ID（sora.chara.NONE 表示无绑定角色）
----@param ... sora.mes_code|integer|number|string 按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数
+---
+--- **变参 `...` 说明**
+--- - 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签
+--- - 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红
+--- - 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：
+---   - VOICE / VOICE_3D：语音 ID
+---   - ITEM：道具 ID
+---   - SKILL：战技 ID
+---   - NUMBER / FULLWIDTH_NUMBER：数值
+---@param speaker_id sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示无绑定角色）
+---@param ... sora.mes_code|integer|number|string 文本片段与控制码序列
 function _mes.message(speaker_id, ...) end
 
 ---挂起当前线程，直到当前打开的对话窗口等待玩家确认并关闭。
+---
 ---SCP: `wait_prompt` (`sora.cmd(5, 1)`)
 function _mes.wait_prompt() end
 
 ---挂起当前线程，直到指定角色的头顶对话气泡完全关闭。
+---
 ---SCP: `mes_popup_close_wait` (`sora.cmd(5, 2)`)
----@param id? sora.chara|integer 说话角色 ID（sora.chara.NONE 表示等待任意气泡）（默认 sora.chara.NONE）
+---@param id? sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示等待任意气泡）（默认 sora.chara.NONE）
 function _mes.popup_close_wait(id) end
 
 ---关闭指定角色（或全部）的对话窗口、气泡或字幕。
+---
 ---SCP: `mes_message_close` (`sora.cmd(5, 3)`)
----@param chara_id? sora.chara|integer 目标角色 ID（sora.chara.NONE 表示全部角色）（默认 sora.chara.NONE）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示全部角色）（默认 sora.chara.NONE）
 ---@param mode? integer 关闭模式与窗口类型过滤（默认 0）
 function _mes.message_close(chara_id, mode) end
 
 ---覆盖头顶对话气泡在屏幕上的显示偏移坐标。
+---
 ---SCP: `mes_popup_pos` (`sora.cmd(5, 4)`)
 ---@param x integer 水平偏移（像素）
 ---@param y integer 垂直偏移（像素）
 function _mes.popup_pos(x, y) end
 
 ---恢复头顶对话气泡的默认显示位置。
+---
 ---SCP: `mes_popup_reset_pos` (`sora.cmd(5, 5)`)
 function _mes.popup_reset_pos() end
 
 ---显示屏幕底部字幕消息，并按设置记入对话履历。
+---
 ---SCP: `mes_popup` (`sora.cmd(5, 6)`)
----@param speaker_id sora.chara|integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色）
----@param ... sora.mes_code|integer|number|string 按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数
+---
+--- **变参 `...` 说明**
+--- - 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签
+--- - 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红
+--- - 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：
+---   - VOICE / VOICE_3D：语音 ID
+---   - ITEM：道具 ID
+---   - SKILL：战技 ID
+---   - NUMBER / FULLWIDTH_NUMBER：数值
+---@param speaker_id sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色）
+---@param ... sora.mes_code|integer|number|string 文本片段与控制码序列
 function _mes.popup(speaker_id, ...) end
 
 ---挂起当前线程，直到指定角色的字幕显示结束并关闭。
+---
 ---SCP: `mes_subtitle_close_wait` (`sora.cmd(5, 7)`)
----@param id? sora.chara|integer 说话角色 ID（sora.chara.NONE 表示任意字幕）（默认 sora.chara.NONE）
+---@param id? sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示任意字幕）（默认 sora.chara.NONE）
 function _mes.subtitle_close_wait(id) end
 
 ---在主对话框中显示角色台词，并记入对话履历。
+---
 ---SCP: `mes_talk` (`sora.cmd(5, 8)`)
----@param speaker_id sora.chara|integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色名）
----@param ... sora.mes_code|integer|number|string 按顺序拼接文本与控制码：字符串直接拼入正文（支持 `<#E_0#M_0#B_0>` 表情标签：`E/e` 眼、`M` 嘴、`B` 眼球、`L/l` 眼睑、`G/g` 眉、`S` 瞳孔、`H` 腮红）；整数按 `sora.mes_code.*` 解析，其中 `VOICE`/`VOICE_3D`(voice_id)、`ITEM`(item_id)、`SKILL`(skill_id)、`NUMBER`/`FULLWIDTH_NUMBER`(num) 会额外消耗紧随其后的 1 个整数参数
+---
+--- **变参 `...` 说明**
+--- - 字符串：直接拼入正文，支持 `<#E_0#M_0#B_0>` 表情标签
+--- - 表情字段：E/e=眼，M=嘴，B=眼球，L/l=眼睑，G/g=眉，S=瞳孔，H=腮红
+--- - 控制码：按 `sora.mes_code.*` 解析，以下需紧跟 1 个整数参数：
+---   - VOICE / VOICE_3D：语音 ID
+---   - ITEM：道具 ID
+---   - SKILL：战技 ID
+---   - NUMBER / FULLWIDTH_NUMBER：数值
+---@param speaker_id sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示旁白/无角色名）
+---@param ... sora.mes_code|integer|number|string 文本片段与控制码序列
 function _mes.talk(speaker_id, ...) end
 
 ---挂起当前线程，直到指定角色的主对话窗口关闭。
+---
 ---SCP: `mes_close_wait` (`sora.cmd(5, 9)`)
----@param id? sora.chara|integer 说话角色 ID（sora.chara.NONE 表示任意角色）（默认 sora.chara.NONE）
+---@param id? sora.chara|sora.chara_name_id|integer 说话角色 ID（sora.chara.NONE 表示任意角色）（默认 sora.chara.NONE）
 function _mes.close_wait(id) end
 
 ---设置主对话框的位置与最小尺寸，并可指定平滑过渡时间。
+---
 ---SCP: `mes_coordinate` (`sora.cmd(5, 10)`)
 ---@param x integer 目标窗口横坐标 X
 ---@param y integer 目标窗口纵坐标 Y
@@ -2520,17 +2903,20 @@ function _mes.close_wait(id) end
 function _mes.coordinate(x, y, min_width, min_height, duration, curve) end
 
 ---将主对话框的位置与最小尺寸恢复为默认布局。
+---
 ---SCP: `mes_reset_coordinate` (`sora.cmd(5, 11)`)
 function _mes.reset_coordinate() end
 
 ---强制开启或关闭对话文本的自动推进模式。
+---
 ---SCP: `mes_set_auto` (`sora.cmd(5, 16)`)
 ---@param enabled integer 自动推进开关（非 0 强制开启，0 恢复常规）
 function _mes.set_auto(enabled) end
 
 ---设置指定角色在对话框与履历中使用的台词配色预设。
+---
 ---SCP: `mes_set_chr_text_color` (`sora.cmd(5, 17)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param preset integer 文字颜色预设编号
 function _mes.set_chr_text_color(chara_id, preset) end
 
@@ -2538,14 +2924,17 @@ function _mes.set_chr_text_color(chara_id, preset) end
 local _sound = {}
 
 ---重置混音器声部拓扑，开始配置新的 DSP 音频路由与效果器链。
+---
 ---SCP: `sound_begin_setup_voice` (`sora.cmd(6, 0)`)
 function _sound.begin_setup_voice() end
 
 ---提交并启用当前配置的混音器声部拓扑。
+---
 ---SCP: `sound_end_setup_voice` (`sora.cmd(6, 1)`)
 function _sound.end_setup_voice() end
 
 ---在混音器中创建一个 Submix 或效果器声部节点。
+---
 ---SCP: `sound_create_voice` (`sora.cmd(6, 2)`)
 ---@param index integer 混音器声部编号
 ---@param type integer 声部类型编号
@@ -2554,6 +2943,7 @@ function _sound.end_setup_voice() end
 function _sound.create_voice(index, type, side_chain, name) end
 
 ---将源混音器声部的指定发送通道连接到目标声部的输入通道。
+---
 ---SCP: `sound_set_output_voice` (`sora.cmd(6, 3)`)
 ---@param source_index integer 源声部编号
 ---@param send_index integer 源声部发送通道索引
@@ -2563,6 +2953,7 @@ function _sound.create_voice(index, type, side_chain, name) end
 function _sound.set_output_voice(source_index, send_index, volume, target_index, input_index) end
 
 ---将指定混音器声部的发送通道连接到 Master Mix 主输出。
+---
 ---SCP: `sound_set_output_mastermix_voice` (`sora.cmd(6, 4)`)
 ---@param index integer 源声部编号
 ---@param send_index integer 发送通道索引
@@ -2571,6 +2962,7 @@ function _sound.set_output_voice(source_index, send_index, volume, target_index,
 function _sound.set_output_mastermix_voice(index, send_index, volume, input_index) end
 
 ---为混音器声部配置滤波器（如低通、高通、带通）并平滑过渡。
+---
 ---SCP: `sound_set_filter` (`sora.cmd(6, 5)`)
 ---@param voice_index integer 混音器声部编号
 ---@param filter_index integer 声部内的滤波器槽位索引
@@ -2581,6 +2973,7 @@ function _sound.set_output_mastermix_voice(index, send_index, volume, input_inde
 function _sound.set_filter(voice_index, filter_index, filter_type, frequency, q_factor, duration) end
 
 ---平滑关闭（旁通）混音器声部上指定槽位的滤波器。
+---
 ---SCP: `sound_mute_filter` (`sora.cmd(6, 6)`)
 ---@param voice_index integer 混音器声部编号
 ---@param filter_index integer 滤波器槽位索引
@@ -2588,17 +2981,20 @@ function _sound.set_filter(voice_index, filter_index, filter_type, frequency, q_
 function _sound.mute_filter(voice_index, filter_index, duration) end
 
 ---为指定混音器声部应用预置的 Reverb 混响环境参数。
+---
 ---SCP: `sound_set_reverb_preset` (`sora.cmd(6, 8)`)
 ---@param index integer 混音器声部编号
 ---@param preset integer Reverb 预设编号
 function _sound.set_reverb_preset(index, preset) end
 
 ---关闭指定混音器声部上的 Reverb 效果器。
+---
 ---SCP: `sound_mute_reverb` (`sora.cmd(6, 9)`)
 ---@param handle integer 混音器声部编号
 function _sound.mute_reverb(handle) end
 
 ---为指定混音器声部配置 Delay 延迟效果器的时间与反馈量。
+---
 ---SCP: `sound_set_delay` (`sora.cmd(6, 10)`)
 ---@param index integer 混音器声部编号
 ---@param delay number Delay 延迟时间
@@ -2606,11 +3002,13 @@ function _sound.mute_reverb(handle) end
 function _sound.set_delay(index, delay, feedback) end
 
 ---关闭指定混音器声部上的 Delay 效果器。
+---
 ---SCP: `sound_mute_delay` (`sora.cmd(6, 11)`)
 ---@param handle integer 混音器声部编号
 function _sound.mute_delay(handle) end
 
 ---为混音器声部配置 Compressor 压缩器（支持 Side-chain 闪避压限）。
+---
 ---SCP: `sound_set_compressor` (`sora.cmd(6, 12)`)
 ---@param voice_index integer 混音器声部编号
 ---@param threshold number 压缩触发阈值（分贝）
@@ -2624,11 +3022,13 @@ function _sound.mute_delay(handle) end
 function _sound.set_compressor(voice_index, threshold, ratio, attack, release, gain, mode, side_chain, duration) end
 
 ---关闭指定混音器声部上的 Compressor 效果器。
+---
 ---SCP: `sound_mute_compressor` (`sora.cmd(6, 13)`)
 ---@param handle integer 混音器声部编号
 function _sound.mute_compressor(handle) end
 
 ---平滑调整指定混音器声部的整体输出音量。
+---
 ---SCP: `sound_set_voice_volume` (`sora.cmd(6, 14)`)
 ---@param index integer 混音器声部编号
 ---@param volume number 目标音量（0.0 静音，1.0 正常音量）
@@ -2636,6 +3036,7 @@ function _sound.mute_compressor(handle) end
 function _sound.set_voice_volume(index, volume, duration) end
 
 ---平滑调整混音器声部某一发送通道的输出增益。
+---
 ---SCP: `sound_set_voice_output_volume` (`sora.cmd(6, 15)`)
 ---@param index integer 混音器声部编号
 ---@param send_index integer 发送通道索引
@@ -2644,6 +3045,7 @@ function _sound.set_voice_volume(index, volume, duration) end
 function _sound.set_voice_output_volume(index, send_index, volume, duration) end
 
 ---播放一条二维（非空间化）音效（SE）。
+---
 ---SCP: `sound_play_se` (`sora.cmd(6, 16)`)
 ---@param se_id integer 音效资源编号（SE ID）
 ---@param volume_offset? number 音量偏移（分贝或相对增益）（默认 0.0）
@@ -2656,9 +3058,10 @@ function _sound.set_voice_output_volume(index, send_index, volume, duration) end
 function _sound.play_se(se_id, volume_offset, attack, pan, pitch, channel, input_index, group_id) end
 
 ---在指定角色（或其骨骼节点）所处位置播放三维空间音效（3D SE）。
+---
 ---SCP: `sound_play_se3D` (`sora.cmd(6, 18)`)
 ---@param se_id integer 音效资源编号（SE ID）
----@param chara_id sora.chara|integer 发声角色 ID（sora.chara.NONE 时直接使用偏移作为世界坐标）
+---@param chara_id sora.chara|sora.chara_name_id|integer 发声角色 ID（sora.chara.NONE 时直接使用偏移作为世界坐标）
 ---@param volume_offset? number 音量偏移（默认 0.0）
 ---@param attack? number 淡入起音时长（秒）（默认 0.0）
 ---@param pan? number 声像附加偏移（默认 0.0）
@@ -2674,12 +3077,14 @@ function _sound.play_se(se_id, volume_offset, attack, pan, pitch, channel, input
 function _sound.play_se3D(se_id, chara_id, volume_offset, attack, pan, pitch, node_name, max_distance, offset_x, offset_y, offset_z, channel, input_index, group_id) end
 
 ---按音效编号淡出并停止正在播放的音效。
+---
 ---SCP: `sound_stop_se` (`sora.cmd(6, 20)`)
 ---@param se_id integer 要停止的音效编号
 ---@param fade_time number 淡出停止时长（秒，0 为立即停止）
 function _sound.stop_se(se_id, fade_time) end
 
 ---按音效分组或混音通道批量淡出停止音效。
+---
 ---SCP: `sound_stop_se_target` (`sora.cmd(6, 21)`)
 ---@param group integer 音效分组编号
 ---@param channel_index integer 混音通道索引
@@ -2687,6 +3092,7 @@ function _sound.stop_se(se_id, fade_time) end
 function _sound.stop_se_target(group, channel_index, duration) end
 
 ---平滑调整指定音效编号当前所有播放实例的音量。
+---
 ---SCP: `sound_set_se_volume` (`sora.cmd(6, 22)`)
 ---@param se_id integer 音效资源编号
 ---@param volume number 目标音量（0.0~1.0）
@@ -2694,18 +3100,21 @@ function _sound.stop_se_target(group, channel_index, duration) end
 function _sound.set_se_volume(se_id, volume, duration) end
 
 ---为指定混音器声部置位控制标志位。
+---
 ---SCP: `sound_set_voice_flag` (`sora.cmd(6, 25)`)
 ---@param index integer 混音器声部编号
 ---@param bits integer 要置位的声部标志位掩码
 function _sound.set_voice_flag(index, bits) end
 
 ---清除指定混音器声部的控制标志位。
+---
 ---SCP: `sound_reset_voice_flag` (`sora.cmd(6, 26)`)
 ---@param index integer 混音器声部编号
 ---@param bits integer 要清除的声部标志位掩码
 function _sound.reset_voice_flag(index, bits) end
 
 ---在指定地图物体（或其模型节点）的位置播放三维空间音效（3D SE）。
+---
 ---SCP: `sound_play_se_map_obj` (`sora.cmd(6, 27)`)
 ---@param se_id integer 音效资源编号（SE ID）
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
@@ -2724,8 +3133,9 @@ function _sound.reset_voice_flag(index, bits) end
 function _sound.play_se_map_obj(se_id, object_name, x, y, z, node_name, max_distance, volume_offset, attack, pan, pitch, channel, input_index, group) end
 
 ---在指定 BGM 轨上淡入播放背景音乐。
+---
 ---SCP: `sound_play_bgm` (`sora.cmd(6, 29)`)
----@param bgm_id integer BGM 曲目编号
+---@param bgm_id sora.bgm_id|integer BGM 曲目编号
 ---@param fade_time number 淡入时长（秒）
 ---@param line? integer BGM 播放轨道编号（0 为主轨，1 为副轨/叠加轨）（默认 0）
 ---@param volume_offset? number 音量偏移（默认 0）
@@ -2734,19 +3144,22 @@ function _sound.play_se_map_obj(se_id, object_name, x, y, z, node_name, max_dist
 function _sound.play_bgm(bgm_id, fade_time, line, volume_offset, start_sample, channel) end
 
 ---淡出并停止指定轨道上正在播放的背景音乐。
+---
 ---SCP: `sound_stop_bgm` (`sora.cmd(6, 30)`)
 ---@param fade_time number 淡出时长（秒）
 ---@param line? integer BGM 播放轨道编号（默认 0）
 function _sound.stop_bgm(fade_time, line) end
 
 ---挂起当前线程，直到指定轨道上的 BGM 完全停止播放。
+---
 ---SCP: `sound_wait_stop_bgm` (`sora.cmd(6, 31)`)
 ---@param line? integer BGM 播放轨道编号（默认 0）
 function _sound.wait_stop_bgm(line) end
 
 ---为指定角色播放一条二维角色语音。
+---
 ---SCP: `sound_play_voice` (`sora.cmd(6, 32)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param voice_id integer 语音编号
 ---@param volume_offset? number 音量偏移（默认 0.0）
 ---@param pan? number 声像偏移（-1.0 左，0.0 居中，1.0 右）（默认 0.0）
@@ -2756,8 +3169,9 @@ function _sound.wait_stop_bgm(line) end
 function _sound.play_voice(chara_id, voice_id, volume_offset, pan, pitch, channel, input_index) end
 
 ---在指定角色所处位置播放三维空间角色语音。
+---
 ---SCP: `sound_play_voice3D` (`sora.cmd(6, 33)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param voice_id integer 语音编号
 ---@param offset_x? number 发声位置偏移 X（默认 0.0）
 ---@param offset_y? number 发声位置偏移 Y（默认 0.0）
@@ -2771,14 +3185,16 @@ function _sound.play_voice(chara_id, voice_id, volume_offset, pan, pitch, channe
 function _sound.play_voice3D(chara_id, voice_id, offset_x, offset_y, offset_z, max_distance, volume_offset, pan, pitch, channel, input_index) end
 
 ---从多个候选语音编号中随机抽取一条为指定角色播放。
+---
 ---SCP: `sound_play_voice_ext` (`sora.cmd(6, 34)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param ... integer 1 个或多个候选 voice_id 整数列表，引擎从中均匀随机抽取 1 条为目标角色播放
 function _sound.play_voice_ext(chara_id, ...) end
 
 ---在指定角色位置（带最大听距限制）随机抽取候选语音播放简化版 3D 语音。
+---
 ---SCP: `sound_play_voice_cond` (`sora.cmd(6, 35)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number 发声位置偏移 X
 ---@param y number 发声位置偏移 Y
 ---@param z number 发声位置偏移 Z
@@ -2787,23 +3203,27 @@ function _sound.play_voice_ext(chara_id, ...) end
 function _sound.play_voice_cond(chara_id, x, y, z, max_distance, ...) end
 
 ---挂起当前线程，直到指定角色的语音播放结束。
+---
 ---SCP: `sound_wait_voice` (`sora.cmd(6, 37)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param voice_id? integer 语音编号（0 或 -1 等待该角色任意语音）（默认 0）
 function _sound.wait_voice(chara_id, voice_id) end
 
 ---按名称开启或停用地图中的 Env SE 环境音发声体。
+---
 ---SCP: `sound_set_env_se_actor_enable` (`sora.cmd(6, 38)`)
 ---@param name string Env SE 发声体名称
 ---@param enabled integer 启用开关（非 0 开启，0 停用）
 function _sound.set_env_se_actor_enable(name, enabled) end
 
 ---将当前地图的默认 BGM 切换为曲目表中的指定曲目。
+---
 ---SCP: `sound_play_bgm_table` (`sora.cmd(6, 40)`)
----@param bgm_id integer 曲目表中的 BGM 编号
+---@param bgm_id sora.bgm_id|integer 曲目表中的 BGM 编号
 function _sound.play_bgm_table(bgm_id) end
 
 ---播放战斗用 BGM 组合（同时协调普通/优势/指令战斗等多轨道切换）。
+---
 ---SCP: `sound_play_battle_bgmset` (`sora.cmd(6, 42)`)
 ---@param battle_id integer 战斗 BGM 组合编号
 ---@param fade_time number 淡入切换时长（秒）
@@ -2812,15 +3232,17 @@ function _sound.play_bgm_table(bgm_id) end
 function _sound.play_battle_bgmset(battle_id, fade_time, line1, line2) end
 
 ---检查指定轨道上是否正在播放目标 BGM（bgm_id 为 0 时检查轨道是否在播任意曲目）。
+---
 ---SCP: `sound_is_play_bgm` (`sora.cmd(6, 43)`)
----@param bgm_id integer 要检查的 BGM 编号（-1 或 0 检查任意曲目）
+---@param bgm_id sora.bgm_id|integer 要检查的 BGM 编号（-1 或 0 检查任意曲目）
 ---@param line? integer BGM 播放轨道编号（默认 0）
 ---@return boolean 正在播放对应 BGM 时返回 true
 function _sound.is_play_bgm(bgm_id, line) end
 
 ---检查指定角色当前是否正在播放目标语音。
+---
 ---SCP: `sound_is_play_voice` (`sora.cmd(6, 44)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param voice_id? integer 语音编号（-1 或 0 检查该角色任意语音）（默认 0）
 ---@return boolean 正在播放语音时返回 true
 function _sound.is_play_voice(chara_id, voice_id) end
@@ -2829,6 +3251,7 @@ function _sound.is_play_voice(chara_id, voice_id) end
 local _pad = {}
 
 ---触发手柄左右马达震动，支持设置震动时长与淡入淡出。
+---
 ---SCP: `pad_vibrate` (`sora.cmd(7, 0)`)
 ---@param left_motor number 左马达（低频重震）强度，范围 0.0~1.0
 ---@param right_motor number 右马达（高频轻震）强度，范围 0.0~1.0
@@ -2841,6 +3264,7 @@ function _pad.vibrate(left_motor, right_motor, attack, sustain, release) end
 local _movie = {}
 
 ---打开并播放指定的过场视频文件。
+---
 ---SCP: `movie_play` (`sora.cmd(8, 0)`)
 ---@param name string 视频文件名（不含路径前缀）
 ---@param video integer 视频播放器通道编号（0 起）
@@ -2848,6 +3272,7 @@ local _movie = {}
 function _movie.play(name, video, flags) end
 
 ---挂起当前线程，直到指定通道的过场视频播放完成并关闭。
+---
 ---SCP: `movie_wait` (`sora.cmd(8, 2)`)
 ---@param video integer 视频播放器通道编号（0 起）
 function _movie.wait(video) end
@@ -2856,6 +3281,7 @@ function _movie.wait(video) end
 local _trophy = {}
 
 ---解锁指定编号的游戏成就/奖杯。
+---
 ---SCP: `trophy_unlock` (`sora.cmd(9, 0)`)
 ---@param trophy integer 成就/奖杯编号
 function _trophy.unlock(trophy) end
@@ -2864,16 +3290,19 @@ function _trophy.unlock(trophy) end
 local _debug = {}
 
 ---调试用暂停命令（发行版中为空操作）。
+---
 ---SCP: `debug_wait` (`sora.cmd(10, 6)`)
 function _debug.wait() end
 
 ---为动画脚本函数附加调试标签说明（发行版中为空操作）。
+---
 ---SCP: `debug_set_anifunc_annotation` (`sora.cmd(10, 10)`)
 ---@param func_name string 动画脚本函数名
 ---@param label string 调试注释说明文本
 function _debug.set_anifunc_annotation(func_name, label) end
 
 ---为动画状态标志位附加调试标签说明（发行版中为空操作）。
+---
 ---SCP: `debug_aniflag_annotation` (`sora.cmd(10, 14)`)
 ---@param flag_bit integer 动画标志位编号
 ---@param label string 调试注释说明文本
@@ -2883,58 +3312,69 @@ function _debug.aniflag_annotation(flag_bit, label) end
 local _map = {}
 
 ---卸载当前 NPC 配置表并重新加载指定名称的 NPC 布局表（table/<名称>.tbl）。
+---
 ---SCP: `map_load_npc_table` (`sora.cmd(11, 1)`)
 ---@param name string NPC 表文件名（不含目录与扩展名）
 function _map.load_npc_table(name) end
 
 ---卸载追加的魔兽配置表并加载指定名称的地图魔兽配置表（table/<名称>.tbl）。
+---
 ---SCP: `map_load_mons_table` (`sora.cmd(11, 2)`)
 ---@param name string 魔兽配置表文件名（不含目录与扩展名）
 function _map.load_mons_table(name) end
 
 ---启用或禁用指定名称的地图事件触发盒，并同步刷新碰撞体。
+---
 ---SCP: `map_event_box_set_enable` (`sora.cmd(11, 3)`)
 ---@param name string 地图事件盒名称
 ---@param enabled integer 启用开关（非 0 启用，0 禁用）
 function _map.event_box_set_enable(name, enabled) end
 
 ---获取当前地图场景默认配置的相机垂直视野角（度）。
+---
 ---SCP: `map_camera_get_default_fov` (`sora.cmd(11, 7)`)
 ---@return number 当前场景默认相机 FOV（度）
 function _map.camera_get_default_fov() end
 
 ---获取当前场景主地图对应的地点表 ID。
+---
 ---SCP: `map_get_map_place_id` (`sora.cmd(11, 8)`)
 ---@return integer 主地图地点 ID（未找到时返回 0）
 function _map.get_map_place_id() end
 
 ---获取玩家当前所在子区域（地点判定）的地点表 ID。
+---
 ---SCP: `map_get_current_place_id` (`sora.cmd(11, 9)`)
 ---@return integer 当前所在地点 ID（无匹配时返回 0）
 function _map.get_current_place_id() end
 
 ---请求切换地图场景的环境光照/天气预设方案（在地图空闲时生效）。
+---
 ---SCP: `map_change_env` (`sora.cmd(11, 10)`)
 ---@param environment integer 目标环境预设编号
 function _map.change_env(environment) end
 
 ---获取当前地图场景生效中的环境预设编号。
+---
 ---SCP: `map_get_env_id` (`sora.cmd(11, 11)`)
 ---@return integer 当前环境预设编号（无环境时返回 0）
 function _map.get_env_id() end
 
 ---在指定时长内将地图环境混合平滑过渡回场景基准环境。
+---
 ---SCP: `map_reset_env` (`sora.cmd(11, 12)`)
 ---@param duration number 环境平滑过渡时长（秒）
 function _map.reset_env(duration) end
 
 ---平滑覆盖地图全局风力强度（传入负值则恢复环境默认风力）。
+---
 ---SCP: `map_set_wind_force` (`sora.cmd(11, 13)`)
 ---@param force number 目标风力强度（负值恢复环境预设值）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 function _map.set_wind_force(force, duration) end
 
 ---平滑调整地图场景渲染器的整体色调乘算颜色（RGBA）。
+---
 ---SCP: `map_set_color` (`sora.cmd(11, 14)`)
 ---@param red number 红色乘数（1.0 为原色）
 ---@param green number 绿色乘数（1.0 为原色）
@@ -2945,28 +3385,33 @@ function _map.set_wind_force(force, duration) end
 function _map.set_color(red, green, blue, alpha, duration, curve) end
 
 ---开启或关闭整个地图地形场景模型的渲染绘制。
+---
 ---SCP: `map_set_visible` (`sora.cmd(11, 15)`)
 ---@param enabled integer 渲染开关（非 0 显示地图，0 隐藏地图）
 function _map.set_visible(enabled) end
 
 ---检查当前加载的地图名称是否与指定字符串一致。
+---
 ---SCP: `map_check_name` (`sora.cmd(11, 16)`)
 ---@param name string 待比对的地图代号（如 "mp0000"）
 ---@return integer 地图名称一致时返回 1，否则返回 0
 function _map.check_name(name) end
 
 ---获取当前场景运行时间折算后的总帧数（按 30 FPS 向下取整）。
+---
 ---SCP: `map_get_frame_count` (`sora.cmd(11, 17)`)
 ---@return integer 当前场景累计帧数（30 FPS 基准）
 function _map.get_frame_count() end
 
 ---计算当前场景时间与给定过去帧时刻之间的时间差（秒）。
+---
 ---SCP: `map_get_frame_duration_time` (`sora.cmd(11, 18)`)
 ---@param frames integer 起始参考帧数（30 FPS 基准）
 ---@return number 从参考帧到当前时刻经过的秒数
 function _map.get_frame_duration_time(frames) end
 
 ---检查指定地图物体当前使用的模型资源路径是否与目标路径一致。
+---
 ---SCP: `map_obj_check_asset_name` (`sora.cmd(11, 19)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param model string 待比对的模型资源路径
@@ -2974,6 +3419,7 @@ function _map.get_frame_duration_time(frames) end
 function _map.obj_check_asset_name(name, model) end
 
 ---通过脚本动画函数播放指定地图物体的预设动画，并记录物体状态变更。
+---
 ---SCP: `map_play_obj_anime` (`sora.cmd(11, 20)`)
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param anim_name string 地图物体动画脚本函数名
@@ -2981,6 +3427,7 @@ function _map.obj_check_asset_name(name, model) end
 function _map.play_obj_anime(object_name, anim_name, ...) end
 
 ---在指定地图物体的动画控制器上播放骨骼动画片段，并记录物体状态。
+---
 ---SCP: `map_obj_play_animeclip` (`sora.cmd(11, 21)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param anim_name string 动画片段名
@@ -2990,18 +3437,21 @@ function _map.play_obj_anime(object_name, anim_name, ...) end
 function _map.obj_play_animeclip(name, anim_name, fade_time, flags, layer) end
 
 ---挂起当前线程，直到指定地图物体该层的动画播放停止。
+---
 ---SCP: `map_obj_wait_animeclip` (`sora.cmd(11, 22)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param layer? integer 动画层索引（默认 0）
 function _map.obj_wait_animeclip(name, layer) end
 
 ---挂起当前线程，直到指定地图物体该层的循环动画完成一次周期。
+---
 ---SCP: `map_obj_wait_animeclip_loop` (`sora.cmd(11, 24)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param layer? integer 动画层索引（默认 0）
 function _map.obj_wait_animeclip_loop(name, layer) end
 
 ---平滑调整指定地图物体的不透明度，并记录状态变更。
+---
 ---SCP: `map_obj_set_alpha` (`sora.cmd(11, 25)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
@@ -3010,26 +3460,31 @@ function _map.obj_wait_animeclip_loop(name, layer) end
 function _map.obj_set_alpha(name, alpha, duration, curve) end
 
 ---按当前标志位与进度条件重新刷新并摆放地图上的全部 NPC。
+---
 ---SCP: `map_npc_arrange` (`sora.cmd(11, 26)`)
 function _map.npc_arrange() end
 
 ---重新刷新地图上所有魔兽刷新区域的敌怪配置。
+---
 ---SCP: `map_mons_arrange` (`sora.cmd(11, 27)`)
 function _map.mons_arrange() end
 
 ---为指定地图物体置位物体状态标志位（如隐藏、禁用碰撞等）并记录变更。
+---
 ---SCP: `map_obj_set_flag` (`sora.cmd(11, 28)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param flags integer 要置位的地图物体标志位掩码
 function _map.obj_set_flag(name, flags) end
 
 ---清除指定地图物体的状态标志位并记录变更。
+---
 ---SCP: `map_obj_reset_flag` (`sora.cmd(11, 29)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param flags integer 要清除的地图物体标志位掩码
 function _map.obj_reset_flag(name, flags) end
 
 ---立即移动指定地图物体到新的世界坐标并记录变更。
+---
 ---SCP: `map_obj_set_pos` (`sora.cmd(11, 30)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param x number 世界坐标 X
@@ -3038,6 +3493,7 @@ function _map.obj_reset_flag(name, flags) end
 function _map.obj_set_pos(name, x, y, z) end
 
 ---立即设置指定地图物体的三轴欧拉旋转角（度）并记录变更。
+---
 ---SCP: `map_obj_set_rot` (`sora.cmd(11, 31)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param x number 绕 X 轴旋转角（度）
@@ -3046,31 +3502,37 @@ function _map.obj_set_pos(name, x, y, z) end
 function _map.obj_set_rot(name, x, y, z) end
 
 ---设置地图区域地点判定的参考对象模式。
+---
 ---SCP: `map_set_place_check_mode` (`sora.cmd(11, 33)`)
 ---@param mode integer 地点判定模式（如 0 玩家、1 相机、2 指定角色）
----@param chara_id? sora.chara|integer 当 mode 为 2 时作为判定基准的角色 ID（默认 sora.chara.NONE）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 当 mode 为 2 时作为判定基准的角色 ID（默认 sora.chara.NONE）
 function _map.set_place_check_mode(mode, chara_id) end
 
 ---触发开启指定宝箱并获取宝箱内奖励道具（含弹窗等待流程）。
+---
 ---SCP: `map_obj_tbox_get` (`sora.cmd(11, 38)`)
 ---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_get(object_name) end
 
 ---请求将地图场景树中指定名称的节点分组设为显示（加载）状态。
+---
 ---SCP: `map_group_reset_noload` (`sora.cmd(11, 39)`)
 ---@param name string 地图场景分组名称
 function _map.group_reset_noload(name) end
 
 ---请求将地图场景树中指定名称的节点分组设为隐藏（不加载）状态。
+---
 ---SCP: `map_group_set_noload` (`sora.cmd(11, 40)`)
 ---@param name string 地图场景分组名称
 function _map.group_set_noload(name) end
 
 ---立即提交并等待全部地图场景分组的显隐/加载切换请求生效。
+---
 ---SCP: `map_apply_noload_groups` (`sora.cmd(11, 41)`)
 function _map.apply_noload_groups() end
 
 ---配置地图回复装置的可用状态与关联标志位，并重建其交互注视点。
+---
 ---SCP: `map_set_heal_obj` (`sora.cmd(11, 43)`)
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param heal_mode integer 回复装置工作状态或种类参数
@@ -3079,12 +3541,14 @@ function _map.apply_noload_groups() end
 function _map.set_heal_obj(object_name, heal_mode, param_a, param_b) end
 
 ---开启或关闭地图中指定名称的 Particle Fog 渲染。
+---
 ---SCP: `map_set_particle_fog_enable` (`sora.cmd(11, 44)`)
 ---@param name string Particle Fog 物体名称
 ---@param enabled integer 启用开关（非 0 开启，0 关闭）
 function _map.set_particle_fog_enable(name, enabled) end
 
 ---平滑调整地图中指定 Particle Fog 的不透明度。
+---
 ---SCP: `map_set_particle_fog_alpha` (`sora.cmd(11, 45)`)
 ---@param name string Particle Fog 物体名称
 ---@param alpha number 目标不透明度（0.0~1.0）
@@ -3093,6 +3557,7 @@ function _map.set_particle_fog_enable(name, enabled) end
 function _map.set_particle_fog_alpha(name, alpha, duration, curve) end
 
 ---平滑覆盖地图环境的阴影/环境附加色（RGB）。
+---
 ---SCP: `map_set_shadow_color` (`sora.cmd(11, 48)`)
 ---@param red number 红色分量
 ---@param green number 绿色分量
@@ -3102,6 +3567,7 @@ function _map.set_particle_fog_alpha(name, alpha, duration, curve) end
 function _map.set_shadow_color(red, green, blue, duration, curve) end
 
 ---平滑覆盖当前地图的距离雾与高度雾参数。
+---
 ---SCP: `map_set_fog_param` (`sora.cmd(11, 50)`)
 ---@param red number 雾颜色红色分量
 ---@param green number 雾颜色绿色分量
@@ -3116,12 +3582,14 @@ function _map.set_shadow_color(red, green, blue, duration, curve) end
 function _map.set_fog_param(red, green, blue, near_distance, far_distance, intensity, height_min, height_max, duration, curve) end
 
 ---将地图雾效参数平滑恢复为当前环境预设的默认值。
+---
 ---SCP: `map_reset_fog_param` (`sora.cmd(11, 51)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _map.reset_fog_param(duration, curve) end
 
 ---平滑覆盖地图大气散射/远景空气透视的起止距离与强度。
+---
 ---SCP: `map_set_atmosphere_param` (`sora.cmd(11, 52)`)
 ---@param fade_start number 大气淡出起始距离
 ---@param fade_end number 大气淡出结束距离
@@ -3132,12 +3600,14 @@ function _map.reset_fog_param(duration, curve) end
 function _map.set_atmosphere_param(fade_start, fade_end, intensity, duration, curve, unused_flag) end
 
 ---直接切换地图门类物体的开关状态（0 关闭待机、1 正向打开、2 反向打开）。
+---
 ---SCP: `map_obj_set_door_state` (`sora.cmd(11, 56)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param mode integer 门状态模式（0 关闭、1 打开方向 1、2 打开方向 2）
 function _map.obj_set_door_state(name, mode) end
 
 ---控制指定地点小地图上某个独立图层部件的显示或隐藏。
+---
 ---SCP: `map_set_minimap_node_enable` (`sora.cmd(11, 58)`)
 ---@param key integer 地点 ID
 ---@param node_name integer 小地图部件节点编号
@@ -3145,12 +3615,14 @@ function _map.obj_set_door_state(name, mode) end
 function _map.set_minimap_node_enable(key, node_name, visible) end
 
 ---在存档中标记指定地点的小地图探索节点为已解锁，并显示对应区域。
+---
 ---SCP: `map_open_minimap_node` (`sora.cmd(11, 59)`)
 ---@param key integer 地点 ID
 ---@param node_name integer 小地图探索节点编号
 function _map.open_minimap_node(key, node_name) end
 
 ---查询指定地点的小地图探索节点是否已在存档中解锁。
+---
 ---SCP: `map_is_minimap_node_open` (`sora.cmd(11, 60)`)
 ---@param key integer 地点 ID
 ---@param node_name integer 小地图探索节点编号
@@ -3158,12 +3630,14 @@ function _map.open_minimap_node(key, node_name) end
 function _map.is_minimap_node_open(key, node_name) end
 
 ---启用或隐藏指定名称的地图 LookPoint 调查点并更新碰撞体。
+---
 ---SCP: `map_set_lookpoint_enable` (`sora.cmd(11, 61)`)
 ---@param name string LookPoint 名称
 ---@param enabled integer 启用开关（非 0 可调查，0 隐藏禁用）
 function _map.set_lookpoint_enable(name, enabled) end
 
 ---在指定地图物体上播放特效实例并记录操作。
+---
 ---SCP: `map_obj_play_effect` (`sora.cmd(11, 62)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param slot integer 特效资源槽位编号
@@ -3173,6 +3647,7 @@ function _map.set_lookpoint_enable(name, enabled) end
 function _map.obj_play_effect(name, slot, id, flags, start_time) end
 
 ---停止指定地图物体上正在播放的特效实例。
+---
 ---SCP: `map_obj_stop_effect` (`sora.cmd(11, 63)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param id integer 要停止的特效实例编号
@@ -3180,6 +3655,7 @@ function _map.obj_play_effect(name, slot, id, flags, start_time) end
 function _map.obj_stop_effect(name, id, mode) end
 
 ---将特效挂接到指定地图物体的模型节点上并设置局部变换。
+---
 ---SCP: `map_obj_attach_effect` (`sora.cmd(11, 64)`)
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param effect_id integer 特效实例编号
@@ -3197,24 +3673,28 @@ function _map.obj_stop_effect(name, id, mode) end
 function _map.obj_attach_effect(object_name, effect_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---启用或停用地图中预先摆放的静态环境特效物体。
+---
 ---SCP: `map_effect_set_enable` (`sora.cmd(11, 67)`)
 ---@param name string 地图特效物体名称
 ---@param enabled integer 启用开关（非 0 开启，0 停用）
 function _map.effect_set_enable(name, enabled) end
 
 ---挂起当前线程，直到地图场景的延迟流式资源全部加载完成。
+---
 ---SCP: `map_wait_delay_load` (`sora.cmd(11, 68)`)
 ---@param unused_0 integer|number|string 保留未使用参数 1
 ---@param unused_1 integer|number|string 保留未使用参数 2
 function _map.wait_delay_load(unused_0, unused_1) end
 
 ---控制指定地图出入口事件盒是否在小地图上隐藏入口地名标签。
+---
 ---SCP: `map_set_entry_name_disable` (`sora.cmd(11, 72)`)
 ---@param name string 地图出入口事件盒名称
 ---@param enabled integer 隐藏开关（非 0 隐藏标签，0 正常显示）
 function _map.set_entry_name_disable(name, enabled) end
 
 ---将指定地图物体动画层的播放进度跳转到指定帧（30 FPS 基准）。
+---
 ---SCP: `map_obj_set_animeclip_frame` (`sora.cmd(11, 73)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param frame number 目标帧位置（30 FPS 基准）
@@ -3222,19 +3702,23 @@ function _map.set_entry_name_disable(name, enabled) end
 function _map.obj_set_animeclip_frame(name, frame, layer) end
 
 ---向当前地图动态追加加载一份附加地图脚本程序。
+---
 ---SCP: `map_load_script` (`sora.cmd(11, 74)`)
 ---@param script_name string 附加地图脚本名
 function _map.load_script(script_name) end
 
 ---按配置表重新初始化地图上的全部可破坏物体（如木箱、结晶柱）。
+---
 ---SCP: `map_setup_break_object` (`sora.cmd(11, 75)`)
 function _map.setup_break_object() end
 
 ---刷新并初始化当前地图上的全部钓鱼点状态。
+---
 ---SCP: `map_setup_fishing_spots` (`sora.cmd(11, 76)`)
 function _map.setup_fishing_spots() end
 
 ---获取指定地图物体该层当前动画的总帧数（30 FPS 基准）。
+---
 ---SCP: `map_obj_get_animeclip_frame_length` (`sora.cmd(11, 77)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param layer? integer 动画层索引（默认 0）
@@ -3242,10 +3726,12 @@ function _map.setup_fishing_spots() end
 function _map.obj_get_animeclip_frame_length(name, layer) end
 
 ---将玩家角色传送并摆放到当前地图入口对应的初始位置与朝向。
+---
 ---SCP: `map_exec_warp` (`sora.cmd(11, 78)`)
 function _map.exec_warp() end
 
 ---设置指定地图物体该层动画的播放速度倍率。
+---
 ---SCP: `map_obj_set_animeclip_speed` (`sora.cmd(11, 79)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param speed number 动画播放倍率（1.0 为原速）
@@ -3253,18 +3739,21 @@ function _map.exec_warp() end
 function _map.obj_set_animeclip_speed(name, speed, layer) end
 
 ---清空脚本记录的地图物体状态操作历史（防止切场景或重置时重放旧改动）。
+---
 ---SCP: `map_clear_object_operation_records` (`sora.cmd(11, 82)`)
 function _map.clear_object_operation_records() end
 
 ---按名称查找地图事件盒对应的索引号（名称为空时匹配当前脚本函数名）。
+---
 ---SCP: `map_get_event_box_index` (`sora.cmd(11, 83)`)
 ---@param name? string 事件盒名称（空字符串使用当前函数名）（默认 ""）
 ---@return integer 事件盒索引（未找到时返回 -1）
 function _map.get_event_box_index(name) end
 
 ---以指定角色（或战斗目标）的位置和朝向为基准，在地图中添加一个局部动态风场源。
+---
 ---SCP: `map_add_wind_field` (`sora.cmd(11, 87)`)
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param type integer 风场形态类型（如径向爆发、定向吹拂、涡旋等）
 ---@param offset_x number 相对目标的局部偏移 X
 ---@param offset_y number 相对目标的局部偏移 Y
@@ -3282,12 +3771,14 @@ function _map.get_event_box_index(name) end
 function _map.add_wind_field(target, type, offset_x, offset_y, offset_z, radius, falloff, strength, frequency, speed, lift, fade_in, sustain, fade_out, flags) end
 
 ---淡出并清除指定分组或全部动态风场源。
+---
 ---SCP: `map_clear_wind_field` (`sora.cmd(11, 88)`)
 ---@param group integer 风场分组或过滤编号
 ---@param duration number 风力淡出时长（秒）
 function _map.clear_wind_field(group, duration) end
 
 ---调整地图降雨粒子数量倍率（传负值则恢复环境默认雨量）。
+---
 ---SCP: `map_set_rain_count_scale` (`sora.cmd(11, 91)`)
 ---@param scale number 雨量密度倍率（负值恢复默认）
 ---@param unused_duration number 保留未使用过渡时长参数
@@ -3295,22 +3786,26 @@ function _map.clear_wind_field(group, duration) end
 function _map.set_rain_count_scale(scale, unused_duration, unused_curve) end
 
 ---查询地点表中指定地点 ID 对应的属性标志位。
+---
 ---SCP: `map_get_place_flag` (`sora.cmd(11, 93)`)
 ---@param id integer 地点 ID
 ---@return integer 地点属性标志位（未找到时返回 0）
 function _map.get_place_flag(id) end
 
 ---将指定宝箱物体切换为打开外观状态（不触发领奖弹窗）。
+---
 ---SCP: `map_obj_tbox_open` (`sora.cmd(11, 94)`)
 ---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_open(object_name) end
 
 ---将指定宝箱物体切换为关闭外观状态。
+---
 ---SCP: `map_obj_tbox_close` (`sora.cmd(11, 95)`)
 ---@param object_name? string 宝箱物体名称（空字符串使用玩家当前交互对象）（默认 ""）
 function _map.obj_tbox_close(object_name) end
 
 ---获取指定地图物体的世界坐标，并通过输出参数写回。
+---
 ---SCP: `map_obj_get_pos` (`sora.cmd(11, 96)`)
 ---@param object_name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param out_x SoraRef 输出世界坐标 X (varout)
@@ -3319,12 +3814,14 @@ function _map.obj_tbox_close(object_name) end
 function _map.obj_get_pos(object_name, out_x, out_y, out_z) end
 
 ---获取指定地图物体的水平偏航角（度）。
+---
 ---SCP: `map_obj_get_rot` (`sora.cmd(11, 97)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@return number 地图物体水平偏航角（度）
 function _map.obj_get_rot(name) end
 
 ---平滑调整地图中指定动态点光源/聚光灯的亮度倍率。
+---
 ---SCP: `map_set_dynamic_light_intensity` (`sora.cmd(11, 98)`)
 ---@param name string 地图动态光源名称
 ---@param value number 目标亮度倍率（1.0 为原亮度，0.0 熄灭）
@@ -3333,6 +3830,7 @@ function _map.obj_get_rot(name) end
 function _map.set_dynamic_light_intensity(name, value, duration, curve) end
 
 ---挂起当前线程，直到地图 ShadowMap 前三层分割的渲染进度达到下限。
+---
 ---SCP: `map_wait_shadowmap_render` (`sora.cmd(11, 99)`)
 ---@param progress_a? number 阴影分割 0 的最低完成进度（0.0~1.0）（默认 1.0）
 ---@param progress_b? number 阴影分割 1 的最低完成进度（0.0~1.0）（默认 1.0）
@@ -3340,60 +3838,70 @@ function _map.set_dynamic_light_intensity(name, value, duration, curve) end
 function _map.wait_shadowmap_render(progress_a, progress_b, progress_c) end
 
 ---重新刷新地图上所有可拾取道具光点的显示与状态。
+---
 ---SCP: `map_field_item_arrange` (`sora.cmd(11, 100)`)
 function _map.field_item_arrange() end
 
 ---若指定角色当前正与某扇门重叠加压，则自动将该门置为打开状态以避免卡模。
+---
 ---SCP: `map_obj_door_open_if_chr_overlap` (`sora.cmd(11, 101)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _map.obj_door_open_if_chr_overlap(name, chara_id) end
 
 ---@class sora.party
 local _party = {}
 
 ---清空指定队伍的全部成员并恢复默认人数上限。
+---
 ---SCP: `party_clear` (`sora.cmd(12, 0)`)
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.clear(party_index) end
 
 ---将指定角色加入队伍编成（可附带锁定参战、同行者等成员标志）。
+---
 ---SCP: `party_join` (`sora.cmd(12, 1)`)
----@param chara_id sora.chara|integer 要加入队伍的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要加入队伍的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@param flags? integer 队伍成员属性标志位（如不可离队、同行者、固定参战等）（默认 0）
 function _party.join(chara_id, party_index, flags) end
 
 ---将指定角色从队伍编成中移出，并在需要时自动重选队长。
+---
 ---SCP: `party_separate` (`sora.cmd(12, 2)`)
----@param chara_id sora.chara|integer 要移出的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要移出的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.separate(chara_id, party_index) end
 
 ---将指定角色设为队伍的当前领队（地图操作角色）。
+---
 ---SCP: `party_set_leader` (`sora.cmd(12, 3)`)
----@param chara_id sora.chara|integer 要设为队长的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要设为队长的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.set_leader(chara_id, party_index) end
 
 ---切换当前处于活动状态的队伍编成槽位（用于多路分队剧情）。
+---
 ---SCP: `party_change` (`sora.cmd(12, 4)`)
 ---@param index integer 目标队伍槽位编号（0~3）
 function _party.change(index) end
 
 ---检查指定角色当前是否在目标队伍的编成名单中。
+---
 ---SCP: `party_is_join` (`sora.cmd(12, 5)`)
----@param chara_id sora.chara|integer 待检查的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 待检查的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return boolean 角色在队伍中时返回 true
 function _party.is_join(chara_id, party_index) end
 
 ---按当前队伍编成重建并刷新地图中的队伍角色实体与战斗界面头像。
+---
 ---SCP: `party_apply_charas` (`sora.cmd(12, 6)`)
 ---@param mode? integer 重建方式标志（含立即标志时同步刷新，否则通过地图状态异步重建并等待）（默认 0）
 function _party.apply_charas(mode) end
 
 ---按队列顺位索引查询队伍成员的角色 ID（越界时返回 65535）。
+---
 ---SCP: `party_get_chrid` (`sora.cmd(12, 7)`)
 ---@param member_index integer 成员顺位索引（0 起）
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
@@ -3401,66 +3909,76 @@ function _party.apply_charas(mode) end
 function _party.get_chrid(member_index, party_index) end
 
 ---获取指定队伍当前的成员总人数。
+---
 ---SCP: `party_get_chr_count` (`sora.cmd(12, 8)`)
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return integer 队伍当前成员人数
 function _party.get_chr_count(party_index) end
 
 ---查找指定角色在队伍编成中的顺位索引（不在队中时返回 -1）。
+---
 ---SCP: `party_get_chr_index` (`sora.cmd(12, 9)`)
----@param chara_id sora.chara|integer 要查找的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要查找的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return integer 成员顺位索引（不在队伍中返回 -1）
 function _party.get_chr_index(chara_id, party_index) end
 
 ---检查指定角色当前是否位于前排参战阵容（而非后备席位）。
+---
 ---SCP: `party_is_attacker` (`sora.cmd(12, 10)`)
----@param chara_id sora.chara|integer 待检查的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 待检查的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return boolean 处于前排参战阵容时返回 true
 function _party.is_attacker(chara_id, party_index) end
 
 ---检查指定角色是否为指定队伍的当前队长。
+---
 ---SCP: `party_is_leader` (`sora.cmd(12, 11)`)
----@param chara_id sora.chara|integer 待检查的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 待检查的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return boolean 是当前队长时返回 true
 function _party.is_leader(chara_id, party_index) end
 
 ---将角色插入或移动到队伍编成的指定顺位位置。
+---
 ---SCP: `party_insert` (`sora.cmd(12, 13)`)
----@param chara_id sora.chara|integer 目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID
 ---@param position integer 目标顺位索引（0 起）
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@param flags? integer 成员属性标志位（默认 0）
 function _party.insert(chara_id, position, party_index, flags) end
 
 ---设置队伍成员是否处于不可操作/隐藏（仅随行或暂离界面）状态。
+---
 ---SCP: `party_set_no_playable` (`sora.cmd(12, 17)`)
----@param chara_id sora.chara|integer 目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID
 ---@param hidden integer 不可操作开关（非 0 设为不可操作，0 恢复可操作）
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.set_no_playable(chara_id, hidden, party_index) end
 
 ---按位掩码检测指定队伍成员的属性标志位。
+---
 ---SCP: `party_check_flag` (`sora.cmd(12, 21)`)
----@param chara_id sora.chara|integer 目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID
 ---@param flag_mask integer 要检测的成员属性标志位掩码
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return integer 按位与结果（非 0 表示对应标志已置位）
 function _party.check_flag(chara_id, flag_mask, party_index) end
 
 ---根据当前队伍编成同步更新各角色的离队状态全局标志位。
+---
 ---SCP: `party_apply_party_out_gf` (`sora.cmd(12, 22)`)
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.apply_party_out_gf(party_index) end
 
 ---按系统预设的角色排序规则重新整理指定队伍的成员顺序。
+---
 ---SCP: `party_sort` (`sora.cmd(12, 23)`)
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 function _party.sort(party_index) end
 
 ---将源队伍的完整编成复制覆盖到目标队伍槽位中。
+---
 ---SCP: `party_copy` (`sora.cmd(12, 25)`)
 ---@param target_party integer 接收复制的目标队伍编号
 ---@param source_party integer 作为来源的源队伍编号
@@ -3470,113 +3988,131 @@ function _party.copy(target_party, source_party) end
 local _btl = {}
 
 ---将施放者当前技能的伤害、治疗与异常效果结算到目标角色集合上。
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer 受击目标集合或角色 ID（支持 sora.chara.BATTLE_TARGETS 等）
----@param source_id sora.chara|integer 施放技能的攻击方角色 ID
+---@param targets sora.chara|sora.chara_name_id|integer 受击目标集合或角色 ID（支持 sora.chara.BATTLE_TARGETS 等）
+---@param source_id sora.chara|sora.chara_name_id|integer 施放技能的攻击方角色 ID
 ---@param record_flags? integer 伤害记录与演出选项标志位（如连击统计、多段收尾等）（默认 0）
 ---@param scale? integer 本次命中伤害倍率百分比（100 为标准倍率，差值作为倍率加成）（默认 100）
 function _btl.damage(targets, source_id, record_flags, scale) end
 
 ---同 sora.btl.damage。使用默认标志与标准 100% 倍率的两参数便捷重载。
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer 受击目标集合或角色 ID
----@param source_id sora.chara|integer 施放技能的攻击方角色 ID
+---@param targets sora.chara|sora.chara_name_id|integer 受击目标集合或角色 ID
+---@param source_id sora.chara|sora.chara_name_id|integer 施放技能的攻击方角色 ID
 function _btl.damage_0(targets, source_id) end
 
 ---同 sora.btl.damage。使用标准 100% 倍率的三参数便捷重载。
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer 受击目标集合或角色 ID
----@param source_id sora.chara|integer 施放技能的攻击方角色 ID
+---@param targets sora.chara|sora.chara_name_id|integer 受击目标集合或角色 ID
+---@param source_id sora.chara|sora.chara_name_id|integer 施放技能的攻击方角色 ID
 ---@param record_flags? integer 伤害记录与演出选项标志位（默认 0）
 function _btl.damage_0_2(targets, source_id, record_flags) end
 
 ---触发指定角色播放受击动作动画，并可附带受击伤害力度系数。
+---
 ---SCP: `btl_damage_anime` (`sora.cmd(13, 1)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param multiplier? integer 受击反馈倍率或受击动作级别参数（默认 1）
 function _btl.damage_anime(chara_id, multiplier) end
 
 ---触发指定角色的击飞倒地受击演出，并设置倒地硬直时长。
+---
 ---SCP: `btl_damage_knockdown` (`sora.cmd(13, 2)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration? number 倒地持续时长（秒）（默认 0.0）
 ---@param multiplier? integer 击飞力度或受击系数参数（默认 1）
 function _btl.damage_knockdown(chara_id, duration, multiplier) end
 
 ---按指定排序规则重新排列角色当前的战斗目标列表（如按距离远近）。
+---
 ---SCP: `btl_sort_target` (`sora.cmd(13, 3)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param sort_mode integer 目标列表排序方式编号（如按距离由近到远等）
 function _btl.sort_target(chara_id, sort_mode) end
 
 ---获取角色当前动作目标列表中尚未遍历处理的剩余目标数量。
+---
 ---SCP: `btl_get_remain_target` (`sora.cmd(13, 4)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return integer 尚未处理的目标数量（无目标时返回 0）
 function _btl.get_remain_target(chara_id) end
 
 ---将角色当前动作目标列表的游标推进到下一个目标。
+---
 ---SCP: `btl_next_target` (`sora.cmd(13, 5)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.next_target(chara_id) end
 
 ---检查指定对象角色是否位于施法者的当前动作目标列表中。
+---
 ---SCP: `btl_is_target` (`sora.cmd(13, 6)`)
----@param chara_id sora.chara|integer 施法者角色 ID
----@param chara_id_2 sora.chara|integer 待检查的目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 施法者角色 ID
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer 待检查的目标角色 ID
 ---@return boolean 目标在动作目标列表中时返回 true
 function _btl.is_target(chara_id, chara_id_2) end
 
 ---宣告角色开始执行技能演出段，初始化战斗演出状态。
+---
 ---SCP: `btl_skill_begin` (`sora.cmd(13, 9)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param flags? integer 技能开场控制标志位（默认 0）
 function _btl.skill_begin(chara_id, flags) end
 
 ---宣告角色技能演出段结束，收尾状态并准备切回回合流程。
+---
 ---SCP: `btl_skill_end` (`sora.cmd(13, 10)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param flags? integer 技能收尾控制标志位（默认 0）
 function _btl.skill_end(chara_id, flags) end
 
 ---平滑调整快捷战斗蓄力攻击量表（范围 0~200）的当前数值。
+---
 ---SCP: `btl_set_charge_attack_gauge` (`sora.cmd(13, 11)`)
 ---@param value integer 目标蓄力量表数值（0~200）
 ---@return integer|number|string|nil 固定返回 0
 function _btl.set_charge_attack_gauge(value) end
 
 ---挂起当前线程，等待玩家在快捷战斗中松开蓄力攻击按键或蓄力达到时长阈值。
+---
 ---SCP: `btl_wait_fattack_hold` (`sora.cmd(13, 13)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param threshold number 最大蓄力等待时长阈值（秒）
 ---@return number 实际蓄力持续时长（秒）
 function _btl.wait_fattack_hold(chara_id, threshold) end
 
 ---检查攻击方在当前动作中是否已命中目标角色（读取命中记录表）。
+---
 ---SCP: `btl_check_hit` (`sora.cmd(13, 14)`)
----@param chara_id sora.chara|integer 攻击方角色 ID
----@param target_id sora.chara|integer 受击目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 攻击方角色 ID
+---@param target_id sora.chara|sora.chara_name_id|integer 受击目标角色 ID
 ---@return integer 命中状态结果（非 0 表示已命中）
 function _btl.check_hit(chara_id, target_id) end
 
 ---清空指定战斗角色当前动作的命中判定记录表，以便多段攻击重新判定。
+---
 ---SCP: `btl_reset_check_hit` (`sora.cmd(13, 15)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.reset_check_hit(chara_id) end
 
 ---在战斗场地中动态召唤/生成一名魔兽战斗单位。
+---
 ---SCP: `btl_monster_create` (`sora.cmd(13, 16)`)
----@param chara_id sora.chara|integer 分配给新魔兽的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 分配给新魔兽的角色 ID
 ---@param status_name string 魔兽状态表条目名
 ---@param area_name string 所属魔兽刷新区域名称（空串表示当前战斗区域）
 ---@return integer 生成后的战斗角色编号或状态码
 function _btl.monster_create(chara_id, status_name, area_name) end
 
 ---清理并释放已阵亡的魔兽角色实体与战斗资源。
+---
 ---SCP: `btl_monster_dead_release` (`sora.cmd(13, 19)`)
 function _btl.monster_dead_release() end
 
 ---启动一场指定配置的指令战斗，可附加自定义战斗流程脚本与标志。
+---
 ---SCP: `btl_start` (`sora.cmd(13, 21)`)
 ---@param name string 战斗配置表条目名
 ---@param script_name? string 战斗演出或事件脚本名（空字符串使用默认）（默认 ""）
@@ -3584,36 +4120,41 @@ function _btl.monster_dead_release() end
 function _btl.start(name, script_name, flags) end
 
 ---按指定阵型模式重新排列参战角色的战斗站位与间距。
+---
 ---SCP: `btl_arrange_chr` (`sora.cmd(13, 22)`)
----@param chara_id sora.chara|integer 主体参考角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 主体参考角色 ID
 ---@param mode integer 站位排列模式编号
----@param target_id sora.chara|integer 对峙目标角色 ID
----@param center_target sora.chara|integer 阵型中心参考角色或目标 ID
+---@param target_id sora.chara|sora.chara_name_id|integer 对峙目标角色 ID
+---@param center_target sora.chara|sora.chara_name_id|integer 阵型中心参考角色或目标 ID
 ---@param spacing number 角色之间的站位间距
 ---@param flags? integer 排列行为选项标志位（默认 0）
 ---@return integer|number 排列结果数值
 function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, flags) end
 
 ---提前标记技能核心结算已完成，允许镜头或界面提前衔接后续阶段。
+---
 ---SCP: `btl_skill_pre_end` (`sora.cmd(13, 23)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param flags? integer 提前收尾选项标志位（默认 0）
 function _btl.skill_pre_end(chara_id, flags) end
 
 ---加载 S 战技专用独立演出空间场景（scene/<名称>），若已有旧空间则先卸载。
+---
 ---SCP: `btl_scraft_space_load` (`sora.cmd(13, 24)`)
 ---@param name string S 战技演出空间场景名
 function _btl.scraft_space_load(name) end
 
 ---切入或退出已加载的 S 战技独立演出空间（非 0 切入，0 退回原战场）。
+---
 ---SCP: `btl_scraft_space` (`sora.cmd(13, 25)`)
 ---@param scene_id integer 切换开关（非 0 进入 S 战技空间，0 退出恢复主场景）
 function _btl.scraft_space(scene_id) end
 
 ---命令角色向技能目标移动到可施放距离处，可指定移动动画函数与停步间距。
+---
 ---SCP: `btl_move_to_skill` (`sora.cmd(13, 26)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param speed number 接近移动速度
 ---@param func_name? string 接近过程中播放的动画脚本函数名（空串使用默认奔跑）（默认 ""）
 ---@param stop_distance? number 停步距离目标的间距（默认 0）
@@ -3621,27 +4162,31 @@ function _btl.scraft_space(scene_id) end
 function _btl.move_to_skill(chara_id, target_id, speed, func_name, stop_distance) end
 
 ---查询战斗角色当前的战斗属性与状态信息（如 HP、EP、CP、站位、异常数、仇恨等）。
+---
 ---SCP: `btl_get_chr_info` (`sora.cmd(13, 27)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param kind sora.btl_chr_info|integer 战斗角色属性查询编号
 ---@return integer|number 查询到的整数或浮点战斗属性值
 function _btl.get_chr_info(chara_id, kind) end
 
 ---查询当前战斗全局系统信息（如战斗类型、当前回合数、敌我存活数、优势状态等）。
+---
 ---SCP: `btl_get_sys_info` (`sora.cmd(13, 28)`)
 ---@param kind sora.btl_sys_info|integer 战斗全局信息查询编号
 ---@return integer 查询到的战斗系统整数值
 function _btl.get_sys_info(kind) end
 
 ---检查当前战斗模式是否匹配指定状态位（位 0 指令回合制战斗、位 1 地图快捷战斗）。
+---
 ---SCP: `btl_is_battle` (`sora.cmd(13, 29)`)
 ---@param bits sora.btl_mode|integer 待检测的战斗模式位掩码（1 指令战斗、2 快捷战斗）
 ---@return boolean 当前战斗模式满足掩码条件时返回 true
 function _btl.is_battle(bits) end
 
 ---从角色指定高度沿给定俯仰与偏航方向发射地形射线，返回到最近障碍物的距离。
+---
 ---SCP: `btl_get_collision_distance` (`sora.cmd(13, 30)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param height number 射线起点的高度偏移
 ---@param pitch number 射线俯仰角（度）
 ---@param yaw number 相对角色的射线偏航角（度）
@@ -3650,18 +4195,21 @@ function _btl.is_battle(bits) end
 function _btl.get_collision_distance(chara_id, height, pitch, yaw, unused_flag) end
 
 ---将角色当前的场景坐标同步记录为战斗基准坐标。
+---
 ---SCP: `btl_set_pre_pos` (`sora.cmd(13, 31)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.set_pre_pos(chara_id) end
 
 ---将角色当前的旋转朝向同步记录为战斗记录基准朝向。
+---
 ---SCP: `btl_set_pre_rot` (`sora.cmd(13, 32)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.set_pre_rot(chara_id) end
 
 ---在敌人 AI 初始化脚本中登记一条自定义战技/技能定义（含范围、多达 5 组效果与延迟消耗）。
+---
 ---SCP: `btl_ai_skill` (`sora.cmd(13, 33)`)
----@param skill_id integer AI 技能编号
+---@param skill_id sora.skill_id|integer AI 技能编号
 ---@param effect_flags_str string 技能特效/类型标记字符串
 ---@param kind integer 技能类别（物理、魔法、辅助等）
 ---@param element integer 技能属性编号（地、水、火、风、时、空、幻等）
@@ -3700,6 +4248,7 @@ function _btl.set_pre_rot(chara_id) end
 function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, range_type, range_distance, range_radius, radius, eff1_type, eff1_val1, eff1_val2, eff1_val3, eff2_type, eff2_val1, eff2_val2, eff2_val3, eff3_type, eff3_val1, eff3_val2, eff3_val3, eff4_type, eff4_val1, eff4_val2, eff4_val3, eff5_type, eff5_val1, eff5_val2, eff5_val3, stun_power, cast_time, delay, cost, anim_name, skill_name, description) end
 
 ---在敌人 AI 初始化脚本中登记一条行动决策规则（权重、次数限制、触发条件与选敌策略）。
+---
 ---SCP: `btl_ai_algo` (`sora.cmd(13, 34)`)
 ---@param action_id integer 要执行的行动或技能编号
 ---@param flags_str string AI 规则标志字符串
@@ -3714,6 +4263,7 @@ function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, ran
 function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, cond_param0, cond_param1, target_mode, target_param, unk_param) end
 
 ---在敌人 AI 初始化脚本中登记可召唤的增援魔兽条目。
+---
 ---SCP: `btl_ai_summon` (`sora.cmd(13, 35)`)
 ---@param summon_kind integer 召唤槽位或召唤分类编号
 ---@param monster_name string 被召唤魔兽的状态表条目名
@@ -3722,70 +4272,80 @@ function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, co
 function _btl.ai_summon(summon_kind, monster_name, unk_param, summon_flags) end
 
 ---立即令指定角色陷入无法战斗状态（可选择静默归零 HP 或播放阵亡演出）。
+---
 ---SCP: `btl_die` (`sora.cmd(13, 36)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param silent? integer 是否静默阵亡（非 0 清状态置 HP 为 0 不播演出，0 走常规阵亡流程）（默认 0）
 function _btl.die(chara_id, silent) end
 
 ---标记指定战斗角色已从战斗中撤退脱离。
+---
 ---SCP: `btl_escape` (`sora.cmd(13, 37)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.escape(chara_id) end
 
 ---在战斗环境中动态创建一名战斗角色并加载模型与战斗状态。
+---
 ---SCP: `btl_chr_create` (`sora.cmd(13, 38)`)
----@param chara_id sora.chara|integer 要分配的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 要分配的角色 ID
 ---@param model? string 角色模型资源名（默认 ""）
 ---@param status_name? string 角色/魔兽状态表条目名（默认 ""）
 ---@param state_flags? sora.chr_flag|integer 初始角色状态标志位（默认 0）
 function _btl.chr_create(chara_id, model, status_name, state_flags) end
 
 ---在战斗中以已有角色为母体生成一名分身/幻影战斗角色。
+---
 ---SCP: `btl_chr_create_clone` (`sora.cmd(13, 38)`)
----@param parent_id sora.chara|integer 母体源角色 ID
----@param clone_id sora.chara|integer 分配给分身的角色 ID
+---@param parent_id sora.chara|sora.chara_name_id|integer 母体源角色 ID
+---@param clone_id sora.chara|sora.chara_name_id|integer 分配给分身的角色 ID
 ---@param state_flags? sora.chr_flag|integer 分身初始状态标志位（默认 0）
 ---@param allow_create? integer 不存在时是否允许新建标志（默认 0）
 function _btl.chr_create_clone(parent_id, clone_id, state_flags, allow_create) end
 
 ---从当前战斗中移除并释放指定的动态战斗角色。
+---
 ---SCP: `btl_chr_release` (`sora.cmd(13, 39)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_release(chara_id) end
 
 ---计算从角色指向目标角色的高低坡度仰俯角（度）。
+---
 ---SCP: `btl_get_slope_angle_to_chr` (`sora.cmd(13, 41)`)
----@param chara_id sora.chara|integer 起点角色 ID
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 起点角色 ID
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@return number 两点之间的仰俯坡度角（度）
 function _btl.get_slope_angle_to_chr(chara_id, target) end
 
 ---根据两名角色之间的高低落差自动俯仰调整战斗镜头角度。
+---
 ---SCP: `btl_slope_camera_to_chr` (`sora.cmd(13, 42)`)
----@param chara_id sora.chara|integer 参考起点角色 ID
----@param target sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 参考起点角色 ID
+---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 ---@param invert? integer 是否反转坡度倾斜方向（非 0 反转）（默认 0）
 function _btl.slope_camera_to_chr(chara_id, target, duration, curve, invert) end
 
 ---调整角色站位以与当前战斗目标拉开或保持至少指定距离。
+---
 ---SCP: `btl_chr_keep_distance_from_target` (`sora.cmd(13, 43)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param distance number 期望保持的最小距离
 function _btl.chr_keep_distance_from_target(chara_id, distance) end
 
 ---探测角色指定方向的前方墙体距离，并在贴墙过近时自动退让以防镜头穿墙。
+---
 ---SCP: `btl_chr_keep_distance_from_wall` (`sora.cmd(13, 44)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param angle number 相对角色朝向的探测方向角（度）
 ---@param distance number 期望保持的最小离墙安全距离
 function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 
 ---在目标角色周围的环形区域内搜索一个无障碍、不与其他角色重叠的空位并安置角色。
+---
 ---SCP: `btl_chr_find_position_to_put` (`sora.cmd(13, 45)`)
----@param chara_id sora.chara|integer 待安置的角色 ID
----@param target sora.chara|integer 搜索中心参考目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 待安置的角色 ID
+---@param target sora.chara|sora.chara_name_id|integer 搜索中心参考目标角色 ID
 ---@param start_radius number 搜索起始内圈半径
 ---@param max_radius number 搜索最大外圈半径
 ---@param mode? integer 空位搜索策略模式编号（默认 0）
@@ -3794,16 +4354,19 @@ function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 function _btl.chr_find_position_to_put(chara_id, target, start_radius, max_radius, mode, occupancy_radius) end
 
 ---将当前战斗切换进入技能专用临时演出空间。
+---
 ---SCP: `btl_move_skill_space` (`sora.cmd(13, 47)`)
 function _btl.move_skill_space() end
 
 ---退出技能专用临时演出空间并恢复原战场场景。
+---
 ---SCP: `btl_reset_move_skill_space` (`sora.cmd(13, 48)`)
 function _btl.reset_move_skill_space() end
 
 ---平滑调整地图魔兽的高光/警戒发光色（如蓄力红光预警）。
+---
 ---SCP: `btl_set_field_monster_specular` (`sora.cmd(13, 50)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param index integer 高光色槽位索引
 ---@param x number 红色分量
 ---@param y number 绿色分量
@@ -3813,17 +4376,19 @@ function _btl.reset_move_skill_space() end
 function _btl.set_field_monster_specular(chara_id, index, x, y, z, duration, curve) end
 
 ---配置地图魔兽攻击前摇预警阶段面向玩家的追踪转向时间窗与强度。
+---
 ---SCP: `btl_set_field_monster_omen_turn` (`sora.cmd(13, 51)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param turn_start_time number 开始追踪转向的时间点（秒）
 ---@param turn_end_time number 结束追踪转向的时间点（秒）
 ---@param turn_strength number 转向追踪强度系数
 function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_time, turn_strength) end
 
 ---对指定角色施加引力牵引/聚怪位移，将其拉向中心目标方向。
+---
 ---SCP: `btl_absorb` (`sora.cmd(13, 52)`)
----@param chara_id sora.chara|integer 受牵引移动的角色 ID
----@param center_target sora.chara|integer 牵引中心参考目标 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 受牵引移动的角色 ID
+---@param center_target sora.chara|sora.chara_name_id|integer 牵引中心参考目标 ID
 ---@param speed number 牵引移动速度
 ---@param duration number 牵引持续时长（秒）
 ---@param angle0? number 扇形/偏移角参数 1（度）（默认 0）
@@ -3832,8 +4397,9 @@ function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_ti
 function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, flags) end
 
 ---为战斗角色附加或刷新指定异常状态、增益或 AI 条件标记。
+---
 ---SCP: `btl_set_condition` (`sora.cmd(13, 54)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param key integer 状态或 AI 条件编号
 ---@param value? integer 状态层数或数值（默认 1）
 ---@param turns? integer 持续回合数（默认 0）
@@ -3844,118 +4410,137 @@ function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, f
 function _btl.set_condition(chara_id, key, value, turns, rate, effect_value, unk18, flags) end
 
 ---查询战斗角色当前身上的 AI 状态表或指定状态键对应的数值。
+---
 ---SCP: `btl_check_condition` (`sora.cmd(13, 56)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param condition_key integer 待查询的状态或 AI 条件编号
 ---@param unused_opt? integer 保留未使用选项参数（默认 0）
 ---@return integer 该状态键对应的当前数值（未持有或非回合战斗时返回 0）
 function _btl.check_condition(chara_id, condition_key, unused_opt) end
 
 ---直接设置指定战斗角色的行动顺序延迟值（AT 延迟）。
+---
 ---SCP: `btl_chr_set_at_delay` (`sora.cmd(13, 57)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value number 目标 AT 延迟数值
 function _btl.chr_set_at_delay(chara_id, value) end
 
 ---保留的战斗目标设置命令（当前引擎版本中为空操作）。
+---
 ---SCP: `btl_set_targets` (`sora.cmd(13, 58)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param unused_name? string 保留未使用名称参数（默认 ""）
 ---@param unused_opt? integer 保留未使用选项参数（默认 -1）
 function _btl.set_targets(chara_id, unused_name, unused_opt) end
 
 ---切换战斗角色当前正在执行的子技能分段（用于连段、追击或变形技）。
+---
 ---SCP: `btl_change_sub_skill` (`sora.cmd(13, 59)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param kind? integer 子技能编号或种类（默认 -1）
 ---@param use_targets? integer 是否沿用或重算当前目标列表标志（默认 1）
 function _btl.change_sub_skill(chara_id, kind, use_targets) end
 
 ---按过滤条件初始化角色内部的战斗角色遍历列表。
+---
 ---SCP: `btl_chr_list_init` (`sora.cmd(13, 60)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param filter integer 角色筛选过滤条件掩码（如敌方、我方、存活等）
 function _btl.chr_list_init(chara_id, filter) end
 
 ---将角色内部战斗角色遍历列表的游标重置回开头（索引 0）。
+---
 ---SCP: `btl_chr_list_reset` (`sora.cmd(13, 61)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_list_reset(chara_id) end
 
 ---将角色内部战斗角色遍历列表的游标前进一位。
+---
 ---SCP: `btl_chr_list_next` (`sora.cmd(13, 62)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_list_next(chara_id) end
 
 ---获取角色内部战斗角色遍历列表中尚未遍历的剩余人数。
+---
 ---SCP: `btl_chr_list_get_remain` (`sora.cmd(13, 64)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return integer 列表中剩余未遍历的角色数量
 function _btl.chr_list_get_remain(chara_id) end
 
 ---将指定技能编号加入战斗角色的禁用技能列表（AI 与指令不可选用）。
+---
 ---SCP: `btl_chr_add_disable_skill` (`sora.cmd(13, 68)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value integer 要禁用的技能编号
 function _btl.chr_add_disable_skill(chara_id, value) end
 
 ---判断两名角色在战斗中是否属于敌对阵营。
+---
 ---SCP: `btl_chr_is_hostile` (`sora.cmd(13, 69)`)
----@param chara_id sora.chara|integer 第一名角色 ID
----@param chara_id_2 sora.chara|integer 第二名角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 第一名角色 ID
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer 第二名角色 ID
 ---@return boolean 双方互为敌对阵营时返回 true
 function _btl.chr_is_hostile(chara_id, chara_id_2) end
 
 ---检查友方角色是否生命值危急（HP ≤ 20%）且具备虚弱待机动作。
+---
 ---SCP: `btl_chr_is_need_weak_motion` (`sora.cmd(13, 70)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@return boolean 需要切换虚弱待机动作时返回 true
 function _btl.chr_is_need_weak_motion(chara_id) end
 
 ---为指定战斗角色的战斗状态属性对象置位标志位。
+---
 ---SCP: `btl_chr_set_flag` (`sora.cmd(13, 71)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param bits integer 要置位的战斗角色标志位掩码
 function _btl.chr_set_flag(chara_id, bits) end
 
 ---清除指定战斗角色的战斗状态属性对象标志位。
+---
 ---SCP: `btl_chr_reset_flag` (`sora.cmd(13, 72)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param bits integer 要清除的战斗角色标志位掩码
 function _btl.chr_reset_flag(chara_id, bits) end
 
 ---检测指定战斗角色的战斗状态属性对象是否包含指定标志位。
+---
 ---SCP: `btl_chr_check_flag` (`sora.cmd(13, 73)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param bits integer 待检测的战斗角色标志位掩码
 ---@return boolean 任一目标标志位已置位时返回 true
 function _btl.chr_check_flag(chara_id, bits) end
 
 ---按战斗语音情景类别播放指定角色的战斗台词语音（如开战、暴击、受击、胜利）。
+---
 ---SCP: `btl_play_voice` (`sora.cmd(13, 76)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param kind integer 战斗语音情景类别编号
 function _btl.play_voice(chara_id, kind) end
 
 ---查询指定角色是否配置了对应情景类别的战斗语音。
+---
 ---SCP: `btl_has_voice` (`sora.cmd(13, 77)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param kind integer 战斗语音情景类别编号
 ---@return integer 存在对应类别语音返回非 0，否则返回 0
 function _btl.has_voice(chara_id, kind) end
 
 ---挂起当前线程，直到战斗结算界面展示完毕并关闭。
+---
 ---SCP: `btl_result_wait_close` (`sora.cmd(13, 79)`)
 function _btl.result_wait_close() end
 
 ---在技能演出空间内按指定间距重新摆放施法者与目标角色的站位。
+---
 ---SCP: `btl_arrange_chr_in_skill_space` (`sora.cmd(13, 80)`)
----@param chara_id sora.chara|integer 施法者角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 施法者角色 ID
 ---@param spacing number 施法者与目标之间的基准距离
 ---@param target_spacing number 多个目标彼此之间的间隔距离
 function _btl.arrange_chr_in_skill_space(chara_id, spacing, target_spacing) end
 
 ---平滑淡入或淡出战斗界面的 HUD 不透明度（常用于战技特写演出）。
+---
 ---SCP: `btl_set_ui_alpha` (`sora.cmd(13, 81)`)
 ---@param condition integer 界面透明度分组或生效条件编号
 ---@param value number 目标不透明度（0.0 全透明隐藏，1.0 完全显示）
@@ -3964,74 +4549,87 @@ function _btl.arrange_chr_in_skill_space(chara_id, spacing, target_spacing) end
 function _btl.set_ui_alpha(condition, value, duration, curve) end
 
 ---将指定名称的魔兽登记到当前存档的战斗手册（怪物图鉴）中。
+---
 ---SCP: `btl_unlock_enemy_note_flag` (`sora.cmd(13, 84)`)
 ---@param name string 魔兽图鉴条目名称
 function _btl.unlock_enemy_note_flag(name) end
 
 ---检测战斗管理器的全局战斗状态标志位是否置位。
+---
 ---SCP: `btl_check_flag` (`sora.cmd(13, 88)`)
 ---@param bits integer 待检测的战斗全局标志位掩码
 ---@return boolean 任一目标标志位已置位时返回 true
 function _btl.check_flag(bits) end
 
 ---允许或禁止玩家跳过当前正在播放的战技/S 战技演出动画。
+---
 ---SCP: `btl_skip_set_allow` (`sora.cmd(13, 90)`)
 ---@param allow integer 跳过开关（非 0 允许跳过，0 禁止跳过）
 function _btl.skip_set_allow(allow) end
 
 ---检查当前战斗动作是否正处于快速跳过执行过程中。
+---
 ---SCP: `btl_skip_is_running` (`sora.cmd(13, 91)`)
 ---@return boolean 正在执行动作跳过时返回 true
 function _btl.skip_is_running() end
 
 ---检查角色的受击语音冷却是否已结束；若已就绪则立即刷新冷却并返回 true。
+---
 ---SCP: `btl_check_play_damage_voice` (`sora.cmd(13, 92)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration? number 触发后设置的语音冷却时长（秒）（默认 0.0）
 ---@return boolean 允许播放受击语音时返回 true，仍在冷却中返回 false
 function _btl.check_play_damage_voice(chara_id, duration) end
 
 ---让指定角色立即触发 S-Break 插队抢占下一行动顺位。
+---
 ---SCP: `btl_sbreak` (`sora.cmd(13, 95)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.sbreak(chara_id) end
 
 ---开启或关闭指定战斗角色的自动注视目标控制器。
+---
 ---SCP: `btl_chr_look_controller_set_enable` (`sora.cmd(13, 96)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value integer 启用开关（非 0 开启，0 关闭）
 function _btl.chr_look_controller_set_enable(chara_id, value) end
 
 ---以指定结算结果模式强制结束当前指令战斗（如强制胜利、强制撤退或剧情中断）。
+---
 ---SCP: `btl_force_end` (`sora.cmd(13, 97)`)
 ---@param mode integer 强制结束模式（1 胜利、2 战败/撤退、5 特殊中断、0 清除）
 function _btl.force_end(mode) end
 
 ---检查当前战斗结束后是否将弹出战斗结算画面。
+---
 ---SCP: `btl_result_will_open` (`sora.cmd(13, 101)`)
 ---@return boolean 将打开结算界面时返回 true
 function _btl.result_will_open() end
 
 ---清除指定战斗角色身上的 HP Stopper 锁血保护。
+---
 ---SCP: `btl_clear_hp_stopper` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.clear_hp_stopper(chara_id) end
 
 ---为指定战斗角色设置固定数值的 HP Stopper 锁血下限（触及时可置位系统标志位）。
+---
 ---SCP: `btl_register_hp_stopper` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value integer 最低保留 HP 绝对值
 ---@param flag_id? integer 触及 HP Stopper 时置位的系统标志位（0 表示不置位）（默认 0）
 function _btl.register_hp_stopper(chara_id, value, flag_id) end
 
 ---按最大 HP 百分比为指定战斗角色设置 HP Stopper 锁血下限（触及时可置位系统标志位）。
+---
 ---SCP: `btl_register_hp_stopper_ratio` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value integer 最低保留 HP 百分比（如 50 表示 50%）
 ---@param flag_id? integer 触及 HP Stopper 时置位的系统标志位（0 表示不置位）（默认 0）
 function _btl.register_hp_stopper_ratio(chara_id, value, flag_id) end
 
 ---按亮度混合模式平滑调整战斗期间地图背景的整体染色（常用于必杀技暗化背景）。
+---
 ---SCP: `btl_set_map_color` (`sora.cmd(13, 105)`)
 ---@param red number 红色分量（1.0 为原色）
 ---@param green number 绿色分量（1.0 为原色）
@@ -4042,110 +4640,129 @@ function _btl.register_hp_stopper_ratio(chara_id, value, flag_id) end
 function _btl.set_map_color(red, green, blue, alpha, duration, curve) end
 
 ---检查最近一场战斗的敌方阵容中是否包含指定名称的魔兽。
+---
 ---SCP: `btl_check_latest_battle_enemy` (`sora.cmd(13, 108)`)
 ---@param name string 待检查的魔兽条目名称
 ---@return boolean 最近一次战斗包含该敌人时返回 true
 function _btl.check_latest_battle_enemy(name) end
 
 ---挂起当前线程，直到画面上所有正在跳动的伤害/治疗数字弹窗全部播放完毕。
+---
 ---SCP: `btl_wait_damage_end` (`sora.cmd(13, 109)`)
 function _btl.wait_damage_end() end
 
 ---立即清除当前挂起的伤害结算队列与飘字状态。
+---
 ---SCP: `btl_clear_damage` (`sora.cmd(13, 110)`)
 function _btl.clear_damage() end
 
 ---检查指定角色是否持有或触发了目标支援技能/连携被动效果。
+---
 ---SCP: `btl_check_support_ability` (`sora.cmd(13, 111)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param ability_id integer 支援技能编号
 ---@return integer 触发/持有状态结果（非 0 表示生效）
 function _btl.check_support_ability(chara_id, ability_id) end
 
 ---在战斗界面弹出显示指定角色触发的支援技能/被动效果横幅名称。
+---
 ---SCP: `btl_show_support_ability_name` (`sora.cmd(13, 112)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param ability_id integer 支援技能编号
 function _btl.show_support_ability_name(chara_id, ability_id) end
 
 ---查询当前是否处于连续触发的支援技能链中（预留接口，当前固定返回 0）。
+---
 ---SCP: `btl_get_continuous_support_ability` (`sora.cmd(13, 113)`)
 ---@return integer|number|string|nil 当前连续支援状态值（固定返回 0）
 function _btl.get_continuous_support_ability() end
 
 ---查询指定角色某类支援技能在本场战斗中已累计触发的次数。
+---
 ---SCP: `btl_get_support_ability_activate_count` (`sora.cmd(13, 114)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param key integer 支援技能键值编号
 ---@return integer 累计触发次数（未触发时返回 0）
 function _btl.get_support_ability_activate_count(chara_id, key) end
 
 ---将角色调整到相对另一名目标角色指定距离与扇面角度的站位点。
+---
 ---SCP: `btl_chr_keep_distance_from_chr` (`sora.cmd(13, 115)`)
----@param chara_id sora.chara|integer 待调整站位的角色 ID
----@param target_id sora.chara|integer 中心参考目标角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 待调整站位的角色 ID
+---@param target_id sora.chara|sora.chara_name_id|integer 中心参考目标角色 ID
 ---@param distance number 期望保持的站位距离
 ---@param yaw number 相对中心基准的偏航角（度）
 ---@param spread number 横向散开角度偏移（度）
 function _btl.chr_keep_distance_from_chr(chara_id, target_id, distance, yaw, spread) end
 
 ---打开勇气攻击/追击联携切入演出界面，并等待玩家选定攻击方式。
+---
 ---SCP: `btl_open_brave_attack_cutin` (`sora.cmd(13, 116)`)
 function _btl.open_brave_attack_cutin() end
 
 ---从指定受击角色身上弹出并飞散暂存的七耀石掉落演出（伴随落地音效）。
+---
 ---SCP: `btl_show_drop_sepith` (`sora.cmd(13, 117)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.show_drop_sepith(chara_id) end
 
 ---挂起当前线程，直到当前的指令回合制战斗彻底结束。
+---
 ---SCP: `btl_wait` (`sora.cmd(13, 118)`)
 function _btl.wait() end
 
 ---主动开启并展示战斗结算界面。
+---
 ---SCP: `btl_result_open` (`sora.cmd(13, 119)`)
 function _btl.result_open() end
 
 ---在战斗界面顶部弹出显示角色正在施放的战技/魔法名称横幅。
+---
 ---SCP: `btl_show_skill_name` (`sora.cmd(13, 120)`)
----@param chara_id? sora.chara|integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
----@param skill_id? integer 战技或魔法编号（0 时使用角色当前行动技能）（默认 0）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
+---@param skill_id? sora.skill_id|integer 战技或魔法编号（0 时使用角色当前行动技能）（默认 0）
 function _btl.show_skill_name(chara_id, skill_id) end
 
 ---获取当前队伍的 Brave Gauge (BP) 数值（范围 0~500）。
+---
 ---SCP: `btl_get_brave_gauge` (`sora.cmd(13, 121)`)
 ---@return integer 当前 Brave Gauge 数值（0~500）
 function _btl.get_brave_gauge() end
 
 ---直接设置当前队伍的 Brave Gauge (BP) 数值（自动夹限至 0~500）。
+---
 ---SCP: `btl_set_brave_gauge` (`sora.cmd(13, 121)`)
 ---@param value integer 目标 Brave Gauge 数值（0~500）
 ---@return integer 固定返回 0
 function _btl.set_brave_gauge(value) end
 
 ---直接设置指定角色的 Overdrive 能量槽数值（范围 0~100）。
+---
 ---SCP: `btl_set_overdrive_point` (`sora.cmd(13, 122)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param value integer 目标 Overdrive 数值（0~100）
 ---@return integer|number|string|nil 固定返回 0
 function _btl.set_overdrive_point(chara_id, value) end
 
 ---为指定战斗角色当前或下一回合赋予指定的 AT 行动奖励效果。
+---
 ---SCP: `btl_give_at_bonus` (`sora.cmd(13, 123)`)
----@param chara_id? sora.chara|integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
+---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）（默认 sora.chara.NONE）
 ---@param bonus_id? integer AT 奖励类型编号（如暴击、回复、零驱动等）（默认 0）
 ---@param unused_opt? integer 保留未使用选项参数（默认 1）
 function _btl.give_at_bonus(chara_id, bonus_id, unused_opt) end
 
 ---为角色登记即将触发的支援/援护技能及其关联对象。
+---
 ---SCP: `btl_chr_set_support_ability` (`sora.cmd(13, 124)`)
----@param chara_id sora.chara|integer 发动支援的角色 ID
+---@param chara_id sora.chara|sora.chara_name_id|integer 发动支援的角色 ID
 ---@param ability_id integer 支援技能编号
----@param target_id? sora.chara|integer 支援/援护的目标角色 ID（默认 -1）
+---@param target_id? sora.chara|sora.chara_name_id|integer 支援/援护的目标角色 ID（默认 -1）
 ---@param force_protect? integer 是否强制触发援护挡伤（非 0 强制）（默认 -1）
 function _btl.chr_set_support_ability(chara_id, ability_id, target_id, force_protect) end
 
 ---按名称查找地图魔兽刷新区域的中心坐标与朝向偏航角，并通过输出参数写回。
+---
 ---SCP: `btl_get_area_pos` (`sora.cmd(13, 125)`)
 ---@param area_name string 地图魔兽区域名称
 ---@param out_x SoraRef 输出区域世界坐标 X (varout)
@@ -4155,38 +4772,44 @@ function _btl.chr_set_support_ability(chara_id, ability_id, target_id, force_pro
 function _btl.get_area_pos(area_name, out_x, out_y, out_z, out_yaw) end
 
 ---向 AT 行动条的预设行动序列中追加一个强制排队的角色编号。
+---
 ---SCP: `btl_reserve_at` (`sora.cmd(13, 126)`)
 ---@param value integer 要预排入行动顺位的角色 ID
 function _btl.reserve_at(value) end
 
 ---为指定战斗角色的 AI 写入下次行动的目标移动世界坐标。
+---
 ---SCP: `btl_ai_move_pos` (`sora.cmd(13, 127)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param x number AI 目标世界坐标 X
 ---@param y number AI 目标世界坐标 Y
 ---@param z number AI 目标世界坐标 Z
 function _btl.ai_move_pos(chara_id, x, y, z) end
 
 ---为角色下一次伤害结算预设强制伤害量或修正值。
+---
 ---SCP: `btl_reserve_damage_ratio` (`sora.cmd(13, 128)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param amount integer 预设的强制伤害数值
 function _btl.reserve_damage_ratio(chara_id, amount) end
 
 ---将指定角色注册加入到当前已加载的 S 战技独立演出空间场景中。
+---
 ---SCP: `btl_chr_register_scraft_space` (`sora.cmd(13, 129)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _btl.chr_register_scraft_space(chara_id) end
 
 ---在战斗教学或引导中弹出高亮提示框与按键指引，可配置是否等待确认关闭。
+---
 ---SCP: `btl_high_light_ui` (`sora.cmd(13, 130)`)
 ---@param mode integer 要高亮引导的界面区域或教学编号
 ---@param dismiss_on_decide integer 是否等待玩家按下确认键关闭（非 0 等待确认）
 function _btl.high_light_ui(mode, dismiss_on_decide) end
 
 ---将战斗镜头平滑旋转至适合展现指定角色发动攻击的正面/斜侧机位。
+---
 ---SCP: `btl_camera_rotate_for_attack` (`sora.cmd(13, 131)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _btl.camera_rotate_for_attack(chara_id, duration) end
 
@@ -4194,23 +4817,26 @@ function _btl.camera_rotate_for_attack(chara_id, duration) end
 local _effect = {}
 
 ---将指定特效资源异步加载到角色或地图的特效资源槽位中。
+---
 ---SCP: `effect_load` (`sora.cmd(14, 0)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 目标特效资源槽位编号
 ---@param name string 特效资源名称
 ---@param mode? sora.effect_load|integer 槽位占用处理模式（0 常规、1 强制覆盖、2 等待空闲）（默认 sora.effect_load.NORMAL）
 function _effect.load(owner, id, name, mode) end
 
 ---停止并释放指定特效资源槽位中加载的特效资源。
+---
 ---SCP: `effect_release` (`sora.cmd(14, 1)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 要释放的特效资源槽位编号
 ---@param mode? integer 释放与停止选项模式（默认 0）
 function _effect.release(owner, id, mode) end
 
 ---从已加载的特效资源槽位生成一个特效播放实例。
+---
 ---SCP: `effect_play` (`sora.cmd(14, 2)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param slot integer 已加载的特效资源槽位编号
 ---@param id? integer 分配给该播放实例的实例编号（默认 -2）
 ---@param flags? integer 播放选项标志位（如循环、跟随缩放等）（默认 0）
@@ -4219,16 +4845,18 @@ function _effect.release(owner, id, mode) end
 function _effect.play(owner, slot, id, flags, start_time, layer) end
 
 ---停止正在播放的特效实例（支持延迟触发与平滑收尾/立即销毁）。
+---
 ---SCP: `effect_stop` (`sora.cmd(14, 3)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 要停止的特效实例编号
 ---@param mode? integer 停止模式（0 停止发射自然淡出，非 0 立即清除等）（默认 1）
 ---@param delay? number 停止前的延迟时间（秒，0 为立即）（默认 0.0）
 function _effect.stop(owner, id, mode, delay) end
 
 ---直接设置特效实例在世界空间中的位置、欧拉旋转（度）与缩放。
+---
 ---SCP: `effect_set_transform` (`sora.cmd(14, 4)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
 ---@param x number 世界坐标 X
 ---@param y number 世界坐标 Y
@@ -4242,10 +4870,11 @@ function _effect.stop(owner, id, mode, delay) end
 function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z) end
 
 ---以指定角色（或其骨骼节点）当前姿态为基准放置特效（一次性对齐，不持续跟随）。
+---
 ---SCP: `effect_set_transform_chr` (`sora.cmd(14, 5)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param offset_x number 相对目标的偏移 X
 ---@param offset_y number 相对目标的偏移 Y
 ---@param offset_z number 相对目标的偏移 Z
@@ -4260,10 +4889,11 @@ function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z
 function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---以指定角色附加物（如武器）的当前姿态为基准放置特效（一次性对齐）。
+---
 ---SCP: `effect_set_transform_equip` (`sora.cmd(14, 6)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param attach_id integer 角色附加物槽位编号
 ---@param offset_x number 相对附加物的偏移 X
 ---@param offset_y number 相对附加物的偏移 Y
@@ -4279,10 +4909,11 @@ function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, off
 function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效持续绑定挂接到指定角色（或其骨骼节点）上随角色运动。
+---
 ---SCP: `effect_attach_chr` (`sora.cmd(14, 7)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param offset_x number 相对节点的偏移 X
 ---@param offset_y number 相对节点的偏移 Y
 ---@param offset_z number 相对节点的偏移 Z
@@ -4297,10 +4928,11 @@ function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, 
 function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效持续绑定挂接到指定角色附加物（如武器）的节点上随其运动。
+---
 ---SCP: `effect_attach_equip` (`sora.cmd(14, 8)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param attach_id integer 角色附加物槽位编号
 ---@param offset_x number 相对节点的偏移 X
 ---@param offset_y number 相对节点的偏移 Y
@@ -4316,8 +4948,9 @@ function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, 
 function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效绑定到 Maya 过场动画场景的指定节点上随过场运动。
+---
 ---SCP: `effect_attach_maya_scene_node` (`sora.cmd(14, 9)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
 ---@param node_name string Maya 场景中的目标节点名
 ---@param offset_x? number 局部偏移 X（默认 0.0）
@@ -4334,10 +4967,11 @@ function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_
 function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, flags, player_index) end
 
 ---从发起角色（或其武器节点）出发，将特效贴合放置到目标角色碰撞体表面的最近命中点。
+---
 ---SCP: `effect_set_transform_chr_close_collision` (`sora.cmd(14, 10)`)
----@param owner_id sora.chara|integer 发起侧角色 ID（同时作为特效所有者）
+---@param owner_id sora.chara|sora.chara_name_id|integer 发起侧角色 ID（同时作为特效所有者）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 受击侧目标角色 ID
+---@param target_id sora.chara|sora.chara_name_id|integer 受击侧目标角色 ID
 ---@param offset_x number 发起侧参考点偏移 X
 ---@param offset_y number 发起侧参考点偏移 Y
 ---@param offset_z number 发起侧参考点偏移 Z
@@ -4352,10 +4986,11 @@ function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x
 function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, attach_id) end
 
 ---在两名角色的连线之间按指定距离定位特效，并可自动调整朝向对准目标。
+---
 ---SCP: `effect_set_transform_chr_sphere` (`sora.cmd(14, 11)`)
----@param chara_a_id sora.chara|integer 起始参考角色 A（同时作为特效所有者）
+---@param chara_a_id sora.chara|sora.chara_name_id|integer 起始参考角色 A（同时作为特效所有者）
 ---@param effect_id integer 特效实例编号
----@param chara_b_id sora.chara|integer 指向参考角色 B
+---@param chara_b_id sora.chara|sora.chara_name_id|integer 指向参考角色 B
 ---@param offset_a_x number 角色 A 端参考点偏移 X
 ---@param offset_a_y number 角色 A 端参考点偏移 Y
 ---@param offset_a_z number 角色 A 端参考点偏移 Z
@@ -4376,10 +5011,11 @@ function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_i
 function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, offset_a_x, offset_a_y, offset_a_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_a_name, attach_a_id, offset_b_x, offset_b_y, offset_b_z, distance, node_b_name, flags) end
 
 ---播放带地图快捷战斗攻击判定信息的技能特效（附带命中与眩晕特效）。
+---
 ---SCP: `effect_play_fattack` (`sora.cmd(14, 14)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 特效资源槽位编号
----@param skill_id integer 关联攻击技能编号
+---@param skill_id sora.skill_id|integer 关联攻击技能编号
 ---@param hit_effect_id integer 常规命中时触发的特效编号
 ---@param stun_effect_id integer 打出破防/眩晕时触发的特效编号
 ---@param name string 附加节点或碰撞体标识名
@@ -4391,10 +5027,11 @@ function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, off
 function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effect_id, name, effect_scale, x, y, z, id) end
 
 ---让特效沿抛物线轨迹飞向目标角色（或其骨骼节点/碰撞体最近点）。
+---
 ---SCP: `effect_move_to_chr_parabolic` (`sora.cmd(14, 15)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param height number 抛物线弧顶相对高度
 ---@param gravity number 重力加速度（必须大于 0）
 ---@param offset_x number 目标落点偏移 X
@@ -4405,10 +5042,11 @@ function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effe
 function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, gravity, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---让特效以可调转向速率制导追踪飞向目标角色（常用于魔法弹与远程战技）。
+---
 ---SCP: `effect_move_to_chr_homing` (`sora.cmd(14, 16)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param speed number 初始飞行速度
 ---@param acceleration number 飞行加速度
 ---@param roll number 初始发射滚转角（度）
@@ -4424,10 +5062,11 @@ function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, g
 function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, acceleration, roll, pitch, turn_rate, delay, end_time, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---让特效沿带弯曲偏转的曲线弧道在指定时长内飞抵目标角色。
+---
 ---SCP: `effect_move_to_chr_revolve_homing` (`sora.cmd(14, 17)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param duration number 全程飞行时长（秒）
 ---@param euler_x number 发射弧线俯仰偏角 X（度）
 ---@param euler_y number 发射弧线水平偏角 Y（度）
@@ -4441,14 +5080,16 @@ function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, accel
 function _effect.move_to_chr_revolve_homing(owner_id, effect_id, target_id, duration, euler_x, euler_y, roll, curve, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---挂起当前线程，直到指定特效实例的抛物/追踪/曲线飞行到达终点。
+---
 ---SCP: `effect_wait_move` (`sora.cmd(14, 18)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效实例编号
 function _effect.wait_move(owner, id) end
 
 ---平滑调整特效实例的 RGB 乘算色彩。
+---
 ---SCP: `effect_set_color` (`sora.cmd(14, 19)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
 ---@param red number 红色分量（1.0 为原色）
 ---@param green number 绿色分量（1.0 为原色）
@@ -4458,8 +5099,9 @@ function _effect.wait_move(owner, id) end
 function _effect.set_color(owner_id, effect_id, red, green, blue, duration, curve) end
 
 ---平滑调整特效实例的整体不透明度。
+---
 ---SCP: `effect_set_alpha` (`sora.cmd(14, 20)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效实例编号
 ---@param value number 目标不透明度（0.0 全透明，1.0 不透明）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4467,8 +5109,9 @@ function _effect.set_color(owner_id, effect_id, red, green, blue, duration, curv
 function _effect.set_alpha(owner, id, value, duration, curve) end
 
 ---平滑调整特效实例的高光/自发光附加色（RGB）。
+---
 ---SCP: `effect_set_specular` (`sora.cmd(14, 21)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
 ---@param red number 高光红色分量
 ---@param green number 高光绿色分量
@@ -4478,8 +5121,9 @@ function _effect.set_alpha(owner, id, value, duration, curve) end
 function _effect.set_specular(owner_id, effect_id, red, green, blue, duration, curve) end
 
 ---平滑调整特效实例的色相、饱和度与明度（HSV）偏移。
+---
 ---SCP: `effect_set_hsv` (`sora.cmd(14, 22)`)
----@param owner_id sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner_id sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param effect_id integer 特效实例编号
 ---@param hue number 色相偏移
 ---@param saturation number 饱和度倍率
@@ -4489,52 +5133,59 @@ function _effect.set_specular(owner_id, effect_id, red, green, blue, duration, c
 function _effect.set_hsv(owner_id, effect_id, hue, saturation, value, duration, curve) end
 
 ---检查指定特效实例当前是否仍在播放中。
+---
 ---SCP: `effect_is_play` (`sora.cmd(14, 23)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效实例编号
 ---@return boolean 特效仍在播放时返回 true
 function _effect.is_play(owner, id) end
 
 ---检查指定特效资源槽位是否已完成资源加载。
+---
 ---SCP: `effect_is_loaded` (`sora.cmd(14, 24)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效资源槽位编号
 ---@return integer 已加载完成时返回 1，否则返回 0
 function _effect.is_loaded(owner, id) end
 
 ---在角色脚部播放与当前地面材质匹配的脚步尘土/水花特效。
+---
 ---SCP: `effect_play_foot_step` (`sora.cmd(14, 25)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 特效实例编号
 ---@param kind integer 脚步类型编号（如行走、奔跑、落地）
 function _effect.play_foot_step(chara_id, id, kind) end
 
 ---根据目标角色中心高度自动俯仰倾斜特效（限制在上下仰角范围内）。
+---
 ---SCP: `effect_adjust_pitch_by_chr` (`sora.cmd(14, 26)`)
----@param owner_id sora.chara|integer 发射侧角色 ID（同时作为特效所有者）
+---@param owner_id sora.chara|sora.chara_name_id|integer 发射侧角色 ID（同时作为特效所有者）
 ---@param effect_id integer 特效实例编号
----@param target_id sora.chara|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
+---@param target_id sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
 ---@param lower_angle? number 允许的最小俯角下限（度）（默认 -90）
 ---@param upper_angle? number 允许的最大仰角上限（度）（默认 90）
 function _effect.adjust_pitch_by_chr(owner_id, effect_id, target_id, lower_angle, upper_angle) end
 
 ---解除特效实例与角色、附加物、骨骼节点或父特效的跟随绑定。
+---
 ---SCP: `effect_detach` (`sora.cmd(14, 27)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效实例编号
 function _effect.detach(owner, id) end
 
 ---根据玩家当前接触的可破坏地图物体中心高度自动俯仰倾斜特效。
+---
 ---SCP: `effect_adjust_pitch_by_breack_obj` (`sora.cmd(14, 28)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 特效实例编号
 ---@param lower? number 允许的最小俯角下限（度）（默认 -90）
 ---@param upper? number 允许的最大仰角上限（度）（默认 90）
 function _effect.adjust_pitch_by_breack_obj(chara_id, id, lower, upper) end
 
 ---平滑调整特效实例的播放速率倍率。
+---
 ---SCP: `effect_set_speed` (`sora.cmd(14, 30)`)
----@param owner sora.chara|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
+---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 特效实例编号
 ---@param value number 目标播放速度倍率（1.0 为原速，0.0 为暂停）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4542,6 +5193,7 @@ function _effect.adjust_pitch_by_breack_obj(chara_id, id, lower, upper) end
 function _effect.set_speed(owner, id, value, duration, curve) end
 
 ---在地图全局特效控制器中自动分配空闲槽位并加载指定特效资源，返回分配到的槽位编号。
+---
 ---SCP: `effect_load_auto` (`sora.cmd(14, 35)`)
 ---@param name string 特效资源名称
 ---@return integer 自动分配到的特效资源槽位编号
@@ -4551,6 +5203,7 @@ function _effect.load_auto(name) end
 local _menu = {}
 
 ---创建一个可交互的选项菜单实例并配置外观样式与可见行数。
+---
 ---SCP: `menu_create` (`sora.cmd(15, 12)`)
 ---@param slot integer 菜单槽位编号
 ---@param kind integer 菜单外观种类编号
@@ -4559,6 +5212,7 @@ local _menu = {}
 function _menu.create(slot, kind, visible_count, font_size) end
 
 ---向指定选项菜单追加一个可选项条目及其返回值。
+---
 ---SCP: `menu_additem` (`sora.cmd(15, 13)`)
 ---@param slot integer 菜单槽位编号
 ---@param text string 选项显示文本
@@ -4566,6 +5220,7 @@ function _menu.create(slot, kind, visible_count, font_size) end
 function _menu.additem(slot, text, value) end
 
 ---在指定屏幕坐标处打开并显示已配置的选项菜单。
+---
 ---SCP: `menu_open` (`sora.cmd(15, 14)`)
 ---@param slot integer 菜单槽位编号
 ---@param x integer 菜单窗口屏幕横坐标 X
@@ -4575,47 +5230,55 @@ function _menu.additem(slot, text, value) end
 function _menu.open(slot, x, y, mode, script) end
 
 ---关闭并销毁指定槽位的选项菜单。
+---
 ---SCP: `menu_close` (`sora.cmd(15, 15)`)
 ---@param slot integer 菜单槽位编号
 function _menu.close(slot) end
 
 ---挂起当前线程，直到玩家在指定选项菜单中做出确认或取消选择，并返回所选项对应的值。
+---
 ---SCP: `menu_wait` (`sora.cmd(15, 16)`)
 ---@param slot integer 菜单槽位编号
 ---@return integer 玩家选中条目对应的整数值（取消时返回菜单取消值）
 function _menu.wait(slot) end
 
 ---检查指定选项菜单上次操作是否由玩家按取消键关闭。
+---
 ---SCP: `menu_is_canceled` (`sora.cmd(15, 17)`)
 ---@param slot integer 菜单槽位编号
 ---@return boolean 玩家按取消键关闭菜单时返回 true
 function _menu.is_canceled(slot) end
 
 ---禁用选项菜单中对应返回值的条目（不可选中）。
+---
 ---SCP: `menu_disable_item` (`sora.cmd(15, 18)`)
 ---@param slot integer 菜单槽位编号
 ---@param value integer 要禁用的条目返回值
 function _menu.disable_item(slot, value) end
 
 ---将选项菜单中对应返回值的条目置灰显示（常用于提示条件未满足）。
+---
 ---SCP: `menu_grayout_item` (`sora.cmd(15, 19)`)
 ---@param slot integer 菜单槽位编号
 ---@param value integer 要置灰显示的条目返回值
 function _menu.grayout_item(slot, value) end
 
 ---设置选项菜单当前的光标默认选中位置。
+---
 ---SCP: `menu_set_cursor_pos` (`sora.cmd(15, 20)`)
 ---@param slot integer 菜单槽位编号
 ---@param selected integer 目标选中索引或条目值
 function _menu.set_cursor_pos(slot, selected) end
 
 ---获取选项菜单当前光标所在的选中位置索引。
+---
 ---SCP: `menu_get_cursor_pos` (`sora.cmd(15, 21)`)
 ---@param slot integer 菜单槽位编号
 ---@return integer 当前光标所在的索引位置
 function _menu.get_cursor_pos(slot) end
 
 ---允许指定选项菜单在非阻塞状态下响应输入刷新。
+---
 ---SCP: `menu_enable_update` (`sora.cmd(15, 23)`)
 ---@param slot integer 菜单槽位编号
 function _menu.enable_update(slot) end
@@ -4624,53 +5287,62 @@ function _menu.enable_update(slot) end
 local _item = {}
 
 ---向玩家背包增加指定数量的道具（可选弹出获得提示通知）。
+---
 ---SCP: `item_add` (`sora.cmd(16, 18)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 ---@param count? integer 增加的数量（默认 1）
 ---@param notify? integer 是否弹出右侧道具获得提示（非 0 显示通知，0 静默增加）（默认 0）
 function _item.add(id, count, notify) end
 
 ---从玩家背包扣除指定数量的道具。
+---
 ---SCP: `item_sub` (`sora.cmd(16, 19)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 ---@param count? integer 扣除的数量（默认 1）
 function _item.sub(id, count) end
 
 ---查询玩家背包中当前持有的指定道具数量。
+---
 ---SCP: `item_count_get` (`sora.cmd(16, 20)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 ---@return integer 当前持有的该道具数量
 function _item.count_get(id) end
 
 ---增加玩家当前持有的米拉。
+---
 ---SCP: `item_gold_add` (`sora.cmd(16, 24)`)
 ---@param amount integer 增加的米拉数额
 function _item.gold_add(amount) end
 
 ---扣除玩家当前持有的米拉（最低扣至 0）。
+---
 ---SCP: `item_gold_sub` (`sora.cmd(16, 25)`)
 ---@param amount integer 扣除的米拉数额
 function _item.gold_sub(amount) end
 
 ---获取玩家当前持有的米拉总额。
+---
 ---SCP: `item_gold_get` (`sora.cmd(16, 26)`)
 ---@return integer 当前持有的米拉数量
 function _item.gold_get() end
 
 ---将指定道具在存档图鉴中标记为已获得/已记录状态。
+---
 ---SCP: `item_set_used` (`sora.cmd(16, 29)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 function _item.set_used(id) end
 
 ---检查指定道具是否为料理配方且已被玩家习得/品尝记录。
+---
 ---SCP: `item_is_eat` (`sora.cmd(16, 34)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 ---@return integer 是已习得料理配方返回 1，否则返回 0
 function _item.is_eat(id) end
 
 ---检查指定道具是否属于料理配方类道具。
+---
 ---SCP: `item_is_food` (`sora.cmd(16, 35)`)
----@param id integer 道具编号
+---@param id sora.item_id|integer 道具编号
 ---@return integer 属于料理配方返回 1，否则返回 0
 function _item.is_food(id) end
 
@@ -4678,19 +5350,23 @@ function _item.is_food(id) end
 local _savedata = {}
 
 ---请求触发一次后台自动存档。
+---
 ---SCP: `savedata_auto_save` (`sora.cmd(17, 2)`)
 function _savedata.auto_save() end
 
 ---打开手动存档界面并挂起等待，直到玩家完成存档或关闭界面。
+---
 ---SCP: `savedata_open_menu` (`sora.cmd(17, 3)`)
 ---@param slot integer 目标存档槽位或存档模式编号
 function _savedata.open_menu(slot) end
 
 ---立即截取当前游戏画面作为存档缩略图缓存。
+---
 ---SCP: `savedata_capture_thumbnail` (`sora.cmd(17, 4)`)
 function _savedata.capture_thumbnail() end
 
 ---触发章节节点专用备份存档，并挂起等待存档写入完成。
+---
 ---SCP: `savedata_auto_chapter_save` (`sora.cmd(17, 5)`)
 ---@param chapter_id integer 章节备份存档序号（0~8）
 function _savedata.auto_chapter_save(chapter_id) end
@@ -4699,6 +5375,7 @@ function _savedata.auto_chapter_save(chapter_id) end
 local _portrait = {}
 
 ---在指定立绘槽位加载一张 2D 插画/立绘贴图并设置初始位置与尺寸。
+---
 ---SCP: `portrait_create` (`sora.cmd(18, 0)`)
 ---@param portrait_id integer 立绘槽位编号
 ---@param path string 立绘图片资源路径
@@ -4710,21 +5387,25 @@ local _portrait = {}
 function _portrait.create(portrait_id, path, x, y, width, height, centered) end
 
 ---卸载并释放指定槽位的 2D 立绘贴图资源。
+---
 ---SCP: `portrait_release` (`sora.cmd(18, 1)`)
 ---@param id integer 立绘槽位编号
 function _portrait.release(id) end
 
 ---将指定槽位的 2D 立绘设为可见显示状态。
+---
 ---SCP: `portrait_show` (`sora.cmd(18, 2)`)
 ---@param id integer 立绘槽位编号
 function _portrait.show(id) end
 
 ---隐藏指定槽位的 2D 立绘（保留资源不释放）。
+---
 ---SCP: `portrait_hide` (`sora.cmd(18, 3)`)
 ---@param id integer 立绘槽位编号
 function _portrait.hide(id) end
 
 ---平滑调整指定 2D 立绘的 RGB 乘算色调。
+---
 ---SCP: `portrait_set_color` (`sora.cmd(18, 4)`)
 ---@param portrait_id integer 立绘槽位编号
 ---@param red number 红色乘数（1.0 为原色）
@@ -4735,6 +5416,7 @@ function _portrait.hide(id) end
 function _portrait.set_color(portrait_id, red, green, blue, duration, curve) end
 
 ---平滑调整指定 2D 立绘的不透明度。
+---
 ---SCP: `portrait_set_alpha` (`sora.cmd(18, 5)`)
 ---@param id integer 立绘槽位编号
 ---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
@@ -4743,11 +5425,13 @@ function _portrait.set_color(portrait_id, red, green, blue, duration, curve) end
 function _portrait.set_alpha(id, alpha, duration, curve) end
 
 ---将指定 2D 立绘的绘制层级提到同层立绘最前方。
+---
 ---SCP: `portrait_set_top_most` (`sora.cmd(18, 6)`)
 ---@param id integer 立绘槽位编号
 function _portrait.set_top_most(id) end
 
 ---将指定 2D 立绘平滑移动到新的屏幕坐标位置。
+---
 ---SCP: `portrait_set_pos` (`sora.cmd(18, 7)`)
 ---@param id integer 立绘槽位编号
 ---@param x number 目标屏幕坐标 X
@@ -4757,6 +5441,7 @@ function _portrait.set_top_most(id) end
 function _portrait.set_pos(id, x, y, duration, curve) end
 
 ---平滑调整指定 2D 立绘的水平与垂直缩放比例。
+---
 ---SCP: `portrait_set_scale` (`sora.cmd(18, 8)`)
 ---@param id integer 立绘槽位编号
 ---@param x number 水平缩放倍率（1.0 为原尺寸）
@@ -4766,6 +5451,7 @@ function _portrait.set_pos(id, x, y, duration, curve) end
 function _portrait.set_scale(id, x, y, duration, curve) end
 
 ---切换指定 2D 立绘所属的 UI 渲染层前后顺序（如对话框下方或上方）。
+---
 ---SCP: `portrait_set_render_layer` (`sora.cmd(18, 13)`)
 ---@param id integer 立绘槽位编号
 ---@param kind integer 渲染层类型编号
@@ -4775,11 +5461,13 @@ function _portrait.set_render_layer(id, kind) end
 local _screen = {}
 
 ---将屏幕动态模糊平滑恢复为默认状态。
+---
 ---SCP: `screen_blur_set_default` (`sora.cmd(19, 0)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.blur_set_default(duration) end
 
 ---开启基于相机运动的屏幕动态模糊效果，并配置深度范围与淡入淡出包络。
+---
 ---SCP: `screen_blur_set_camera` (`sora.cmd(19, 1)`)
 ---@param strength number 模糊采样强度
 ---@param intensity number 模糊混合不透明度
@@ -4792,6 +5480,7 @@ function _screen.blur_set_default(duration) end
 function _screen.blur_set_camera(strength, intensity, depth_start, depth_end, unused_mode, fade_in, sustain, fade_out) end
 
 ---开启以屏幕或世界坐标点为中心的径向放射模糊（常用于爆发、冲击特写）。
+---
 ---SCP: `screen_blur_set_radial` (`sora.cmd(19, 2)`)
 ---@param target_x number 径向中心 X（屏幕归一化坐标或世界坐标）
 ---@param target_y number 径向中心 Y
@@ -4810,8 +5499,9 @@ function _screen.blur_set_camera(strength, intensity, depth_start, depth_end, un
 function _screen.blur_set_radial(target_x, target_y, target_z, world_space, strength, intensity, radial_radius, radial_exp, fade_in, sustain, fade_out, depth_start, depth_end, overlay_pass) end
 
 ---开启中心点跟随指定角色（或其骨骼节点）移动的径向放射模糊。
+---
 ---SCP: `screen_blur_attach_chr` (`sora.cmd(19, 3)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 追踪的骨骼节点名（空串使用角色中心）
 ---@param x number 相对追踪节点的偏移 X
 ---@param y number 相对追踪节点的偏移 Y
@@ -4828,16 +5518,19 @@ function _screen.blur_set_radial(target_x, target_y, target_z, world_space, stre
 function _screen.blur_attach_chr(chara_id, name, x, y, z, strength, intensity, radial_radius, radial_exp, fade_in, hold, fade_out, depth_start, depth_end) end
 
 ---在指定时长内淡出并关闭当前屏幕动态/径向模糊效果。
+---
 ---SCP: `screen_blur_end` (`sora.cmd(19, 4)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.blur_end(duration) end
 
 ---开启或关闭镜头 DOF 景深虚化后处理效果。
+---
 ---SCP: `screen_dof_set_enable` (`sora.cmd(19, 5)`)
 ---@param enabled integer DOF 开关（非 0 开启，0 关闭）
 function _screen.dof_set_enable(enabled) end
 
 ---平滑调整 DOF 焦外虚化的模糊程度。
+---
 ---SCP: `screen_dof_set_blur_level` (`sora.cmd(19, 6)`)
 ---@param target number 目标 DOF 虚化强度
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4845,14 +5538,16 @@ function _screen.dof_set_enable(enabled) end
 function _screen.dof_set_blur_level(target, duration, curve) end
 
 ---将 DOF 对焦距离平滑切换为自动跟随相机注视点。
+---
 ---SCP: `screen_dof_set_focus_camera_look` (`sora.cmd(19, 7)`)
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.COSINE_IN_OUT）
 function _screen.dof_set_focus_camera_look(duration, curve) end
 
 ---将 DOF 焦点对准指定角色（或其骨骼节点），可选择是否持续追焦。
+---
 ---SCP: `screen_dof_set_focus_chr` (`sora.cmd(19, 8)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param node_name? string 对焦骨骼节点名（空串使用角色中心）（默认 ""）
 ---@param offset_x? number 相对节点偏移 X（默认 0.0）
 ---@param offset_y? number 相对节点偏移 Y（默认 0.0）
@@ -4863,6 +5558,7 @@ function _screen.dof_set_focus_camera_look(duration, curve) end
 function _screen.dof_set_focus_chr(chara_id, node_name, offset_x, offset_y, offset_z, follow, duration, curve) end
 
 ---将 DOF 焦点平滑对准指定的世界空间坐标点。
+---
 ---SCP: `screen_dof_set_focus_pos` (`sora.cmd(19, 9)`)
 ---@param x number 焦点世界坐标 X
 ---@param y number 焦点世界坐标 Y
@@ -4872,6 +5568,7 @@ function _screen.dof_set_focus_chr(chara_id, node_name, offset_x, offset_y, offs
 function _screen.dof_set_focus_pos(x, y, z, duration, curve) end
 
 ---平滑设置 DOF 清晰合焦区间的近端与远端范围宽度。
+---
 ---SCP: `screen_dof_set_focus_range` (`sora.cmd(19, 10)`)
 ---@param start number 近端清晰区间偏移
 ---@param end_val number 远端清晰区间偏移
@@ -4880,6 +5577,7 @@ function _screen.dof_set_focus_pos(x, y, z, duration, curve) end
 function _screen.dof_set_focus_range(start, end_val, duration, curve) end
 
 ---平滑调整画面单色/回忆滤镜的混合强度（0.0 原色，1.0 完全单色）。
+---
 ---SCP: `screen_monotone_set_intensity` (`sora.cmd(19, 11)`)
 ---@param target number 目标单色滤镜强度（0.0~1.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4887,6 +5585,7 @@ function _screen.dof_set_focus_range(start, end_val, duration, curve) end
 function _screen.monotone_set_intensity(target, duration, curve) end
 
 ---设置画面单色滤镜的乘算染色（如怀旧棕褐色调 RGB）。
+---
 ---SCP: `screen_monotone_set_mul_color` (`sora.cmd(19, 12)`)
 ---@param red number 红色分量
 ---@param green number 绿色分量
@@ -4894,6 +5593,7 @@ function _screen.monotone_set_intensity(target, duration, curve) end
 function _screen.monotone_set_mul_color(red, green, blue) end
 
 ---设置画面单色滤镜的叠加增亮颜色（RGB）。
+---
 ---SCP: `screen_monotone_set_add_color` (`sora.cmd(19, 13)`)
 ---@param red number 红色分量
 ---@param green number 绿色分量
@@ -4901,6 +5601,7 @@ function _screen.monotone_set_mul_color(red, green, blue) end
 function _screen.monotone_set_add_color(red, green, blue) end
 
 ---平滑调整画面反相（负片/色相反转）后处理滤镜的强度。
+---
 ---SCP: `screen_negaposi_set_intensity` (`sora.cmd(19, 14)`)
 ---@param target number 目标反相滤镜强度（0.0~1.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4908,6 +5609,7 @@ function _screen.monotone_set_add_color(red, green, blue) end
 function _screen.negaposi_set_intensity(target, duration, curve) end
 
 ---平滑调整地图背景遮罩（压暗背景以突出前景角色）的混合强度。
+---
 ---SCP: `screen_map_mask_set_intensity` (`sora.cmd(19, 15)`)
 ---@param target number 目标背景遮罩强度（0.0~1.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4915,6 +5617,7 @@ function _screen.negaposi_set_intensity(target, duration, curve) end
 function _screen.map_mask_set_intensity(target, duration, curve) end
 
 ---设置地图背景遮罩的填充颜色（RGB）。
+---
 ---SCP: `screen_map_mask_set_color` (`sora.cmd(19, 16)`)
 ---@param red number 红色分量
 ---@param green number 绿色分量
@@ -4922,17 +5625,20 @@ function _screen.map_mask_set_intensity(target, duration, curve) end
 function _screen.map_mask_set_color(red, green, blue) end
 
 ---开启画面暂停/回忆定格模糊滤镜。
+---
 ---SCP: `screen_pause_filter_on` (`sora.cmd(19, 17)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 ---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.LINEAR）
 function _screen.pause_filter_on(duration, curve) end
 
 ---淡出并关闭画面暂停/定格模糊滤镜。
+---
 ---SCP: `screen_pause_filter_off` (`sora.cmd(19, 18)`)
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _screen.pause_filter_off(duration) end
 
 ---平滑调整 DOF 近景虚化的过渡衰减指数。
+---
 ---SCP: `screen_dof_set_near_fade_exp` (`sora.cmd(19, 20)`)
 ---@param value number 近景虚化衰减指数
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4940,6 +5646,7 @@ function _screen.pause_filter_off(duration) end
 function _screen.dof_set_near_fade_exp(value, duration, curve) end
 
 ---平滑调整 DOF 远景虚化的过渡衰减指数。
+---
 ---SCP: `screen_dof_set_far_fade_exp` (`sora.cmd(19, 21)`)
 ---@param value number 远景虚化衰减指数
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -4947,6 +5654,7 @@ function _screen.dof_set_near_fade_exp(value, duration, curve) end
 function _screen.dof_set_far_fade_exp(value, duration, curve) end
 
 ---开启沿指定角度定向拉伸的线性动态模糊（常用于高速斩击、疾驰演出）。
+---
 ---SCP: `screen_blur_set_line` (`sora.cmd(19, 25)`)
 ---@param target_x number 参考点坐标 X
 ---@param target_y number 参考点坐标 Y
@@ -4962,11 +5670,13 @@ function _screen.dof_set_far_fade_exp(value, duration, curve) end
 function _screen.blur_set_line(target_x, target_y, target_z, angle, strength, intensity, fade_in, sustain, fade_out, depth_start, depth_end) end
 
 ---检查当前是否已启用屏幕暂停/定格滤镜。
+---
 ---SCP: `screen_is_pause_filter_active` (`sora.cmd(19, 27)`)
 ---@return boolean 暂停滤镜处于激活状态时返回 true
 function _screen.is_pause_filter_active() end
 
 ---切换 UI 特效渲染是否使用低分辨率缓冲模式（性能优化或风格控制）。
+---
 ---SCP: `screen_set_ui_vfx_low_resolution` (`sora.cmd(19, 28)`)
 ---@param enabled integer 低分辨率模式开关（非 0 开启，0 关闭）
 function _screen.set_ui_vfx_low_resolution(enabled) end
@@ -4975,17 +5685,20 @@ function _screen.set_ui_vfx_low_resolution(enabled) end
 local _avoice = {}
 
 ---请求播放指定编号的地图 Active Voice 对话。
+---
 ---SCP: `avoice_play` (`sora.cmd(20, 0)`)
 ---@param avoice_id integer Active Voice 条目编号
 ---@param unused_opt? integer 是否检查触发标志位等附加选项（默认 0）
 function _avoice.play(avoice_id, unused_opt) end
 
 ---挂起当前线程，直到指定编号（或任意）Active Voice 在播放队列中结束。
+---
 ---SCP: `avoice_wait` (`sora.cmd(20, 1)`)
 ---@param avoice_id? integer 要等待的 Active Voice 编号（0 表示等待队列全部播完）（默认 0）
 function _avoice.wait(avoice_id) end
 
 ---按情景类别自动挑选并触发一条通用 Active Voice（如开箱、发现地点、天气变化）。
+---
 ---SCP: `avoice_play_general` (`sora.cmd(20, 2)`)
 ---@param kind integer 通用 Active Voice 情景类别编号
 ---@param options? integer 触发条件选项参数（默认 0）
@@ -4993,10 +5706,12 @@ function _avoice.wait(avoice_id) end
 function _avoice.play_general(kind, options) end
 
 ---立即中止当前播放并清空所有排队中的 Active Voice。
+---
 ---SCP: `avoice_clear` (`sora.cmd(20, 3)`)
 function _avoice.clear() end
 
 ---检查指定编号的 Active Voice 当前是否仍在播放或排队中。
+---
 ---SCP: `avoice_is_play` (`sora.cmd(20, 4)`)
 ---@param avoice_id? integer 待查询的 Active Voice 编号（0 检查是否有任意 Active Voice）（默认 0）
 ---@return boolean 仍在播放或排队中时返回 true
@@ -5006,45 +5721,54 @@ function _avoice.is_play(avoice_id) end
 local _mapjump = {}
 
 ---按大区编号批量解锁该区域内的全部快速移动传送点。
+---
 ---SCP: `mapjump_register_spot_by_region` (`sora.cmd(21, 4)`)
 ---@param region_id integer 区域（大区）编号
 function _mapjump.register_spot_by_region(region_id) end
 
 ---取消已解锁的指定快速移动传送点。
+---
 ---SCP: `mapjump_unregister_spot` (`sora.cmd(21, 5)`)
 ---@param spot_id integer 传送点编号
 function _mapjump.unregister_spot(spot_id) end
 
 ---将指定快速移动传送点设为临时不可用（置灰状态）。
+---
 ---SCP: `mapjump_set_grayout` (`sora.cmd(21, 8)`)
 ---@param spot_id integer 传送点编号
 function _mapjump.set_grayout(spot_id) end
 
 ---按大区编号批量将该区域内的全部传送点设为置灰不可用状态。
+---
 ---SCP: `mapjump_set_grayout_by_region` (`sora.cmd(21, 10)`)
 ---@param region_id integer 区域（大区）编号
 function _mapjump.set_grayout_by_region(region_id) end
 
 ---解除指定快速移动传送点的置灰不可用状态。
+---
 ---SCP: `mapjump_reset_grayout` (`sora.cmd(21, 11)`)
 ---@param spot_id integer 传送点编号
 function _mapjump.reset_grayout(spot_id) end
 
 ---按片区编号批量解除该片区内全部传送点的置灰不可用状态。
+---
 ---SCP: `mapjump_reset_grayout_by_area` (`sora.cmd(21, 12)`)
 ---@param area_id integer 片区编号
 function _mapjump.reset_grayout_by_area(area_id) end
 
 ---在快速移动地图界面中预先高亮选中指定传送点。
+---
 ---SCP: `mapjump_select_map` (`sora.cmd(21, 15)`)
 ---@param spot_id integer 传送点编号
 function _mapjump.select_map(spot_id) end
 
 ---在界面上弹出新快速移动传送点已解锁的通知提示。
+---
 ---SCP: `mapjump_register_notify` (`sora.cmd(21, 16)`)
 function _mapjump.register_notify() end
 
 ---重置快速移动系统的临时禁用与界面状态。
+---
 ---SCP: `mapjump_reset_states` (`sora.cmd(21, 17)`)
 function _mapjump.reset_states() end
 
@@ -5052,14 +5776,17 @@ function _mapjump.reset_states() end
 local _ui = {}
 
 ---打开剧情演出用的 Cinema Frame（上下电影黑边）。
+---
 ---SCP: `ui_open_cinema_frame` (`sora.cmd(22, 5)`)
 function _ui.open_cinema_frame() end
 
 ---收起并关闭 Cinema Frame（上下电影黑边）。
+---
 ---SCP: `ui_close_cinema_frame` (`sora.cmd(22, 6)`)
 function _ui.close_cinema_frame() end
 
 ---在屏幕指定位置显示按键继续图标，挂起等待玩家按下确认或关闭键后淡出并播音效。
+---
 ---SCP: `ui_wait_button` (`sora.cmd(22, 9)`)
 ---@param x number 提示图标屏幕坐标 X
 ---@param y number 提示图标屏幕坐标 Y
@@ -5069,6 +5796,7 @@ function _ui.close_cinema_frame() end
 function _ui.wait_button(x, y, show_icon, se_id, text) end
 
 ---创建一个离屏渲染 Cutin 窗口（如通信画中画、切入特写窗）。
+---
 ---SCP: `ui_create_cutin` (`sora.cmd(22, 11)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param size integer Cutin 缓冲尺寸规格编号
@@ -5076,6 +5804,7 @@ function _ui.wait_button(x, y, show_icon, se_id, text) end
 function _ui.create_cutin(id, size, offscreen_id) end
 
 ---平滑调整 Cutin 窗口四个顶点之一的屏幕坐标（支持梯形/斜切分镜）。
+---
 ---SCP: `ui_set_cutin_vertex` (`sora.cmd(22, 12)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param corner integer 顶点索引（0~3 对应四个角）
@@ -5086,24 +5815,28 @@ function _ui.create_cutin(id, size, offscreen_id) end
 function _ui.set_cutin_vertex(id, corner, x, y, duration, curve) end
 
 ---将指定角色加入到 Cutin 窗口的离屏渲染角色列表中。
+---
 ---SCP: `ui_cutin_add_chr` (`sora.cmd(22, 13)`)
 ---@param id integer Cutin 窗口槽位编号
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _ui.cutin_add_chr(id, chara_id) end
 
 ---以指定过渡时长打开并展示 Cutin 窗口。
+---
 ---SCP: `ui_open_cutin` (`sora.cmd(22, 15)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param seconds number 展开动画时长（秒）
 function _ui.open_cutin(id, seconds) end
 
 ---以指定过渡时长收起并关闭 Cutin 窗口。
+---
 ---SCP: `ui_close_cutin` (`sora.cmd(22, 16)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param seconds? number 收起动画时长（秒）（默认 0.0）
 function _ui.close_cutin(id, seconds) end
 
 ---平滑平移整个 Cutin 窗口到新的屏幕坐标位置。
+---
 ---SCP: `ui_move_cutin` (`sora.cmd(22, 17)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param x number 目标屏幕坐标 X
@@ -5113,6 +5846,7 @@ function _ui.close_cutin(id, seconds) end
 function _ui.move_cutin(id, x, y, duration, curve) end
 
 ---弹出显示指定的图文教学/帮助窗口。
+---
 ---SCP: `ui_show_help` (`sora.cmd(22, 19)`)
 ---@param id integer 帮助教学条目编号
 ---@param battle_help? integer 是否为战斗专用教学样式（非 0 战斗样式，0 常规样式）（默认 0）
@@ -5121,6 +5855,7 @@ function _ui.move_cutin(id, x, y, duration, curve) end
 function _ui.show_help(id, battle_help, x, y) end
 
 ---设置 Cutin 窗口离屏渲染缓冲区的背景清屏颜色与透明度开关。
+---
 ---SCP: `ui_set_cutin_back_color` (`sora.cmd(22, 22)`)
 ---@param cutin_id integer Cutin 窗口槽位编号
 ---@param red number 背景红色分量（0.0~1.0）
@@ -5130,6 +5865,7 @@ function _ui.show_help(id, battle_help, x, y) end
 function _ui.set_cutin_back_color(cutin_id, red, green, blue, transparent) end
 
 ---平滑调整 Cutin 窗口的整体不透明度。
+---
 ---SCP: `ui_set_cutin_alpha` (`sora.cmd(22, 25)`)
 ---@param cutin_id integer Cutin 窗口槽位编号
 ---@param alpha number 目标不透明度（0.0 全透明，1.0 不透明）
@@ -5138,27 +5874,32 @@ function _ui.set_cutin_back_color(cutin_id, red, green, blue, transparent) end
 function _ui.set_cutin_alpha(cutin_id, alpha, duration, curve) end
 
 ---查询指定编号的帮助教学条目是否已在存档中解锁。
+---
 ---SCP: `ui_is_help_unlock` (`sora.cmd(22, 33)`)
 ---@param id integer 帮助教学条目编号
 ---@return integer|number 已解锁返回 1，未解锁返回 0
 function _ui.is_help_unlock(id) end
 
 ---在存档中解锁指定编号的帮助教学条目（可选弹出解锁提示横幅）。
+---
 ---SCP: `ui_help_unlock` (`sora.cmd(22, 34)`)
 ---@param id integer 帮助教学条目编号
 ---@param announce? integer 是否弹出新教学解锁提示（非 0 显示提示）（默认 1）
 function _ui.help_unlock(id, announce) end
 
 ---在画面角落显示不打断操作的实时悬浮教学提示。
+---
 ---SCP: `ui_show_realtime_help` (`sora.cmd(22, 35)`)
 ---@param id integer 实时教学提示条目编号
 function _ui.show_realtime_help(id) end
 
 ---关闭当前正在显示的实时悬浮教学提示。
+---
 ---SCP: `ui_close_realtime_help` (`sora.cmd(22, 36)`)
 function _ui.close_realtime_help() end
 
 ---播放区域地名展示演出横幅（带文字与持续时长）。
+---
 ---SCP: `ui_mapname_effect` (`sora.cmd(22, 38)`)
 ---@param name string 要展示的地名纹理或标识名称
 ---@param x number 显示位置偏移 X
@@ -5167,10 +5908,12 @@ function _ui.close_realtime_help() end
 function _ui.mapname_effect(name, x, y, duration) end
 
 ---挂起当前线程，直到当前的地名展示横幅演出播放完毕。
+---
 ---SCP: `ui_mapname_effect_wait` (`sora.cmd(22, 39)`)
 function _ui.mapname_effect_wait() end
 
 ---配置 Cutin 窗口离屏渲染的分辨率缩放比例与渲染预算。
+---
 ---SCP: `ui_set_cutin_dynamic_resolution` (`sora.cmd(22, 40)`)
 ---@param id integer Cutin 窗口槽位编号
 ---@param scale number 渲染分辨率缩放倍率
@@ -5178,6 +5921,7 @@ function _ui.mapname_effect_wait() end
 function _ui.set_cutin_dynamic_resolution(id, scale, budget) end
 
 ---在画面上弹出一条定时自动消失的 Tips 提示横幅。
+---
 ---SCP: `ui_show_tips` (`sora.cmd(22, 41)`)
 ---@param id integer Tips 条目编号
 ---@param seconds number 显示持续时长（秒）
@@ -5187,69 +5931,81 @@ function _ui.show_tips(id, seconds) end
 local _quest = {}
 
 ---为指定游击士任务追加一条已完成的阶段步骤记录（更新手册文字）。
+---
 ---SCP: `quest_set_flag` (`sora.cmd(23, 0)`)
----@param index integer 任务编号
+---@param index sora.quest_id|integer 任务编号
 ---@param step integer 要追加的步骤序号（0~31）
 function _quest.set_flag(index, step) end
 
 ---为指定游击士任务置位状态标志位（如接取、进行中、已完成等）。
+---
 ---SCP: `quest_set_state` (`sora.cmd(23, 2)`)
----@param index integer 任务编号（传 9998 表示批量作用于全部标题任务）
+---@param index sora.quest_id|integer 任务编号（传 9998 表示批量作用于全部标题任务）
 ---@param flags sora.quest_state|integer 要置位的任务状态标志位掩码
 function _quest.set_state(index, flags) end
 
 ---为指定游击士任务追加额外的奖励 BP（游击士点数）加成。
+---
 ---SCP: `quest_set_add_bp` (`sora.cmd(23, 5)`)
----@param index integer 任务编号
+---@param index sora.quest_id|integer 任务编号
 ---@param amount integer 追加的奖励 BP 数值
 function _quest.set_add_bp(index, amount) end
 
 ---检测指定任务的状态标志位是否包含目标位掩码。
+---
 ---SCP: `quest_check_state` (`sora.cmd(23, 8)`)
----@param index integer 任务编号
+---@param index sora.quest_id|integer 任务编号
 ---@param bits sora.quest_state|integer 待检测的任务状态标志位掩码
 ---@return integer 任一目标状态位已置位返回 1，否则返回 0
 function _quest.check_state(index, bits) end
 
 ---打开游击士协会任务报告结算界面（可显式列出要结算的任务，不传则自动收集已完成任务）。
+---
 ---SCP: `quest_open_report` (`sora.cmd(23, 9)`)
 ---@param voice_param integer 结算演出使用的语音参数编号
----@param ... integer 0 个或多个指定结算的 quest_id 整数列表；传入时仅结算这些任务（并自动置为进行中状态），全部省略时自动收集所有已完成的可报告任务
+---@param ... sora.quest_id|integer 0 个或多个指定结算的 quest_id 整数列表；传入时仅结算这些任务（并自动置为进行中状态），全部省略时自动收集所有已完成的可报告任务
 function _quest.open_report(voice_param, ...) end
 
 ---挂起当前线程，直到游击士任务报告结算界面关闭并返回结算结果。
+---
 ---SCP: `quest_report_wait_close` (`sora.cmd(23, 10)`)
 ---@return integer 任务报告界面的返回结果值
 function _quest.report_wait_close() end
 
 ---打开游击士协会委托告示板界面。
+---
 ---SCP: `quest_check_open` (`sora.cmd(23, 11)`)
 function _quest.check_open() end
 
 ---挂起当前线程，直到委托告示板界面关闭。
+---
 ---SCP: `quest_check_wait_close` (`sora.cmd(23, 12)`)
 function _quest.check_wait_close() end
 
 ---查询指定任务当前已累计的额外奖励 BP 数值。
+---
 ---SCP: `quest_get_add_bp` (`sora.cmd(23, 14)`)
----@param index integer 任务编号
+---@param index sora.quest_id|integer 任务编号
 ---@return integer 已累计的额外奖励 BP 数值
 function _quest.get_add_bp(index) end
 
 ---根据结算结果类别与模式查询任务报告时应播放的评价语音编号。
+---
 ---SCP: `quest_get_report_voiceid` (`sora.cmd(23, 15)`)
----@param id integer 基础语音组编号
+---@param id sora.quest_id|integer 基础语音组编号
 ---@param kind integer 任务评价或阶位类别编号
 ---@param mode integer 语音挑选模式
 ---@return integer 选中的报告语音编号
 function _quest.get_report_voiceid(id, kind, mode) end
 
 ---检查玩家当前是否存在至少一个已完成且待向协会报告的任务。
+---
 ---SCP: `quest_check_reportable` (`sora.cmd(23, 16)`)
 ---@return integer 存在可报告任务返回非 0，否则返回 0
 function _quest.check_reportable() end
 
 ---刷新并同步全部任务的期限、自动失败与状态更新。
+---
 ---SCP: `quest_end_management` (`sora.cmd(23, 17)`)
 function _quest.end_management() end
 
@@ -5257,116 +6013,133 @@ function _quest.end_management() end
 local _chrstatus = {}
 
 ---修改指定角色（或全队/全部存档角色）的存档属性数值（如等级、HP、EP、CP、经验值等）。
+---
 ---SCP: `chr_status_set` (`sora.cmd(24, 0)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持队伍槽号、全队与全部角色特殊值）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持队伍槽号、全队与全部角色特殊值）
 ---@param kind sora.chrstatus_kind|integer 要修改的属性种类编号（如等级、HP、EP、CP 等）
 ---@param value? integer 要写入的目标数值或模式值（默认 0）
 function _chrstatus.set(chara_id, kind, value) end
 
 ---清空指定角色已习得的全部战技列表。
+---
 ---SCP: `chr_status_clear_craft` (`sora.cmd(24, 1)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chrstatus.clear_craft(chara_id) end
 
 ---让指定角色习得一条新的战技或 S 战技。
+---
 ---SCP: `chr_status_add_craft` (`sora.cmd(24, 2)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param craft_id? integer 战技编号（默认 0）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param craft_id? sora.skill_id|integer 战技编号（默认 0）
 ---@return boolean 成功添加战技时返回 true
 function _chrstatus.add_craft(chara_id, craft_id) end
 
 ---按角色当前等级自动补全其应已习得的全部战技。
+---
 ---SCP: `chr_status_full_craft` (`sora.cmd(24, 3)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _chrstatus.full_craft(chara_id) end
 
 ---检查指定角色当前是否已装配并可用指定的导力魔法。
+---
 ---SCP: `chr_status_check_arts` (`sora.cmd(24, 7)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param item_id integer 魔法编号
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param item_id sora.skill_id|integer 魔法编号
 ---@return boolean 角色拥有该魔法时返回 true
 function _chrstatus.check_arts(chara_id, item_id) end
 
 ---为指定角色穿戴装备到对应装备栏位（可选不消耗背包库存）。
+---
 ---SCP: `chr_status_set_equip` (`sora.cmd(24, 8)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 装备栏位编号（武器、防具、鞋、饰品等）
----@param id integer 装备道具编号
+---@param id sora.item_id|integer 装备道具编号
 ---@param free? integer 是否免费赠送装上（非 0 不扣背包，0 从背包取用）（默认 0）
 function _chrstatus.set_equip(chara_id, slot, id, free) end
 
 ---卸下指定角色某个装备栏位上的装备。
+---
 ---SCP: `chr_status_reset_equip` (`sora.cmd(24, 9)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 装备栏位编号
 function _chrstatus.reset_equip(chara_id, slot) end
 
 ---检查指定角色身上是否正装备着指定道具编号的装备。
+---
 ---SCP: `chr_status_check_equip` (`sora.cmd(24, 10)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 装备道具编号
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param value sora.item_id|integer 装备道具编号
 ---@return boolean 已装备该道具时返回 true
 function _chrstatus.check_equip(chara_id, value) end
 
 ---为指定角色的战术导力器孔位镶嵌结晶回路（可选不消耗背包库存）。
+---
 ---SCP: `chr_status_set_quartz` (`sora.cmd(24, 11)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 导力器结晶孔索引（0 起）
----@param id integer 结晶回路道具编号
+---@param id sora.item_id|integer 结晶回路道具编号
 ---@param free? integer 是否免费镶嵌（非 0 不扣背包，0 从背包取用）（默认 0）
 function _chrstatus.set_quartz(chara_id, slot, id, free) end
 
 ---拆下指定角色战术导力器某孔位中的结晶回路。
+---
 ---SCP: `chr_status_reset_quartz` (`sora.cmd(24, 12)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 导力器结晶孔索引（0 起）
 function _chrstatus.reset_quartz(chara_id, slot) end
 
 ---检查指定角色的战术导力器中是否镶嵌了指定编号的结晶回路。
+---
 ---SCP: `chr_status_check_quartz` (`sora.cmd(24, 13)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param value integer 结晶回路道具编号
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param value sora.item_id|integer 结晶回路道具编号
 ---@return boolean 已镶嵌该结晶回路时返回 true
 function _chrstatus.check_quartz(chara_id, value) end
 
 ---设置指定角色单个导力器结晶孔的开封等级状态。
+---
 ---SCP: `chr_status_set_quartz_slot_level` (`sora.cmd(24, 14)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param slot integer 导力器结晶孔索引（0 起）
 ---@param state integer 目标开封等级（0 未开封、1 及以上为已开封等级）
 ---@param force? integer 是否允许降级覆盖已有更高等级（非 0 强制覆盖）（默认 0）
 function _chrstatus.set_quartz_slot_level(chara_id, slot, state, force) end
 
 ---查询指定角色单个导力器结晶孔当前的开封等级。
+---
 ---SCP: `chr_status_get_quartz_slot_level` (`sora.cmd(24, 15)`)
----@param chara_id sora.chara|integer 目标角色 ID（不换算队伍槽位）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（不换算队伍槽位）
 ---@param index integer 导力器结晶孔索引（0~5）
 ---@return integer 该结晶孔的开封等级（越界或角色不存在时返回 0）
 function _chrstatus.get_quartz_slot_level(chara_id, index) end
 
 ---按角色默认配置表批量初始化导力器各结晶孔的开封状态。
+---
 ---SCP: `chr_status_set_quartz_slot_level_table` (`sora.cmd(24, 16)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param force? integer 是否强制覆盖现有孔位等级（非 0 强制覆盖）（默认 0）
 function _chrstatus.set_quartz_slot_level_table(chara_id, force) end
 
 ---读取指定角色的存档能力与状态数值（如等级、HP、EP、CP、经验值等）。
+---
 ---SCP: `chr_status_get` (`sora.cmd(24, 21)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param kind sora.chrstatus_kind|integer 要查询的属性种类编号
 ---@return integer 查询到的角色属性整数值
 function _chrstatus.get(chara_id, kind) end
 
 ---设置指定角色按下 S-Break 时默认发动的 S 战技。
+---
 ---SCP: `chr_status_set_sbreak_craft` (`sora.cmd(24, 23)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
----@param skill_id integer 目标 S 战技编号
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
+---@param skill_id sora.skill_id|integer 目标 S 战技编号
 function _chrstatus.set_sbreak_craft(chara_id, skill_id) end
 
 ---@class sora.shop
 local _shop = {}
 
 ---以当前对话角色为店主启动指定商店流程与商店脚本线程。
+---
 ---SCP: `shop_execute` (`sora.cmd(25, 0)`)
 ---@param shop_id integer 商店表编号
 ---@param slot integer 运行商店脚本的线程槽编号
@@ -5374,45 +6147,54 @@ local _shop = {}
 function _shop.execute(shop_id, slot, use_layer4) end
 
 ---打开商店交互菜单界面并挂起等待，直到菜单进入关闭流程。
+---
 ---SCP: `shop_open` (`sora.cmd(25, 1)`)
 function _shop.open() end
 
 ---关闭当前商店菜单并恢复道具获得记录图层。
+---
 ---SCP: `shop_close` (`sora.cmd(25, 2)`)
 function _shop.close() end
 
 ---挂起当前线程，直到商店菜单动画完全收起关闭。
+---
 ---SCP: `shop_wait_close` (`sora.cmd(25, 3)`)
 function _shop.wait_close() end
 
 ---关闭地图相机碰撞并将镜头立即切换至商店表配置的专属机位。
+---
 ---SCP: `shop_apply_camera` (`sora.cmd(25, 4)`)
 ---@param unused_opt integer 保留未使用选项参数
 function _shop.apply_camera(unused_opt) end
 
 ---覆盖当前商店在玩家离开关店时播放的店主告别语音。
+---
 ---SCP: `shop_change_voice` (`sora.cmd(25, 5)`)
 ---@param unused_opt integer 保留未使用选项参数
 ---@param voice_id integer 关店告别语音编号
 function _shop.change_voice(unused_opt, voice_id) end
 
 ---查询商店表中指定商店编号对应的属性标志位。
+---
 ---SCP: `shop_get_flag` (`sora.cmd(25, 6)`)
 ---@param shop_id integer 商店表编号
 ---@return integer 商店属性标志位（未找到时返回 0）
 function _shop.get_flag(shop_id) end
 
 ---获取当前商店界面关联的第三店员/客座角色 ID（无则返回 65535）。
+---
 ---SCP: `shop_get_guest_chara` (`sora.cmd(25, 7)`)
 ---@return integer 关联角色 ID（无则返回 65535）
 function _shop.get_guest_chara() end
 
 ---获取玩家在本次光顾商店期间执行过的操作标志位（如是否购买、出售、改造等）。
+---
 ---SCP: `shop_get_action` (`sora.cmd(25, 8)`)
 ---@return integer 商店操作行为标志位掩码（商店未打开时返回 0）
 function _shop.get_action() end
 
 ---向当前商店的操作行为标志位中手动追加指定状态位。
+---
 ---SCP: `shop_set_action` (`sora.cmd(25, 9)`)
 ---@param bits integer 要置位的商店行为标志位掩码
 function _shop.set_action(bits) end
@@ -5424,59 +6206,71 @@ local _minigame = {}
 local _game = {}
 
 ---保存通关计数并请求返回游戏标题界面，同时停止当前脚本线程。
+---
 ---SCP: `game_return_to_title` (`sora.cmd(27, 2)`)
 function _game.return_to_title() end
 
 ---结束平台 UDS Activity 追踪（主机平台兼容接口，当前版本为空操作）。
+---
 ---SCP: `game_end_uds_activity` (`sora.cmd(27, 6)`)
 ---@param activity_id string UDS Activity 标识字符串
 function _game.end_uds_activity(activity_id) end
 
 ---开始平台 UDS Activity 追踪（主机平台兼容接口，当前版本为空操作）。
+---
 ---SCP: `game_start_uds_activity` (`sora.cmd(27, 6)`)
 ---@param activity_id string UDS Activity 标识字符串
 function _game.start_uds_activity(activity_id) end
 
 ---若当前正处于高速加速模式，则立即将其关闭退出。
+---
 ---SCP: `game_change_high_speed_mode_disable` (`sora.cmd(27, 7)`)
 function _game.change_high_speed_mode_disable() end
 
 ---触发检查并更新指定编号游戏实绩（成就）的达成状态。
+---
 ---SCP: `game_update_achieve` (`sora.cmd(27, 8)`)
 ---@param id integer 实绩/成就编号
 function _game.update_achieve(id) end
 
 ---开启或暂停全局实绩与成就/奖杯的自动解锁检测。
+---
 ---SCP: `game_set_achieve_trophy_check_enable` (`sora.cmd(27, 9)`)
 ---@param enabled integer 检测开关（非 0 允许解锁检测，0 暂缓检测）
 function _game.set_achieve_trophy_check_enable(enabled) end
 
 ---设置或解除游戏核心更新的脚本暂停状态（UI 层 0）。
+---
 ---SCP: `game_set_pause` (`sora.cmd(27, 10)`)
 ---@param paused integer 暂停标志（非 0 暂停，0 恢复运行）
 function _game.set_pause(paused) end
 
 ---打开游戏手册菜单（如战斗手册、料理手册、游击士手册）并等待玩家关闭。
+---
 ---SCP: `game_open_note_menu` (`sora.cmd(27, 11)`)
 ---@param key integer 手册打开类别/模式编号
 ---@param page? integer 默认打开的页签或条目索引（默认 -1）
 function _game.open_note_menu(key, page) end
 
 ---获取玩家在手册菜单中执行过的操作标志位。
+---
 ---SCP: `game_get_note_action` (`sora.cmd(27, 12)`)
 ---@return integer 手册操作标志位掩码（未打开时返回 0）
 function _game.get_note_action() end
 
 ---扫描全部 Tips 表的解锁条件，将已满足条件的条目置为已解锁。
+---
 ---SCP: `game_update_tips_unlock` (`sora.cmd(27, 13)`)
 function _game.update_tips_unlock() end
 
 ---设置地图脚印特效系统当前追踪生成脚印的角色 ID。
+---
 ---SCP: `game_set_foot_print_chr` (`sora.cmd(27, 14)`)
----@param chara_id sora.chara|integer 目标角色 ID（支持 sora.chara.*）
+---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 function _game.set_foot_print_chr(chara_id) end
 
 ---禁用或恢复玩家通过按键切换高速模式的输入（禁用时同时关闭已开启的高速模式）。
+---
 ---SCP: `game_set_high_speed_mode_input_disable` (`sora.cmd(27, 15)`)
 ---@param active integer 禁用开关（非 0 禁用高速模式按键并退出高速，0 恢复允许）
 function _game.set_high_speed_mode_input_disable(active) end

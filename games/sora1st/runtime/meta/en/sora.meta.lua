@@ -8,88 +8,106 @@
 local _sys = {}
 
 ---Check whether a system flag is set.
+---
 ---SCP: `flag` (`sora.cmd(0, 0)`)
 ---@param flag_id integer System flag ID
 ---@return boolean Whether the flag is currently set
 function _sys.flag(flag_id) end
 
 ---Set a system flag to true.
+---
 ---SCP: `set_flag` (`sora.cmd(0, 1)`)
 ---@param flag_id integer System flag ID
 function _sys.set_flag(flag_id) end
 
 ---Clear a system flag (set to false).
+---
 ---SCP: `reset_flag` (`sora.cmd(0, 2)`)
 ---@param flag_id integer System flag ID
 function _sys.reset_flag(flag_id) end
 
 ---Start a script function on a character or manager thread slot.
+---
 ---SCP: `sys_call_thread` (`sora.cmd(0, 3)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---
+--- Variadic `...` forwards positional arguments (integer, number, string, or `sora.ref(...)` varout); omitted trailing args use defaults.
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param thread_slot integer Thread slot index (uses script manager thread when upper nibble is non-zero)
 ---@param func_target string Target function name ("script.func" or local "func")
----@param ... integer|number|string|SoraRef Positional arguments forwarded to the target script function (integer, number, string, or `sora.ref(...)` varout; omitted trailing args use defaults)
+---@param ... integer|number|string|SoraRef Positional arguments forwarded to the target script function
 function _sys.call_thread(chara_id, thread_slot, func_target, ...) end
 
 ---Terminate the script thread running in a character's thread slot.
+---
 ---SCP: `terminate` (`sora.cmd(0, 4)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param thread_slot integer Thread slot index to terminate
 function _sys.terminate(chara_id, thread_slot) end
 
 ---Wait until the script thread in the specified character thread slot finishes.
+---
 ---SCP: `wait_terminate` (`sora.cmd(0, 5)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param thread_slot integer Thread slot index to wait for
 function _sys.wait_terminate(chara_id, thread_slot) end
 
 ---Wait for the specified duration in seconds (scaled by game speed).
+---
 ---SCP: `wait` (`sora.cmd(0, 6)`)
 ---@param seconds number Wait duration in seconds
 function _sys.wait(seconds) end
 
 ---Wait for the specified number of frames at 30 FPS (scaled by game speed).
+---
 ---SCP: `wait_f` (`sora.cmd(0, 7)`)
 ---@param frames number Number of frames to wait (30 FPS basis)
 function _sys.wait_f(frames) end
 
 ---Clear all system flags in an inclusive range.
+---
 ---SCP: `reset_flag_range` (`sora.cmd(0, 9)`)
 ---@param first_flag integer First flag ID in the range (inclusive)
 ---@param last_flag integer Last flag ID in the range (inclusive)
 function _sys.reset_flag_range(first_flag, last_flag) end
 
 ---Print a formatted debug log message (no-op in release builds).
+---
 ---SCP: `sys_printf` (`sora.cmd(0, 10)`)
 ---@param format_str string Format string
 ---@param ... integer|number|string Positional values matching format specifiers (e.g. `%d`, `%f`, `%s`) in `format_str`
 function _sys.printf(format_str, ...) end
 
 ---Read a global script work variable by index.
+---
 ---SCP: `global_work` (`sora.cmd(0, 12)`)
 ---@param work_id integer Global work variable index
 ---@return integer|number|string|nil Current value stored in the global work slot
 function _sys.global_work(work_id) end
 
 ---Register a parameterless callback function to run when the current thread ends.
+---
 ---SCP: `set_end_hook_function` (`sora.cmd(0, 14)`)
 ---@param name string Callback function name to invoke on thread exit
 function _sys.set_end_hook_function(name) end
 
 ---Unregister the most recently registered thread-end callback.
+---
 ---SCP: `reset_end_hook_function` (`sora.cmd(0, 15)`)
 function _sys.reset_end_hook_function() end
 
 ---Alias of sora.sys.begin_async. Begin an asynchronous execution block so subsequent commands run concurrently.
+---
 ---SCP: `begin_async` (`sora.cmd(0, 16)`)
 ---@param mode? sora.async_mode|integer Async execution mode (default sora.async_mode.NONE)
 function _sys.begin_async_16(mode) end
 
 ---Alias of sora.sys.end_async. End the current asynchronous block and synchronize pending work.
+---
 ---SCP: `end_async` (`sora.cmd(0, 17)`)
 function _sys.end_async_17() end
 
 ---Alias of sora.sys.set_game_speed. Smoothly adjust the time-scale multiplier for a speed channel.
+---
 ---SCP: `set_game_speed` (`sora.cmd(0, 18)`)
 ---@param value number Target time scale (1.0 = normal, 0.5 = half speed)
 ---@param duration? number Transition duration in seconds (default 0.0)
@@ -98,6 +116,7 @@ function _sys.end_async_17() end
 function _sys.set_game_speed_18(value, duration, curve, index) end
 
 ---Generate a random number in the given range (integer if both bounds are integers, otherwise float).
+---
 ---SCP: `rand` (`sora.cmd(0, 19)`)
 ---@param low integer|number|string Lower bound
 ---@param high integer|number|string Upper bound
@@ -105,24 +124,28 @@ function _sys.set_game_speed_18(value, duration, curve, index) end
 function _sys.rand(low, high) end
 
 ---Alias of sora.sys.math_sin. Compute the sine of an angle in radians.
+---
 ---SCP: `math_sin` (`sora.cmd(0, 20)`)
 ---@param radians number Angle in radians
 ---@return number Sine of the angle
 function _sys.math_sin_20(radians) end
 
 ---Alias of sora.sys.math_cos. Compute the cosine of an angle in radians.
+---
 ---SCP: `math_cos` (`sora.cmd(0, 21)`)
 ---@param radians number Angle in radians
 ---@return number Cosine of the angle
 function _sys.math_cos_21(radians) end
 
 ---Alias of sora.sys.math_sqrt. Compute the square root of a value.
+---
 ---SCP: `math_sqrt` (`sora.cmd(0, 23)`)
 ---@param value number Input value
 ---@return number Square root of the value
 function _sys.math_sqrt_23(value) end
 
 ---Alias of sora.sys.math_pow. Raise a base value to an exponent.
+---
 ---SCP: `math_pow` (`sora.cmd(0, 24)`)
 ---@param base number Base value
 ---@param exponent number Exponent
@@ -130,6 +153,7 @@ function _sys.math_sqrt_23(value) end
 function _sys.math_pow_24(base, exponent) end
 
 ---Return the smaller of two values.
+---
 ---SCP: `math_min` (`sora.cmd(0, 25)`)
 ---@param left integer|number|string First value
 ---@param right integer|number|string Second value
@@ -137,6 +161,7 @@ function _sys.math_pow_24(base, exponent) end
 function _sys.math_min(left, right) end
 
 ---Alias of sora.sys.math_max. Return the larger of two values.
+---
 ---SCP: `math_max` (`sora.cmd(0, 26)`)
 ---@param left integer|number|string First value
 ---@param right integer|number|string Second value
@@ -144,40 +169,48 @@ function _sys.math_min(left, right) end
 function _sys.math_max_26(left, right) end
 
 ---Alias of sora.sys.wait_i. Wait for the specified number of frames at 30 FPS using real unscaled time.
+---
 ---SCP: `wait_i` (`sora.cmd(0, 27)`)
 ---@param frames number Number of frames to wait (30 FPS basis)
 function _sys.wait_i_27(frames) end
 
 ---Reset and start the system timer.
+---
 ---SCP: `start_timer` (`sora.cmd(0, 28)`)
 function _sys.start_timer() end
 
 ---Stop the system timer.
+---
 ---SCP: `stop_timer` (`sora.cmd(0, 29)`)
 function _sys.stop_timer() end
 
 ---Wait until the system timer reaches the specified elapsed seconds.
+---
 ---SCP: `wait_timer` (`sora.cmd(0, 30)`)
 ---@param duration number Target elapsed time in seconds
 function _sys.wait_timer(duration) end
 
 ---Get the current elapsed time of the system timer in seconds.
+---
 ---SCP: `get_timer` (`sora.cmd(0, 31)`)
 ---@return number Elapsed timer duration in seconds
 function _sys.get_timer() end
 
 ---Alias of sora.sys.get_deltatime. Get the delta time of the current frame in seconds.
+---
 ---SCP: `get_deltatime` (`sora.cmd(0, 32)`)
 ---@return number Current frame delta time in seconds
 function _sys.get_deltatime_32() end
 
 ---Alias of sora.sys.info. Query system input state or setting values (movement input, voice language, costume setting, etc.).
+---
 ---SCP: `sys_info` (`sora.cmd(0, 35)`)
 ---@param info_id sora.sys_info|integer Query ID (1 = moving, 2/3 = move stick X/Y, 4 = voice language, 5 = costume option, etc.)
 ---@return integer|number Queried numeric or boolean-like value
 function _sys.info_35(info_id) end
 
 ---Alias of sora.sys.math_atan2. Compute the arctangent of y / x in degrees.
+---
 ---SCP: `math_atan2` (`sora.cmd(0, 36)`)
 ---@param y number Y coordinate
 ---@param x number X coordinate
@@ -185,36 +218,43 @@ function _sys.info_35(info_id) end
 function _sys.math_atan2_36(y, x) end
 
 ---Compute the absolute value of a number.
+---
 ---SCP: `math_abs` (`sora.cmd(0, 39)`)
 ---@param value integer|number|string Input number
 ---@return integer|number Absolute value
 function _sys.math_abs(value) end
 
 ---Write a value to a global script work variable slot.
+---
 ---SCP: `set_global_work` (`sora.cmd(0, 41)`)
 ---@param work_id integer Global work variable index
 ---@param value integer|number|string Value to store
 function _sys.set_global_work(work_id, value) end
 
 ---Alias of sora.sys.set_end_hook_function. Register a parameterless callback function to run when the current thread ends.
+---
 ---SCP: `set_end_hook_function` (`sora.cmd(0, 42)`)
 ---@param name string Callback function name to invoke on thread exit
 function _sys.set_end_hook_function_42(name) end
 
 ---Alias of sora.sys.reset_end_hook_function. Unregister the most recently registered thread-end callback.
+---
 ---SCP: `reset_end_hook_function` (`sora.cmd(0, 43)`)
 function _sys.reset_end_hook_function_43() end
 
 ---Begin an asynchronous execution block so subsequent commands run concurrently.
+---
 ---SCP: `begin_async` (`sora.cmd(0, 44)`)
 ---@param mode? sora.async_mode|integer Async execution mode (default sora.async_mode.NONE)
 function _sys.begin_async(mode) end
 
 ---End the current asynchronous block and synchronize pending work.
+---
 ---SCP: `end_async` (`sora.cmd(0, 45)`)
 function _sys.end_async() end
 
 ---Smoothly adjust the time-scale multiplier for a speed channel.
+---
 ---SCP: `set_game_speed` (`sora.cmd(0, 46)`)
 ---@param value number Target time scale (1.0 = normal, 0.5 = half speed)
 ---@param duration? number Transition duration in seconds (default 0.0)
@@ -223,6 +263,7 @@ function _sys.end_async() end
 function _sys.set_game_speed(value, duration, curve, index) end
 
 ---Alias of sora.sys.rand. Generate a random number in the given range (integer if both bounds are integers, otherwise float).
+---
 ---SCP: `rand` (`sora.cmd(0, 47)`)
 ---@param low integer|number|string Lower bound
 ---@param high integer|number|string Upper bound
@@ -230,24 +271,28 @@ function _sys.set_game_speed(value, duration, curve, index) end
 function _sys.rand_47(low, high) end
 
 ---Compute the sine of an angle in radians.
+---
 ---SCP: `math_sin` (`sora.cmd(0, 48)`)
 ---@param radians number Angle in radians
 ---@return number Sine of the angle
 function _sys.math_sin(radians) end
 
 ---Compute the cosine of an angle in radians.
+---
 ---SCP: `math_cos` (`sora.cmd(0, 49)`)
 ---@param radians number Angle in radians
 ---@return number Cosine of the angle
 function _sys.math_cos(radians) end
 
 ---Compute the square root of a value.
+---
 ---SCP: `math_sqrt` (`sora.cmd(0, 51)`)
 ---@param value number Input value
 ---@return number Square root of the value
 function _sys.math_sqrt(value) end
 
 ---Raise a base value to an exponent.
+---
 ---SCP: `math_pow` (`sora.cmd(0, 52)`)
 ---@param base number Base value
 ---@param exponent number Exponent
@@ -255,6 +300,7 @@ function _sys.math_sqrt(value) end
 function _sys.math_pow(base, exponent) end
 
 ---Alias of sora.sys.math_min. Return the smaller of two values.
+---
 ---SCP: `math_min` (`sora.cmd(0, 53)`)
 ---@param left integer|number|string First value
 ---@param right integer|number|string Second value
@@ -262,6 +308,7 @@ function _sys.math_pow(base, exponent) end
 function _sys.math_min_53(left, right) end
 
 ---Return the larger of two values.
+---
 ---SCP: `math_max` (`sora.cmd(0, 54)`)
 ---@param left integer|number|string First value
 ---@param right integer|number|string Second value
@@ -269,48 +316,58 @@ function _sys.math_min_53(left, right) end
 function _sys.math_max(left, right) end
 
 ---Wait for the specified number of frames at 30 FPS using real unscaled time.
+---
 ---SCP: `wait_i` (`sora.cmd(0, 55)`)
 ---@param frames number Number of frames to wait (30 FPS basis)
 function _sys.wait_i(frames) end
 
 ---Alias of sora.sys.start_timer. Reset and start the system timer.
+---
 ---SCP: `start_timer` (`sora.cmd(0, 56)`)
 function _sys.start_timer_56() end
 
 ---Alias of sora.sys.stop_timer. Stop the system timer.
+---
 ---SCP: `stop_timer` (`sora.cmd(0, 57)`)
 function _sys.stop_timer_57() end
 
 ---Alias of sora.sys.wait_timer. Wait until the system timer reaches the specified elapsed seconds.
+---
 ---SCP: `wait_timer` (`sora.cmd(0, 58)`)
 ---@param duration number Target elapsed time in seconds
 function _sys.wait_timer_58(duration) end
 
 ---Alias of sora.sys.get_timer. Get the current elapsed time of the system timer in seconds.
+---
 ---SCP: `get_timer` (`sora.cmd(0, 59)`)
 ---@return number Elapsed timer duration in seconds
 function _sys.get_timer_59() end
 
 ---Get the delta time of the current frame in seconds.
+---
 ---SCP: `get_deltatime` (`sora.cmd(0, 60)`)
 ---@return number Current frame delta time in seconds
 function _sys.get_deltatime() end
 
 ---Show the Now Loading indicator overlay.
+---
 ---SCP: `show_now_loading` (`sora.cmd(0, 61)`)
 function _sys.show_now_loading() end
 
 ---Hide the Now Loading indicator overlay.
+---
 ---SCP: `hide_now_loading` (`sora.cmd(0, 62)`)
 function _sys.hide_now_loading() end
 
 ---Query system input state or setting values (movement input, voice language, costume setting, etc.).
+---
 ---SCP: `sys_info` (`sora.cmd(0, 63)`)
 ---@param info_id sora.sys_info|integer Query ID (1 = moving, 2/3 = move stick X/Y, 4 = voice language, 5 = costume option, etc.)
 ---@return integer|number Queried numeric or boolean-like value
 function _sys.info(info_id) end
 
 ---Compute the arctangent of y / x in degrees.
+---
 ---SCP: `math_atan2` (`sora.cmd(0, 64)`)
 ---@param y number Y coordinate
 ---@param x number X coordinate
@@ -318,14 +375,16 @@ function _sys.info(info_id) end
 function _sys.math_atan2(y, x) end
 
 ---Check whether a character's thread slot is running (optionally matching a specific function name).
+---
 ---SCP: `is_execute` (`sora.cmd(0, 65)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Thread slot index
 ---@param name? string Function name to match (empty string matches any running function) (default "")
 ---@return boolean True if the thread is active and matches the optional function name
 function _sys.is_execute(chara_id, slot, name) end
 
 ---Wait for the specified duration in seconds using real unscaled time.
+---
 ---SCP: `wait_t` (`sora.cmd(0, 66)`)
 ---@param seconds number Wait duration in seconds
 function _sys.wait_t(seconds) end
@@ -334,8 +393,9 @@ function _sys.wait_t(seconds) end
 local _chr = {}
 
 ---Immediately teleport a character to a world position and set its facing yaw.
+---
 ---SCP: `chr_set_pos` (`sora.cmd(1, 0)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number World X coordinate
 ---@param y number World Y coordinate (height)
 ---@param z number World Z coordinate
@@ -343,43 +403,49 @@ local _chr = {}
 function _chr.set_pos(chara_id, x, y, z, yaw) end
 
 ---Immediately set a character's Euler rotation in degrees and reset dynamic bones.
+---
 ---SCP: `chr_set_rot` (`sora.cmd(1, 1)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number X rotation angle in degrees
 ---@param y number Y rotation angle in degrees
 ---@param z number Z rotation angle in degrees
 function _chr.set_rot(chara_id, x, y, z) end
 
 ---Set character state flag bits on a character or character group.
+---
 ---SCP: `chr_set_flag` (`sora.cmd(1, 2)`)
----@param chara_id sora.chara|integer Target character or group ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
 ---@param flags sora.chr_flag|integer Character state flag bits to set
 function _chr.set_flag(chara_id, flags) end
 
 ---Clear character state flag bits on a character or character group.
+---
 ---SCP: `chr_reset_flag` (`sora.cmd(1, 3)`)
----@param chara_id sora.chara|integer Target character or group ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
 ---@param flags sora.chr_flag|integer Character state flag bits to clear
 function _chr.reset_flag(chara_id, flags) end
 
 ---Smoothly turn a character's head/gaze toward relative yaw and pitch angles.
+---
 ---SCP: `chr_look_dir` (`sora.cmd(1, 4)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param angle_a number Horizontal gaze yaw angle in degrees
 ---@param angle_b number Vertical gaze pitch angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.look_dir(chara_id, angle_a, angle_b, duration) end
 
 ---Smoothly turn a character's gaze to look at another character.
+---
 ---SCP: `chr_look_chr` (`sora.cmd(1, 5)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.look_chr(chara_id, target_id, duration) end
 
 ---Smoothly turn a character's gaze to look at a world-space point.
+---
 ---SCP: `chr_look_pos` (`sora.cmd(1, 6)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Look target world X coordinate
 ---@param y number Look target world Y coordinate
 ---@param z number Look target world Z coordinate
@@ -387,21 +453,24 @@ function _chr.look_chr(chara_id, target_id, duration) end
 function _chr.look_pos(chara_id, x, y, z, duration) end
 
 ---Smoothly tilt (roll) a character's head to a target angle.
+---
 ---SCP: `chr_look_roll` (`sora.cmd(1, 7)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param angle number Head roll tilt angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.look_roll(chara_id, angle, duration) end
 
 ---Smoothly reset a character's head and gaze back to neutral.
+---
 ---SCP: `chr_look_reset` (`sora.cmd(1, 8)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.look_reset(chara_id, duration) end
 
 ---Move a character toward a world-space destination.
+---
 ---SCP: `chr_move_to` (`sora.cmd(1, 9)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Destination world X coordinate
 ---@param y number Destination world Y coordinate
 ---@param z number Destination world Z coordinate
@@ -411,8 +480,9 @@ function _chr.look_reset(chara_id, duration) end
 function _chr.move_to(chara_id, x, y, z, speed, gait, flags) end
 
 ---Move a character forward along its current facing direction.
+---
 ---SCP: `chr_move_forward` (`sora.cmd(1, 10)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param distance number Forward distance (negative moves backward)
 ---@param speed number Movement speed
 ---@param gait? sora.chr_gait|integer Movement gait type (e.g. walk, run) (default sora.chr_gait.WALK)
@@ -420,26 +490,30 @@ function _chr.move_to(chara_id, x, y, z, speed, gait, flags) end
 function _chr.move_forward(chara_id, distance, speed, gait, flags) end
 
 ---Wait until the character's active movement or jump completes.
+---
 ---SCP: `chr_wait_move` (`sora.cmd(1, 11)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.wait_move(chara_id) end
 
 ---Stop the character's movement and blend back into idle.
+---
 ---SCP: `chr_stop_move` (`sora.cmd(1, 12)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param blend_time number Blend-out time to idle in seconds
 function _chr.stop_move(chara_id, blend_time) end
 
 ---Configure acceleration and deceleration durations for character movement.
+---
 ---SCP: `chr_set_move_easing` (`sora.cmd(1, 13)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration number Acceleration ramp-up time in seconds
 ---@param decel_time number Deceleration ramp-down time in seconds
 function _chr.set_move_easing(chara_id, duration, decel_time) end
 
 ---Smoothly turn a character to an absolute world yaw angle.
+---
 ---SCP: `chr_turn_to` (`sora.cmd(1, 14)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param yaw number Target facing yaw angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param flags? sora.chr_turn_flag|integer Turn behavior flags (e.g. shortest arc, rotation direction) (default 0)
@@ -447,43 +521,49 @@ function _chr.set_move_easing(chara_id, duration, decel_time) end
 function _chr.turn_to(chara_id, yaw, duration, flags, curve) end
 
 ---Smoothly turn a character (or group) to face a target character.
+---
 ---SCP: `chr_turn_to_chr` (`sora.cmd(1, 15)`)
----@param group sora.chara|integer Target character or group ID (supports sora.chara.*)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param group sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param flags? sora.chr_turn_flag|integer Turn behavior flags (e.g. shortest arc, rotation direction) (default 0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _chr.turn_to_chr(group, target, duration, flags, curve) end
 
 ---Wait until the character finishes turning.
+---
 ---SCP: `chr_wait_turn` (`sora.cmd(1, 16)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.wait_turn(chara_id) end
 
 ---Clear the character's queued curve path waypoints.
+---
 ---SCP: `chr_curve_reset` (`sora.cmd(1, 17)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.curve_reset(chara_id) end
 
 ---Append a world-space waypoint to the character's curve movement path.
+---
 ---SCP: `chr_curve_add` (`sora.cmd(1, 18)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Waypoint world X coordinate
 ---@param y number Waypoint world Y coordinate
 ---@param z number Waypoint world Z coordinate
 function _chr.curve_add(chara_id, x, y, z) end
 
 ---Move a character along the curve path built with curve_add.
+---
 ---SCP: `chr_curve_to` (`sora.cmd(1, 19)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param speed number Movement speed along the curve
 ---@param gait? sora.chr_gait|integer Movement gait type (e.g. walk, run) (default sora.chr_gait.WALK)
 ---@param flags? sora.chr_move_flag|integer Movement behavior flags (e.g. ignore collision, keep facing) (default 0)
 function _chr.curve_to(chara_id, speed, gait, flags) end
 
 ---Interpolate a character model's RGB color tint multiplier channel.
+---
 ---SCP: `chr_set_color` (`sora.cmd(1, 20)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param red number Red multiplier (1.0 = neutral)
 ---@param green number Green multiplier (1.0 = neutral)
 ---@param blue number Blue multiplier (1.0 = neutral)
@@ -494,16 +574,18 @@ function _chr.curve_to(chara_id, speed, gait, flags) end
 function _chr.set_color(chara_id, red, green, blue, duration, curve, index, enabled) end
 
 ---Interpolate the overall opacity of a character or character group.
+---
 ---SCP: `chr_set_alpha` (`sora.cmd(1, 21)`)
----@param group sora.chara|integer Target character or group ID (supports sora.chara.*)
+---@param group sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
 ---@param alpha number Target opacity (0.0 = invisible, 1.0 = opaque)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.set_alpha(group, alpha, duration, curve) end
 
 ---Interpolate a character model's additive/specular RGB color channel.
+---
 ---SCP: `chr_set_specular` (`sora.cmd(1, 22)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param red number Red component
 ---@param green number Green component
 ---@param blue number Blue component
@@ -514,8 +596,9 @@ function _chr.set_alpha(group, alpha, duration, curve) end
 function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, enabled) end
 
 ---Play a skeletal animation clip on a character's animation layer.
+---
 ---SCP: `chr_play_animeclip` (`sora.cmd(1, 23)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param clip_name string Animation clip name
 ---@param blend_time number Cross-fade blend duration in seconds
 ---@param loop? integer Playback loop flags (0 = one-shot, non-zero = loop/options) (default 0)
@@ -523,70 +606,80 @@ function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, e
 function _chr.play_animeclip(chara_id, clip_name, blend_time, loop, layer) end
 
 ---Fade out and stop the animation playing on a character layer.
+---
 ---SCP: `chr_stop_animeclip` (`sora.cmd(1, 24)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param fade_time number Fade-out duration in seconds
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.stop_animeclip(chara_id, fade_time, layer) end
 
 ---Wait until the animation on the specified layer finishes playing.
+---
 ---SCP: `chr_wait_animeclip` (`sora.cmd(1, 25)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return integer Completion status code (1 when finished normally)
 function _chr.wait_animeclip(chara_id, layer) end
 
 ---Wait until the character animation on the given layer reaches the target frame (30 FPS).
+---
 ---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param frame number Target frame number (30 FPS basis)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return integer Wait completion status code (1 when reached)
 function _chr.wait_animeclip_frame(chara_id, frame, layer) end
 
 ---Alias of sora.chr.wait_animeclip_frame. Waits for the target frame only if the specified clip is playing on that layer.
+---
 ---SCP: `chr_wait_animeclip_frame_by_name` (`sora.cmd(1, 26)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param frame number Target frame number (30 FPS basis)
 ---@param clip_name string Expected animation clip name (returns immediately if different)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.wait_animeclip_frame_by_name(chara_id, frame, clip_name, layer) end
 
 ---Set the playback speed multiplier for a character's animation layer.
+---
 ---SCP: `chr_set_animeclip_speed` (`sora.cmd(1, 27)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param speed number Playback speed multiplier (1.0 = normal, 0 = paused)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_speed(chara_id, speed, layer) end
 
 ---Dynamically spawn a character actor with the specified model and status table entry.
+---
 ---SCP: `chr_create` (`sora.cmd(1, 28)`)
----@param chara_id sora.chara|integer Character ID to assign
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to assign
 ---@param model? string Character model asset name (e.g. "chr0000") (default "")
 ---@param status_name? string Character status table key (empty string = default) (default "")
 ---@param state_flags? sora.chr_flag|integer Initial character state flag bits (default 0)
 function _chr.create(chara_id, model, status_name, state_flags) end
 
 ---Destroy and release a character actor from the scene.
+---
 ---SCP: `chr_release` (`sora.cmd(1, 29)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.release(chara_id) end
 
 ---Query a runtime property of a character (position, yaw, radius, model state, etc.).
+---
 ---SCP: `chr_info` (`sora.cmd(1, 30)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param info_id sora.chr_info|integer Character property query ID
 ---@return integer|number Queried integer or floating-point property value
 function _chr.info(chara_id, info_id) end
 
 ---Test character state flags against a bitmask (returns bitwise AND of flags and mask).
+---
 ---SCP: `chr_check_flag` (`sora.cmd(1, 31)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param mask sora.chr_flag|integer State flag bitmask to test
 ---@return integer Bitwise AND result (non-zero if any masked bit is set)
 function _chr.check_flag(chara_id, mask) end
 
 ---Register an animation clip entry into a loadable group on the owning character's animation table.
+---
 ---SCP: `chr_add_animeclip_table` (`sora.cmd(1, 32)`)
 ---@param group integer Animation group ID
 ---@param file string Animation file asset path
@@ -596,8 +689,9 @@ function _chr.check_flag(chara_id, mask) end
 function _chr.add_animeclip_table(group, file, name, include_node, exclude_node) end
 
 ---Load and register a skeletal animation clip for a character.
+---
 ---SCP: `chr_load_animeclip` (`sora.cmd(1, 33)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param file string Animation file asset path
 ---@param name string Registered clip name
 ---@param include_node? string Bone include filter (empty = all bones) (default "")
@@ -605,125 +699,145 @@ function _chr.add_animeclip_table(group, file, name, include_node, exclude_node)
 function _chr.load_animeclip(chara_id, file, name, include_node, exclude_node) end
 
 ---Release a loaded skeletal animation clip from a character by name.
+---
 ---SCP: `chr_release_animeclip` (`sora.cmd(1, 34)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Animation clip name to release
 function _chr.release_animeclip(chara_id, name) end
 
 ---Load all animation clips registered under a group ID for a character.
+---
 ---SCP: `chr_load_animeclip_group` (`sora.cmd(1, 35)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param group integer Animation group ID to load
 function _chr.load_animeclip_group(chara_id, group) end
 
 ---Release all loaded animation clips belonging to a group ID on a character.
+---
 ---SCP: `chr_release_animeclip_group` (`sora.cmd(1, 36)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param group integer Animation group ID to release
 function _chr.release_animeclip_group(chara_id, group) end
 
 ---Preload all animation clips referenced by a character's Ani script function.
+---
 ---SCP: `chr_load_animeclip_by_anifunc` (`sora.cmd(1, 37)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param func_name string Ani script function name
 function _chr.load_animeclip_by_anifunc(chara_id, func_name) end
 
 ---Release animation clips preloaded for a character's Ani script function.
+---
 ---SCP: `chr_release_animeclip_by_anifunc` (`sora.cmd(1, 38)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param func_name string Ani script function name
 function _chr.release_animeclip_by_anifunc(chara_id, func_name) end
 
 ---Seek a character's animation layer to an exact frame (30 FPS basis).
+---
 ---SCP: `chr_set_animeclip_frame` (`sora.cmd(1, 39)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param frame number Target frame number (30 FPS basis)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_frame(chara_id, frame, layer) end
 
 ---Get the current playback frame of a character's animation layer (30 FPS basis).
+---
 ---SCP: `chr_get_animeclip_frame` (`sora.cmd(1, 40)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return number Current animation frame (30 FPS basis)
 function _chr.get_animeclip_frame(chara_id, layer) end
 
 ---Seek a character's animation layer using a normalized progress ratio (0.0 to 1.0).
+---
 ---SCP: `chr_set_animeclip_frame_ratio` (`sora.cmd(1, 41)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param progress number Normalized playback progress (0.0 = start, 1.0 = end)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_frame_ratio(chara_id, progress, layer) end
 
 ---Get the normalized playback progress (0.0 to 1.0) of a character's animation layer.
+---
 ---SCP: `chr_get_animeclip_frame_ratio` (`sora.cmd(1, 42)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return number Normalized progress ratio (0.0 to 1.0)
 function _chr.get_animeclip_frame_ratio(chara_id, layer) end
 
 ---Check whether a specific animation clip is currently playing on a character layer.
+---
 ---SCP: `chr_is_play_animeclip` (`sora.cmd(1, 43)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Animation clip name to check (empty checks if any clip is playing)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return boolean True if the specified clip is currently playing
 function _chr.is_play_animeclip(chara_id, name, layer) end
 
 ---Set the blend easing curve for a character's animation layer.
+---
 ---SCP: `chr_set_animeclip_blend_easing` (`sora.cmd(1, 44)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param curve sora.curve|integer Easing curve type (0 = linear, others = ease-in/out)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_blend_easing(chara_id, curve, layer) end
 
 ---Set the blending mode (e.g. override, additive) for a character's animation layer.
+---
 ---SCP: `chr_set_animeclip_blend_type` (`sora.cmd(1, 45)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param mode integer Animation layer blend mode ID
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_blend_type(chara_id, mode, layer) end
 
 ---Wait until a looping animation on the specified layer completes one loop cycle.
+---
 ---SCP: `chr_wait_animeclip_loop` (`sora.cmd(1, 46)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.wait_animeclip_loop(chara_id, layer) end
 
 ---Start an animation script (Ani) function on a character's thread slot.
+---
 ---SCP: `chr_play_anime` (`sora.cmd(1, 47)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---
+--- Optional variadic `[a0[, a1[, flags]]]` passes up to two Ani arguments plus call flags; omitted items use defaults.
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param thread_slot integer Thread slot index for the Ani function
 ---@param func_name string Ani function name (e.g. "AniWait")
----@param ... integer|number|string Optional `[a0[, a1[, flags]]]`: up to two Ani function arguments plus call flags; omitted arguments use the Ani function's declared defaults
+---@param ... integer|number|string Optional Ani arguments `[a0[, a1[, flags]]]`
 function _chr.play_anime(chara_id, thread_slot, func_name, ...) end
 
 ---Check whether a character's thread slot is currently running a specific Ani function.
+---
 ---SCP: `chr_is_play_ani` (`sora.cmd(1, 48)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Thread slot index
 ---@param name string Ani function name to match
 ---@return boolean True if the thread is running the specified Ani function
 function _chr.is_play_ani(chara_id, slot, name) end
 
 ---Enable or disable a character's personal point light or named model lights.
+---
 ---SCP: `chr_set_pointlight_enable` (`sora.cmd(1, 50)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param enabled integer Light enable switch (non-zero = on, 0 = off)
 ---@param name? string Light name (empty = actor point light, "*" = all model lights) (default "")
 function _chr.set_pointlight_enable(chara_id, enabled, name) end
 
 ---Interpolate the influence weight of a named IK solver on a character.
+---
 ---SCP: `chr_set_ik_influence` (`sora.cmd(1, 56)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 ---@param weight number Target weight (0.0 = off, 1.0 = full influence)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.set_ik_influence(chara_id, name, weight, duration) end
 
 ---Set the target position for a character's limb/arm IK solver.
+---
 ---SCP: `chr_set_arm_ik_target_pos` (`sora.cmd(1, 57)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 ---@param x number Target position X
 ---@param y number Target position Y
@@ -733,15 +847,17 @@ function _chr.set_ik_influence(chara_id, name, weight, duration) end
 function _chr.set_arm_ik_target_pos(chara_id, name, x, y, z, duration, mode) end
 
 ---Reset a character's limb/arm IK target position back to animated pose.
+---
 ---SCP: `chr_reset_arm_ik_target_pos` (`sora.cmd(1, 58)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 
 ---Start node-offset constrained movement driven by a bone animation.
+---
 ---SCP: `chr_start_constrain_move` (`sora.cmd(1, 59)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Reference bone node name driving movement
 ---@param mode? integer Constrained movement mode ID (default 0)
 ---@param scale? number Displacement scale factor (default 1.0)
@@ -749,13 +865,15 @@ function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 function _chr.start_constrain_move(chara_id, name, mode, scale, layer) end
 
 ---Reset and stop node-offset constrained movement on a character.
+---
 ---SCP: `chr_reset_constrain_move` (`sora.cmd(1, 60)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.reset_constrain_move(chara_id) end
 
 ---Pin or unpin a character's IK effector at its current world position.
+---
 ---SCP: `chr_pin_ik` (`sora.cmd(1, 61)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 ---@param enabled integer Pin switch (non-zero = pin, 0 = unpin)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -763,47 +881,53 @@ function _chr.reset_constrain_move(chara_id) end
 function _chr.pin_ik(chara_id, name, enabled, duration, keep) end
 
 ---Attach a character's IK effector to a bone node on a target character with an offset.
+---
 ---SCP: `chr_attach_ik` (`sora.cmd(1, 62)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 ---@param node_name string Bone node name on the target character
 ---@param x? number Local attachment offset X (default 0.0)
 ---@param y? number Local attachment offset Y (default 0.0)
 ---@param z? number Local attachment offset Z (default 0.0)
----@param target_id? sora.chara|integer Target character or battle target ID (supports sora.chara.*) (default sora.chara.NONE)
+---@param target_id? sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*) (default sora.chara.NONE)
 function _chr.attach_ik(chara_id, name, node_name, x, y, z, target_id) end
 
 ---Detach a character's IK effector from its bound target node.
+---
 ---SCP: `chr_detach_ik` (`sora.cmd(1, 63)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string IK solver name
 function _chr.detach_ik(chara_id, name) end
 
 ---Lock or unlock a specific joint in the character's look-at IK solver.
+---
 ---SCP: `chr_set_look_ik_node_lock` (`sora.cmd(1, 64)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Bone node name in the look-at IK chain
 ---@param skip integer Skip flag (non-zero = lock joint at identity, 0 = active)
 function _chr.set_look_ik_node_lock(chara_id, name, skip) end
 
 ---Smoothly fade the overall influence weight of a character's look-at IK solver.
+---
 ---SCP: `chr_set_look_ik_influence` (`sora.cmd(1, 65)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param weight number Target weight (negative defaults to 0.5)
 ---@param duration number Fade duration in seconds (non-positive snaps weight to 1.0)
 function _chr.set_look_ik_influence(chara_id, weight, duration) end
 
 ---Smoothly turn a character's gaze toward the active camera.
+---
 ---SCP: `chr_look_camera` (`sora.cmd(1, 66)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param index? integer Camera controller index (-1 = active main camera) (default -1)
 function _chr.look_camera(chara_id, duration, index) end
 
 ---Move a character (or group) toward a target character, stopping at a given spacing.
+---
 ---SCP: `chr_move_to_chr` (`sora.cmd(1, 67)`)
----@param group sora.chara|integer Target character or group ID (supports sora.chara.*)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param group sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param speed number Movement speed
 ---@param distance number Stopping distance from target
 ---@param gait? sora.chr_gait|integer Movement gait type (e.g. walk, run) (default sora.chr_gait.WALK)
@@ -811,9 +935,10 @@ function _chr.look_camera(chara_id, duration, index) end
 function _chr.move_to_chr(group, target, speed, distance, gait, flags) end
 
 ---Move a character to an offset relative to a target character's transform (or start following).
+---
 ---SCP: `chr_move_to_chr_pos` (`sora.cmd(1, 68)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param offset_x number Target-local offset X
 ---@param offset_y number Target-local offset Y
 ---@param offset_z number Target-local offset Z
@@ -823,13 +948,15 @@ function _chr.move_to_chr(group, target, speed, distance, gait, flags) end
 function _chr.move_to_chr_pos(chara_id, target_id, offset_x, offset_y, offset_z, speed, gait, flags) end
 
 ---Immediately stop a character's ongoing turn interpolation.
+---
 ---SCP: `chr_stop_turn` (`sora.cmd(1, 69)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.stop_turn(chara_id) end
 
 ---Make a character wander randomly within a radius around a world-space center.
+---
 ---SCP: `chr_free_move` (`sora.cmd(1, 70)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param center_x number Wander center world X
 ---@param center_y number Wander center world Y
 ---@param center_z number Wander center world Z
@@ -840,8 +967,9 @@ function _chr.stop_turn(chara_id) end
 function _chr.free_move(chara_id, center_x, center_y, center_z, radius, speed, gait, flags) end
 
 ---Make a character wander randomly around its home/base position.
+---
 ---SCP: `chr_free_move_base_pos` (`sora.cmd(1, 71)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param radius number Maximum wander radius
 ---@param speed number Movement speed
 ---@param gait? sora.chr_gait|integer Movement gait type (e.g. walk, run) (default sora.chr_gait.WALK)
@@ -849,43 +977,49 @@ function _chr.free_move(chara_id, center_x, center_y, center_z, radius, speed, g
 function _chr.free_move_base_pos(chara_id, radius, speed, gait, flags) end
 
 ---Load an attachment model (weapon, prop, accessory) into a character's attachment slot.
+---
 ---SCP: `chr_attach_load_model` (`sora.cmd(1, 72)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param model string Attachment model asset name
 ---@param flags? integer Attachment load/init flags (default 0)
 function _chr.attach_load_model(chara_id, id, model, flags) end
 
 ---Remove and destroy the attachment object in a character's slot.
+---
 ---SCP: `chr_attach_release_obj` (`sora.cmd(1, 73)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 function _chr.attach_release_obj(chara_id, id) end
 
 ---Bind a loaded attachment object to a parent bone node on a character.
+---
 ---SCP: `chr_attach_obj` (`sora.cmd(1, 74)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param parent_node string Parent bone node name on the character
 ---@param child_node string Child node name on the attachment (empty = root)
 function _chr.attach_obj(chara_id, id, parent_node, child_node) end
 
 ---Detach an attachment object from its parent bone without destroying it.
+---
 ---SCP: `chr_detach_obj` (`sora.cmd(1, 75)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 function _chr.detach_obj(chara_id, id) end
 
 ---Reserved attachment animation binding command (no-op in this engine).
+---
 ---SCP: `chr_attach_bind_chr_animeclip` (`sora.cmd(1, 76)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param unused_1 integer|number|string Unused reserved argument 1
 ---@param unused_2 integer|number|string Unused reserved argument 2
 function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 
 ---Play an animation clip on a character's attachment object.
+---
 ---SCP: `chr_attach_play_animeclip` (`sora.cmd(1, 77)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param clip_name string Attachment animation clip name
 ---@param blend_time number Cross-fade blend duration in seconds
@@ -894,31 +1028,35 @@ function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 function _chr.attach_play_animeclip(chara_id, attach_id, clip_name, blend_time, flags, layer) end
 
 ---Wait until an attachment object's animation layer finishes playing.
+---
 ---SCP: `chr_attach_wait_animeclip` (`sora.cmd(1, 79)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.attach_wait_animeclip(chara_id, attach_id, layer) end
 
 ---Seek an attachment object's animation layer to a specific frame (30 FPS basis).
+---
 ---SCP: `chr_attach_set_animeclip_frame` (`sora.cmd(1, 81)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param frame number Target frame number (30 FPS basis)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.attach_set_animeclip_frame(chara_id, attach_id, frame, layer) end
 
 ---Set the playback speed multiplier for an attachment object's animation layer.
+---
 ---SCP: `chr_attach_set_animeclip_speed` (`sora.cmd(1, 84)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param speed number Playback speed multiplier (1.0 = normal)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.attach_set_animeclip_speed(chara_id, attach_id, speed, layer) end
 
 ---Interpolate the 3-component tint/scale multiplier of a character's attachment object.
+---
 ---SCP: `chr_attach_set_color` (`sora.cmd(1, 88)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param x number X / red component
 ---@param y number Y / green component
@@ -928,8 +1066,9 @@ function _chr.attach_set_animeclip_speed(chara_id, attach_id, speed, layer) end
 function _chr.attach_set_color(chara_id, id, x, y, z, duration, curve) end
 
 ---Interpolate the opacity of a character's attachment object.
+---
 ---SCP: `chr_attach_set_alpha` (`sora.cmd(1, 89)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param alpha number Target opacity (0.0 = invisible, 1.0 = opaque)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -937,8 +1076,9 @@ function _chr.attach_set_color(chara_id, id, x, y, z, duration, curve) end
 function _chr.attach_set_alpha(chara_id, attach_id, alpha, duration, curve) end
 
 ---Interpolate the specular/additive RGB color of a character's attachment object.
+---
 ---SCP: `chr_attach_set_specular` (`sora.cmd(1, 90)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param x number Specular red component
 ---@param y number Specular green component
@@ -948,8 +1088,9 @@ function _chr.attach_set_alpha(chara_id, attach_id, alpha, duration, curve) end
 function _chr.attach_set_specular(chara_id, id, x, y, z, duration, curve) end
 
 ---Interpolate the rim-lighting power of a character's attachment object.
+---
 ---SCP: `chr_attach_set_rim_power` (`sora.cmd(1, 91)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param rim_power number Target rim-light intensity
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -957,8 +1098,9 @@ function _chr.attach_set_specular(chara_id, id, x, y, z, duration, curve) end
 function _chr.attach_set_rim_power(chara_id, attach_id, rim_power, duration, curve) end
 
 ---Interpolate the stealth refraction effect strength of an attachment object.
+---
 ---SCP: `chr_attach_set_stealth` (`sora.cmd(1, 92)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param refraction number Target stealth refraction strength (0.0 = normal)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -966,8 +1108,9 @@ function _chr.attach_set_rim_power(chara_id, attach_id, rim_power, duration, cur
 function _chr.attach_set_stealth(chara_id, attach_id, refraction, duration, curve) end
 
 ---Set the local translation, Euler rotation (degrees), and scale offset of an attachment object.
+---
 ---SCP: `chr_attach_set_offset` (`sora.cmd(1, 93)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param translation_x number Local translation X
 ---@param translation_y number Local translation Y
@@ -981,14 +1124,16 @@ function _chr.attach_set_stealth(chara_id, attach_id, refraction, duration, curv
 function _chr.attach_set_offset(chara_id, id, translation_x, translation_y, translation_z, angle_x, angle_y, angle_z, scale_x, scale_y, scale_z) end
 
 ---Apply facial expression, eye, or mouth state commands to a character.
+---
 ---SCP: `chr_face` (`sora.cmd(1, 94)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param text string Facial expression command string
 function _chr.face(chara_id, text) end
 
 ---Interpolate the influence weight of a character's dynamic bones (hair/cloth physics).
+---
 ---SCP: `chr_set_dynamic_bone_influence` (`sora.cmd(1, 95)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target physics weight (0.0 = animated only, 1.0 = full physics)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param name? string Dynamic bone or root node name (empty = all) (default "")
@@ -996,28 +1141,32 @@ function _chr.face(chara_id, text) end
 function _chr.set_dynamic_bone_influence(chara_id, value, duration, name, flags) end
 
 ---Enable or disable a dynamic-bone collider on a character model (empty name affects all).
+---
 ---SCP: `chr_set_dynamic_bone_collider_enable` (`sora.cmd(1, 96)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param enabled number Enable switch (non-zero = on, 0 = disabled)
 ---@param collider_name? string Collider name (empty string = all colliders) (default "")
 function _chr.set_dynamic_bone_collider_enable(chara_id, enabled, collider_name) end
 
 ---Reset dynamic bone simulation state on a character (or group) to prevent post-teleport snapping.
+---
 ---SCP: `chr_reset_dynamic_bone` (`sora.cmd(1, 97)`)
----@param chara_id sora.chara|integer Target character or group ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
 ---@param level? integer Reset level (default 1)
 ---@param frames? integer Stabilization frame count (default 1)
 function _chr.reset_dynamic_bone(chara_id, level, frames) end
 
 ---Set the movement inertia sensitivity of a character's dynamic bones.
+---
 ---SCP: `chr_set_dynamic_bone_move_sensitivity` (`sora.cmd(1, 98)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Inertia sensitivity factor (negative resets to default 0.2)
 function _chr.set_dynamic_bone_move_sensitivity(chara_id, value) end
 
 ---Interpolate directional light angles for a character or scene renderer.
+---
 ---SCP: `chr_set_light_rot` (`sora.cmd(1, 99)`)
----@param chara_id sora.chara|integer Target character ID (sora.chara.NONE targets field/offscreen scene light)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE targets field/offscreen scene light)
 ---@param x number Light pitch angle X (degrees for scene light)
 ---@param y number Light yaw angle Y (degrees for scene light)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -1026,8 +1175,9 @@ function _chr.set_dynamic_bone_move_sensitivity(chara_id, value) end
 function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 
 ---Alias of sora.chr.set_light_rot. 5-argument overload omitting the offscreen view index.
+---
 ---SCP: `chr_set_light_rot` (`sora.cmd(1, 99)`)
----@param chara_id sora.chara|integer Target character ID (sora.chara.NONE targets main field scene light)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE targets main field scene light)
 ---@param x number Light pitch angle X
 ---@param y? number Light yaw angle Y (default 0.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0)
@@ -1035,76 +1185,88 @@ function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 function _chr.set_light_rot_99(chara_id, x, y, duration, curve) end
 
 ---Reset directional light angles to default for a character or scene view.
+---
 ---SCP: `chr_reset_light_rot` (`sora.cmd(1, 100)`)
----@param chara_id sora.chara|integer Target character ID (sora.chara.NONE resets field/offscreen scene light)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE resets field/offscreen scene light)
 ---@param view? integer Offscreen view index when chara_id is NONE (-1 = main field scene) (default -1)
 function _chr.reset_light_rot(chara_id, view) end
 
 ---Alias of sora.chr.reset_light_rot. Single-argument overload omitting the view index.
+---
 ---SCP: `chr_reset_light_rot` (`sora.cmd(1, 100)`)
----@param chara_id? sora.chara|integer Target character ID (sora.chara.NONE resets main field scene light) (default -1)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE resets main field scene light) (default -1)
 function _chr.reset_light_rot_100(chara_id) end
 
 ---Configure player attack homing rotation angle and turn speed during an action.
+---
 ---SCP: `chr_allow_attack_homing_rot` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param homing_angle_deg number Maximum homing turn angle in degrees
 ---@param homing_turn_speed_deg number Homing angular speed in degrees/sec
 function _chr.allow_attack_homing_rot(chara_id, homing_angle_deg, homing_turn_speed_deg) end
 
 ---Allow or disallow directional stick steering during a player attack.
+---
 ---SCP: `chr_allow_attack_lever` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param enabled number Enable stick steering (non-zero = allow, 0 = disallow)
 function _chr.allow_attack_lever(chara_id, enabled) end
 
 ---Set the maximum manual turn angle allowed during a player attack.
+---
 ---SCP: `chr_allow_attack_turn_rot` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param turn_limit_deg number Maximum manual turn limit in degrees
 function _chr.allow_attack_turn_rot(chara_id, turn_limit_deg) end
 
 ---Open player action-cancel windows (allowing dodge, movement, etc.) during an action.
+---
 ---SCP: `chr_allow_controll` (`sora.cmd(1, 101)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param cancel_mask? integer Bitmask of actions allowed to cancel the current motion (default sora.chara.NONE)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param cancel_mask? integer Bitmask of actions allowed to cancel the current motion (default 65535)
 function _chr.allow_controll(chara_id, cancel_mask) end
 
 ---Open or trigger the follow-up combo attack transition window.
+---
 ---SCP: `chr_allow_next_attack` (`sora.cmd(1, 102)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param input? integer Allowed follow-up input action type (default sora.chara.NONE)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param input? integer Allowed follow-up input action type (default 65535)
 function _chr.allow_next_attack(chara_id, input) end
 
 ---Set the accepted buffered-input action flags on the controlled player character.
+---
 ---SCP: `chr_allow_next_attack_input` (`sora.cmd(1, 103)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param flags? integer Accepted player action bitmask (default sora.chara.NONE)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param flags? integer Accepted player action bitmask (default 65535)
 function _chr.allow_next_attack_input(chara_id, flags) end
 
 ---Set the invulnerability (damage-disabled) duration for the player character.
+---
 ---SCP: `chr_set_disable_damage_time` (`sora.cmd(1, 104)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Invulnerability duration in seconds
 function _chr.set_disable_damage_time(chara_id, value) end
 
 ---Set the super-armor (flinch immunity) duration for the player character.
+---
 ---SCP: `chr_set_super_armor_time` (`sora.cmd(1, 104)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Super-armor duration in seconds
 function _chr.set_super_armor_time(chara_id, value) end
 
 ---Interpolate the blend weight of a character's animation layer.
+---
 ---SCP: `chr_set_animeclip_weight` (`sora.cmd(1, 105)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param weight number Target layer weight (0.0 to 1.0)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_weight(chara_id, weight, duration, layer) end
 
 ---Interpolate a character model's rim-light intensity channel.
+---
 ---SCP: `chr_set_rim_power` (`sora.cmd(1, 106)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target rim-light intensity
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
@@ -1113,51 +1275,58 @@ function _chr.set_animeclip_weight(chara_id, weight, duration, layer) end
 function _chr.set_rim_power(chara_id, value, duration, curve, index, alternate) end
 
 ---Interpolate a character model's stealth refraction effect strength.
+---
 ---SCP: `chr_set_stealth` (`sora.cmd(1, 107)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target stealth refraction strength (0.0 = normal)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.set_stealth(chara_id, value, duration, curve) end
 
 ---Set the talk interaction script function and prompt text for a character.
+---
 ---SCP: `chr_set_talk_event` (`sora.cmd(1, 108)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param script_name string Talk handler function name ("script.func" or local)
 ---@param func_name? string Interaction prompt label (empty keeps default) (default "")
 function _chr.set_talk_event(chara_id, script_name, func_name) end
 
 ---Check whether a character's model asset name matches the given name.
+---
 ---SCP: `chr_check_asset_name` (`sora.cmd(1, 109)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Model asset name to compare
 ---@return boolean True if the character's model asset name matches
 function _chr.check_asset_name(chara_id, name) end
 
 ---Check whether a character's status table identifier matches the given name.
+---
 ---SCP: `chr_check_status_id` (`sora.cmd(1, 110)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Status table ID string to compare
 ---@return boolean True if the character's status ID matches
 function _chr.check_status_id(chara_id, name) end
 
 ---Get the edge-to-edge distance between a character and a target character (subtracting radii).
+---
 ---SCP: `chr_get_distance` (`sora.cmd(1, 111)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@return number Edge-to-edge distance in world units
 function _chr.get_distance(chara_id, target) end
 
 ---Spawn a cloned character actor based on an existing character.
+---
 ---SCP: `chr_create_clone` (`sora.cmd(1, 112)`)
----@param chara_id sora.chara|integer New character ID for the clone
----@param id sora.chara|integer Source character ID to clone from
+---@param chara_id sora.chara|sora.chara_name_id|integer New character ID for the clone
+---@param id sora.chara|sora.chara_name_id|integer Source character ID to clone from
 ---@param state_flags sora.chr_flag|integer Initial character state flag bits for the clone
 function _chr.create_clone(chara_id, id, state_flags) end
 
 ---Make a character jump along a parabolic arc to a world-space landing point.
+---
 ---SCP: `chr_jump_to` (`sora.cmd(1, 113)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Landing world X coordinate
 ---@param y number Landing world Y coordinate
 ---@param z number Landing world Z coordinate
@@ -1168,9 +1337,10 @@ function _chr.create_clone(chara_id, id, state_flags) end
 function _chr.jump_to(chara_id, x, y, z, height, gravity, gait, flags) end
 
 ---Make a character jump along an arc toward a target character, stopping at the given spacing.
+---
 ---SCP: `chr_jump_to_chr` (`sora.cmd(1, 115)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param spacing number Landing clearance spacing from target
 ---@param height number Peak jump height
 ---@param gravity number Gravity acceleration
@@ -1179,14 +1349,16 @@ function _chr.jump_to(chara_id, x, y, z, height, gravity, gait, flags) end
 function _chr.jump_to_chr(chara_id, target_id, spacing, height, gravity, gait, flags) end
 
 ---Get the remaining time in seconds until the character's current jump reaches its apex.
+---
 ---SCP: `chr_get_jump_max_height_time_remain` (`sora.cmd(1, 117)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return number Seconds remaining until jump apex (0 if not jumping or past apex)
 function _chr.get_jump_max_height_time_remain(chara_id) end
 
 ---Register a frame-triggered footstep sound/effect event for a character.
+---
 ---SCP: `chr_add_foot_step` (`sora.cmd(1, 118)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param frame integer Trigger frame number (30 FPS basis)
 ---@param layer integer Animation layer index (0 = main motion layer)
 ---@param node_name string Foot bone node name
@@ -1195,20 +1367,23 @@ function _chr.get_jump_max_height_time_remain(chara_id) end
 function _chr.add_foot_step(chara_id, frame, layer, node_name, flags, kind) end
 
 ---Clear all registered footstep events on a character.
+---
 ---SCP: `chr_clear_foot_step` (`sora.cmd(1, 119)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.clear_foot_step(chara_id) end
 
 ---Override the display name shown for a character in dialogue and UI.
+---
 ---SCP: `chr_set_display_name` (`sora.cmd(1, 120)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Override display name (empty string restores default)
 function _chr.set_display_name(chara_id, name) end
 
 ---Apply a knockback displacement to a character away from a source character.
+---
 ---SCP: `chr_knockback` (`sora.cmd(1, 121)`)
----@param first_id sora.chara|integer Character ID to be knocked back (supports sora.chara.*)
----@param second_id sora.chara|integer Source character ID defining knockback direction
+---@param first_id sora.chara|sora.chara_name_id|integer Character ID to be knocked back (supports sora.chara.*)
+---@param second_id sora.chara|sora.chara_name_id|integer Source character ID defining knockback direction
 ---@param power number Knockback distance / force
 ---@param duration number Knockback duration in seconds
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.EASE_OUT)
@@ -1216,8 +1391,9 @@ function _chr.set_display_name(chara_id, name) end
 function _chr.knockback(first_id, second_id, power, duration, curve, ratio) end
 
 ---Shake a character's model in place (commonly used for hit-stop or shock reactions).
+---
 ---SCP: `chr_vibrate` (`sora.cmd(1, 122)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Shake amplitude along X
 ---@param y number Shake amplitude along Y
 ---@param z number Shake amplitude along Z
@@ -1225,8 +1401,9 @@ function _chr.knockback(first_id, second_id, power, duration, curve, ratio) end
 function _chr.vibrate(chara_id, x, y, z, duration) end
 
 ---Set a character's local time-scale multiplier with optional delay and interpolation.
+---
 ---SCP: `chr_set_speed` (`sora.cmd(1, 123)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target time scale (1.0 = normal, 0.0 = frozen)
 ---@param delay? number Delay before starting interpolation in seconds (default 0.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -1234,56 +1411,64 @@ function _chr.vibrate(chara_id, x, y, z, duration) end
 function _chr.set_speed(chara_id, value, delay, duration, curve) end
 
 ---Query a runtime animation script parameter value for a character.
+---
 ---SCP: `chr_get_ani_param` (`sora.cmd(1, 124)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param key integer Animation parameter key ID
 ---@param index integer Sub-item index
 ---@return number Queried floating-point animation parameter
 function _chr.get_ani_param(chara_id, key, index) end
 
 ---Set the extra interaction distance margin for talking to a character.
+---
 ---SCP: `chr_set_talk_distance` (`sora.cmd(1, 125)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Talk distance margin (non-positive resets to default 0.75)
 function _chr.set_talk_distance(chara_id, value) end
 
 ---Interpolate a character's collision capsule radius.
+---
 ---SCP: `chr_set_collision_radius` (`sora.cmd(1, 126)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target collision radius
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.set_collision_radius(chara_id, value, duration, curve) end
 
 ---Smoothly restore a character's collision radius to its default value.
+---
 ---SCP: `chr_reset_collision_radius` (`sora.cmd(1, 127)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.reset_collision_radius(chara_id, duration, curve) end
 
 ---Immediately force a model and transform update for a character.
+---
 ---SCP: `chr_update` (`sora.cmd(1, 128)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.update(chara_id) end
 
 ---Create a procedural bone-override controller on a character's model node.
+---
 ---SCP: `chr_create_joint_controller` (`sora.cmd(1, 129)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Model bone or node name (empty string = root node)
 function _chr.create_joint_controller(chara_id, name) end
 
 ---Fade out and remove a procedural bone-override controller from a character node.
+---
 ---SCP: `chr_delete_joint_controller` (`sora.cmd(1, 130)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Model bone or node name (empty string = root node)
 ---@param duration? number Weight fade-out duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.delete_joint_controller(chara_id, name, duration, curve) end
 
 ---Interpolate the local translation override on a character bone node.
+---
 ---SCP: `chr_set_joint_pos` (`sora.cmd(1, 131)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name string Model bone or node name (empty string = root node)
 ---@param x number Local translation X
 ---@param y number Local translation Y
@@ -1294,8 +1479,9 @@ function _chr.delete_joint_controller(chara_id, name, duration, curve) end
 function _chr.set_joint_pos(chara_id, node_name, x, y, z, duration, curve, flags) end
 
 ---Interpolate the local Euler rotation override (degrees) on a character bone node.
+---
 ---SCP: `chr_set_joint_rot` (`sora.cmd(1, 132)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name string Model bone or node name (empty string = root node)
 ---@param rot_x number Local rotation X in degrees
 ---@param rot_y number Local rotation Y in degrees
@@ -1306,8 +1492,9 @@ function _chr.set_joint_pos(chara_id, node_name, x, y, z, duration, curve, flags
 function _chr.set_joint_rot(chara_id, node_name, rot_x, rot_y, rot_z, duration, curve, flags) end
 
 ---Interpolate the local scale override on a character bone node.
+---
 ---SCP: `chr_set_joint_scl` (`sora.cmd(1, 133)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name string Model bone or node name (empty string = root node)
 ---@param scale_x number Local scale X
 ---@param scale_y number Local scale Y
@@ -1318,8 +1505,9 @@ function _chr.set_joint_rot(chara_id, node_name, rot_x, rot_y, rot_z, duration, 
 function _chr.set_joint_scl(chara_id, node_name, scale_x, scale_y, scale_z, duration, curve, flags) end
 
 ---Move a character forward (or backward if speed is negative) with explicit acceleration and deceleration phases.
+---
 ---SCP: `chr_move_forward_accelerate` (`sora.cmd(1, 134)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param speed number Peak speed (negative moves backward)
 ---@param accel_time number Acceleration duration in seconds
 ---@param decel_time number Deceleration duration in seconds (negative = long coast)
@@ -1328,14 +1516,16 @@ function _chr.set_joint_scl(chara_id, node_name, scale_x, scale_y, scale_z, dura
 function _chr.move_forward_accelerate(chara_id, speed, accel_time, decel_time, gait, flags) end
 
 ---Wait until the character's ongoing turn reaches a normalized completion ratio (0.0 to 1.0).
+---
 ---SCP: `chr_wait_turn_ratio` (`sora.cmd(1, 135)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param target number Target normalized turn progress (0.0 to 1.0)
 function _chr.wait_turn_ratio(chara_id, target) end
 
 ---Move a character along a named spline path placed in the field map.
+---
 ---SCP: `chr_move_to_path` (`sora.cmd(1, 136)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param path_name string Field map path object name
 ---@param speed number Movement speed along the path
 ---@param start_distance? number Starting progress/distance along the path (default -1.0)
@@ -1346,9 +1536,10 @@ function _chr.wait_turn_ratio(chara_id, target) end
 function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, flags, turn_rate, end_distance) end
 
 ---Show an emotion balloon icon above a character's head (exclamation, sweat, note, etc.).
+---
 ---SCP: `chr_show_emotion` (`sora.cmd(1, 137)`)
 ---@param emotion_id integer Emotion balloon icon ID
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param offset_x number Display offset X
 ---@param offset_y number Display offset Y
 ---@param offset_z number Display offset Z
@@ -1357,40 +1548,46 @@ function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, fla
 function _chr.show_emotion(emotion_id, chara_id, offset_x, offset_y, offset_z, scale, flags) end
 
 ---Wait until the character's active emotion balloon finishes and closes.
+---
 ---SCP: `chr_wait_emotion` (`sora.cmd(1, 138)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.wait_emotion(chara_id) end
 
 ---Immediately close any active emotion balloon above a character.
+---
 ---SCP: `chr_stop_emotion` (`sora.cmd(1, 139)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.stop_emotion(chara_id) end
 
 ---Attach another character onto a bone node of a parent character.
+---
 ---SCP: `chr_attach_chr` (`sora.cmd(1, 140)`)
----@param chara_id sora.chara|integer Parent character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Parent character ID (supports sora.chara.*)
 ---@param node_name string Bone node name on the parent character
----@param other_chara_id sora.chara|integer Child character ID to attach
+---@param other_chara_id sora.chara|sora.chara_name_id|integer Child character ID to attach
 ---@param offset_x? number Local offset X (default 0.0)
 ---@param offset_y? number Local offset Y (default 0.0)
 ---@param offset_z? number Local offset Z (default 0.0)
 function _chr.attach_chr(chara_id, node_name, other_chara_id, offset_x, offset_y, offset_z) end
 
 ---Detach a child character from its parent character.
+---
 ---SCP: `chr_detach_chr` (`sora.cmd(1, 141)`)
----@param chara_id sora.chara|integer Parent character ID (supports sora.chara.*)
----@param chara_id_2 sora.chara|integer Child character ID to detach
+---@param chara_id sora.chara|sora.chara_name_id|integer Parent character ID (supports sora.chara.*)
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer Child character ID to detach
 function _chr.detach_chr(chara_id, chara_id_2) end
 
 ---Switch a character's material replacement mode.
+---
 ---SCP: `chr_replace_material` (`sora.cmd(1, 142)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param mode integer Material replacement mode ID (0 = restore original)
 function _chr.replace_material(chara_id, mode) end
 
 ---Configure a character's movement obstacle-avoidance sensor box and pause/resume timing.
+---
 ---SCP: `chr_set_move_sensor` (`sora.cmd(1, 143)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param center_x number Sensor box local center X
 ---@param center_y number Sensor box local center Y
 ---@param center_z number Sensor box local center Z
@@ -1402,16 +1599,18 @@ function _chr.replace_material(chara_id, mode) end
 function _chr.set_move_sensor(chara_id, center_x, center_y, center_z, half_extent_x, half_extent_z, stop_fade, wait_limit, restart_accel_time) end
 
 ---Set a character's standing footprint type and dimensions.
+---
 ---SCP: `chr_set_stand_type` (`sora.cmd(1, 144)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param stand_type integer Standing footprint type ID
 ---@param param_a? number Footprint length parameter (default 0.0)
 ---@param param_b? number Footprint width parameter (default 0.0)
 function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 
 ---Read the 3D position of a character's bone node into output references.
+---
 ---SCP: `chr_get_joint_pos` (`sora.cmd(1, 145)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name string Model bone or node name (empty string = root node)
 ---@param out_x SoraRef Output X coordinate (varout)
 ---@param out_y SoraRef Output Y coordinate (varout)
@@ -1420,15 +1619,17 @@ function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 function _chr.get_joint_pos(chara_id, node_name, out_x, out_y, out_z, flags) end
 
 ---Load and merge an additional Ani script (ani/<name>) into a character's script table.
+---
 ---SCP: `chr_merge_ani_script` (`sora.cmd(1, 146)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Ani script name (without directory prefix)
 function _chr.merge_ani_script(chara_id, name) end
 
 ---Smoothly turn a character (or group) to match another character's facing yaw plus an offset.
+---
 ---SCP: `chr_turn_to_fit_chr` (`sora.cmd(1, 147)`)
----@param group sora.chara|integer Target character or group ID (supports sora.chara.*)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param group sora.chara|sora.chara_name_id|integer Target character or group ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param offset? number Additional yaw offset in degrees (default 0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0)
 ---@param flags? sora.chr_turn_flag|integer Turn behavior flags (e.g. shortest arc, rotation direction) (default 0)
@@ -1436,41 +1637,47 @@ function _chr.merge_ani_script(chara_id, name) end
 function _chr.turn_to_fit_chr(group, target, offset, duration, flags, curve) end
 
 ---Get the current playback speed multiplier of a character's animation layer.
+---
 ---SCP: `chr_get_animeclip_speed` (`sora.cmd(1, 148)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return number Current animation speed multiplier (0.0 if character not found)
 function _chr.get_animeclip_speed(chara_id, layer) end
 
 ---Check whether a character's loaded Ani scripts define a given function.
+---
 ---SCP: `chr_has_ani_function` (`sora.cmd(1, 150)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Ani script function name to check
 ---@return boolean True if the Ani function exists on the character
 function _chr.has_ani_function(chara_id, name) end
 
 ---Check whether a character actor with the given ID currently exists in the scene.
+---
 ---SCP: `chr_is_exist` (`sora.cmd(1, 151)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return boolean True if the character exists
 function _chr.is_exist(chara_id) end
 
 ---Switch a character's model skin/costume (synchronously or asynchronously) and refresh portraits/bindings.
+---
 ---SCP: `chr_change_skin` (`sora.cmd(1, 158)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param skin? string Target skin / model asset name (default "")
 ---@param immediate? integer Whether to load via async background task (non-zero = async) (default 0)
 function _chr.change_skin(chara_id, skin, immediate) end
 
 ---Query whether a character is currently in an armed (weapon drawn) state.
+---
 ---SCP: `chr_is_armed` (`sora.cmd(1, 159)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return integer Armed state value (non-zero if armed)
 function _chr.is_armed(chara_id) end
 
 ---Attach a character to a bone node on a field map object (e.g. elevator, ship, airship).
+---
 ---SCP: `chr_attach_to_map_obj` (`sora.cmd(1, 160)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param object_name string Map object name (empty string uses the thread's owning map object)
 ---@param node_name string Node name on the map object model
 ---@param x number Local offset X
@@ -1479,21 +1686,24 @@ function _chr.is_armed(chara_id) end
 function _chr.attach_to_map_obj(chara_id, object_name, node_name, x, y, z) end
 
 ---Detach a character from its parent map object and bake its world position and rotation.
+---
 ---SCP: `chr_detach_from_map_obj` (`sora.cmd(1, 161)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.detach_from_map_obj(chara_id) end
 
 ---Interpolate how strongly field wind affects a character's dynamic bones.
+---
 ---SCP: `chr_set_wind_influence` (`sora.cmd(1, 162)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target wind influence strength
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _chr.set_wind_influence(chara_id, value, duration, curve) end
 
 ---Configure the linear mapping between character movement speed and gait animation speed.
+---
 ---SCP: `chr_adjust_motion_speed_by_move_to_speed` (`sora.cmd(1, 163)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param min_move_speed number Lower bound movement speed
 ---@param max_move_speed number Upper bound movement speed
 ---@param min_motion_speed number Minimum animation speed multiplier
@@ -1501,8 +1711,9 @@ function _chr.set_wind_influence(chara_id, value, duration, curve) end
 function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max_move_speed, min_motion_speed, max_motion_speed) end
 
 ---Configure automatic end-of-movement turn alignment angles and blend parameters.
+---
 ---SCP: `chr_set_move_end_turn` (`sora.cmd(1, 164)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param turn_angle number End-turn angle threshold in degrees
 ---@param turn_speed number End-turn angular rate / limit in degrees
 ---@param turn_mode? integer End-turn mode ID (default 3)
@@ -1510,8 +1721,9 @@ function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max
 function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, blend_time) end
 
 ---Override the axis-aligned bounding box (AABB) used for culling a character model.
+---
 ---SCP: `chr_set_bounding` (`sora.cmd(1, 165)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param min_x number Bounding box min X
 ---@param min_y number Bounding box min Y
 ---@param min_z number Bounding box min Z
@@ -1521,78 +1733,89 @@ function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, ble
 function _chr.set_bounding(chara_id, min_x, min_y, min_z, max_x, max_y, max_z) end
 
 ---Reset a character model's culling bounding box back to its asset default.
+---
 ---SCP: `chr_reset_bounding` (`sora.cmd(1, 166)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.reset_bounding(chara_id) end
 
 ---Show or hide a named mesh node on a character model (e.g. weapon, hat, accessory).
+---
 ---SCP: `chr_set_node_visible` (`sora.cmd(1, 169)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Mesh node name
 ---@param value integer Visibility switch (non-zero = visible, 0 = hidden)
 function _chr.set_node_visible(chara_id, name, value) end
 
 ---Bind a shop interaction script function and metadata to a character.
+---
 ---SCP: `chr_set_shop_function` (`sora.cmd(1, 170)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param script_name string Shop script / function name
 ---@param func_name string Shop entry function name
 ---@param extra_name? string Additional label or prompt string (default "")
 function _chr.set_shop_function(chara_id, script_name, func_name, extra_name) end
 
 ---Check whether a character currently has a specific attachment model bound (optionally on a specific parent node).
+---
 ---SCP: `chr_is_attach_asset` (`sora.cmd(1, 171)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param model_name string Attachment model asset name
 ---@param node_name? string Parent bone node name filter (empty = any node) (default "")
 ---@return integer 1 if a matching attachment is mounted, otherwise 0
 function _chr.is_attach_asset(chara_id, model_name, node_name) end
 
 ---Load a material replacement entry from a model asset into a character's replacer slot.
+---
 ---SCP: `chr_load_replace_material` (`sora.cmd(1, 172)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Material replacement entry slot ID
 ---@param model_name string Source model asset name providing replacement materials
 function _chr.load_replace_material(chara_id, id, model_name) end
 
 ---Unload and remove a material replacement entry from a character.
+---
 ---SCP: `chr_release_replace_material` (`sora.cmd(1, 173)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param entry integer Material replacement entry ID to remove
 function _chr.release_replace_material(chara_id, entry) end
 
 ---Enable or disable a loaded material replacement entry on a character.
+---
 ---SCP: `chr_set_replace_material_enable` (`sora.cmd(1, 174)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Material replacement entry slot ID
 ---@param enabled integer Enable switch (non-zero = enabled, 0 = disabled)
 function _chr.set_replace_material_enable(chara_id, id, enabled) end
 
 ---Check whether a named bone or mesh node exists in a character's model.
+---
 ---SCP: `chr_is_node_exist` (`sora.cmd(1, 175)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Node name to check
 ---@return boolean True if the node exists in the character model
 function _chr.is_node_exist(chara_id, name) end
 
 ---Get the total duration in seconds of the animation playing on a character layer.
+---
 ---SCP: `chr_get_animeclip_time_length` (`sora.cmd(1, 176)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return number Clip length in seconds (0.0 if none)
 function _chr.get_animeclip_time_length(chara_id, layer) end
 
 ---Check whether another active character is within a given distance and forward viewing cone.
+---
 ---SCP: `chr_is_other_chr_nearby` (`sora.cmd(1, 177)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param range number Maximum edge-to-edge detection distance
 ---@param max_angle? number Forward half-angle in degrees (negative = 180° full circle) (default -1)
 ---@return integer|number 1 if another character is in sight/range, otherwise 0
 function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 
 ---Create a plane-shaped dynamic-bone collider on a character model (e.g. for sitting/floor contact).
+---
 ---SCP: `chr_create_dynamic_bone_collider_plane` (`sora.cmd(1, 178)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Collider ID
 ---@param point_x number Plane origin point X
 ---@param point_y number Plane origin point Y
@@ -1605,19 +1828,22 @@ function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 function _chr.create_dynamic_bone_collider_plane(chara_id, id, point_x, point_y, point_z, angle_x, angle_y, angle_z, name, flags) end
 
 ---Remove a custom dynamic-bone collider from a character model by ID.
+---
 ---SCP: `chr_delete_dynamic_bone_collider` (`sora.cmd(1, 179)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Collider ID to remove
 function _chr.delete_dynamic_bone_collider(chara_id, id) end
 
 ---Pause or resume a character's ongoing movement.
+---
 ---SCP: `chr_pause_move` (`sora.cmd(1, 181)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param pause integer Pause switch (non-zero = pause, 0 = resume)
 ---@param duration number Blend transition duration in seconds
 function _chr.pause_move(chara_id, pause, duration) end
 
 ---Set the field scene renderer's SSAO directional shadow vector.
+---
 ---SCP: `chr_set_shadow_dir` (`sora.cmd(1, 182)`)
 ---@param x number Direction vector X
 ---@param y number Direction vector Y
@@ -1625,16 +1851,18 @@ function _chr.pause_move(chara_id, pause, duration) end
 function _chr.set_shadow_dir(x, y, z) end
 
 ---Smoothly turn a character to face the active camera.
+---
 ---SCP: `chr_turn_to_camera` (`sora.cmd(1, 185)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0)
 ---@param length? number Camera look reference length/offset (default 0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _chr.turn_to_camera(chara_id, duration, length, curve) end
 
 ---Smoothly turn a character toward an unobstructed open direction.
+---
 ---SCP: `chr_turn_to_safety_angle` (`sora.cmd(1, 185)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration number Primary turn duration in seconds
 ---@param length number Obstacle probe distance
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
@@ -1645,16 +1873,18 @@ function _chr.turn_to_camera(chara_id, duration, length, curve) end
 function _chr.turn_to_safety_angle(chara_id, duration, length, curve, offset, duration_2, flags, curve_2) end
 
 ---Get the character's 3D movement distance for the current frame or its instantaneous speed.
+---
 ---SCP: `chr_get_move_distance` (`sora.cmd(1, 186)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param use_value? integer Return actual value flag (0 returns 0) (default 1)
 ---@param per_second? integer Convert to units/second (non-zero divides by delta time) (default 1)
 ---@return number 3D movement distance or speed (units/sec)
 function _chr.get_move_distance(chara_id, use_value, per_second) end
 
 ---Start subtle random eye-darting motion on a character's facial controller.
+---
 ---SCP: `chr_start_eye_dart` (`sora.cmd(1, 188)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param range_x number Horizontal eye-dart range
 ---@param range_y number Vertical eye-dart range
 ---@param wait_min number Minimum interval between eye darts in seconds
@@ -1662,17 +1892,20 @@ function _chr.get_move_distance(chara_id, use_value, per_second) end
 function _chr.start_eye_dart(chara_id, range_x, range_y, wait_min, wait_max) end
 
 ---Alias of sora.chr.start_eye_dart. Stops random eye-darting motion on a character.
+---
 ---SCP: `chr_stop_eye_dart` (`sora.cmd(1, 188)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.stop_eye_dart(chara_id) end
 
 ---Set the post-interpolation smoothing weight (0.0 to 1.0) of a character's look-at IK.
+---
 ---SCP: `chr_set_look_ik_interpolate_speed` (`sora.cmd(1, 189)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value? number Smoothing factor (defaults to 0.1 if outside [0, 1]) (default -1)
 function _chr.set_look_ik_interpolate_speed(chara_id, value) end
 
 ---Replace an existing animation entry in the owning character's animation table.
+---
 ---SCP: `chr_replace_animeclip_table` (`sora.cmd(1, 190)`)
 ---@param group integer Animation group ID
 ---@param file string Replacement animation file asset path
@@ -1682,38 +1915,43 @@ function _chr.set_look_ik_interpolate_speed(chara_id, value) end
 function _chr.replace_animeclip_table(group, file, name, include_node, exclude_node) end
 
 ---Check whether a character's animation table or player contains a named clip.
+---
 ---SCP: `chr_has_animeclip` (`sora.cmd(1, 191)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Animation clip name to look up
 ---@return boolean True if the character has the named clip
 function _chr.has_animeclip(chara_id, name) end
 
 ---Load a material replacement entry from a model asset onto a character's attachment object.
+---
 ---SCP: `chr_attach_load_replace_material` (`sora.cmd(1, 192)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param attach_id integer Attachment object slot ID
 ---@param id integer Material replacement entry slot ID
 ---@param model_name string Source model asset name providing replacement materials
 function _chr.attach_load_replace_material(chara_id, attach_id, id, model_name) end
 
 ---Remove a material replacement entry from a character's attachment object.
+---
 ---SCP: `chr_attach_release_replace_material` (`sora.cmd(1, 193)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param entry integer Material replacement entry ID to remove
 function _chr.attach_release_replace_material(chara_id, id, entry) end
 
 ---Enable or disable a material replacement entry on a character's attachment object.
+---
 ---SCP: `chr_attach_set_replace_material_enable` (`sora.cmd(1, 194)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param entry_id integer Material replacement entry slot ID
 ---@param enabled integer Enable switch (non-zero = enabled, 0 = disabled)
 function _chr.attach_set_replace_material_enable(chara_id, id, entry_id, enabled) end
 
 ---Interpolate the blend weight of a character's procedural bone-override controller.
+---
 ---SCP: `chr_set_joint_weight` (`sora.cmd(1, 195)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Model bone or node name (empty string = root node)
 ---@param weight number Target override weight (0.0 to 1.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -1721,8 +1959,9 @@ function _chr.attach_set_replace_material_enable(chara_id, id, entry_id, enabled
 function _chr.set_joint_weight(chara_id, name, weight, duration, curve) end
 
 ---Interpolate the dynamic-bone physics influence weight on a character's attachment model.
+---
 ---SCP: `chr_attach_set_dynamic_bone_influence` (`sora.cmd(1, 196)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param value number Target physics weight (0.0 to 1.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -1730,21 +1969,24 @@ function _chr.set_joint_weight(chara_id, name, weight, duration, curve) end
 function _chr.attach_set_dynamic_bone_influence(chara_id, id, value, duration, name) end
 
 ---Override the shadow offset distance on a character model to mitigate shadow artifacts.
+---
 ---SCP: `chr_set_shadow_offset` (`sora.cmd(1, 197)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Shadow offset override (<= -999 disables override)
 function _chr.set_shadow_offset(chara_id, value) end
 
 ---Lock or unlock simulation state on a character's dynamic bone.
+---
 ---SCP: `chr_lock_dynamic_bone` (`sora.cmd(1, 201)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Dynamic bone name
 ---@param state integer Lock state (non-zero = locked, 0 = unlocked)
 function _chr.lock_dynamic_bone(chara_id, name, state) end
 
 ---Set pitch and yaw rotation limits on a joint in a character's look-at IK chain.
+---
 ---SCP: `chr_set_look_ik_angle_limit` (`sora.cmd(1, 202)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name string Bone node name in the look-at IK chain
 ---@param pitch_min number Minimum pitch angle in degrees
 ---@param pitch_max number Maximum pitch angle in degrees
@@ -1753,31 +1995,35 @@ function _chr.lock_dynamic_bone(chara_id, name, state) end
 function _chr.set_look_ik_angle_limit(chara_id, node_name, pitch_min, pitch_max, yaw_min, yaw_max) end
 
 ---Check whether a character is currently inside a field map event trigger box.
+---
 ---SCP: `chr_check_hit_event_box` (`sora.cmd(1, 205)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param index? integer Event box index (invalid index tests any map-entry event box) (default -1)
 ---@return integer 1 if the character is inside the event box, otherwise 0
 function _chr.check_hit_event_box(chara_id, index) end
 
 ---Determine which side of a map event box a character is on relative to a reference angle.
+---
 ---SCP: `chr_check_side_event_box` (`sora.cmd(1, 205)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param index integer Event box index
 ---@param angle number Reference yaw angle dividing the two sides in degrees
 ---@return integer 1 on the front side, -1 on the back side, 0 if overlapping or invalid
 function _chr.check_side_event_box(chara_id, index, angle) end
 
 ---Interpolate the dissolve visual effect progress on a character model.
+---
 ---SCP: `chr_set_dissolve` (`sora.cmd(1, 206)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target dissolve amount (0.0 = solid, 1.0 = fully dissolved)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.set_dissolve(chara_id, value, duration, curve) end
 
 ---Interpolate the weight of driven-key corrective bones on a character model.
+---
 ---SCP: `chr_set_driven_key_influence` (`sora.cmd(1, 207)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Target bone node name (empty string = all driven keys)
 ---@param weight number Target influence weight (0.0 to 1.0)
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -1785,91 +2031,104 @@ function _chr.set_dissolve(chara_id, value, duration, curve) end
 function _chr.set_driven_key_influence(chara_id, name, weight, duration, flags) end
 
 ---Immediately invoke one of a character's Ani script functions synchronously.
+---
 ---SCP: `chr_set_node_anim_var` (`sora.cmd(1, 208)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param func_name string Ani script function name to call
 ---@param ... integer|number|string Positional arguments forwarded to the target Ani function (up to 32 integer, number, or string values)
 function _chr.set_node_anim_var(chara_id, func_name, ...) end
 
 ---Wait until fewer than the specified number of frames remain on a character's animation layer (30 FPS).
+---
 ---SCP: `chr_wait_animeclip_frame_from_end` (`sora.cmd(1, 209)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param frame number Remaining frame threshold from clip end (30 FPS basis)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 ---@return integer Completion status code (1 when threshold reached)
 function _chr.wait_animeclip_frame_from_end(chara_id, frame, layer) end
 
 ---Smoothly blend a character model's bone node back toward its bind pose.
+---
 ---SCP: `chr_node_bind_pose` (`sora.cmd(1, 212)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Bone node name to blend toward bind pose
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _chr.node_bind_pose(chara_id, name, duration, curve) end
 
 ---Copy the current pose and selected runtime state from a source character to a target character.
+---
 ---SCP: `chr_clone_state` (`sora.cmd(1, 213)`)
----@param chara_id sora.chara|integer Destination character ID
----@param source_id sora.chara|integer Source character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Destination character ID
+---@param source_id sora.chara|sora.chara_name_id|integer Source character ID
 ---@param flags integer Bitmask of state items to copy
 function _chr.clone_state(chara_id, source_id, flags) end
 
 ---Get the horizontal angle difference in degrees between a character's facing and the direction to a target.
+---
 ---SCP: `chr_get_rotation_diff_to_other_chr` (`sora.cmd(1, 214)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param unsigned_angle? integer Return unsigned magnitude (non-zero = abs angle, 0 = signed) (default 1)
 ---@return number Horizontal angle difference in degrees
 function _chr.get_rotation_diff_to_other_chr(chara_id, target, unsigned_angle) end
 
 ---Configure a character's view-cone detection sector (for gaze or awareness events).
+---
 ---SCP: `chr_set_look_event` (`sora.cmd(1, 215)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string View-cone event name / handler
 ---@param value number View-cone detection distance
 ---@param angle number View-cone angle in degrees
 function _chr.set_look_event(chara_id, name, value, angle) end
 
 ---Remove and release all animation table entries in a group on the owning character.
+---
 ---SCP: `chr_clear_animeclip_table_group` (`sora.cmd(1, 216)`)
 ---@param group integer Animation group ID to clear
 function _chr.clear_animeclip_table_group(group) end
 
 ---Cast a downward ray and snap a character's Y height onto the ground below.
+---
 ---SCP: `chr_fit_ground` (`sora.cmd(1, 217)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chr.fit_ground(chara_id) end
 
 ---Check whether an attachment slot is occupied (and optionally matches a specific model asset name).
+---
 ---SCP: `chr_attach_check_asset_name` (`sora.cmd(1, 218)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param name string Model asset name to match (empty string checks existence only)
 ---@return integer 1 if present and matching, otherwise 0
 function _chr.attach_check_asset_name(chara_id, id, name) end
 
 ---Alias of sora.chr.attach_check_asset_name. Checks whether the given attachment slot is currently occupied.
+---
 ---SCP: `chr_is_attach_obj` (`sora.cmd(1, 218)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@return integer 1 if an attachment exists in the slot, otherwise 0
 function _chr.is_attach_obj(chara_id, id) end
 
 ---Save a snapshot of an attachment object's current mount and transform state.
+---
 ---SCP: `chr_attach_backup_state` (`sora.cmd(1, 219)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 function _chr.attach_backup_state(chara_id, id) end
 
 ---Restore an attachment object to the state saved by attach_backup_state.
+---
 ---SCP: `chr_attach_restore_state` (`sora.cmd(1, 219)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 function _chr.attach_restore_state(chara_id, id) end
 
 ---Raycast downward from a character-relative offset to query ground height into an output reference.
+---
 ---SCP: `chr_get_map_height` (`sora.cmd(1, 220)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param offset_x number Character-local probe offset X
 ---@param offset_y number Character-local probe offset Y
 ---@param offset_z number Character-local probe offset Z
@@ -1878,15 +2137,17 @@ function _chr.attach_restore_state(chara_id, id) end
 function _chr.get_map_height(chara_id, offset_x, offset_y, offset_z, out_height) end
 
 ---Check whether line of sight between two characters is blocked by terrain or obstacles.
+---
 ---SCP: `chr_check_occlude` (`sora.cmd(1, 221)`)
----@param first_id sora.chara|integer First character ID (supports sora.chara.*)
----@param second_id sora.chara|integer Second character ID (supports sora.chara.*)
+---@param first_id sora.chara|sora.chara_name_id|integer First character ID (supports sora.chara.*)
+---@param second_id sora.chara|sora.chara_name_id|integer Second character ID (supports sora.chara.*)
 ---@return boolean True if line of sight is occluded, false if clear
 function _chr.check_occlude(first_id, second_id) end
 
 ---Set the maximum automatic gaze range for a character's look-at IK.
+---
 ---SCP: `chr_set_look_distance` (`sora.cmd(1, 222)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Maximum auto-look range
 function _chr.set_look_distance(chara_id, value) end
 
@@ -1894,6 +2155,7 @@ function _chr.set_look_distance(chara_id, value) end
 local _camera = {}
 
 ---Interpolate the camera look-at target to a world-space position.
+---
 ---SCP: `camera_lookat` (`sora.cmd(2, 0)`)
 ---@param x number Target world X coordinate
 ---@param y number Target world Y coordinate
@@ -1904,6 +2166,7 @@ local _camera = {}
 function _camera.lookat(x, y, z, duration, curve, camera_id) end
 
 ---Interpolate the camera eye position to a world-space point.
+---
 ---SCP: `camera_eye` (`sora.cmd(2, 1)`)
 ---@param x number Eye world X coordinate
 ---@param y number Eye world Y coordinate
@@ -1914,6 +2177,7 @@ function _camera.lookat(x, y, z, duration, curve, camera_id) end
 function _camera.eye(x, y, z, duration, curve, camera_id) end
 
 ---Interpolate the camera rotation to the specified Euler angles in degrees.
+---
 ---SCP: `camera_rotate` (`sora.cmd(2, 2)`)
 ---@param rot_x number Pitch angle X in degrees
 ---@param rot_y number Yaw angle Y in degrees
@@ -1924,6 +2188,7 @@ function _camera.eye(x, y, z, duration, curve, camera_id) end
 function _camera.rotate(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---Interpolate the distance between the camera eye and its look-at target.
+---
 ---SCP: `camera_distance` (`sora.cmd(2, 3)`)
 ---@param distance number Target distance from look-at point
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -1932,6 +2197,7 @@ function _camera.rotate(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 function _camera.distance(distance, duration, curve, camera_id) end
 
 ---Interpolate the camera vertical field of view (FOV) in degrees.
+---
 ---SCP: `camera_fov` (`sora.cmd(2, 4)`)
 ---@param fov number Target vertical FOV in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -1940,17 +2206,20 @@ function _camera.distance(distance, duration, curve, camera_id) end
 function _camera.fov(fov, duration, curve, camera_id) end
 
 ---Wait until the specified camera interpolation channels finish moving.
+---
 ---SCP: `camera_wait` (`sora.cmd(2, 5)`)
----@param part_mask? sora.camera_part|integer Bitmask of camera channels to wait for (target, rotation, distance, FOV, etc.) (default sora.chara.NONE)
+---@param part_mask? sora.camera_part|integer Bitmask of camera channels to wait for (target, rotation, distance, FOV, etc.) (default 0xFFFF)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.wait(part_mask, camera_id) end
 
 ---Stop and synchronize ongoing interpolation on the specified camera.
+---
 ---SCP: `camera_stop` (`sora.cmd(2, 6)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.stop(camera_id) end
 
 ---Interpolate only the camera pitch angle (X rotation), keeping yaw and roll unchanged.
+---
 ---SCP: `camera_pitch` (`sora.cmd(2, 7)`)
 ---@param pitch number Target pitch angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -1959,18 +2228,21 @@ function _camera.stop(camera_id) end
 function _camera.pitch(pitch, duration, curve, camera_id) end
 
 ---Set the near clipping plane distance for an offscreen camera (ignored when id is -1).
+---
 ---SCP: `camera_near_plane_distance` (`sora.cmd(2, 8)`)
 ---@param near_clip number Near clipping plane distance (defaults to 0.1 if non-positive)
 ---@param id? integer Offscreen camera controller index (default -1)
 function _camera.near_plane_distance(near_clip, id) end
 
 ---Set the far clipping plane distance for an offscreen camera (ignored when id is -1).
+---
 ---SCP: `camera_far_plane_distance` (`sora.cmd(2, 9)`)
 ---@param far_clip number Far clipping plane distance
 ---@param id? integer Offscreen camera controller index (default -1)
 function _camera.far_plane_distance(far_clip, id) end
 
 ---Offset the current camera look-at target by a world-space delta.
+---
 ---SCP: `camera_lookat2` (`sora.cmd(2, 10)`)
 ---@param offset_x number World-space delta X
 ---@param offset_y number World-space delta Y
@@ -1981,6 +2253,7 @@ function _camera.far_plane_distance(far_clip, id) end
 function _camera.lookat2(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---Add Euler angle deltas in degrees to the current camera rotation.
+---
 ---SCP: `camera_rotate2` (`sora.cmd(2, 12)`)
 ---@param rot_x number Pitch delta X in degrees
 ---@param rot_y number Yaw delta Y in degrees
@@ -1991,6 +2264,7 @@ function _camera.lookat2(offset_x, offset_y, offset_z, duration, curve, camera_i
 function _camera.rotate2(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---Add a delta to the current camera distance (clamped to >= 0).
+---
 ---SCP: `camera_distance2` (`sora.cmd(2, 13)`)
 ---@param delta number Distance delta (positive zooms out, negative zooms in)
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -1999,14 +2273,16 @@ function _camera.rotate2(rot_x, rot_y, rot_z, duration, curve, camera_id) end
 function _camera.distance2(delta, duration, curve, camera_id) end
 
 ---Set the camera controller calculation mode (e.g. target-plus-distance vs. eye-driven).
+---
 ---SCP: `camera_set_calc_mode` (`sora.cmd(2, 14)`)
 ---@param mode integer Camera calculation mode ID
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.set_calc_mode(mode, camera_id) end
 
 ---Point the camera look-at target at a character (or bone node) plus a world-space offset.
+---
 ---SCP: `camera_lookat_chr` (`sora.cmd(2, 15)`)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param node_name string Model node name (empty string uses character base position)
 ---@param offset_x number World-space offset X
 ---@param offset_y number World-space offset Y
@@ -2017,8 +2293,9 @@ function _camera.set_calc_mode(mode, camera_id) end
 function _camera.lookat_chr(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---Point the camera look-at target at a character (or bone node) plus a character-local offset.
+---
 ---SCP: `camera_lookat_chr2` (`sora.cmd(2, 16)`)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param node_name string Model node name (empty string uses character base position)
 ---@param offset_x number Character-local offset X
 ---@param offset_y number Character-local offset Y
@@ -2029,8 +2306,9 @@ function _camera.lookat_chr(target_id, node_name, offset_x, offset_y, offset_z, 
 function _camera.lookat_chr2(target_id, node_name, offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---Set camera rotation relative to a character's facing yaw.
+---
 ---SCP: `camera_rotate_chr` (`sora.cmd(2, 17)`)
----@param target_id sora.chara|integer Reference character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Reference character or battle target ID (supports sora.chara.*)
 ---@param rot_x number Pitch angle X in degrees
 ---@param rot_y number Yaw angle Y relative to the character in degrees
 ---@param rot_z number Roll angle Z in degrees
@@ -2040,17 +2318,20 @@ function _camera.lookat_chr2(target_id, node_name, offset_x, offset_y, offset_z,
 function _camera.rotate_chr(target_id, rot_x, rot_y, rot_z, duration, curve, camera_id) end
 
 ---Reset the field camera's group-framing approach state or clear its framing character list.
+---
 ---SCP: `camera_reset_fit_charas` (`sora.cmd(2, 18)`)
 ---@param mode? integer Reset mode (1 = no-op, 2 = clear character list only, others = stop approach and reset) (default 0)
 function _camera.reset_fit_charas(mode) end
 
 ---Add a character with a bounding radius to the field camera's framing/occlusion list.
+---
 ---SCP: `camera_add_fit_chara` (`sora.cmd(2, 19)`)
----@param chara_id sora.chara|integer Character ID to register (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to register (supports sora.chara.*)
 ---@param radius? number Framing bounding radius (default 1.0)
 function _camera.add_fit_chara(chara_id, radius) end
 
 ---Start automatic camera framing to keep all registered characters in view.
+---
 ---SCP: `camera_fit_charas` (`sora.cmd(2, 20)`)
 ---@param duration number Adjustment duration in seconds
 ---@param min_distance? number Minimum allowed camera distance (default -1.0)
@@ -2059,19 +2340,22 @@ function _camera.add_fit_chara(chara_id, radius) end
 function _camera.fit_charas(duration, min_distance, max_distance, smooth) end
 
 ---Smoothly rotate the field camera toward an unobstructed open angle.
+---
 ---SCP: `camera_rotate_safety_angle` (`sora.cmd(2, 21)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _camera.rotate_safety_angle(duration, curve) end
 
 ---Return the battle camera to a neutral view focused on a battle character.
+---
 ---SCP: `camera_battle_neutral` (`sora.cmd(2, 22)`)
 ---@param clear_side_view? integer Whether to clear the side-view flag (non-zero = clear) (default 1)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
----@param chara_id? sora.chara|integer Target character ID (sora.chara.NONE focuses the active battle character) (default sora.chara.NONE)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE focuses the active battle character) (default sora.chara.NONE)
 function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 
 ---Trigger a camera shake effect with configurable amplitude, roll, envelope, and period.
+---
 ---SCP: `camera_vibrate` (`sora.cmd(2, 23)`)
 ---@param x number Horizontal shake amplitude X
 ---@param y number Vertical shake amplitude Y
@@ -2085,10 +2369,12 @@ function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 function _camera.vibrate(x, y, roll, fade_in, duration, fade_out, flags, period, index) end
 
 ---Push the current camera state onto the state stack for later restoration.
+---
 ---SCP: `camera_push_status` (`sora.cmd(2, 24)`)
 function _camera.push_status() end
 
 ---Pop and interpolate back to a previously saved camera state.
+---
 ---SCP: `camera_pop_status` (`sora.cmd(2, 25)`)
 ---@param parts sora.camera_part|integer Bitmask of camera state channels to restore
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -2096,6 +2382,7 @@ function _camera.push_status() end
 function _camera.pop_status(parts, duration, curve) end
 
 ---Frame the current event talk group with the field dialogue camera.
+---
 ---SCP: `camera_set_talk_mode` (`sora.cmd(2, 26)`)
 ---@param distance number Target camera distance
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -2103,6 +2390,7 @@ function _camera.pop_status(parts, duration, curve) end
 function _camera.set_talk_mode(distance, duration, curve) end
 
 ---Immediately position the field camera from the player's side looking at the current talk group.
+---
 ---SCP: `camera_set_first_person_talk_mode` (`sora.cmd(2, 27)`)
 ---@param distance number Camera distance
 ---@param fov_degrees number Vertical FOV in degrees
@@ -2110,6 +2398,7 @@ function _camera.set_talk_mode(distance, duration, curve) end
 function _camera.set_first_person_talk_mode(distance, fov_degrees, height) end
 
 ---Frame the field camera between the player and the current look point.
+---
 ---SCP: `camera_set_lp_mode` (`sora.cmd(2, 28)`)
 ---@param distance number Target camera distance
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -2117,12 +2406,14 @@ function _camera.set_first_person_talk_mode(distance, fov_degrees, height) end
 function _camera.set_lp_mode(distance, duration, curve) end
 
 ---Immediately evaluate and sync the active camera controller with zero delta time.
+---
 ---SCP: `camera_update` (`sora.cmd(2, 29)`)
 function _camera.update() end
 
 ---Attach the camera to continuously follow a character or one of its model nodes.
+---
 ---SCP: `camera_follow_chr` (`sora.cmd(2, 32)`)
----@param chara_id sora.chara|integer Character ID to follow (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to follow (supports sora.chara.*)
 ---@param offset_x number Follow offset X
 ---@param offset_y number Follow offset Y
 ---@param offset_z number Follow offset Z
@@ -2131,11 +2422,13 @@ function _camera.update() end
 function _camera.follow_chr(chara_id, offset_x, offset_y, offset_z, node_name, camera_id) end
 
 ---Clear the camera's active character follow binding.
+---
 ---SCP: `camera_follow_chr_reset` (`sora.cmd(2, 33)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.follow_chr_reset(camera_id) end
 
 ---Smoothly interpolate the camera's character-follow offset.
+---
 ---SCP: `camera_follow_chr_offset` (`sora.cmd(2, 34)`)
 ---@param offset_x number Target follow offset X
 ---@param offset_y number Target follow offset Y
@@ -2146,40 +2439,47 @@ function _camera.follow_chr_reset(camera_id) end
 function _camera.follow_chr_offset(offset_x, offset_y, offset_z, duration, curve, camera_id) end
 
 ---Remove a character from the field camera's framing/occlusion list.
+---
 ---SCP: `camera_remove_fit_chara` (`sora.cmd(2, 37)`)
----@param chara_id sora.chara|integer Character ID to remove (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to remove (supports sora.chara.*)
 function _camera.remove_fit_chara(chara_id) end
 
 ---Enable or disable terrain collision checking for the field camera.
+---
 ---SCP: `camera_set_atari_enable` (`sora.cmd(2, 38)`)
 ---@param enabled integer Enable collision (non-zero = on, 0 = off)
 function _camera.set_atari_enable(enabled) end
 
 ---Begin recording camera keyframes so subsequent camera commands append to the path.
+---
 ---SCP: `camera_keyframe_set` (`sora.cmd(2, 39)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.keyframe_set(camera_id) end
 
 ---Finish recording and build the recorded camera keyframe path.
+---
 ---SCP: `camera_keyframe_start` (`sora.cmd(2, 40)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.keyframe_start(camera_id) end
 
 ---Get the camera's current distance to its look-at target.
+---
 ---SCP: `camera_get_distance` (`sora.cmd(2, 42)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 ---@return number Current camera distance
 function _camera.get_distance(camera_id) end
 
 ---Get the camera's current pitch angle in degrees.
+---
 ---SCP: `camera_get_pitch` (`sora.cmd(2, 43)`)
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 ---@return number Current pitch angle in degrees
 function _camera.get_pitch(camera_id) end
 
 ---Smoothly return the camera to the field behind-character view using the character's facing yaw.
+---
 ---SCP: `camera_behind_chr` (`sora.cmd(2, 44)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param pitch number Target pitch angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
@@ -2187,8 +2487,9 @@ function _camera.get_pitch(camera_id) end
 function _camera.behind_chr(chara_id, pitch, duration, curve, camera) end
 
 ---Smoothly return the camera to a behind-character field view with explicit pitch and yaw.
+---
 ---SCP: `camera_behind_chr_rotate` (`sora.cmd(2, 45)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param pitch number Target pitch angle in degrees
 ---@param yaw number Target yaw angle in degrees
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -2197,8 +2498,9 @@ function _camera.behind_chr(chara_id, pitch, duration, curve, camera) end
 function _camera.behind_chr_rotate(chara_id, pitch, yaw, duration, curve, camera) end
 
 ---Rotate the camera to aim at a local point on a character, with optional pitch and yaw offsets.
+---
 ---SCP: `camera_rotate_to_chr` (`sora.cmd(2, 46)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param offset_x number Character-local target point X
 ---@param offset_y number Character-local target point Y
 ---@param offset_z number Character-local target point Z
@@ -2210,6 +2512,7 @@ function _camera.behind_chr_rotate(chara_id, pitch, yaw, duration, curve, camera
 function _camera.rotate_to_chr(chara_id, offset_x, offset_y, offset_z, pitch_offset, yaw_offset, duration, curve, camera_id) end
 
 ---Switch the active camera controller slot (0 or 1).
+---
 ---SCP: `camera_change_mode` (`sora.cmd(2, 47)`)
 ---@param index integer Camera controller slot index (0 or 1)
 function _camera.change_mode(index) end
@@ -2218,17 +2521,20 @@ function _camera.change_mode(index) end
 local _event = {}
 
 ---Begin a scripted event or talk sequence and initialize event control.
+---
 ---SCP: `event_begin` (`sora.cmd(3, 0)`)
 ---@param requested sora.event_mode|integer Event mode ID (e.g. 1 = cutscene, 2 = talk, 100 = cutscene keeping party)
 ---@param id? integer Event ID (0 if none) (default 0)
 function _event.begin(requested, id) end
 
 ---End the current scripted event or talk sequence and restore normal control.
+---
 ---SCP: `event_end` (`sora.cmd(3, 1)`)
 ---@param requested sora.event_mode|integer Event mode ID to end (must match active mode)
 function _event.end_(requested) end
 
 ---Load an animation clip asset into a Maya scene player.
+---
 ---SCP: `event_maya_scene_load_animeclip` (`sora.cmd(3, 2)`)
 ---@param path string Animation clip asset path
 ---@param state_name string Animation state name used when playing
@@ -2236,24 +2542,28 @@ function _event.end_(requested) end
 function _event.maya_scene_load_animeclip(path, state_name, player_index) end
 
 ---Stop and release resources held by a Maya scene player.
+---
 ---SCP: `event_maya_scene_release` (`sora.cmd(3, 3)`)
 ---@param player_index? integer Maya scene player index (default 0)
 function _event.maya_scene_release(player_index) end
 
 ---Play a loaded animation clip state on a Maya scene player.
+---
 ---SCP: `event_maya_scene_play_animeclip` (`sora.cmd(3, 4)`)
 ---@param clip_name string Loaded animation state name
 ---@param player_index? integer Maya scene player index (default 0)
 function _event.maya_scene_play_animeclip(clip_name, player_index) end
 
 ---Wait until the current animation finishes playing on a Maya scene player.
+---
 ---SCP: `event_maya_scene_wait_animeclip` (`sora.cmd(3, 5)`)
 ---@param player_index? integer Maya scene player index (default 0)
 function _event.maya_scene_wait_animeclip(player_index) end
 
 ---Set the origin position and yaw of a Maya scene player, optionally relative to a character.
+---
 ---SCP: `event_maya_scene_set_origin` (`sora.cmd(3, 6)`)
----@param target_id sora.chara|integer Reference character or battle target ID (falls back to pure offset if none)
+---@param target_id sora.chara|sora.chara_name_id|integer Reference character or battle target ID (falls back to pure offset if none)
 ---@param offset_x number Origin offset X
 ---@param offset_y number Origin offset Y
 ---@param offset_z number Origin offset Z
@@ -2262,18 +2572,21 @@ function _event.maya_scene_wait_animeclip(player_index) end
 function _event.maya_scene_set_origin(target_id, offset_x, offset_y, offset_z, yaw_offset, player_index) end
 
 ---Set the playback speed multiplier for a Maya scene player.
+---
 ---SCP: `event_maya_scene_set_animeclip_speed` (`sora.cmd(3, 7)`)
 ---@param speed number Playback speed multiplier (1.0 = normal)
 ---@param player_index? integer Maya scene player index (default 0)
 function _event.maya_scene_set_animeclip_speed(speed, player_index) end
 
 ---Seek a Maya scene player's animation to a specific frame.
+---
 ---SCP: `event_maya_scene_set_animeclip_frame` (`sora.cmd(3, 8)`)
 ---@param frames number Target frame number
 ---@param player_index? integer Maya scene player index (default 0)
 function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 
 ---Bind the camera to a named camera node inside a Maya scene.
+---
 ---SCP: `event_maya_scene_attach_camera` (`sora.cmd(3, 9)`)
 ---@param name string Camera node name in the Maya scene
 ---@param index? integer Maya scene player index (default 0)
@@ -2281,153 +2594,182 @@ function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 function _event.maya_scene_attach_camera(name, index, flags) end
 
 ---Unbind and release the camera from a Maya scene player.
+---
 ---SCP: `event_maya_scene_detach_camera` (`sora.cmd(3, 10)`)
 ---@param index? integer Maya scene player index (default 0)
 ---@param sync? integer Detach sync flags (bit 0 syncs active controller with render camera) (default 0)
 function _event.maya_scene_detach_camera(index, sync) end
 
 ---Attach a character to a node inside a Maya scene player.
+---
 ---SCP: `event_maya_scene_attach_chr` (`sora.cmd(3, 11)`)
----@param chara_id sora.chara|integer Character ID to bind (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to bind (supports sora.chara.*)
 ---@param node_name string Target node name in the Maya scene
 ---@param index? integer Maya scene player index (default 0)
 function _event.maya_scene_attach_chr(chara_id, node_name, index) end
 
 ---Detach a character from a Maya scene player.
+---
 ---SCP: `event_maya_scene_detach_chr` (`sora.cmd(3, 12)`)
----@param chara_id sora.chara|integer Character ID to unbind (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to unbind (supports sora.chara.*)
 ---@param index? integer Maya scene player index (default 0)
 function _event.maya_scene_detach_chr(chara_id, index) end
 
 ---Assign a main or offscreen view camera to a Maya scene player.
+---
 ---SCP: `event_maya_scene_set_camera` (`sora.cmd(3, 19)`)
 ---@param view integer Offscreen view index (negative uses the main camera)
 ---@param index? integer Maya scene player index (default 0)
 function _event.maya_scene_set_camera(view, index) end
 
 ---Finalize and clean up the current scripted event.
+---
 ---SCP: `event_finalize` (`sora.cmd(3, 20)`)
 ---@param keep_argument? integer Whether to preserve seamless transition state (non-zero resets post-FX and keeps state) (default 0)
 function _event.finalize(keep_argument) end
 
 ---Skip the current event segment and advance.
+---
 ---SCP: `event_next` (`sora.cmd(3, 21)`)
 function _event.next() end
 
 ---Queue the next chained event to run after the current event.
+---
 ---SCP: `event_pre_next` (`sora.cmd(3, 22)`)
 ---@param next? integer Next event ID (0 uses the default follow-up event from the event table) (default 0)
 function _event.pre_next(next) end
 
 ---Check whether the active event is running outside its designated event map.
+---
 ---SCP: `event_is_map_change` (`sora.cmd(3, 23)`)
 ---@return boolean True if outside the event's designated map or no event is active
 function _event.is_map_change() end
 
 ---Return camera control to the field camera prior to event completion.
+---
 ---SCP: `event_pre_end` (`sora.cmd(3, 24)`)
 function _event.pre_end() end
 
 ---Get the active event manager mode.
+---
 ---SCP: `event_get_mode` (`sora.cmd(3, 25)`)
 ---@return integer Current event mode ID
 function _event.get_mode() end
 
 ---Mark the event ready for skipping and reset temporary event work slots.
+---
 ---SCP: `event_skip_enable` (`sora.cmd(3, 26)`)
 function _event.skip_enable() end
 
 ---Clear the skip-to-end flag on the event manager.
+---
 ---SCP: `event_reset_allskip` (`sora.cmd(3, 27)`)
 function _event.reset_allskip() end
 
 ---Wait for a character to be ready, add it to the active event, and update its state flags.
+---
 ---SCP: `event_entry_chr` (`sora.cmd(3, 29)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param set_flags? integer Event state flag bits to set on the character (default 0)
 ---@param clear_flags? integer Event state flag bits to clear on the character (default 0)
 function _event.entry_chr(chara_id, set_flags, clear_flags) end
 
 ---Register a character into the default talk group with state flags.
+---
 ---SCP: `talk_entry` (`sora.cmd(3, 31)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param flags? integer Talk group state flag bits to apply (default 0)
 ---@param inactive? integer Whether to register the character as inactive (non-zero = inactive) (default 0)
 function _event.talk_entry(chara_id, flags, inactive) end
 
 ---Set talked-status flag bits for a character.
+---
 ---SCP: `event_set_talk_chr_flag` (`sora.cmd(3, 32)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param bits integer Talked flag bitmask to set
 function _event.set_talk_chr_flag(chara_id, bits) end
 
 ---Clear talked-status flag bits for a character.
+---
 ---SCP: `event_reset_talk_chr_flag` (`sora.cmd(3, 33)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param mask integer Talked flag bitmask to clear
 function _event.reset_talk_chr_flag(chara_id, mask) end
 
 ---Clear all general NPC talked-status flags.
+---
 ---SCP: `event_clear_talk_chr_flag_all` (`sora.cmd(3, 34)`)
 function _event.clear_talk_chr_flag_all() end
 
 ---Set talked-status flag bits on all eligible characters in the current talk group.
+---
 ---SCP: `event_set_talk_entry_chr_flag` (`sora.cmd(3, 35)`)
 ---@param bits integer Talked flag bitmask to set
 function _event.set_talk_entry_chr_flag(bits) end
 
 ---Gather party members into talk formation facing the active speaker.
+---
 ---SCP: `event_party_charas_ready_to_talk` (`sora.cmd(3, 36)`)
 ---@param mode integer Gathering formation mode
 ---@param flags? integer Gathering behavior flags (default 0)
 function _event.party_charas_ready_to_talk(mode, flags) end
 
 ---Check whether a character is registered in the current event or talk group.
+---
 ---SCP: `event_is_talk_entry` (`sora.cmd(3, 37)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return boolean True if the character belongs to the active event or talk group
 function _event.is_talk_entry(chara_id) end
 
 ---Refresh talk and event icons above field NPCs.
+---
 ---SCP: `event_update_markers` (`sora.cmd(3, 38)`)
 function _event.update_markers() end
 
 ---Get the ID of the currently running event.
+---
 ---SCP: `event_get_id` (`sora.cmd(3, 39)`)
 ---@return integer Current event ID
 function _event.get_id() end
 
 ---Enqueue an event ID in the event queue.
+---
 ---SCP: `event_set_que` (`sora.cmd(3, 40)`)
 ---@param event_id integer Event ID to enqueue
 ---@param option? integer Queue trigger option flags (default 0)
 function _event.set_que(event_id, option) end
 
 ---Get the previous nested talk group ID (or 0 if none).
+---
 ---SCP: `event_get_prev_talk_event_mode` (`sora.cmd(3, 41)`)
 ---@return integer Previous talk group ID, or 0
 function _event.get_prev_talk_event_mode() end
 
 ---Perform and clear any pending post-event map jump.
+---
 ---SCP: `event_jump_event_end_map` (`sora.cmd(3, 42)`)
 ---@return boolean True if a pending map jump was executed
 function _event.jump_event_end_map() end
 
 ---Check whether a post-event map jump is pending.
+---
 ---SCP: `event_is_jump_event_end_map` (`sora.cmd(3, 43)`)
 ---@return boolean True if a post-event map jump is pending
 function _event.is_jump_event_end_map() end
 
 ---Wait until all characters in the current talk group finish loading.
+---
 ---SCP: `event_wait_talk_entry_charas_load` (`sora.cmd(3, 48)`)
 function _event.wait_talk_entry_charas_load() end
 
 ---Check whether the current event is ending seamlessly without resetting state.
+---
 ---SCP: `event_is_seamless_end` (`sora.cmd(3, 49)`)
 ---@return boolean True if seamless-end state retention is active
 function _event.is_seamless_end() end
 
 ---Clear talked-status flag bits for all characters belonging to a talk group.
+---
 ---SCP: `event_reset_talk_chr_flag_group` (`sora.cmd(3, 51)`)
 ---@param group integer Talk group ID
 ---@param bits integer Talked flag bitmask to clear
@@ -2437,6 +2779,7 @@ function _event.reset_talk_chr_flag_group(group, bits) end
 local _fade = {}
 
 ---Start a screen fade transition (target alpha 0.0 fades in to clear, 1.0 fades out to solid).
+---
 ---SCP: `fade_in` (`sora.cmd(4, 0)`)
 ---@param duration number Fade duration in seconds
 ---@param mode? sora.fade_mode|integer Fade style/color mode (e.g. black, white, capture blend) (default sora.fade_mode.BLACK)
@@ -2445,11 +2788,13 @@ local _fade = {}
 function _fade.fade_in(duration, mode, alpha, index) end
 
 ---Wait until the fade transition on the specified layer completes.
+---
 ---SCP: `fade_wait` (`sora.cmd(4, 1)`)
 ---@param index? integer Fade layer index to wait for (default 0)
 function _fade.fade_wait(index) end
 
 ---Wait until the screen capture target used for cross-fade blending is ready.
+---
 ---SCP: `fade_wait_capture` (`sora.cmd(4, 2)`)
 function _fade.fade_wait_capture() end
 
@@ -2457,59 +2802,97 @@ function _fade.fade_wait_capture() end
 local _mes = {}
 
 ---Display a speech bubble popup above a speaking character and record it in the message log.
+---
 ---SCP: `mes_message` (`sora.cmd(5, 0)`)
----@param speaker_id sora.chara|integer Speaker character ID (sora.chara.NONE for no speaker)
----@param ... sora.mes_code|integer|number|string Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument
+---
+--- **Variadic `...` format**
+--- - Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags
+--- - Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek
+--- - Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:
+---   - VOICE / VOICE_3D: voice ID
+---   - ITEM: item ID
+---   - SKILL: skill ID
+---   - NUMBER / FULLWIDTH_NUMBER: number
+---@param speaker_id sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE for no speaker)
+---@param ... sora.mes_code|integer|number|string Text segments and control codes
 function _mes.message(speaker_id, ...) end
 
 ---Wait until the active dialogue window finishes and closes.
+---
 ---SCP: `wait_prompt` (`sora.cmd(5, 1)`)
 function _mes.wait_prompt() end
 
 ---Wait until the specified character's speech bubble closes.
+---
 ---SCP: `mes_popup_close_wait` (`sora.cmd(5, 2)`)
----@param id? sora.chara|integer Speaker character ID (sora.chara.NONE waits for any open popup) (default sora.chara.NONE)
+---@param id? sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE waits for any open popup) (default sora.chara.NONE)
 function _mes.popup_close_wait(id) end
 
 ---Close dialogue windows, speech bubbles, or subtitles for a character (or all).
+---
 ---SCP: `mes_message_close` (`sora.cmd(5, 3)`)
----@param chara_id? sora.chara|integer Target character ID (sora.chara.NONE targets all) (default sora.chara.NONE)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE targets all) (default sora.chara.NONE)
 ---@param mode? integer Close mode / window type selector (default 0)
 function _mes.message_close(chara_id, mode) end
 
 ---Override the screen position offset of speech bubble popups.
+---
 ---SCP: `mes_popup_pos` (`sora.cmd(5, 4)`)
 ---@param x integer Horizontal offset in pixels
 ---@param y integer Vertical offset in pixels
 function _mes.popup_pos(x, y) end
 
 ---Reset speech bubble popup positioning to default.
+---
 ---SCP: `mes_popup_reset_pos` (`sora.cmd(5, 5)`)
 function _mes.popup_reset_pos() end
 
 ---Display a subtitle line for the specified speaker and record it in the message log.
+---
 ---SCP: `mes_popup` (`sora.cmd(5, 6)`)
----@param speaker_id sora.chara|integer Speaker character ID (sora.chara.NONE for narrator)
----@param ... sora.mes_code|integer|number|string Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument
+---
+--- **Variadic `...` format**
+--- - Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags
+--- - Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek
+--- - Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:
+---   - VOICE / VOICE_3D: voice ID
+---   - ITEM: item ID
+---   - SKILL: skill ID
+---   - NUMBER / FULLWIDTH_NUMBER: number
+---@param speaker_id sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE for narrator)
+---@param ... sora.mes_code|integer|number|string Text segments and control codes
 function _mes.popup(speaker_id, ...) end
 
 ---Wait until the specified character's subtitle closes.
+---
 ---SCP: `mes_subtitle_close_wait` (`sora.cmd(5, 7)`)
----@param id? sora.chara|integer Speaker character ID (sora.chara.NONE waits for any subtitle) (default sora.chara.NONE)
+---@param id? sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE waits for any subtitle) (default sora.chara.NONE)
 function _mes.subtitle_close_wait(id) end
 
 ---Display a line of dialogue in the main message window and record it in the log.
+---
 ---SCP: `mes_talk` (`sora.cmd(5, 8)`)
----@param speaker_id sora.chara|integer Speaker character ID (sora.chara.NONE for narrator)
----@param ... sora.mes_code|integer|number|string Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument
+---
+--- **Variadic `...` format**
+--- - Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags
+--- - Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek
+--- - Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:
+---   - VOICE / VOICE_3D: voice ID
+---   - ITEM: item ID
+---   - SKILL: skill ID
+---   - NUMBER / FULLWIDTH_NUMBER: number
+---@param speaker_id sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE for narrator)
+---@param ... sora.mes_code|integer|number|string Text segments and control codes
 function _mes.talk(speaker_id, ...) end
 
 ---Wait until the main dialogue window for the specified character closes.
+---
 ---SCP: `mes_close_wait` (`sora.cmd(5, 9)`)
----@param id? sora.chara|integer Speaker character ID (sora.chara.NONE waits for any speaker) (default sora.chara.NONE)
+---@param id? sora.chara|sora.chara_name_id|integer Speaker character ID (sora.chara.NONE waits for any speaker) (default sora.chara.NONE)
 function _mes.close_wait(id) end
 
 ---Set the main dialogue window screen position and minimum size with optional transition.
+---
 ---SCP: `mes_coordinate` (`sora.cmd(5, 10)`)
 ---@param x integer Target window X position
 ---@param y integer Target window Y position
@@ -2520,17 +2903,20 @@ function _mes.close_wait(id) end
 function _mes.coordinate(x, y, min_width, min_height, duration, curve) end
 
 ---Reset the main dialogue window position and minimum size to default.
+---
 ---SCP: `mes_reset_coordinate` (`sora.cmd(5, 11)`)
 function _mes.reset_coordinate() end
 
 ---Force auto-advance mode on or off for dialogue text.
+---
 ---SCP: `mes_set_auto` (`sora.cmd(5, 16)`)
 ---@param enabled integer Force auto-advance (non-zero = on, 0 = normal)
 function _mes.set_auto(enabled) end
 
 ---Set the dialogue and log text color preset for a character.
+---
 ---SCP: `mes_set_chr_text_color` (`sora.cmd(5, 17)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param preset integer Text color preset ID
 function _mes.set_chr_text_color(chara_id, preset) end
 
@@ -2538,14 +2924,17 @@ function _mes.set_chr_text_color(chara_id, preset) end
 local _sound = {}
 
 ---Reset the audio mixer voice graph to begin configuring DSP routing and effects.
+---
 ---SCP: `sound_begin_setup_voice` (`sora.cmd(6, 0)`)
 function _sound.begin_setup_voice() end
 
 ---Finalize and apply the configured audio mixer voice graph.
+---
 ---SCP: `sound_end_setup_voice` (`sora.cmd(6, 1)`)
 function _sound.end_setup_voice() end
 
 ---Create a submix or effect voice node in the audio mixer.
+---
 ---SCP: `sound_create_voice` (`sora.cmd(6, 2)`)
 ---@param index integer Mixer voice index
 ---@param type integer Voice type ID
@@ -2554,6 +2943,7 @@ function _sound.end_setup_voice() end
 function _sound.create_voice(index, type, side_chain, name) end
 
 ---Connect a send slot of a source mixer voice to an input slot of a target voice.
+---
 ---SCP: `sound_set_output_voice` (`sora.cmd(6, 3)`)
 ---@param source_index integer Source voice index
 ---@param send_index integer Source send slot index
@@ -2563,6 +2953,7 @@ function _sound.create_voice(index, type, side_chain, name) end
 function _sound.set_output_voice(source_index, send_index, volume, target_index, input_index) end
 
 ---Route a mixer voice send slot directly to the master output mix.
+---
 ---SCP: `sound_set_output_mastermix_voice` (`sora.cmd(6, 4)`)
 ---@param index integer Source voice index
 ---@param send_index integer Send slot index
@@ -2571,6 +2962,7 @@ function _sound.set_output_voice(source_index, send_index, volume, target_index,
 function _sound.set_output_mastermix_voice(index, send_index, volume, input_index) end
 
 ---Configure and interpolate an audio filter (low-pass, high-pass, etc.) on a mixer voice.
+---
 ---SCP: `sound_set_filter` (`sora.cmd(6, 5)`)
 ---@param voice_index integer Mixer voice index
 ---@param filter_index integer Filter slot index on the voice
@@ -2581,6 +2973,7 @@ function _sound.set_output_mastermix_voice(index, send_index, volume, input_inde
 function _sound.set_filter(voice_index, filter_index, filter_type, frequency, q_factor, duration) end
 
 ---Smoothly bypass and disable a filter slot on a mixer voice.
+---
 ---SCP: `sound_mute_filter` (`sora.cmd(6, 6)`)
 ---@param voice_index integer Mixer voice index
 ---@param filter_index integer Filter slot index
@@ -2588,17 +2981,20 @@ function _sound.set_filter(voice_index, filter_index, filter_type, frequency, q_
 function _sound.mute_filter(voice_index, filter_index, duration) end
 
 ---Apply a built-in reverb environment preset to a mixer voice.
+---
 ---SCP: `sound_set_reverb_preset` (`sora.cmd(6, 8)`)
 ---@param index integer Mixer voice index
 ---@param preset integer Reverb preset ID
 function _sound.set_reverb_preset(index, preset) end
 
 ---Disable the reverb effect on a mixer voice.
+---
 ---SCP: `sound_mute_reverb` (`sora.cmd(6, 9)`)
 ---@param handle integer Mixer voice index
 function _sound.mute_reverb(handle) end
 
 ---Configure the echo delay time and feedback amount on a mixer voice.
+---
 ---SCP: `sound_set_delay` (`sora.cmd(6, 10)`)
 ---@param index integer Mixer voice index
 ---@param delay number Delay time
@@ -2606,11 +3002,13 @@ function _sound.mute_reverb(handle) end
 function _sound.set_delay(index, delay, feedback) end
 
 ---Disable the delay effect on a mixer voice.
+---
 ---SCP: `sound_mute_delay` (`sora.cmd(6, 11)`)
 ---@param handle integer Mixer voice index
 function _sound.mute_delay(handle) end
 
 ---Configure a dynamic range compressor (with optional side-chain ducking) on a mixer voice.
+---
 ---SCP: `sound_set_compressor` (`sora.cmd(6, 12)`)
 ---@param voice_index integer Mixer voice index
 ---@param threshold number Compression threshold in dB
@@ -2624,11 +3022,13 @@ function _sound.mute_delay(handle) end
 function _sound.set_compressor(voice_index, threshold, ratio, attack, release, gain, mode, side_chain, duration) end
 
 ---Disable the compressor effect on a mixer voice.
+---
 ---SCP: `sound_mute_compressor` (`sora.cmd(6, 13)`)
 ---@param handle integer Mixer voice index
 function _sound.mute_compressor(handle) end
 
 ---Interpolate the overall volume of a mixer voice.
+---
 ---SCP: `sound_set_voice_volume` (`sora.cmd(6, 14)`)
 ---@param index integer Mixer voice index
 ---@param volume number Target volume (0.0 = silent, 1.0 = normal)
@@ -2636,6 +3036,7 @@ function _sound.mute_compressor(handle) end
 function _sound.set_voice_volume(index, volume, duration) end
 
 ---Interpolate the output gain of a specific send slot on a mixer voice.
+---
 ---SCP: `sound_set_voice_output_volume` (`sora.cmd(6, 15)`)
 ---@param index integer Mixer voice index
 ---@param send_index integer Send slot index
@@ -2644,6 +3045,7 @@ function _sound.set_voice_volume(index, volume, duration) end
 function _sound.set_voice_output_volume(index, send_index, volume, duration) end
 
 ---Play a 2D (non-positional) sound effect (SE).
+---
 ---SCP: `sound_play_se` (`sora.cmd(6, 16)`)
 ---@param se_id integer Sound effect ID
 ---@param volume_offset? number Volume offset (default 0.0)
@@ -2656,9 +3058,10 @@ function _sound.set_voice_output_volume(index, send_index, volume, duration) end
 function _sound.play_se(se_id, volume_offset, attack, pan, pitch, channel, input_index, group_id) end
 
 ---Play a 3D spatialized sound effect at a character's (or bone node's) world position.
+---
 ---SCP: `sound_play_se3D` (`sora.cmd(6, 18)`)
 ---@param se_id integer Sound effect ID
----@param chara_id sora.chara|integer Emitter character ID (sora.chara.NONE uses offset as world coordinates)
+---@param chara_id sora.chara|sora.chara_name_id|integer Emitter character ID (sora.chara.NONE uses offset as world coordinates)
 ---@param volume_offset? number Volume offset (default 0.0)
 ---@param attack? number Fade-in attack duration in seconds (default 0.0)
 ---@param pan? number Additional pan offset (default 0.0)
@@ -2674,12 +3077,14 @@ function _sound.play_se(se_id, volume_offset, attack, pan, pitch, channel, input
 function _sound.play_se3D(se_id, chara_id, volume_offset, attack, pan, pitch, node_name, max_distance, offset_x, offset_y, offset_z, channel, input_index, group_id) end
 
 ---Fade out and stop playing sound effects matching the given SE ID.
+---
 ---SCP: `sound_stop_se` (`sora.cmd(6, 20)`)
 ---@param se_id integer Sound effect ID to stop
 ---@param fade_time number Fade-out duration in seconds (0 = immediate)
 function _sound.stop_se(se_id, fade_time) end
 
 ---Fade out and stop sound effects by group ID and channel.
+---
 ---SCP: `sound_stop_se_target` (`sora.cmd(6, 21)`)
 ---@param group integer SE group ID
 ---@param channel_index integer Mixer channel index
@@ -2687,6 +3092,7 @@ function _sound.stop_se(se_id, fade_time) end
 function _sound.stop_se_target(group, channel_index, duration) end
 
 ---Interpolate the volume of active instances of a sound effect ID.
+---
 ---SCP: `sound_set_se_volume` (`sora.cmd(6, 22)`)
 ---@param se_id integer Sound effect ID
 ---@param volume number Target volume (0.0 to 1.0)
@@ -2694,18 +3100,21 @@ function _sound.stop_se_target(group, channel_index, duration) end
 function _sound.set_se_volume(se_id, volume, duration) end
 
 ---Set control flag bits on a mixer voice.
+---
 ---SCP: `sound_set_voice_flag` (`sora.cmd(6, 25)`)
 ---@param index integer Mixer voice index
 ---@param bits integer Voice flag bitmask to set
 function _sound.set_voice_flag(index, bits) end
 
 ---Clear control flag bits on a mixer voice.
+---
 ---SCP: `sound_reset_voice_flag` (`sora.cmd(6, 26)`)
 ---@param index integer Mixer voice index
 ---@param bits integer Voice flag bitmask to clear
 function _sound.reset_voice_flag(index, bits) end
 
 ---Play a 3D spatialized sound effect at a field map object's (or node's) position.
+---
 ---SCP: `sound_play_se_map_obj` (`sora.cmd(6, 27)`)
 ---@param se_id integer Sound effect ID
 ---@param object_name string Map object name (empty string = thread's owning object)
@@ -2724,8 +3133,9 @@ function _sound.reset_voice_flag(index, bits) end
 function _sound.play_se_map_obj(se_id, object_name, x, y, z, node_name, max_distance, volume_offset, attack, pan, pitch, channel, input_index, group) end
 
 ---Play background music (BGM) on a BGM track with fade-in.
+---
 ---SCP: `sound_play_bgm` (`sora.cmd(6, 29)`)
----@param bgm_id integer BGM track ID
+---@param bgm_id sora.bgm_id|integer BGM track ID
 ---@param fade_time number Fade-in duration in seconds
 ---@param line? integer BGM playback line index (0 = main, 1 = secondary) (default 0)
 ---@param volume_offset? number Volume offset (default 0)
@@ -2734,19 +3144,22 @@ function _sound.play_se_map_obj(se_id, object_name, x, y, z, node_name, max_dist
 function _sound.play_bgm(bgm_id, fade_time, line, volume_offset, start_sample, channel) end
 
 ---Fade out and stop background music on the specified BGM line.
+---
 ---SCP: `sound_stop_bgm` (`sora.cmd(6, 30)`)
 ---@param fade_time number Fade-out duration in seconds
 ---@param line? integer BGM playback line index (default 0)
 function _sound.stop_bgm(fade_time, line) end
 
 ---Wait until the specified BGM line has completely stopped.
+---
 ---SCP: `sound_wait_stop_bgm` (`sora.cmd(6, 31)`)
 ---@param line? integer BGM playback line index (default 0)
 function _sound.wait_stop_bgm(line) end
 
 ---Play a 2D voice line for a character.
+---
 ---SCP: `sound_play_voice` (`sora.cmd(6, 32)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param voice_id integer Voice clip ID
 ---@param volume_offset? number Volume offset (default 0.0)
 ---@param pan? number Stereo pan (-1.0 = left, 0.0 = center, 1.0 = right) (default 0.0)
@@ -2756,8 +3169,9 @@ function _sound.wait_stop_bgm(line) end
 function _sound.play_voice(chara_id, voice_id, volume_offset, pan, pitch, channel, input_index) end
 
 ---Play a 3D spatialized voice line originating from a character's position.
+---
 ---SCP: `sound_play_voice3D` (`sora.cmd(6, 33)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param voice_id integer Voice clip ID
 ---@param offset_x? number Emitter offset X (default 0.0)
 ---@param offset_y? number Emitter offset Y (default 0.0)
@@ -2771,14 +3185,16 @@ function _sound.play_voice(chara_id, voice_id, volume_offset, pan, pitch, channe
 function _sound.play_voice3D(chara_id, voice_id, offset_x, offset_y, offset_z, max_distance, volume_offset, pan, pitch, channel, input_index) end
 
 ---Randomly pick and play one voice ID from the provided candidate list for a character.
+---
 ---SCP: `sound_play_voice_ext` (`sora.cmd(6, 34)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param ... integer One or more candidate integer voice IDs; one is selected uniformly at random and played for the character
 function _sound.play_voice_ext(chara_id, ...) end
 
 ---Randomly select and play a simplified 3D voice line at a character's offset within max distance.
+---
 ---SCP: `sound_play_voice_cond` (`sora.cmd(6, 35)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number Emitter offset X
 ---@param y number Emitter offset Y
 ---@param z number Emitter offset Z
@@ -2787,23 +3203,27 @@ function _sound.play_voice_ext(chara_id, ...) end
 function _sound.play_voice_cond(chara_id, x, y, z, max_distance, ...) end
 
 ---Wait until a character's voice playback finishes.
+---
 ---SCP: `sound_wait_voice` (`sora.cmd(6, 37)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param voice_id? integer Voice ID (0 or -1 waits for any voice on the character) (default 0)
 function _sound.wait_voice(chara_id, voice_id) end
 
 ---Enable or disable a named field ambient sound (Env SE) emitter.
+---
 ---SCP: `sound_set_env_se_actor_enable` (`sora.cmd(6, 38)`)
 ---@param name string Ambient SE emitter name
 ---@param enabled integer Enable switch (non-zero = on, 0 = off)
 function _sound.set_env_se_actor_enable(name, enabled) end
 
 ---Change the active field map's background music to the specified table entry.
+---
 ---SCP: `sound_play_bgm_table` (`sora.cmd(6, 40)`)
----@param bgm_id integer BGM table entry ID
+---@param bgm_id sora.bgm_id|integer BGM table entry ID
 function _sound.play_bgm_table(bgm_id) end
 
 ---Play a battle BGM set across configured BGM lines with fade transition.
+---
 ---SCP: `sound_play_battle_bgmset` (`sora.cmd(6, 42)`)
 ---@param battle_id integer Battle BGM set ID
 ---@param fade_time number Fade duration in seconds
@@ -2812,15 +3232,17 @@ function _sound.play_bgm_table(bgm_id) end
 function _sound.play_battle_bgmset(battle_id, fade_time, line1, line2) end
 
 ---Check whether a BGM track is currently playing on the specified line.
+---
 ---SCP: `sound_is_play_bgm` (`sora.cmd(6, 43)`)
----@param bgm_id integer BGM ID to check (0 or -1 checks any track)
+---@param bgm_id sora.bgm_id|integer BGM ID to check (0 or -1 checks any track)
 ---@param line? integer BGM line index (default 0)
 ---@return boolean True if the specified BGM is playing
 function _sound.is_play_bgm(bgm_id, line) end
 
 ---Check whether a character is currently playing a voice clip.
+---
 ---SCP: `sound_is_play_voice` (`sora.cmd(6, 44)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param voice_id? integer Voice ID (-1 or 0 checks any voice on the character) (default 0)
 ---@return boolean True if the voice is currently playing
 function _sound.is_play_voice(chara_id, voice_id) end
@@ -2829,6 +3251,7 @@ function _sound.is_play_voice(chara_id, voice_id) end
 local _pad = {}
 
 ---Trigger gamepad rumble on the left and right motors.
+---
 ---SCP: `pad_vibrate` (`sora.cmd(7, 0)`)
 ---@param left_motor number Left (low-frequency) motor intensity (0.0 to 1.0)
 ---@param right_motor number Right (high-frequency) motor intensity (0.0 to 1.0)
@@ -2841,6 +3264,7 @@ function _pad.vibrate(left_motor, right_motor, attack, sustain, release) end
 local _movie = {}
 
 ---Open and play a cutscene video file.
+---
 ---SCP: `movie_play` (`sora.cmd(8, 0)`)
 ---@param name string Movie file name
 ---@param video integer Video player slot index (0-based)
@@ -2848,6 +3272,7 @@ local _movie = {}
 function _movie.play(name, video, flags) end
 
 ---Wait until the video on the specified player slot finishes and closes.
+---
 ---SCP: `movie_wait` (`sora.cmd(8, 2)`)
 ---@param video integer Video player slot index (0-based)
 function _movie.wait(video) end
@@ -2856,6 +3281,7 @@ function _movie.wait(video) end
 local _trophy = {}
 
 ---Unlock an achievement / trophy by ID.
+---
 ---SCP: `trophy_unlock` (`sora.cmd(9, 0)`)
 ---@param trophy integer Trophy / achievement ID
 function _trophy.unlock(trophy) end
@@ -2864,16 +3290,19 @@ function _trophy.unlock(trophy) end
 local _debug = {}
 
 ---Debug wait placeholder (no-op in release builds).
+---
 ---SCP: `debug_wait` (`sora.cmd(10, 6)`)
 function _debug.wait() end
 
 ---Attach a debug annotation label to an animation script function (no-op in release builds).
+---
 ---SCP: `debug_set_anifunc_annotation` (`sora.cmd(10, 10)`)
 ---@param func_name string Animation function name
 ---@param label string Debug annotation text
 function _debug.set_anifunc_annotation(func_name, label) end
 
 ---Attach a debug annotation label to an animation flag bit (no-op in release builds).
+---
 ---SCP: `debug_aniflag_annotation` (`sora.cmd(10, 14)`)
 ---@param flag_bit integer Animation flag bit index
 ---@param label string Debug annotation text
@@ -2883,58 +3312,69 @@ function _debug.aniflag_annotation(flag_bit, label) end
 local _map = {}
 
 ---Unload the current NPC table and load a new NPC placement table (table/<name>.tbl).
+---
 ---SCP: `map_load_npc_table` (`sora.cmd(11, 1)`)
 ---@param name string NPC table name (without folder or extension)
 function _map.load_npc_table(name) end
 
 ---Unload extra monster tables and load a field monster table (table/<name>.tbl).
+---
 ---SCP: `map_load_mons_table` (`sora.cmd(11, 2)`)
 ---@param name string Monster table name (without folder or extension)
 function _map.load_mons_table(name) end
 
 ---Enable or disable a named field map event trigger box and refresh its collider.
+---
 ---SCP: `map_event_box_set_enable` (`sora.cmd(11, 3)`)
 ---@param name string Map event box name
 ---@param enabled integer Enable switch (non-zero = enabled, 0 = disabled)
 function _map.event_box_set_enable(name, enabled) end
 
 ---Get the default camera vertical FOV (in degrees) configured for the current map.
+---
 ---SCP: `map_camera_get_default_fov` (`sora.cmd(11, 7)`)
 ---@return number Default map camera vertical FOV in degrees
 function _map.camera_get_default_fov() end
 
 ---Get the place table ID of the current map scene.
+---
 ---SCP: `map_get_map_place_id` (`sora.cmd(11, 8)`)
 ---@return integer Map scene place ID (0 if none)
 function _map.get_map_place_id() end
 
 ---Get the place table ID of the player's current location zone.
+---
 ---SCP: `map_get_current_place_id` (`sora.cmd(11, 9)`)
 ---@return integer Current zone place ID (0 if none)
 function _map.get_current_place_id() end
 
 ---Request switching the field map's lighting and weather environment preset.
+---
 ---SCP: `map_change_env` (`sora.cmd(11, 10)`)
 ---@param environment integer Target environment preset ID
 function _map.change_env(environment) end
 
 ---Get the currently active environment preset ID on the map.
+---
 ---SCP: `map_get_env_id` (`sora.cmd(11, 11)`)
 ---@return integer Active environment preset ID (0 if none)
 function _map.get_env_id() end
 
 ---Smoothly blend the field environment back toward its baseline over the given duration.
+---
 ---SCP: `map_reset_env` (`sora.cmd(11, 12)`)
 ---@param duration number Environment blend duration in seconds
 function _map.reset_env(duration) end
 
 ---Smoothly override the global field wind force (negative restores environment default).
+---
 ---SCP: `map_set_wind_force` (`sora.cmd(11, 13)`)
 ---@param force number Target wind force (negative restores default)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 function _map.set_wind_force(force, duration) end
 
 ---Interpolate the overall RGBA color tint multiplier of the field map renderer.
+---
 ---SCP: `map_set_color` (`sora.cmd(11, 14)`)
 ---@param red number Red multiplier (1.0 = neutral)
 ---@param green number Green multiplier (1.0 = neutral)
@@ -2945,28 +3385,33 @@ function _map.set_wind_force(force, duration) end
 function _map.set_color(red, green, blue, alpha, duration, curve) end
 
 ---Show or hide the field map geometry rendering.
+---
 ---SCP: `map_set_visible` (`sora.cmd(11, 15)`)
 ---@param enabled integer Visibility switch (non-zero = draw map, 0 = hide)
 function _map.set_visible(enabled) end
 
 ---Check whether the currently loaded map name matches the given string.
+---
 ---SCP: `map_check_name` (`sora.cmd(11, 16)`)
 ---@param name string Map name to compare (e.g. "mp0000")
 ---@return integer 1 if the current map name matches, otherwise 0
 function _map.check_name(name) end
 
 ---Get the current scene elapsed time converted to integer frames at 30 FPS.
+---
 ---SCP: `map_get_frame_count` (`sora.cmd(11, 17)`)
 ---@return integer Elapsed scene frame count (30 FPS basis)
 function _map.get_frame_count() end
 
 ---Compute the elapsed time in seconds since a previous scene frame count (30 FPS basis).
+---
 ---SCP: `map_get_frame_duration_time` (`sora.cmd(11, 18)`)
 ---@param frames integer Reference frame count (30 FPS basis)
 ---@return number Elapsed seconds since the reference frame
 function _map.get_frame_duration_time(frames) end
 
 ---Check whether a field map object uses the specified model asset path.
+---
 ---SCP: `map_obj_check_asset_name` (`sora.cmd(11, 19)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param model string Model asset path to compare
@@ -2974,6 +3419,7 @@ function _map.get_frame_duration_time(frames) end
 function _map.obj_check_asset_name(name, model) end
 
 ---Play a scripted animation function on a map object and record the state change.
+---
 ---SCP: `map_play_obj_anime` (`sora.cmd(11, 20)`)
 ---@param object_name string Map object name (empty string = thread's owning object)
 ---@param anim_name string Map object animation function name
@@ -2981,6 +3427,7 @@ function _map.obj_check_asset_name(name, model) end
 function _map.play_obj_anime(object_name, anim_name, ...) end
 
 ---Play a skeletal animation clip on a map object's animation controller.
+---
 ---SCP: `map_obj_play_animeclip` (`sora.cmd(11, 21)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param anim_name string Animation clip name
@@ -2990,18 +3437,21 @@ function _map.play_obj_anime(object_name, anim_name, ...) end
 function _map.obj_play_animeclip(name, anim_name, fade_time, flags, layer) end
 
 ---Wait until a map object's animation layer finishes playing.
+---
 ---SCP: `map_obj_wait_animeclip` (`sora.cmd(11, 22)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param layer? integer Animation layer index (default 0)
 function _map.obj_wait_animeclip(name, layer) end
 
 ---Wait until a looping animation on a map object completes one loop cycle.
+---
 ---SCP: `map_obj_wait_animeclip_loop` (`sora.cmd(11, 24)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param layer? integer Animation layer index (default 0)
 function _map.obj_wait_animeclip_loop(name, layer) end
 
 ---Interpolate the opacity of a map object and record the operation.
+---
 ---SCP: `map_obj_set_alpha` (`sora.cmd(11, 25)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param alpha number Target opacity (0.0 = invisible, 1.0 = opaque)
@@ -3010,26 +3460,31 @@ function _map.obj_wait_animeclip_loop(name, layer) end
 function _map.obj_set_alpha(name, alpha, duration, curve) end
 
 ---Re-evaluate conditions and rearrange all NPCs on the current map.
+---
 ---SCP: `map_npc_arrange` (`sora.cmd(11, 26)`)
 function _map.npc_arrange() end
 
 ---Refresh all field monster spawn areas on the current map.
+---
 ---SCP: `map_mons_arrange` (`sora.cmd(11, 27)`)
 function _map.mons_arrange() end
 
 ---Set state flag bits on a map object (e.g. visibility, collision) and record the change.
+---
 ---SCP: `map_obj_set_flag` (`sora.cmd(11, 28)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param flags integer Map object flag bitmask to set
 function _map.obj_set_flag(name, flags) end
 
 ---Clear state flag bits on a map object and record the change.
+---
 ---SCP: `map_obj_reset_flag` (`sora.cmd(11, 29)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param flags integer Map object flag bitmask to clear
 function _map.obj_reset_flag(name, flags) end
 
 ---Set the world-space position of a map object and record the change.
+---
 ---SCP: `map_obj_set_pos` (`sora.cmd(11, 30)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param x number World X coordinate
@@ -3038,6 +3493,7 @@ function _map.obj_reset_flag(name, flags) end
 function _map.obj_set_pos(name, x, y, z) end
 
 ---Set the Euler rotation (in degrees) of a map object and record the change.
+---
 ---SCP: `map_obj_set_rot` (`sora.cmd(11, 31)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param x number X rotation angle in degrees
@@ -3046,31 +3502,37 @@ function _map.obj_set_pos(name, x, y, z) end
 function _map.obj_set_rot(name, x, y, z) end
 
 ---Set which reference target is used for current-place zone detection.
+---
 ---SCP: `map_set_place_check_mode` (`sora.cmd(11, 33)`)
 ---@param mode integer Place detection mode (e.g. 0 = player, 1 = camera, 2 = specific character)
----@param chara_id? sora.chara|integer Reference character ID when mode is 2 (default sora.chara.NONE)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Reference character ID when mode is 2 (default sora.chara.NONE)
 function _map.set_place_check_mode(mode, chara_id) end
 
 ---Open a treasure chest and grant its contents (blocks until reward flow finishes).
+---
 ---SCP: `map_obj_tbox_get` (`sora.cmd(11, 38)`)
 ---@param object_name? string Treasure chest object name (empty = player's active target) (default "")
 function _map.obj_tbox_get(object_name) end
 
 ---Request showing (loading) a named scene-tree group in the field map.
+---
 ---SCP: `map_group_reset_noload` (`sora.cmd(11, 39)`)
 ---@param name string Map scene group name
 function _map.group_reset_noload(name) end
 
 ---Request hiding (skipping load of) a named scene-tree group in the field map.
+---
 ---SCP: `map_group_set_noload` (`sora.cmd(11, 40)`)
 ---@param name string Map scene group name
 function _map.group_set_noload(name) end
 
 ---Apply all pending map group show/hide requests and wait until complete.
+---
 ---SCP: `map_apply_noload_groups` (`sora.cmd(11, 41)`)
 function _map.apply_noload_groups() end
 
 ---Configure a field recovery/healing device's state and flags, refreshing its interaction point.
+---
 ---SCP: `map_set_heal_obj` (`sora.cmd(11, 43)`)
 ---@param object_name string Map object name (empty string = thread's owning object)
 ---@param heal_mode integer Healing device mode / state parameter
@@ -3079,12 +3541,14 @@ function _map.apply_noload_groups() end
 function _map.set_heal_obj(object_name, heal_mode, param_a, param_b) end
 
 ---Enable or disable a named particle-fog emitter in the field map.
+---
 ---SCP: `map_set_particle_fog_enable` (`sora.cmd(11, 44)`)
 ---@param name string Particle fog object name
 ---@param enabled integer Enable switch (non-zero = on, 0 = off)
 function _map.set_particle_fog_enable(name, enabled) end
 
 ---Interpolate the opacity of a named particle-fog object in the field map.
+---
 ---SCP: `map_set_particle_fog_alpha` (`sora.cmd(11, 45)`)
 ---@param name string Particle fog object name
 ---@param alpha number Target opacity (0.0 to 1.0)
@@ -3093,6 +3557,7 @@ function _map.set_particle_fog_enable(name, enabled) end
 function _map.set_particle_fog_alpha(name, alpha, duration, curve) end
 
 ---Interpolate the field environment's shadow/ambient color override (RGB).
+---
 ---SCP: `map_set_shadow_color` (`sora.cmd(11, 48)`)
 ---@param red number Red component
 ---@param green number Green component
@@ -3102,6 +3567,7 @@ function _map.set_particle_fog_alpha(name, alpha, duration, curve) end
 function _map.set_shadow_color(red, green, blue, duration, curve) end
 
 ---Interpolate distance and height fog parameters for the current field map.
+---
 ---SCP: `map_set_fog_param` (`sora.cmd(11, 50)`)
 ---@param red number Fog color red component
 ---@param green number Fog color green component
@@ -3116,12 +3582,14 @@ function _map.set_shadow_color(red, green, blue, duration, curve) end
 function _map.set_fog_param(red, green, blue, near_distance, far_distance, intensity, height_min, height_max, duration, curve) end
 
 ---Smoothly reset map fog parameters back to the environment preset default.
+---
 ---SCP: `map_reset_fog_param` (`sora.cmd(11, 51)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _map.reset_fog_param(duration, curve) end
 
 ---Interpolate the map's atmospheric haze start distance, end distance, and intensity.
+---
 ---SCP: `map_set_atmosphere_param` (`sora.cmd(11, 52)`)
 ---@param fade_start number Atmosphere fade start distance
 ---@param fade_end number Atmosphere fade end distance
@@ -3132,12 +3600,14 @@ function _map.reset_fog_param(duration, curve) end
 function _map.set_atmosphere_param(fade_start, fade_end, intensity, duration, curve, unused_flag) end
 
 ---Set the state of a field door object (0 = closed idle, 1 = open side 1, 2 = open side 2).
+---
 ---SCP: `map_obj_set_door_state` (`sora.cmd(11, 56)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param mode integer Door state mode (0 = closed, 1 = open 1, 2 = open 2)
 function _map.obj_set_door_state(name, mode) end
 
 ---Show or hide a specific UI part on the minimap of a place ID.
+---
 ---SCP: `map_set_minimap_node_enable` (`sora.cmd(11, 58)`)
 ---@param key integer Place ID
 ---@param node_name integer Minimap part node index
@@ -3145,12 +3615,14 @@ function _map.obj_set_door_state(name, mode) end
 function _map.set_minimap_node_enable(key, node_name, visible) end
 
 ---Mark a minimap exploration node as unlocked in save data and reveal its map part.
+---
 ---SCP: `map_open_minimap_node` (`sora.cmd(11, 59)`)
 ---@param key integer Place ID
 ---@param node_name integer Minimap node index
 function _map.open_minimap_node(key, node_name) end
 
 ---Check whether a minimap exploration node is marked unlocked in save data.
+---
 ---SCP: `map_is_minimap_node_open` (`sora.cmd(11, 60)`)
 ---@param key integer Place ID
 ---@param node_name integer Minimap node index
@@ -3158,12 +3630,14 @@ function _map.open_minimap_node(key, node_name) end
 function _map.is_minimap_node_open(key, node_name) end
 
 ---Enable or disable a named field interaction look-point and update its collider.
+---
 ---SCP: `map_set_lookpoint_enable` (`sora.cmd(11, 61)`)
 ---@param name string Look-point name
 ---@param enabled integer Enable switch (non-zero = active, 0 = hidden)
 function _map.set_lookpoint_enable(name, enabled) end
 
 ---Play a VFX instance on a map object and record the operation.
+---
 ---SCP: `map_obj_play_effect` (`sora.cmd(11, 62)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param slot integer Effect asset slot ID
@@ -3173,6 +3647,7 @@ function _map.set_lookpoint_enable(name, enabled) end
 function _map.obj_play_effect(name, slot, id, flags, start_time) end
 
 ---Stop a playing VFX instance on a map object.
+---
 ---SCP: `map_obj_stop_effect` (`sora.cmd(11, 63)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param id integer Effect instance ID to stop
@@ -3180,6 +3655,7 @@ function _map.obj_play_effect(name, slot, id, flags, start_time) end
 function _map.obj_stop_effect(name, id, mode) end
 
 ---Attach a VFX instance to a map object node with local transform offsets.
+---
 ---SCP: `map_obj_attach_effect` (`sora.cmd(11, 64)`)
 ---@param object_name string Map object name (empty string = thread's owning object)
 ---@param effect_id integer Effect instance ID
@@ -3197,24 +3673,28 @@ function _map.obj_stop_effect(name, id, mode) end
 function _map.obj_attach_effect(object_name, effect_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Enable or disable a pre-placed field VFX object by name.
+---
 ---SCP: `map_effect_set_enable` (`sora.cmd(11, 67)`)
 ---@param name string Map VFX object name
 ---@param enabled integer Enable switch (non-zero = on, 0 = off)
 function _map.effect_set_enable(name, enabled) end
 
 ---Wait until all deferred/lazy field map assets finish loading.
+---
 ---SCP: `map_wait_delay_load` (`sora.cmd(11, 68)`)
 ---@param unused_0 integer|number|string Unused reserved parameter 1
 ---@param unused_1 integer|number|string Unused reserved parameter 2
 function _map.wait_delay_load(unused_0, unused_1) end
 
 ---Show or hide the destination name label on the minimap for a map entry box.
+---
 ---SCP: `map_set_entry_name_disable` (`sora.cmd(11, 72)`)
 ---@param name string Map entry event box name
 ---@param enabled integer Hide label switch (non-zero = hide, 0 = show)
 function _map.set_entry_name_disable(name, enabled) end
 
 ---Seek a map object's animation layer to a specific frame (30 FPS basis).
+---
 ---SCP: `map_obj_set_animeclip_frame` (`sora.cmd(11, 73)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param frame number Target frame number (30 FPS basis)
@@ -3222,19 +3702,23 @@ function _map.set_entry_name_disable(name, enabled) end
 function _map.obj_set_animeclip_frame(name, frame, layer) end
 
 ---Load and register an additional script module into the current field map.
+---
 ---SCP: `map_load_script` (`sora.cmd(11, 74)`)
 ---@param script_name string Additional map script name
 function _map.load_script(script_name) end
 
 ---Re-initialize all destructible field objects from the break-object table.
+---
 ---SCP: `map_setup_break_object` (`sora.cmd(11, 75)`)
 function _map.setup_break_object() end
 
 ---Initialize and refresh all fishing spots on the current field map.
+---
 ---SCP: `map_setup_fishing_spots` (`sora.cmd(11, 76)`)
 function _map.setup_fishing_spots() end
 
 ---Get the total frame length of a map object's animation layer (30 FPS basis).
+---
 ---SCP: `map_obj_get_animeclip_frame_length` (`sora.cmd(11, 77)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param layer? integer Animation layer index (default 0)
@@ -3242,10 +3726,12 @@ function _map.setup_fishing_spots() end
 function _map.obj_get_animeclip_frame_length(name, layer) end
 
 ---Place the player character at the active map entry spawn position and orientation.
+---
 ---SCP: `map_exec_warp` (`sora.cmd(11, 78)`)
 function _map.exec_warp() end
 
 ---Set the playback speed multiplier for a map object's animation layer.
+---
 ---SCP: `map_obj_set_animeclip_speed` (`sora.cmd(11, 79)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param speed number Playback speed multiplier (1.0 = normal)
@@ -3253,18 +3739,21 @@ function _map.exec_warp() end
 function _map.obj_set_animeclip_speed(name, speed, layer) end
 
 ---Clear recorded script state-change operations for field map objects.
+---
 ---SCP: `map_clear_object_operation_records` (`sora.cmd(11, 82)`)
 function _map.clear_object_operation_records() end
 
 ---Look up a map event box index by name (empty string uses the current function name).
+---
 ---SCP: `map_get_event_box_index` (`sora.cmd(11, 83)`)
 ---@param name? string Event box name (empty uses current function name) (default "")
 ---@return integer Event box index (-1 if not found)
 function _map.get_event_box_index(name) end
 
 ---Spawn a localized dynamic wind field anchored to a character's position and orientation.
+---
 ---SCP: `map_add_wind_field` (`sora.cmd(11, 87)`)
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param type integer Wind field shape type (radial, directional, vortex, etc.)
 ---@param offset_x number Target-local offset X
 ---@param offset_y number Target-local offset Y
@@ -3282,12 +3771,14 @@ function _map.get_event_box_index(name) end
 function _map.add_wind_field(target, type, offset_x, offset_y, offset_z, radius, falloff, strength, frequency, speed, lift, fade_in, sustain, fade_out, flags) end
 
 ---Fade out and remove active dynamic wind fields.
+---
 ---SCP: `map_clear_wind_field` (`sora.cmd(11, 88)`)
 ---@param group integer Wind field group / filter ID
 ---@param duration number Fade-out duration in seconds
 function _map.clear_wind_field(group, duration) end
 
 ---Set the rainfall particle density multiplier (negative restores environment default).
+---
 ---SCP: `map_set_rain_count_scale` (`sora.cmd(11, 91)`)
 ---@param scale number Rain density scale (negative restores default)
 ---@param unused_duration number Unused transition duration parameter
@@ -3295,22 +3786,26 @@ function _map.clear_wind_field(group, duration) end
 function _map.set_rain_count_scale(scale, unused_duration, unused_curve) end
 
 ---Get the attribute flag bits defined for a place ID in the place table.
+---
 ---SCP: `map_get_place_flag` (`sora.cmd(11, 93)`)
 ---@param id integer Place ID
 ---@return integer Place attribute flags (0 if not found)
 function _map.get_place_flag(id) end
 
 ---Visually open a treasure chest object without triggering the reward prompt.
+---
 ---SCP: `map_obj_tbox_open` (`sora.cmd(11, 94)`)
 ---@param object_name? string Treasure chest object name (empty = player's active target) (default "")
 function _map.obj_tbox_open(object_name) end
 
 ---Visually close a treasure chest object.
+---
 ---SCP: `map_obj_tbox_close` (`sora.cmd(11, 95)`)
 ---@param object_name? string Treasure chest object name (empty = player's active target) (default "")
 function _map.obj_tbox_close(object_name) end
 
 ---Read a map object's world-space position into output references.
+---
 ---SCP: `map_obj_get_pos` (`sora.cmd(11, 96)`)
 ---@param object_name string Map object name (empty string = thread's owning object)
 ---@param out_x SoraRef Output world X coordinate (varout)
@@ -3319,12 +3814,14 @@ function _map.obj_tbox_close(object_name) end
 function _map.obj_get_pos(object_name, out_x, out_y, out_z) end
 
 ---Get the horizontal yaw angle (in degrees) of a map object.
+---
 ---SCP: `map_obj_get_rot` (`sora.cmd(11, 97)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@return number Map object yaw angle in degrees
 function _map.obj_get_rot(name) end
 
 ---Interpolate the intensity multiplier of a named dynamic light in the field map.
+---
 ---SCP: `map_set_dynamic_light_intensity` (`sora.cmd(11, 98)`)
 ---@param name string Field dynamic light name
 ---@param value number Target intensity multiplier (1.0 = normal, 0.0 = off)
@@ -3333,6 +3830,7 @@ function _map.obj_get_rot(name) end
 function _map.set_dynamic_light_intensity(name, value, duration, curve) end
 
 ---Wait until the first three cascades of the map shadow map reach the given build progress thresholds.
+---
 ---SCP: `map_wait_shadowmap_render` (`sora.cmd(11, 99)`)
 ---@param progress_a? number Minimum progress threshold for shadow cascade 0 (0.0 to 1.0) (default 1.0)
 ---@param progress_b? number Minimum progress threshold for shadow cascade 1 (0.0 to 1.0) (default 1.0)
@@ -3340,60 +3838,70 @@ function _map.set_dynamic_light_intensity(name, value, duration, curve) end
 function _map.wait_shadowmap_render(progress_a, progress_b, progress_c) end
 
 ---Refresh all collectible field item pickups on the current map.
+---
 ---SCP: `map_field_item_arrange` (`sora.cmd(11, 100)`)
 function _map.field_item_arrange() end
 
 ---Open a field door automatically if the specified character overlaps with it.
+---
 ---SCP: `map_obj_door_open_if_chr_overlap` (`sora.cmd(11, 101)`)
 ---@param name string Map object name (empty string = thread's owning object)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _map.obj_door_open_if_chr_overlap(name, chara_id) end
 
 ---@class sora.party
 local _party = {}
 
 ---Clear all members from a party and restore its default member limit.
+---
 ---SCP: `party_clear` (`sora.cmd(12, 0)`)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.clear(party_index) end
 
 ---Add a character to a party with optional member flags.
+---
 ---SCP: `party_join` (`sora.cmd(12, 1)`)
----@param chara_id sora.chara|integer Character ID to add
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to add
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@param flags? integer Party member attribute flags (e.g. locked, guest, forced) (default 0)
 function _party.join(chara_id, party_index, flags) end
 
 ---Remove a character from a party and reassign the leader if necessary.
+---
 ---SCP: `party_separate` (`sora.cmd(12, 2)`)
----@param chara_id sora.chara|integer Character ID to remove
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to remove
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.separate(chara_id, party_index) end
 
 ---Set the specified character as the party leader (field controlled character).
+---
 ---SCP: `party_set_leader` (`sora.cmd(12, 3)`)
----@param chara_id sora.chara|integer Character ID to promote to leader
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to promote to leader
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.set_leader(chara_id, party_index) end
 
 ---Switch the active party slot (used in split-party story segments).
+---
 ---SCP: `party_change` (`sora.cmd(12, 4)`)
 ---@param index integer Target party slot index (0-3)
 function _party.change(index) end
 
 ---Check whether a character is currently a member of the specified party.
+---
 ---SCP: `party_is_join` (`sora.cmd(12, 5)`)
----@param chara_id sora.chara|integer Character ID to check
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to check
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return boolean True if the character is in the party
 function _party.is_join(chara_id, party_index) end
 
 ---Rebuild field party character actors and battle HUD rosters from the current party lineup.
+---
 ---SCP: `party_apply_charas` (`sora.cmd(12, 6)`)
 ---@param mode? integer Rebuild mode flags (immediate vs. async field state apply) (default 0)
 function _party.apply_charas(mode) end
 
 ---Get the character ID at a given party slot index (returns 65535 if empty/out of range).
+---
 ---SCP: `party_get_chrid` (`sora.cmd(12, 7)`)
 ---@param member_index integer Member slot index (0-based)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
@@ -3401,66 +3909,76 @@ function _party.apply_charas(mode) end
 function _party.get_chrid(member_index, party_index) end
 
 ---Get the total number of members in the specified party.
+---
 ---SCP: `party_get_chr_count` (`sora.cmd(12, 8)`)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return integer Number of members in the party
 function _party.get_chr_count(party_index) end
 
 ---Find a character's 0-based index in the specified party (-1 if not present).
+---
 ---SCP: `party_get_chr_index` (`sora.cmd(12, 9)`)
----@param chara_id sora.chara|integer Character ID to find
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to find
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return integer 0-based member index, or -1 if not found
 function _party.get_chr_index(chara_id, party_index) end
 
 ---Check whether a character is currently in the front-line battle lineup.
+---
 ---SCP: `party_is_attacker` (`sora.cmd(12, 10)`)
----@param chara_id sora.chara|integer Character ID to check
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to check
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return boolean True if the character is in the front-line battle party
 function _party.is_attacker(chara_id, party_index) end
 
 ---Check whether a character is the current leader of the specified party.
+---
 ---SCP: `party_is_leader` (`sora.cmd(12, 11)`)
----@param chara_id sora.chara|integer Character ID to check
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to check
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return boolean True if the character is the party leader
 function _party.is_leader(chara_id, party_index) end
 
 ---Insert or move a character to a specific index in the party lineup.
+---
 ---SCP: `party_insert` (`sora.cmd(12, 13)`)
----@param chara_id sora.chara|integer Character ID to insert or move
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to insert or move
 ---@param position integer Target lineup position (0-based)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@param flags? integer Party member attribute flags (default 0)
 function _party.insert(chara_id, position, party_index, flags) end
 
 ---Mark a party member as non-playable / hidden in party control.
+---
 ---SCP: `party_set_no_playable` (`sora.cmd(12, 17)`)
----@param chara_id sora.chara|integer Target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID
 ---@param hidden integer Non-playable switch (non-zero = non-playable, 0 = playable)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.set_no_playable(chara_id, hidden, party_index) end
 
 ---Test a party member's attribute flags against a bitmask.
+---
 ---SCP: `party_check_flag` (`sora.cmd(12, 21)`)
----@param chara_id sora.chara|integer Target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID
 ---@param flag_mask integer Member flag bitmask to test
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return integer Bitwise AND result (non-zero if any masked bit is set)
 function _party.check_flag(chara_id, flag_mask, party_index) end
 
 ---Synchronize global character absence flags based on the specified party's current membership.
+---
 ---SCP: `party_apply_party_out_gf` (`sora.cmd(12, 22)`)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.apply_party_out_gf(party_index) end
 
 ---Sort the specified party's members according to the canonical character order.
+---
 ---SCP: `party_sort` (`sora.cmd(12, 23)`)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 function _party.sort(party_index) end
 
 ---Copy the entire lineup from a source party slot into a target party slot.
+---
 ---SCP: `party_copy` (`sora.cmd(12, 25)`)
 ---@param target_party integer Destination party slot index
 ---@param source_party integer Source party slot index
@@ -3470,113 +3988,131 @@ function _party.copy(target_party, source_party) end
 local _btl = {}
 
 ---Apply the caster's current skill damage, healing, and status effects to target characters.
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer Target character or target set ID (supports sora.chara.BATTLE_TARGETS)
----@param source_id sora.chara|integer Attacking / casting character ID
+---@param targets sora.chara|sora.chara_name_id|integer Target character or target set ID (supports sora.chara.BATTLE_TARGETS)
+---@param source_id sora.chara|sora.chara_name_id|integer Attacking / casting character ID
 ---@param record_flags? integer Hit recording and presentation flags (default 0)
 ---@param scale? integer Damage percentage multiplier (100 = 100% baseline) (default 100)
 function _btl.damage(targets, source_id, record_flags, scale) end
 
 ---Alias of sora.btl.damage. 2-argument overload using default flags and 100% damage scale.
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer Target character or target set ID
----@param source_id sora.chara|integer Attacking / casting character ID
+---@param targets sora.chara|sora.chara_name_id|integer Target character or target set ID
+---@param source_id sora.chara|sora.chara_name_id|integer Attacking / casting character ID
 function _btl.damage_0(targets, source_id) end
 
 ---Alias of sora.btl.damage. 3-argument overload using standard 100% damage scale.
+---
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
----@param targets sora.chara|integer Target character or target set ID
----@param source_id sora.chara|integer Attacking / casting character ID
+---@param targets sora.chara|sora.chara_name_id|integer Target character or target set ID
+---@param source_id sora.chara|sora.chara_name_id|integer Attacking / casting character ID
 ---@param record_flags? integer Hit recording and presentation flags (default 0)
 function _btl.damage_0_2(targets, source_id, record_flags) end
 
 ---Trigger a hit-reaction animation on a battle character.
+---
 ---SCP: `btl_damage_anime` (`sora.cmd(13, 1)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param multiplier? integer Hit-reaction intensity / scale parameter (default 1)
 function _btl.damage_anime(chara_id, multiplier) end
 
 ---Trigger a knockdown hit reaction on a battle character with recovery duration.
+---
 ---SCP: `btl_damage_knockdown` (`sora.cmd(13, 2)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration? number Knockdown duration in seconds (default 0.0)
 ---@param multiplier? integer Knockdown intensity / scale parameter (default 1)
 function _btl.damage_knockdown(chara_id, duration, multiplier) end
 
 ---Sort a character's active battle target list using the specified ordering mode.
+---
 ---SCP: `btl_sort_target` (`sora.cmd(13, 3)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param sort_mode integer Target list sort mode ID (e.g. nearest first)
 function _btl.sort_target(chara_id, sort_mode) end
 
 ---Get the number of unprocessed targets remaining in a character's action target list.
+---
 ---SCP: `btl_get_remain_target` (`sora.cmd(13, 4)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return integer Number of remaining unprocessed targets (0 if none)
 function _btl.get_remain_target(chara_id) end
 
 ---Advance the cursor of a character's action target list to the next target.
+---
 ---SCP: `btl_next_target` (`sora.cmd(13, 5)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.next_target(chara_id) end
 
 ---Check whether a character is included in the caster's current action target list.
+---
 ---SCP: `btl_is_target` (`sora.cmd(13, 6)`)
----@param chara_id sora.chara|integer Caster character ID
----@param chara_id_2 sora.chara|integer Candidate target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Caster character ID
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer Candidate target character ID
 ---@return boolean True if the candidate is in the action target list
 function _btl.is_target(chara_id, chara_id_2) end
 
 ---Begin a character's battle skill presentation sequence.
+---
 ---SCP: `btl_skill_begin` (`sora.cmd(13, 9)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param flags? integer Skill-begin behavior flags (default 0)
 function _btl.skill_begin(chara_id, flags) end
 
 ---End a character's battle skill presentation sequence.
+---
 ---SCP: `btl_skill_end` (`sora.cmd(13, 10)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param flags? integer Skill-end behavior flags (default 0)
 function _btl.skill_end(chara_id, flags) end
 
 ---Smoothly set the field-action charge attack gauge value (clamped to 0-200).
+---
 ---SCP: `btl_set_charge_attack_gauge` (`sora.cmd(13, 11)`)
 ---@param value integer Target charge gauge value (0-200)
 ---@return integer|number|string|nil Always returns 0
 function _btl.set_charge_attack_gauge(value) end
 
 ---Wait until the player releases the field-attack hold input or reaches the hold duration threshold.
+---
 ---SCP: `btl_wait_fattack_hold` (`sora.cmd(13, 13)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param threshold number Maximum hold duration threshold in seconds
 ---@return number Actual hold duration in seconds
 function _btl.wait_fattack_hold(chara_id, threshold) end
 
 ---Check whether the attacker has landed a hit on a target character during the current action.
+---
 ---SCP: `btl_check_hit` (`sora.cmd(13, 14)`)
----@param chara_id sora.chara|integer Attacker character ID
----@param target_id sora.chara|integer Target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Attacker character ID
+---@param target_id sora.chara|sora.chara_name_id|integer Target character ID
 ---@return integer Hit check result (non-zero if hit)
 function _btl.check_hit(chara_id, target_id) end
 
 ---Clear a battle character's hit record table so multi-hit attacks can register new hits.
+---
 ---SCP: `btl_reset_check_hit` (`sora.cmd(13, 15)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.reset_check_hit(chara_id) end
 
 ---Spawn a monster combatant in the battle arena.
+---
 ---SCP: `btl_monster_create` (`sora.cmd(13, 16)`)
----@param chara_id sora.chara|integer Character ID to assign to the monster
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to assign to the monster
 ---@param status_name string Monster status table key
 ---@param area_name string Monster spawn area name (empty = current area)
 ---@return integer Created monster character ID or status code
 function _btl.monster_create(chara_id, status_name, area_name) end
 
 ---Release defeated monster actors and clean up their battle resources.
+---
 ---SCP: `btl_monster_dead_release` (`sora.cmd(13, 19)`)
 function _btl.monster_dead_release() end
 
 ---Start a scripted command battle using the specified battle table entry.
+---
 ---SCP: `btl_start` (`sora.cmd(13, 21)`)
 ---@param name string Battle setup table key
 ---@param script_name? string Custom battle script name (empty = default) (default "")
@@ -3584,36 +4120,41 @@ function _btl.monster_dead_release() end
 function _btl.start(name, script_name, flags) end
 
 ---Reposition battle characters according to an arrangement mode and spacing.
+---
 ---SCP: `btl_arrange_chr` (`sora.cmd(13, 22)`)
----@param chara_id sora.chara|integer Primary reference character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Primary reference character ID
 ---@param mode integer Formation arrangement mode ID
----@param target_id sora.chara|integer Opposing target character ID
----@param center_target sora.chara|integer Center anchor target ID
+---@param target_id sora.chara|sora.chara_name_id|integer Opposing target character ID
+---@param center_target sora.chara|sora.chara_name_id|integer Center anchor target ID
 ---@param spacing number Spacing between characters
 ---@param flags? integer Arrangement option flags (default 0)
 ---@return integer|number Arrangement result value
 function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, flags) end
 
 ---Signal early completion of a skill's main sequence before final teardown.
+---
 ---SCP: `btl_skill_pre_end` (`sora.cmd(13, 23)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param flags? integer Pre-end option flags (default 0)
 function _btl.skill_pre_end(chara_id, flags) end
 
 ---Load a dedicated S-Craft background space scene (scene/<name>), unloading any prior one.
+---
 ---SCP: `btl_scraft_space_load` (`sora.cmd(13, 24)`)
 ---@param name string S-Craft space scene name
 function _btl.scraft_space_load(name) end
 
 ---Enter or exit the loaded S-Craft dedicated space (non-zero enters, 0 returns to battle map).
+---
 ---SCP: `btl_scraft_space` (`sora.cmd(13, 25)`)
 ---@param scene_id integer Toggle switch (non-zero = enter S-Craft space, 0 = exit)
 function _btl.scraft_space(scene_id) end
 
 ---Move a battle character into skill range of a target with optional custom approach animation.
+---
 ---SCP: `btl_move_to_skill` (`sora.cmd(13, 26)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param speed number Approach movement speed
 ---@param func_name? string Approach animation function name (empty = default run) (default "")
 ---@param stop_distance? number Stopping distance from target (default 0)
@@ -3621,27 +4162,31 @@ function _btl.scraft_space(scene_id) end
 function _btl.move_to_skill(chara_id, target_id, speed, func_name, stop_distance) end
 
 ---Query a battle-specific property of a combatant (HP, EP, CP, stance, status count, etc.).
+---
 ---SCP: `btl_get_chr_info` (`sora.cmd(13, 27)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param kind sora.btl_chr_info|integer Battle character property query ID
 ---@return integer|number Queried integer or floating-point battle property
 function _btl.get_chr_info(chara_id, kind) end
 
 ---Query global battle system state (battle type, turn count, alive counts, advantage state, etc.).
+---
 ---SCP: `btl_get_sys_info` (`sora.cmd(13, 28)`)
 ---@param kind sora.btl_sys_info|integer Battle system query ID
 ---@return integer Queried battle system integer value
 function _btl.get_sys_info(kind) end
 
 ---Check whether the active combat mode matches the given bitmask (bit 0 = command turn battle, bit 1 = field action).
+---
 ---SCP: `btl_is_battle` (`sora.cmd(13, 29)`)
 ---@param bits sora.btl_mode|integer Combat mode bitmask (1 = turn-based battle, 2 = field action)
 ---@return boolean True if the active combat mode matches the bitmask
 function _btl.is_battle(bits) end
 
 ---Cast a terrain ray from a character at the specified height and direction, returning distance to the nearest obstacle.
+---
 ---SCP: `btl_get_collision_distance` (`sora.cmd(13, 30)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param height number Ray origin height offset
 ---@param pitch number Ray pitch angle in degrees
 ---@param yaw number Ray yaw angle relative to character in degrees
@@ -3650,18 +4195,21 @@ function _btl.is_battle(bits) end
 function _btl.get_collision_distance(chara_id, height, pitch, yaw, unused_flag) end
 
 ---Save a character's current world position as its battle pre-action anchor position.
+---
 ---SCP: `btl_set_pre_pos` (`sora.cmd(13, 31)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.set_pre_pos(chara_id) end
 
 ---Save a character's current rotation as its battle pre-action anchor rotation.
+---
 ---SCP: `btl_set_pre_rot` (`sora.cmd(13, 32)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.set_pre_rot(chara_id) end
 
 ---Register an AI skill definition (AoE shape, up to 5 effects, stun, delay, cost, animation) in an enemy AI script.
+---
 ---SCP: `btl_ai_skill` (`sora.cmd(13, 33)`)
----@param skill_id integer AI skill ID
+---@param skill_id sora.skill_id|integer AI skill ID
 ---@param effect_flags_str string Skill effect/type flags string
 ---@param kind integer Skill category (physical, arts, support, etc.)
 ---@param element integer Elemental affinity ID
@@ -3700,6 +4248,7 @@ function _btl.set_pre_rot(chara_id) end
 function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, range_type, range_distance, range_radius, radius, eff1_type, eff1_val1, eff1_val2, eff1_val3, eff2_type, eff2_val1, eff2_val2, eff2_val3, eff3_type, eff3_val1, eff3_val2, eff3_val3, eff4_type, eff4_val1, eff4_val2, eff4_val3, eff5_type, eff5_val1, eff5_val2, eff5_val3, stun_power, cast_time, delay, cost, anim_name, skill_name, description) end
 
 ---Register an AI decision rule (probability, use cap, trigger condition, target selector) in an enemy AI script.
+---
 ---SCP: `btl_ai_algo` (`sora.cmd(13, 34)`)
 ---@param action_id integer Action or skill ID to execute
 ---@param flags_str string AI rule flags string
@@ -3714,6 +4263,7 @@ function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, ran
 function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, cond_param0, cond_param1, target_mode, target_param, unk_param) end
 
 ---Register a summonable reinforcement monster entry in an enemy AI script.
+---
 ---SCP: `btl_ai_summon` (`sora.cmd(13, 35)`)
 ---@param summon_kind integer Summon category / slot ID
 ---@param monster_name string Monster status table key to summon
@@ -3722,70 +4272,80 @@ function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, co
 function _btl.ai_summon(summon_kind, monster_name, unk_param, summon_flags) end
 
 ---Knock out a battle character immediately (either silently or with full knockout handling).
+---
 ---SCP: `btl_die` (`sora.cmd(13, 36)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param silent? integer Silent KO flag (non-zero = silent state clear + 0 HP, 0 = normal KO) (default 0)
 function _btl.die(chara_id, silent) end
 
 ---Mark a battle character as escaped/withdrawn from combat.
+---
 ---SCP: `btl_escape` (`sora.cmd(13, 37)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.escape(chara_id) end
 
 ---Spawn a battle character actor with its model and combat status data.
+---
 ---SCP: `btl_chr_create` (`sora.cmd(13, 38)`)
----@param chara_id sora.chara|integer Character ID to assign
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to assign
 ---@param model? string Model asset name (default "")
 ---@param status_name? string Status table key (default "")
 ---@param state_flags? sora.chr_flag|integer Initial character state flag bits (default 0)
 function _btl.chr_create(chara_id, model, status_name, state_flags) end
 
 ---Spawn a battle clone actor based on an existing parent character.
+---
 ---SCP: `btl_chr_create_clone` (`sora.cmd(13, 38)`)
----@param parent_id sora.chara|integer Parent source character ID
----@param clone_id sora.chara|integer Character ID for the clone
+---@param parent_id sora.chara|sora.chara_name_id|integer Parent source character ID
+---@param clone_id sora.chara|sora.chara_name_id|integer Character ID for the clone
 ---@param state_flags? sora.chr_flag|integer Initial state flag bits for the clone (default 0)
 ---@param allow_create? integer Allow creation option flag (default 0)
 function _btl.chr_create_clone(parent_id, clone_id, state_flags, allow_create) end
 
 ---Remove and release a dynamic character from the current battle.
+---
 ---SCP: `btl_chr_release` (`sora.cmd(13, 39)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.chr_release(chara_id) end
 
 ---Compute the vertical elevation/slope pitch angle in degrees from a character to a target.
+---
 ---SCP: `btl_get_slope_angle_to_chr` (`sora.cmd(13, 41)`)
----@param chara_id sora.chara|integer Origin character ID
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Origin character ID
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@return number Vertical slope angle in degrees
 function _btl.get_slope_angle_to_chr(chara_id, target) end
 
 ---Pitch the battle camera to follow the elevation slope between two characters.
+---
 ---SCP: `btl_slope_camera_to_chr` (`sora.cmd(13, 42)`)
----@param chara_id sora.chara|integer Origin character ID
----@param target sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Origin character ID
+---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 ---@param invert? integer Invert pitch direction (non-zero = invert) (default 0)
 function _btl.slope_camera_to_chr(chara_id, target, duration, curve, invert) end
 
 ---Reposition a character to maintain at least the specified distance from its current target.
+---
 ---SCP: `btl_chr_keep_distance_from_target` (`sora.cmd(13, 43)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param distance number Minimum desired distance from target
 function _btl.chr_keep_distance_from_target(chara_id, distance) end
 
 ---Check wall clearance along a direction and push the character back to avoid clipping.
+---
 ---SCP: `btl_chr_keep_distance_from_wall` (`sora.cmd(13, 44)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param angle number Probe direction yaw relative to character in degrees
 ---@param distance number Minimum wall clearance distance
 function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 
 ---Search an annular area around a target for a clear, unoccupied spot and place the character there.
+---
 ---SCP: `btl_chr_find_position_to_put` (`sora.cmd(13, 45)`)
----@param chara_id sora.chara|integer Character ID to place
----@param target sora.chara|integer Center anchor target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to place
+---@param target sora.chara|sora.chara_name_id|integer Center anchor target character ID
 ---@param start_radius number Inner search radius
 ---@param max_radius number Outer maximum search radius
 ---@param mode? integer Spot search mode ID (default 0)
@@ -3794,16 +4354,19 @@ function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 function _btl.chr_find_position_to_put(chara_id, target, start_radius, max_radius, mode, occupancy_radius) end
 
 ---Enter the temporary battle skill presentation space.
+---
 ---SCP: `btl_move_skill_space` (`sora.cmd(13, 47)`)
 function _btl.move_skill_space() end
 
 ---Leave the temporary battle skill space and restore the main battle arena.
+---
 ---SCP: `btl_reset_move_skill_space` (`sora.cmd(13, 48)`)
 function _btl.reset_move_skill_space() end
 
 ---Interpolate a field monster's specular/glow RGB color (e.g. attack-telegraph flash).
+---
 ---SCP: `btl_set_field_monster_specular` (`sora.cmd(13, 50)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param index integer Specular slot index
 ---@param x number Red component
 ---@param y number Green component
@@ -3813,17 +4376,19 @@ function _btl.reset_move_skill_space() end
 function _btl.set_field_monster_specular(chara_id, index, x, y, z, duration, curve) end
 
 ---Configure a field monster's attack-omen tracking turn window and strength.
+---
 ---SCP: `btl_set_field_monster_omen_turn` (`sora.cmd(13, 51)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param turn_start_time number Tracking turn start time in seconds
 ---@param turn_end_time number Tracking turn end time in seconds
 ---@param turn_strength number Turn tracking strength
 function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_time, turn_strength) end
 
 ---Pull a battle character toward a center anchor point (gravity/vortex gather effect).
+---
 ---SCP: `btl_absorb` (`sora.cmd(13, 52)`)
----@param chara_id sora.chara|integer Character ID to pull
----@param center_target sora.chara|integer Center anchor target ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to pull
+---@param center_target sora.chara|sora.chara_name_id|integer Center anchor target ID
 ---@param speed number Pull movement speed
 ---@param duration number Pull duration in seconds
 ---@param angle0? number Angular offset parameter 1 in degrees (default 0)
@@ -3832,8 +4397,9 @@ function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_ti
 function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, flags) end
 
 ---Apply or update a status ailment, buff, or AI condition entry on a battle character.
+---
 ---SCP: `btl_set_condition` (`sora.cmd(13, 54)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param key integer Status or AI condition ID
 ---@param value? integer Condition value / stack level (default 1)
 ---@param turns? integer Duration in turns (default 0)
@@ -3844,118 +4410,137 @@ function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, f
 function _btl.set_condition(chara_id, key, value, turns, rate, effect_value, unk18, flags) end
 
 ---Query the current value of a status / AI condition key on a battle character.
+---
 ---SCP: `btl_check_condition` (`sora.cmd(13, 56)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param condition_key integer Condition key ID to query
 ---@param unused_opt? integer Unused reserved option parameter (default 0)
 ---@return integer Current value of the condition key (0 if absent)
 function _btl.check_condition(chara_id, condition_key, unused_opt) end
 
 ---Set a battle character's AT (action turn) delay value.
+---
 ---SCP: `btl_chr_set_at_delay` (`sora.cmd(13, 57)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value number Target AT delay value
 function _btl.chr_set_at_delay(chara_id, value) end
 
 ---Reserved battle target setup command (no-op in this engine).
+---
 ---SCP: `btl_set_targets` (`sora.cmd(13, 58)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param unused_name? string Unused reserved name parameter (default "")
 ---@param unused_opt? integer Unused reserved option parameter (default -1)
 function _btl.set_targets(chara_id, unused_name, unused_opt) end
 
 ---Switch a battle character's active sub-skill phase (for multi-part or follow-up skills).
+---
 ---SCP: `btl_change_sub_skill` (`sora.cmd(13, 59)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param kind? integer Sub-skill index or kind (default -1)
 ---@param use_targets? integer Target retention / refresh option (default 1)
 function _btl.change_sub_skill(chara_id, kind, use_targets) end
 
 ---Initialize a combatant's internal filtered battle-character iteration list.
+---
 ---SCP: `btl_chr_list_init` (`sora.cmd(13, 60)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param filter integer Character filter bitmask (allies, enemies, alive, etc.)
 function _btl.chr_list_init(chara_id, filter) end
 
 ---Reset the iteration cursor of a combatant's battle-character list to index 0.
+---
 ---SCP: `btl_chr_list_reset` (`sora.cmd(13, 61)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.chr_list_reset(chara_id) end
 
 ---Advance the cursor of a combatant's battle-character list by one.
+---
 ---SCP: `btl_chr_list_next` (`sora.cmd(13, 62)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.chr_list_next(chara_id) end
 
 ---Get the number of remaining entries in a combatant's battle-character list.
+---
 ---SCP: `btl_chr_list_get_remain` (`sora.cmd(13, 64)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return integer Number of remaining characters in the list
 function _btl.chr_list_get_remain(chara_id) end
 
 ---Add a skill ID to a battle character's disabled-skill list.
+---
 ---SCP: `btl_chr_add_disable_skill` (`sora.cmd(13, 68)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value integer Skill ID to disable
 function _btl.chr_add_disable_skill(chara_id, value) end
 
 ---Check whether two characters belong to opposing factions in battle.
+---
 ---SCP: `btl_chr_is_hostile` (`sora.cmd(13, 69)`)
----@param chara_id sora.chara|integer First character ID
----@param chara_id_2 sora.chara|integer Second character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer First character ID
+---@param chara_id_2 sora.chara|sora.chara_name_id|integer Second character ID
 ---@return boolean True if the two characters are hostile to each other
 function _btl.chr_is_hostile(chara_id, chara_id_2) end
 
 ---Check whether an allied character is at critical HP (<= 20%) and has a weak-stance animation.
+---
 ---SCP: `btl_chr_is_need_weak_motion` (`sora.cmd(13, 70)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@return boolean True if the character should play its weak idle animation
 function _btl.chr_is_need_weak_motion(chara_id) end
 
 ---Set battle-object state flag bits on a combatant.
+---
 ---SCP: `btl_chr_set_flag` (`sora.cmd(13, 71)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param bits integer Battle character flag bitmask to set
 function _btl.chr_set_flag(chara_id, bits) end
 
 ---Clear battle-object state flag bits on a combatant.
+---
 ---SCP: `btl_chr_reset_flag` (`sora.cmd(13, 72)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param bits integer Battle character flag bitmask to clear
 function _btl.chr_reset_flag(chara_id, bits) end
 
 ---Check whether any of the specified battle-object flag bits are set on a combatant.
+---
 ---SCP: `btl_chr_check_flag` (`sora.cmd(13, 73)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param bits integer Battle character flag bitmask to test
 ---@return boolean True if any masked battle flag bit is set
 function _btl.chr_check_flag(chara_id, bits) end
 
 ---Play a contextual battle voice clip for a character (start, crit, hit, victory, etc.).
+---
 ---SCP: `btl_play_voice` (`sora.cmd(13, 76)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param kind integer Battle voice category ID
 function _btl.play_voice(chara_id, kind) end
 
 ---Check whether a character has a battle voice clip registered for the given category.
+---
 ---SCP: `btl_has_voice` (`sora.cmd(13, 77)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param kind integer Battle voice category ID
 ---@return integer Non-zero if a matching voice exists, otherwise 0
 function _btl.has_voice(chara_id, kind) end
 
 ---Wait until the post-battle results screen closes.
+---
 ---SCP: `btl_result_wait_close` (`sora.cmd(13, 79)`)
 function _btl.result_wait_close() end
 
 ---Position the caster and targets with specified spacing inside the skill presentation space.
+---
 ---SCP: `btl_arrange_chr_in_skill_space` (`sora.cmd(13, 80)`)
----@param chara_id sora.chara|integer Caster character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Caster character ID
 ---@param spacing number Distance between caster and targets
 ---@param target_spacing number Spacing between multiple targets
 function _btl.arrange_chr_in_skill_space(chara_id, spacing, target_spacing) end
 
 ---Interpolate the opacity of the battle HUD (commonly faded out during skill cinematics).
+---
 ---SCP: `btl_set_ui_alpha` (`sora.cmd(13, 81)`)
 ---@param condition integer HUD element group / condition selector
 ---@param value number Target HUD opacity (0.0 = hidden, 1.0 = visible)
@@ -3964,74 +4549,87 @@ function _btl.arrange_chr_in_skill_space(chara_id, spacing, target_spacing) end
 function _btl.set_ui_alpha(condition, value, duration, curve) end
 
 ---Register a monster entry in the save data's enemy notebook (bestiary).
+---
 ---SCP: `btl_unlock_enemy_note_flag` (`sora.cmd(13, 84)`)
 ---@param name string Monster bestiary entry name
 function _btl.unlock_enemy_note_flag(name) end
 
 ---Check whether any of the specified global battle manager flags are set.
+---
 ---SCP: `btl_check_flag` (`sora.cmd(13, 88)`)
 ---@param bits integer Global battle flag bitmask to test
 ---@return boolean True if any masked global battle flag is set
 function _btl.check_flag(bits) end
 
 ---Enable or disable player skipping for the active skill / S-Craft animation.
+---
 ---SCP: `btl_skip_set_allow` (`sora.cmd(13, 90)`)
 ---@param allow integer Allow-skip switch (non-zero = allow, 0 = disallow)
 function _btl.skip_set_allow(allow) end
 
 ---Check whether battle action skipping is currently in progress.
+---
 ---SCP: `btl_skip_is_running` (`sora.cmd(13, 91)`)
 ---@return boolean True if action skipping is active
 function _btl.skip_is_running() end
 
 ---Check if a character's damage-voice cooldown has expired; if ready, starts a new cooldown and returns true.
+---
 ---SCP: `btl_check_play_damage_voice` (`sora.cmd(13, 92)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration? number Cooldown duration to set on trigger in seconds (default 0.0)
 ---@return boolean True if damage voice may play, false if on cooldown
 function _btl.check_play_damage_voice(chara_id, duration) end
 
 ---Trigger an S-Break for a character, inserting them at the front of the turn order.
+---
 ---SCP: `btl_sbreak` (`sora.cmd(13, 95)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.sbreak(chara_id) end
 
 ---Enable or disable a battle character's automatic target look-at controller.
+---
 ---SCP: `btl_chr_look_controller_set_enable` (`sora.cmd(13, 96)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value integer Enable switch (non-zero = on, 0 = off)
 function _btl.chr_look_controller_set_enable(chara_id, value) end
 
 ---Force-end the current command battle with the specified result mode (victory, retreat, abort).
+---
 ---SCP: `btl_force_end` (`sora.cmd(13, 97)`)
 ---@param mode integer Forced battle end mode (1/2 = result mode, 5 = special abort, 0 = clear)
 function _btl.force_end(mode) end
 
 ---Check whether the battle results screen is scheduled to open.
+---
 ---SCP: `btl_result_will_open` (`sora.cmd(13, 101)`)
 ---@return boolean True if the battle results screen will be shown
 function _btl.result_will_open() end
 
 ---Clear any HP stopper (minimum HP lock) on a battle character.
+---
 ---SCP: `btl_clear_hp_stopper` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.clear_hp_stopper(chara_id) end
 
 ---Register a fixed-value HP floor on a battle character (optionally setting a flag when reached).
+---
 ---SCP: `btl_register_hp_stopper` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value integer Minimum HP absolute value
 ---@param flag_id? integer System flag ID to set when the stopper triggers (0 = none) (default 0)
 function _btl.register_hp_stopper(chara_id, value, flag_id) end
 
 ---Register a percentage-based HP floor on a battle character (optionally setting a flag when reached).
+---
 ---SCP: `btl_register_hp_stopper_ratio` (`sora.cmd(13, 103)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value integer Minimum HP percentage (e.g. 50 = 50%)
 ---@param flag_id? integer System flag ID to set when the stopper triggers (0 = none) (default 0)
 function _btl.register_hp_stopper_ratio(chara_id, value, flag_id) end
 
 ---Interpolate the luminance-based background map color tint during battle (e.g. darkening for skills).
+---
 ---SCP: `btl_set_map_color` (`sora.cmd(13, 105)`)
 ---@param red number Red component (1.0 = neutral)
 ---@param green number Green component (1.0 = neutral)
@@ -4042,110 +4640,129 @@ function _btl.register_hp_stopper_ratio(chara_id, value, flag_id) end
 function _btl.set_map_color(red, green, blue, alpha, duration, curve) end
 
 ---Check whether a specific enemy name appeared in the most recent battle's result record.
+---
 ---SCP: `btl_check_latest_battle_enemy` (`sora.cmd(13, 108)`)
 ---@param name string Monster entry name to check
 ---@return boolean True if the enemy was present in the latest battle
 function _btl.check_latest_battle_enemy(name) end
 
 ---Wait until all active floating damage/heal number popups finish playing.
+---
 ---SCP: `btl_wait_damage_end` (`sora.cmd(13, 109)`)
 function _btl.wait_damage_end() end
 
 ---Clear pending battle damage resolution state.
+---
 ---SCP: `btl_clear_damage` (`sora.cmd(13, 110)`)
 function _btl.clear_damage() end
 
 ---Check whether a character has or triggered a specific support/link ability.
+---
 ---SCP: `btl_check_support_ability` (`sora.cmd(13, 111)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param ability_id integer Support ability ID
 ---@return integer Non-zero if the support ability is active/triggered
 function _btl.check_support_ability(chara_id, ability_id) end
 
 ---Display the battle UI banner for a character's triggered support ability.
+---
 ---SCP: `btl_show_support_ability_name` (`sora.cmd(13, 112)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param ability_id integer Support ability ID
 function _btl.show_support_ability_name(chara_id, ability_id) end
 
 ---Query continuous support ability chain state (reserved; currently returns 0).
+---
 ---SCP: `btl_get_continuous_support_ability` (`sora.cmd(13, 113)`)
 ---@return integer|number|string|nil Continuous support state (returns 0)
 function _btl.get_continuous_support_ability() end
 
 ---Get how many times a character has activated a given support ability key in the current battle.
+---
 ---SCP: `btl_get_support_ability_activate_count` (`sora.cmd(13, 114)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param key integer Support ability key ID
 ---@return integer Activation count (0 if never triggered)
 function _btl.get_support_ability_activate_count(chara_id, key) end
 
 ---Position a character at a target distance and relative yaw/spread around another character.
+---
 ---SCP: `btl_chr_keep_distance_from_chr` (`sora.cmd(13, 115)`)
----@param chara_id sora.chara|integer Character ID to reposition
----@param target_id sora.chara|integer Reference target character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to reposition
+---@param target_id sora.chara|sora.chara_name_id|integer Reference target character ID
 ---@param distance number Desired separation distance
 ---@param yaw number Base relative yaw angle in degrees
 ---@param spread number Angular spread offset in degrees
 function _btl.chr_keep_distance_from_chr(chara_id, target_id, distance, yaw, spread) end
 
 ---Open the Brave Attack cut-in selection UI and wait until a follow-up type is chosen.
+---
 ---SCP: `btl_open_brave_attack_cutin` (`sora.cmd(13, 116)`)
 function _btl.open_brave_attack_cutin() end
 
 ---Scatter any buffered dropped sepith crystals from a battle character with sound effects.
+---
 ---SCP: `btl_show_drop_sepith` (`sora.cmd(13, 117)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.show_drop_sepith(chara_id) end
 
 ---Wait until the active turn-based command battle finishes.
+---
 ---SCP: `btl_wait` (`sora.cmd(13, 118)`)
 function _btl.wait() end
 
 ---Open and display the battle results screen.
+---
 ---SCP: `btl_result_open` (`sora.cmd(13, 119)`)
 function _btl.result_open() end
 
 ---Display the battle UI banner for a character's skill or arts name.
+---
 ---SCP: `btl_show_skill_name` (`sora.cmd(13, 120)`)
----@param chara_id? sora.chara|integer Target character ID (supports sora.chara.*) (default sora.chara.NONE)
----@param skill_id? integer Skill or arts ID (0 = active skill) (default 0)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*) (default sora.chara.NONE)
+---@param skill_id? sora.skill_id|integer Skill or arts ID (0 = active skill) (default 0)
 function _btl.show_skill_name(chara_id, skill_id) end
 
 ---Get the current Brave Points (BP) gauge value (0-500).
+---
 ---SCP: `btl_get_brave_gauge` (`sora.cmd(13, 121)`)
 ---@return integer Current Brave gauge points (0-500)
 function _btl.get_brave_gauge() end
 
 ---Set the current Brave Points (BP) gauge value (clamped to 0-500).
+---
 ---SCP: `btl_set_brave_gauge` (`sora.cmd(13, 121)`)
 ---@param value integer Target Brave gauge points (0-500)
 ---@return integer Always returns 0
 function _btl.set_brave_gauge(value) end
 
 ---Set a character's Overdrive gauge value (clamped to 0-100).
+---
 ---SCP: `btl_set_overdrive_point` (`sora.cmd(13, 122)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param value integer Target Overdrive gauge value (0-100)
 ---@return integer|number|string|nil Always returns 0
 function _btl.set_overdrive_point(chara_id, value) end
 
 ---Grant a specific AT turn bonus to a battle character.
+---
 ---SCP: `btl_give_at_bonus` (`sora.cmd(13, 123)`)
----@param chara_id? sora.chara|integer Target character ID (supports sora.chara.*) (default sora.chara.NONE)
+---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*) (default sora.chara.NONE)
 ---@param bonus_id? integer AT bonus type ID (critical, heal, zero arts, etc.) (default 0)
 ---@param unused_opt? integer Unused reserved option parameter (default 1)
 function _btl.give_at_bonus(chara_id, bonus_id, unused_opt) end
 
 ---Register an active support or cover ability and its linked target for a battle character.
+---
 ---SCP: `btl_chr_set_support_ability` (`sora.cmd(13, 124)`)
----@param chara_id sora.chara|integer Supporting character ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Supporting character ID
 ---@param ability_id integer Support ability ID
----@param target_id? sora.chara|integer Target character ID being supported (default -1)
+---@param target_id? sora.chara|sora.chara_name_id|integer Target character ID being supported (default -1)
 ---@param force_protect? integer Force cover/protect trigger (non-zero = force) (default -1)
 function _btl.chr_set_support_ability(chara_id, ability_id, target_id, force_protect) end
 
 ---Look up a field monster spawn area's world position and facing yaw into output references.
+---
 ---SCP: `btl_get_area_pos` (`sora.cmd(13, 125)`)
 ---@param area_name string Monster spawn area name
 ---@param out_x SoraRef Output world X coordinate (varout)
@@ -4155,38 +4772,44 @@ function _btl.chr_set_support_ability(chara_id, ability_id, target_id, force_pro
 function _btl.get_area_pos(area_name, out_x, out_y, out_z, out_yaw) end
 
 ---Append a character ID to the AT turn bar's preset action order queue.
+---
 ---SCP: `btl_reserve_at` (`sora.cmd(13, 126)`)
 ---@param value integer Character ID to queue in the preset AT order
 function _btl.reserve_at(value) end
 
 ---Set the target world position for a battle character's AI movement.
+---
 ---SCP: `btl_ai_move_pos` (`sora.cmd(13, 127)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param x number AI target world X coordinate
 ---@param y number AI target world Y coordinate
 ---@param z number AI target world Z coordinate
 function _btl.ai_move_pos(chara_id, x, y, z) end
 
 ---Queue a forced damage amount override for a character's next hit resolution.
+---
 ---SCP: `btl_reserve_damage_ratio` (`sora.cmd(13, 128)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param amount integer Forced damage amount value
 function _btl.reserve_damage_ratio(chara_id, amount) end
 
 ---Register a character into the currently loaded S-Craft dedicated space scene.
+---
 ---SCP: `btl_chr_register_scraft_space` (`sora.cmd(13, 129)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _btl.chr_register_scraft_space(chara_id) end
 
 ---Highlight a battle UI element with a tutorial button guide overlay.
+---
 ---SCP: `btl_high_light_ui` (`sora.cmd(13, 130)`)
 ---@param mode integer UI highlight / tutorial guide ID
 ---@param dismiss_on_decide integer Wait for confirm input to dismiss (non-zero = wait)
 function _btl.high_light_ui(mode, dismiss_on_decide) end
 
 ---Smoothly rotate the battle camera to an attack-framing angle for the specified character.
+---
 ---SCP: `btl_camera_rotate_for_attack` (`sora.cmd(13, 131)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _btl.camera_rotate_for_attack(chara_id, duration) end
 
@@ -4194,23 +4817,26 @@ function _btl.camera_rotate_for_attack(chara_id, duration) end
 local _effect = {}
 
 ---Load a VFX asset into a character or field effect slot.
+---
 ---SCP: `effect_load` (`sora.cmd(14, 0)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect resource slot ID
 ---@param name string VFX asset name
 ---@param mode? sora.effect_load|integer Slot conflict mode (0 = normal, 1 = force replace, 2 = wait until free) (default sora.effect_load.NORMAL)
 function _effect.load(owner, id, name, mode) end
 
 ---Stop and release a loaded VFX resource slot.
+---
 ---SCP: `effect_release` (`sora.cmd(14, 1)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect resource slot ID to release
 ---@param mode? integer Release / stop mode (default 0)
 function _effect.release(owner, id, mode) end
 
 ---Spawn and play a VFX instance from a loaded effect slot.
+---
 ---SCP: `effect_play` (`sora.cmd(14, 2)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param slot integer Loaded effect resource slot ID
 ---@param id? integer Effect instance ID to assign (default -2)
 ---@param flags? integer Playback option flags (default 0)
@@ -4219,16 +4845,18 @@ function _effect.release(owner, id, mode) end
 function _effect.play(owner, slot, id, flags, start_time, layer) end
 
 ---Stop a playing VFX instance immediately or after an optional delay.
+---
 ---SCP: `effect_stop` (`sora.cmd(14, 3)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID to stop
 ---@param mode? integer Stop mode (0 = stop emission naturally, non-zero = immediate kill) (default 1)
 ---@param delay? number Delay before stopping in seconds (0 = immediate) (default 0.0)
 function _effect.stop(owner, id, mode, delay) end
 
 ---Set the world-space position, Euler rotation (degrees), and scale of a VFX instance.
+---
 ---SCP: `effect_set_transform` (`sora.cmd(14, 4)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
 ---@param x number World X coordinate
 ---@param y number World Y coordinate
@@ -4242,10 +4870,11 @@ function _effect.stop(owner, id, mode, delay) end
 function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z) end
 
 ---Position a VFX instance relative to a character (or bone node) without ongoing follow.
+---
 ---SCP: `effect_set_transform_chr` (`sora.cmd(14, 5)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param offset_x number Offset X relative to target
 ---@param offset_y number Offset Y relative to target
 ---@param offset_z number Offset Z relative to target
@@ -4260,10 +4889,11 @@ function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z
 function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Position a VFX instance relative to a character's attachment/weapon without ongoing follow.
+---
 ---SCP: `effect_set_transform_equip` (`sora.cmd(14, 6)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param attach_id integer Character attachment slot ID
 ---@param offset_x number Offset X
 ---@param offset_y number Offset Y
@@ -4279,10 +4909,11 @@ function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, off
 function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to continuously follow a character or one of its bone nodes.
+---
 ---SCP: `effect_attach_chr` (`sora.cmd(14, 7)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param offset_x number Local offset X
 ---@param offset_y number Local offset Y
 ---@param offset_z number Local offset Z
@@ -4297,10 +4928,11 @@ function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, 
 function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to continuously follow a character's attachment/weapon node.
+---
 ---SCP: `effect_attach_equip` (`sora.cmd(14, 8)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param attach_id integer Character attachment slot ID
 ---@param offset_x number Local offset X
 ---@param offset_y number Local offset Y
@@ -4316,8 +4948,9 @@ function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, 
 function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to follow a node inside a Maya cutscene scene player.
+---
 ---SCP: `effect_attach_maya_scene_node` (`sora.cmd(14, 9)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
 ---@param node_name string Target node name in the Maya scene
 ---@param offset_x? number Local offset X (default 0.0)
@@ -4334,10 +4967,11 @@ function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_
 function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, flags, player_index) end
 
 ---Snap a VFX instance onto the closest point on a target character's collider surface from a source character/weapon.
+---
 ---SCP: `effect_set_transform_chr_close_collision` (`sora.cmd(14, 10)`)
----@param owner_id sora.chara|integer Source character ID (also the effect owner)
+---@param owner_id sora.chara|sora.chara_name_id|integer Source character ID (also the effect owner)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character ID whose collider is snapped to
+---@param target_id sora.chara|sora.chara_name_id|integer Target character ID whose collider is snapped to
 ---@param offset_x number Source reference offset X
 ---@param offset_y number Source reference offset Y
 ---@param offset_z number Source reference offset Z
@@ -4352,10 +4986,11 @@ function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x
 function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, attach_id) end
 
 ---Place a VFX instance along the line between two characters at a specified offset and orientation.
+---
 ---SCP: `effect_set_transform_chr_sphere` (`sora.cmd(14, 11)`)
----@param chara_a_id sora.chara|integer Origin character A ID (also effect owner)
+---@param chara_a_id sora.chara|sora.chara_name_id|integer Origin character A ID (also effect owner)
 ---@param effect_id integer Effect instance ID
----@param chara_b_id sora.chara|integer Target character B ID
+---@param chara_b_id sora.chara|sora.chara_name_id|integer Target character B ID
 ---@param offset_a_x number Character A reference offset X
 ---@param offset_a_y number Character A reference offset Y
 ---@param offset_a_z number Character A reference offset Z
@@ -4376,10 +5011,11 @@ function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_i
 function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, offset_a_x, offset_a_y, offset_a_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_a_name, attach_a_id, offset_b_x, offset_b_y, offset_b_z, distance, node_b_name, flags) end
 
 ---Play a field-action attack VFX carrying skill hit/stun metadata.
+---
 ---SCP: `effect_play_fattack` (`sora.cmd(14, 14)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Effect resource slot ID
----@param skill_id integer Associated attack skill ID
+---@param skill_id sora.skill_id|integer Associated attack skill ID
 ---@param hit_effect_id integer VFX ID triggered on normal hit
 ---@param stun_effect_id integer VFX ID triggered on stun/break hit
 ---@param name string Associated node or collider name
@@ -4391,10 +5027,11 @@ function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, off
 function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effect_id, name, effect_scale, x, y, z, id) end
 
 ---Launch a VFX instance along a parabolic arc toward a target character (or node/collider).
+---
 ---SCP: `effect_move_to_chr_parabolic` (`sora.cmd(14, 15)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param height number Parabolic arc apex height
 ---@param gravity number Gravity acceleration (must be > 0)
 ---@param offset_x number Target offset X
@@ -4405,10 +5042,11 @@ function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effe
 function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, gravity, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Launch a VFX instance along a homing missile trajectory toward a target character.
+---
 ---SCP: `effect_move_to_chr_homing` (`sora.cmd(14, 16)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param speed number Initial flight speed
 ---@param acceleration number Flight acceleration
 ---@param roll number Initial launch roll angle in degrees
@@ -4424,10 +5062,11 @@ function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, g
 function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, acceleration, roll, pitch, turn_rate, delay, end_time, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Move a VFX instance along a curved revolving arc to reach a target character in a fixed duration.
+---
 ---SCP: `effect_move_to_chr_revolve_homing` (`sora.cmd(14, 17)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param duration number Total flight duration in seconds
 ---@param euler_x number Launch arc pitch angle X in degrees
 ---@param euler_y number Launch arc yaw angle Y in degrees
@@ -4441,14 +5080,16 @@ function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, accel
 function _effect.move_to_chr_revolve_homing(owner_id, effect_id, target_id, duration, euler_x, euler_y, roll, curve, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Wait until a VFX instance finishes its active projectile/homing movement.
+---
 ---SCP: `effect_wait_move` (`sora.cmd(14, 18)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID
 function _effect.wait_move(owner, id) end
 
 ---Interpolate the RGB color tint multiplier of a VFX instance.
+---
 ---SCP: `effect_set_color` (`sora.cmd(14, 19)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
 ---@param red number Red multiplier (1.0 = neutral)
 ---@param green number Green multiplier (1.0 = neutral)
@@ -4458,8 +5099,9 @@ function _effect.wait_move(owner, id) end
 function _effect.set_color(owner_id, effect_id, red, green, blue, duration, curve) end
 
 ---Interpolate the overall opacity of a VFX instance.
+---
 ---SCP: `effect_set_alpha` (`sora.cmd(14, 20)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID
 ---@param value number Target opacity (0.0 = invisible, 1.0 = opaque)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4467,8 +5109,9 @@ function _effect.set_color(owner_id, effect_id, red, green, blue, duration, curv
 function _effect.set_alpha(owner, id, value, duration, curve) end
 
 ---Interpolate the additive/specular RGB color of a VFX instance.
+---
 ---SCP: `effect_set_specular` (`sora.cmd(14, 21)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
 ---@param red number Specular red component
 ---@param green number Specular green component
@@ -4478,8 +5121,9 @@ function _effect.set_alpha(owner, id, value, duration, curve) end
 function _effect.set_specular(owner_id, effect_id, red, green, blue, duration, curve) end
 
 ---Interpolate the hue, saturation, and value (HSV) color adjustment of a VFX instance.
+---
 ---SCP: `effect_set_hsv` (`sora.cmd(14, 22)`)
----@param owner_id sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner_id sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param effect_id integer Effect instance ID
 ---@param hue number Hue shift
 ---@param saturation number Saturation multiplier
@@ -4489,52 +5133,59 @@ function _effect.set_specular(owner_id, effect_id, red, green, blue, duration, c
 function _effect.set_hsv(owner_id, effect_id, hue, saturation, value, duration, curve) end
 
 ---Check whether a VFX instance is still playing.
+---
 ---SCP: `effect_is_play` (`sora.cmd(14, 23)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID
 ---@return boolean True if the effect instance is still active
 function _effect.is_play(owner, id) end
 
 ---Check whether a VFX resource slot has finished loading.
+---
 ---SCP: `effect_is_loaded` (`sora.cmd(14, 24)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect resource slot ID
 ---@return integer 1 if the effect slot is loaded, otherwise 0
 function _effect.is_loaded(owner, id) end
 
 ---Play a terrain-appropriate footstep VFX (dust, splash, etc.) for a character.
+---
 ---SCP: `effect_play_foot_step` (`sora.cmd(14, 25)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Effect instance ID
 ---@param kind integer Footstep kind ID (walk, run, landing, etc.)
 function _effect.play_foot_step(chara_id, id, kind) end
 
 ---Tilt a VFX instance's pitch toward a target character's center within clamped angle limits.
+---
 ---SCP: `effect_adjust_pitch_by_chr` (`sora.cmd(14, 26)`)
----@param owner_id sora.chara|integer Owner character ID
+---@param owner_id sora.chara|sora.chara_name_id|integer Owner character ID
 ---@param effect_id integer Effect instance ID
----@param target_id sora.chara|integer Target character or battle target ID (supports sora.chara.*)
+---@param target_id sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
 ---@param lower_angle? number Minimum downward pitch angle in degrees (default -90)
 ---@param upper_angle? number Maximum upward pitch angle in degrees (default 90)
 function _effect.adjust_pitch_by_chr(owner_id, effect_id, target_id, lower_angle, upper_angle) end
 
 ---Detach a VFX instance from its parent character, attachment, bone node, or parent effect.
+---
 ---SCP: `effect_detach` (`sora.cmd(14, 27)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID
 function _effect.detach(owner, id) end
 
 ---Tilt a player's VFX pitch toward the bounding center of their currently contacted destructible map object.
+---
 ---SCP: `effect_adjust_pitch_by_breack_obj` (`sora.cmd(14, 28)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Effect instance ID
 ---@param lower? number Minimum downward pitch angle in degrees (default -90)
 ---@param upper? number Maximum upward pitch angle in degrees (default 90)
 function _effect.adjust_pitch_by_breack_obj(chara_id, id, lower, upper) end
 
 ---Interpolate the playback speed multiplier of a VFX instance.
+---
 ---SCP: `effect_set_speed` (`sora.cmd(14, 30)`)
----@param owner sora.chara|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
+---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID
 ---@param value number Target playback rate (1.0 = normal, 0.0 = paused)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4542,6 +5193,7 @@ function _effect.adjust_pitch_by_breack_obj(chara_id, id, lower, upper) end
 function _effect.set_speed(owner, id, value, duration, curve) end
 
 ---Automatically allocate a free field VFX slot, load the named effect, and return its slot ID.
+---
 ---SCP: `effect_load_auto` (`sora.cmd(14, 35)`)
 ---@param name string VFX asset name
 ---@return integer Allocated effect resource slot ID
@@ -4551,6 +5203,7 @@ function _effect.load_auto(name) end
 local _menu = {}
 
 ---Create an interactive choice menu slot with style, visible rows, and font size.
+---
 ---SCP: `menu_create` (`sora.cmd(15, 12)`)
 ---@param slot integer Menu slot index
 ---@param kind integer Menu style kind ID
@@ -4559,6 +5212,7 @@ local _menu = {}
 function _menu.create(slot, kind, visible_count, font_size) end
 
 ---Append a selectable entry and its return value to a choice menu.
+---
 ---SCP: `menu_additem` (`sora.cmd(15, 13)`)
 ---@param slot integer Menu slot index
 ---@param text string Choice label text
@@ -4566,6 +5220,7 @@ function _menu.create(slot, kind, visible_count, font_size) end
 function _menu.additem(slot, text, value) end
 
 ---Open and display a prepared choice menu at the given screen coordinates.
+---
 ---SCP: `menu_open` (`sora.cmd(15, 14)`)
 ---@param slot integer Menu slot index
 ---@param x integer Menu screen X position
@@ -4575,47 +5230,55 @@ function _menu.additem(slot, text, value) end
 function _menu.open(slot, x, y, mode, script) end
 
 ---Close and release the choice menu in the specified slot.
+---
 ---SCP: `menu_close` (`sora.cmd(15, 15)`)
 ---@param slot integer Menu slot index
 function _menu.close(slot) end
 
 ---Wait until the player confirms or cancels a choice menu, returning the selected item value.
+---
 ---SCP: `menu_wait` (`sora.cmd(15, 16)`)
 ---@param slot integer Menu slot index
 ---@return integer Selected item integer value (or cancel value)
 function _menu.wait(slot) end
 
 ---Check whether the choice menu was dismissed by pressing cancel.
+---
 ---SCP: `menu_is_canceled` (`sora.cmd(15, 17)`)
 ---@param slot integer Menu slot index
 ---@return boolean True if the menu was canceled
 function _menu.is_canceled(slot) end
 
 ---Disable a choice menu item by its value so it cannot be selected.
+---
 ---SCP: `menu_disable_item` (`sora.cmd(15, 18)`)
 ---@param slot integer Menu slot index
 ---@param value integer Item value to disable
 function _menu.disable_item(slot, value) end
 
 ---Gray out a choice menu item by its value.
+---
 ---SCP: `menu_grayout_item` (`sora.cmd(15, 19)`)
 ---@param slot integer Menu slot index
 ---@param value integer Item value to gray out
 function _menu.grayout_item(slot, value) end
 
 ---Set the initial or current cursor selection index of a choice menu.
+---
 ---SCP: `menu_set_cursor_pos` (`sora.cmd(15, 20)`)
 ---@param slot integer Menu slot index
 ---@param selected integer Target cursor index or item value
 function _menu.set_cursor_pos(slot, selected) end
 
 ---Get the current cursor index of a choice menu.
+---
 ---SCP: `menu_get_cursor_pos` (`sora.cmd(15, 21)`)
 ---@param slot integer Menu slot index
 ---@return integer Current cursor index
 function _menu.get_cursor_pos(slot) end
 
 ---Enable per-frame input update for a choice menu slot.
+---
 ---SCP: `menu_enable_update` (`sora.cmd(15, 23)`)
 ---@param slot integer Menu slot index
 function _menu.enable_update(slot) end
@@ -4624,53 +5287,62 @@ function _menu.enable_update(slot) end
 local _item = {}
 
 ---Add a quantity of an item to the player's inventory, optionally showing an acquisition toast.
+---
 ---SCP: `item_add` (`sora.cmd(16, 18)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 ---@param count? integer Quantity to add (default 1)
 ---@param notify? integer Show UI acquisition notification (non-zero = show, 0 = silent) (default 0)
 function _item.add(id, count, notify) end
 
 ---Remove a quantity of an item from the player's inventory.
+---
 ---SCP: `item_sub` (`sora.cmd(16, 19)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 ---@param count? integer Quantity to remove (default 1)
 function _item.sub(id, count) end
 
 ---Get the current inventory count of an item.
+---
 ---SCP: `item_count_get` (`sora.cmd(16, 20)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 ---@return integer Current held quantity of the item
 function _item.count_get(id) end
 
 ---Add mira (currency) to the player's wallet.
+---
 ---SCP: `item_gold_add` (`sora.cmd(16, 24)`)
 ---@param amount integer Amount of mira to add
 function _item.gold_add(amount) end
 
 ---Subtract mira (currency) from the player's wallet (clamped at 0).
+---
 ---SCP: `item_gold_sub` (`sora.cmd(16, 25)`)
 ---@param amount integer Amount of mira to subtract
 function _item.gold_sub(amount) end
 
 ---Get the player's current mira balance.
+---
 ---SCP: `item_gold_get` (`sora.cmd(16, 26)`)
 ---@return integer Current mira balance
 function _item.gold_get() end
 
 ---Mark an item as obtained/recorded in save data item flags.
+---
 ---SCP: `item_set_used` (`sora.cmd(16, 29)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 function _item.set_used(id) end
 
 ---Check whether an item is a cooking recipe that has already been obtained/eaten.
+---
 ---SCP: `item_is_eat` (`sora.cmd(16, 34)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 ---@return integer 1 if it is an obtained recipe, otherwise 0
 function _item.is_eat(id) end
 
 ---Check whether an item is a cooking recipe item.
+---
 ---SCP: `item_is_food` (`sora.cmd(16, 35)`)
----@param id integer Item ID
+---@param id sora.item_id|integer Item ID
 ---@return integer 1 if the item is a cooking recipe, otherwise 0
 function _item.is_food(id) end
 
@@ -4678,19 +5350,23 @@ function _item.is_food(id) end
 local _savedata = {}
 
 ---Request an automatic save to the autosave slot.
+---
 ---SCP: `savedata_auto_save` (`sora.cmd(17, 2)`)
 function _savedata.auto_save() end
 
 ---Open the save menu for the specified slot/mode and wait until it closes.
+---
 ---SCP: `savedata_open_menu` (`sora.cmd(17, 3)`)
 ---@param slot integer Target save slot or mode ID
 function _savedata.open_menu(slot) end
 
 ---Capture the current game frame as the save-data thumbnail image.
+---
 ---SCP: `savedata_capture_thumbnail` (`sora.cmd(17, 4)`)
 function _savedata.capture_thumbnail() end
 
 ---Perform a chapter backup save to the special chapter slot and wait until complete.
+---
 ---SCP: `savedata_auto_chapter_save` (`sora.cmd(17, 5)`)
 ---@param chapter_id integer Chapter backup save index (0-8)
 function _savedata.auto_chapter_save(chapter_id) end
@@ -4699,6 +5375,7 @@ function _savedata.auto_chapter_save(chapter_id) end
 local _portrait = {}
 
 ---Load a 2D portrait/illustration texture into a slot with initial position and size.
+---
 ---SCP: `portrait_create` (`sora.cmd(18, 0)`)
 ---@param portrait_id integer Portrait slot ID
 ---@param path string Portrait texture asset path
@@ -4710,21 +5387,25 @@ local _portrait = {}
 function _portrait.create(portrait_id, path, x, y, width, height, centered) end
 
 ---Release and destroy a loaded 2D portrait slot.
+---
 ---SCP: `portrait_release` (`sora.cmd(18, 1)`)
 ---@param id integer Portrait slot ID
 function _portrait.release(id) end
 
 ---Make the specified 2D portrait visible.
+---
 ---SCP: `portrait_show` (`sora.cmd(18, 2)`)
 ---@param id integer Portrait slot ID
 function _portrait.show(id) end
 
 ---Hide the specified 2D portrait without releasing it.
+---
 ---SCP: `portrait_hide` (`sora.cmd(18, 3)`)
 ---@param id integer Portrait slot ID
 function _portrait.hide(id) end
 
 ---Interpolate the RGB color tint multiplier of a 2D portrait.
+---
 ---SCP: `portrait_set_color` (`sora.cmd(18, 4)`)
 ---@param portrait_id integer Portrait slot ID
 ---@param red number Red multiplier (1.0 = neutral)
@@ -4735,6 +5416,7 @@ function _portrait.hide(id) end
 function _portrait.set_color(portrait_id, red, green, blue, duration, curve) end
 
 ---Interpolate the opacity of a 2D portrait.
+---
 ---SCP: `portrait_set_alpha` (`sora.cmd(18, 5)`)
 ---@param id integer Portrait slot ID
 ---@param alpha number Target opacity (0.0 = invisible, 1.0 = opaque)
@@ -4743,11 +5425,13 @@ function _portrait.set_color(portrait_id, red, green, blue, duration, curve) end
 function _portrait.set_alpha(id, alpha, duration, curve) end
 
 ---Bring the specified 2D portrait to the front of its draw layer.
+---
 ---SCP: `portrait_set_top_most` (`sora.cmd(18, 6)`)
 ---@param id integer Portrait slot ID
 function _portrait.set_top_most(id) end
 
 ---Interpolate the screen position of a 2D portrait.
+---
 ---SCP: `portrait_set_pos` (`sora.cmd(18, 7)`)
 ---@param id integer Portrait slot ID
 ---@param x number Target screen X position
@@ -4757,6 +5441,7 @@ function _portrait.set_top_most(id) end
 function _portrait.set_pos(id, x, y, duration, curve) end
 
 ---Interpolate the horizontal and vertical scale of a 2D portrait.
+---
 ---SCP: `portrait_set_scale` (`sora.cmd(18, 8)`)
 ---@param id integer Portrait slot ID
 ---@param x number Horizontal scale multiplier (1.0 = original)
@@ -4766,6 +5451,7 @@ function _portrait.set_pos(id, x, y, duration, curve) end
 function _portrait.set_scale(id, x, y, duration, curve) end
 
 ---Set the UI render layer order for a 2D portrait (e.g. behind or above dialogue boxes).
+---
 ---SCP: `portrait_set_render_layer` (`sora.cmd(18, 13)`)
 ---@param id integer Portrait slot ID
 ---@param kind integer Render layer kind ID
@@ -4775,11 +5461,13 @@ function _portrait.set_render_layer(id, kind) end
 local _screen = {}
 
 ---Smoothly reset screen motion blur back to default.
+---
 ---SCP: `screen_blur_set_default` (`sora.cmd(19, 0)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _screen.blur_set_default(duration) end
 
 ---Enable camera-driven motion blur with depth limits and fade envelope.
+---
 ---SCP: `screen_blur_set_camera` (`sora.cmd(19, 1)`)
 ---@param strength number Blur sample strength
 ---@param intensity number Blur blend intensity
@@ -4792,6 +5480,7 @@ function _screen.blur_set_default(duration) end
 function _screen.blur_set_camera(strength, intensity, depth_start, depth_end, unused_mode, fade_in, sustain, fade_out) end
 
 ---Enable radial zoom blur centered on a screen or world point (for impacts/bursts).
+---
 ---SCP: `screen_blur_set_radial` (`sora.cmd(19, 2)`)
 ---@param target_x number Radial center X (screen or world space)
 ---@param target_y number Radial center Y
@@ -4810,8 +5499,9 @@ function _screen.blur_set_camera(strength, intensity, depth_start, depth_end, un
 function _screen.blur_set_radial(target_x, target_y, target_z, world_space, strength, intensity, radial_radius, radial_exp, fade_in, sustain, fade_out, depth_start, depth_end, overlay_pass) end
 
 ---Enable radial blur whose focal center tracks a character or one of its bone nodes.
+---
 ---SCP: `screen_blur_attach_chr` (`sora.cmd(19, 3)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Tracked bone node name (empty = actor center)
 ---@param x number Offset X relative to node
 ---@param y number Offset Y relative to node
@@ -4828,16 +5518,19 @@ function _screen.blur_set_radial(target_x, target_y, target_z, world_space, stre
 function _screen.blur_attach_chr(chara_id, name, x, y, z, strength, intensity, radial_radius, radial_exp, fade_in, hold, fade_out, depth_start, depth_end) end
 
 ---Fade out and end any active screen motion or radial blur.
+---
 ---SCP: `screen_blur_end` (`sora.cmd(19, 4)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _screen.blur_end(duration) end
 
 ---Enable or disable camera Depth of Field (DOF) post-processing.
+---
 ---SCP: `screen_dof_set_enable` (`sora.cmd(19, 5)`)
 ---@param enabled integer DOF enable switch (non-zero = on, 0 = off)
 function _screen.dof_set_enable(enabled) end
 
 ---Interpolate the out-of-focus blur level of Depth of Field (DOF).
+---
 ---SCP: `screen_dof_set_blur_level` (`sora.cmd(19, 6)`)
 ---@param target number Target DOF blur level
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4845,14 +5538,16 @@ function _screen.dof_set_enable(enabled) end
 function _screen.dof_set_blur_level(target, duration, curve) end
 
 ---Set Depth of Field (DOF) focus to track the camera's look-at point.
+---
 ---SCP: `screen_dof_set_focus_camera_look` (`sora.cmd(19, 7)`)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.COSINE_IN_OUT)
 function _screen.dof_set_focus_camera_look(duration, curve) end
 
 ---Focus Depth of Field (DOF) on a character (or bone node), optionally tracking continuously.
+---
 ---SCP: `screen_dof_set_focus_chr` (`sora.cmd(19, 8)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param node_name? string Focus bone node name (empty = actor center) (default "")
 ---@param offset_x? number Local offset X (default 0.0)
 ---@param offset_y? number Local offset Y (default 0.0)
@@ -4863,6 +5558,7 @@ function _screen.dof_set_focus_camera_look(duration, curve) end
 function _screen.dof_set_focus_chr(chara_id, node_name, offset_x, offset_y, offset_z, follow, duration, curve) end
 
 ---Focus Depth of Field (DOF) on a fixed world-space position.
+---
 ---SCP: `screen_dof_set_focus_pos` (`sora.cmd(19, 9)`)
 ---@param x number Focus world X coordinate
 ---@param y number Focus world Y coordinate
@@ -4872,6 +5568,7 @@ function _screen.dof_set_focus_chr(chara_id, node_name, offset_x, offset_y, offs
 function _screen.dof_set_focus_pos(x, y, z, duration, curve) end
 
 ---Interpolate the sharp focus band near/far range of Depth of Field (DOF).
+---
 ---SCP: `screen_dof_set_focus_range` (`sora.cmd(19, 10)`)
 ---@param start number Near focus range margin
 ---@param end_val number Far focus range margin
@@ -4880,6 +5577,7 @@ function _screen.dof_set_focus_pos(x, y, z, duration, curve) end
 function _screen.dof_set_focus_range(start, end_val, duration, curve) end
 
 ---Interpolate the monotone / flashback screen filter intensity (0.0 = normal, 1.0 = full monotone).
+---
 ---SCP: `screen_monotone_set_intensity` (`sora.cmd(19, 11)`)
 ---@param target number Target monotone intensity (0.0 to 1.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4887,6 +5585,7 @@ function _screen.dof_set_focus_range(start, end_val, duration, curve) end
 function _screen.monotone_set_intensity(target, duration, curve) end
 
 ---Set the multiplicative RGB tint color of the monotone screen filter (e.g. sepia).
+---
 ---SCP: `screen_monotone_set_mul_color` (`sora.cmd(19, 12)`)
 ---@param red number Red component
 ---@param green number Green component
@@ -4894,6 +5593,7 @@ function _screen.monotone_set_intensity(target, duration, curve) end
 function _screen.monotone_set_mul_color(red, green, blue) end
 
 ---Set the additive RGB tint color of the monotone screen filter.
+---
 ---SCP: `screen_monotone_set_add_color` (`sora.cmd(19, 13)`)
 ---@param red number Red component
 ---@param green number Green component
@@ -4901,6 +5601,7 @@ function _screen.monotone_set_mul_color(red, green, blue) end
 function _screen.monotone_set_add_color(red, green, blue) end
 
 ---Interpolate the negative/inverted-color post-process filter intensity.
+---
 ---SCP: `screen_negaposi_set_intensity` (`sora.cmd(19, 14)`)
 ---@param target number Target negative filter intensity (0.0 to 1.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4908,6 +5609,7 @@ function _screen.monotone_set_add_color(red, green, blue) end
 function _screen.negaposi_set_intensity(target, duration, curve) end
 
 ---Interpolate the map background mask intensity (dims scenery behind foreground characters).
+---
 ---SCP: `screen_map_mask_set_intensity` (`sora.cmd(19, 15)`)
 ---@param target number Target map mask intensity (0.0 to 1.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4915,6 +5617,7 @@ function _screen.negaposi_set_intensity(target, duration, curve) end
 function _screen.map_mask_set_intensity(target, duration, curve) end
 
 ---Set the RGB fill color of the map background mask.
+---
 ---SCP: `screen_map_mask_set_color` (`sora.cmd(19, 16)`)
 ---@param red number Red component
 ---@param green number Green component
@@ -4922,17 +5625,20 @@ function _screen.map_mask_set_intensity(target, duration, curve) end
 function _screen.map_mask_set_color(red, green, blue) end
 
 ---Enable the pause/freeze screen blur filter.
+---
 ---SCP: `screen_pause_filter_on` (`sora.cmd(19, 17)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 ---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.LINEAR)
 function _screen.pause_filter_on(duration, curve) end
 
 ---Fade out and disable the pause/freeze screen blur filter.
+---
 ---SCP: `screen_pause_filter_off` (`sora.cmd(19, 18)`)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _screen.pause_filter_off(duration) end
 
 ---Interpolate the near-field blur falloff exponent of Depth of Field (DOF).
+---
 ---SCP: `screen_dof_set_near_fade_exp` (`sora.cmd(19, 20)`)
 ---@param value number Near blur falloff exponent
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4940,6 +5646,7 @@ function _screen.pause_filter_off(duration) end
 function _screen.dof_set_near_fade_exp(value, duration, curve) end
 
 ---Interpolate the far-field blur falloff exponent of Depth of Field (DOF).
+---
 ---SCP: `screen_dof_set_far_fade_exp` (`sora.cmd(19, 21)`)
 ---@param value number Far blur falloff exponent
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -4947,6 +5654,7 @@ function _screen.dof_set_near_fade_exp(value, duration, curve) end
 function _screen.dof_set_far_fade_exp(value, duration, curve) end
 
 ---Enable directional linear motion blur at a specified angle (for high-speed slashes/dashes).
+---
 ---SCP: `screen_blur_set_line` (`sora.cmd(19, 25)`)
 ---@param target_x number Reference point X
 ---@param target_y number Reference point Y
@@ -4962,11 +5670,13 @@ function _screen.dof_set_far_fade_exp(value, duration, curve) end
 function _screen.blur_set_line(target_x, target_y, target_z, angle, strength, intensity, fade_in, sustain, fade_out, depth_start, depth_end) end
 
 ---Check whether the screen pause filter is currently active.
+---
 ---SCP: `screen_is_pause_filter_active` (`sora.cmd(19, 27)`)
 ---@return boolean True if the pause screen filter is active
 function _screen.is_pause_filter_active() end
 
 ---Toggle low-resolution rendering mode for UI VFX.
+---
 ---SCP: `screen_set_ui_vfx_low_resolution` (`sora.cmd(19, 28)`)
 ---@param enabled integer Low-resolution mode switch (non-zero = on, 0 = off)
 function _screen.set_ui_vfx_low_resolution(enabled) end
@@ -4975,17 +5685,20 @@ function _screen.set_ui_vfx_low_resolution(enabled) end
 local _avoice = {}
 
 ---Request playback of a specific field Active Voice dialogue by ID.
+---
 ---SCP: `avoice_play` (`sora.cmd(20, 0)`)
 ---@param avoice_id integer Active Voice entry ID
 ---@param unused_opt? integer Flag check / playback option (default 0)
 function _avoice.play(avoice_id, unused_opt) end
 
 ---Wait until the specified Active Voice ID (or any, if 0) finishes playing.
+---
 ---SCP: `avoice_wait` (`sora.cmd(20, 1)`)
 ---@param avoice_id? integer Active Voice ID to wait for (0 = wait for all queued) (default 0)
 function _avoice.wait(avoice_id) end
 
 ---Trigger a contextual generic Active Voice by category (e.g. chest, discovery, idle).
+---
 ---SCP: `avoice_play_general` (`sora.cmd(20, 2)`)
 ---@param kind integer Generic Active Voice category ID
 ---@param options? integer Trigger option flags (default 0)
@@ -4993,10 +5706,12 @@ function _avoice.wait(avoice_id) end
 function _avoice.play_general(kind, options) end
 
 ---Stop and clear all playing and queued Active Voice lines.
+---
 ---SCP: `avoice_clear` (`sora.cmd(20, 3)`)
 function _avoice.clear() end
 
 ---Check whether an Active Voice ID is currently playing or queued.
+---
 ---SCP: `avoice_is_play` (`sora.cmd(20, 4)`)
 ---@param avoice_id? integer Active Voice ID to check (0 = any active voice) (default 0)
 ---@return boolean True if the Active Voice is playing or queued
@@ -5006,45 +5721,54 @@ function _avoice.is_play(avoice_id) end
 local _mapjump = {}
 
 ---Unlock all fast-travel spots belonging to a region ID.
+---
 ---SCP: `mapjump_register_spot_by_region` (`sora.cmd(21, 4)`)
 ---@param region_id integer Region ID
 function _mapjump.register_spot_by_region(region_id) end
 
 ---Unregister (lock) a fast-travel spot by ID.
+---
 ---SCP: `mapjump_unregister_spot` (`sora.cmd(21, 5)`)
 ---@param spot_id integer Fast-travel spot ID
 function _mapjump.unregister_spot(spot_id) end
 
 ---Temporarily gray out (disable) a fast-travel spot.
+---
 ---SCP: `mapjump_set_grayout` (`sora.cmd(21, 8)`)
 ---@param spot_id integer Fast-travel spot ID
 function _mapjump.set_grayout(spot_id) end
 
 ---Gray out (disable) all fast-travel spots belonging to a region ID.
+---
 ---SCP: `mapjump_set_grayout_by_region` (`sora.cmd(21, 10)`)
 ---@param region_id integer Region ID
 function _mapjump.set_grayout_by_region(region_id) end
 
 ---Clear the grayed-out state of a fast-travel spot.
+---
 ---SCP: `mapjump_reset_grayout` (`sora.cmd(21, 11)`)
 ---@param spot_id integer Fast-travel spot ID
 function _mapjump.reset_grayout(spot_id) end
 
 ---Clear the grayed-out state of all fast-travel spots in an area ID.
+---
 ---SCP: `mapjump_reset_grayout_by_area` (`sora.cmd(21, 12)`)
 ---@param area_id integer Area ID
 function _mapjump.reset_grayout_by_area(area_id) end
 
 ---Pre-select a fast-travel spot in the map jump UI.
+---
 ---SCP: `mapjump_select_map` (`sora.cmd(21, 15)`)
 ---@param spot_id integer Fast-travel spot ID
 function _mapjump.select_map(spot_id) end
 
 ---Display the UI notification for newly unlocked fast-travel spots.
+---
 ---SCP: `mapjump_register_notify` (`sora.cmd(21, 16)`)
 function _mapjump.register_notify() end
 
 ---Reset temporary fast-travel restriction and UI states.
+---
 ---SCP: `mapjump_reset_states` (`sora.cmd(21, 17)`)
 function _mapjump.reset_states() end
 
@@ -5052,14 +5776,17 @@ function _mapjump.reset_states() end
 local _ui = {}
 
 ---Open top and bottom cinema letterbox bars for cutscenes.
+---
 ---SCP: `ui_open_cinema_frame` (`sora.cmd(22, 5)`)
 function _ui.open_cinema_frame() end
 
 ---Close the cinema letterbox bars.
+---
 ---SCP: `ui_close_cinema_frame` (`sora.cmd(22, 6)`)
 function _ui.close_cinema_frame() end
 
 ---Show a continue prompt at screen coordinates, wait for player input, then play SE and fade out.
+---
 ---SCP: `ui_wait_button` (`sora.cmd(22, 9)`)
 ---@param x number Prompt icon screen X
 ---@param y number Prompt icon screen Y
@@ -5069,6 +5796,7 @@ function _ui.close_cinema_frame() end
 function _ui.wait_button(x, y, show_icon, se_id, text) end
 
 ---Create an offscreen-rendered cut-in view window (e.g. comms inset or close-up).
+---
 ---SCP: `ui_create_cutin` (`sora.cmd(22, 11)`)
 ---@param id integer Cut-in window slot ID
 ---@param size integer Render buffer size preset ID
@@ -5076,6 +5804,7 @@ function _ui.wait_button(x, y, show_icon, se_id, text) end
 function _ui.create_cutin(id, size, offscreen_id) end
 
 ---Interpolate the screen coordinates of one corner vertex of a cut-in window (supports skewed panels).
+---
 ---SCP: `ui_set_cutin_vertex` (`sora.cmd(22, 12)`)
 ---@param id integer Cut-in window slot ID
 ---@param corner integer Corner vertex index (0-3)
@@ -5086,24 +5815,28 @@ function _ui.create_cutin(id, size, offscreen_id) end
 function _ui.set_cutin_vertex(id, corner, x, y, duration, curve) end
 
 ---Add a character actor to be rendered inside a cut-in window's offscreen view.
+---
 ---SCP: `ui_cutin_add_chr` (`sora.cmd(22, 13)`)
 ---@param id integer Cut-in window slot ID
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _ui.cutin_add_chr(id, chara_id) end
 
 ---Open and animate a cut-in window into view.
+---
 ---SCP: `ui_open_cutin` (`sora.cmd(22, 15)`)
 ---@param id integer Cut-in window slot ID
 ---@param seconds number Open transition duration in seconds
 function _ui.open_cutin(id, seconds) end
 
 ---Close and animate a cut-in window out of view.
+---
 ---SCP: `ui_close_cutin` (`sora.cmd(22, 16)`)
 ---@param id integer Cut-in window slot ID
 ---@param seconds? number Close transition duration in seconds (default 0.0)
 function _ui.close_cutin(id, seconds) end
 
 ---Interpolate the overall screen position of a cut-in window.
+---
 ---SCP: `ui_move_cutin` (`sora.cmd(22, 17)`)
 ---@param id integer Cut-in window slot ID
 ---@param x number Target screen X
@@ -5113,6 +5846,7 @@ function _ui.close_cutin(id, seconds) end
 function _ui.move_cutin(id, x, y, duration, curve) end
 
 ---Display a tutorial / help popup window by ID.
+---
 ---SCP: `ui_show_help` (`sora.cmd(22, 19)`)
 ---@param id integer Help / tutorial entry ID
 ---@param battle_help? integer Battle-help style flag (non-zero = battle style, 0 = standard) (default 0)
@@ -5121,6 +5855,7 @@ function _ui.move_cutin(id, x, y, duration, curve) end
 function _ui.show_help(id, battle_help, x, y) end
 
 ---Set the background clear RGB color and transparency flag of a cut-in window.
+---
 ---SCP: `ui_set_cutin_back_color` (`sora.cmd(22, 22)`)
 ---@param cutin_id integer Cut-in window slot ID
 ---@param red number Background red (0.0 to 1.0)
@@ -5130,6 +5865,7 @@ function _ui.show_help(id, battle_help, x, y) end
 function _ui.set_cutin_back_color(cutin_id, red, green, blue, transparent) end
 
 ---Interpolate the overall opacity of a cut-in window.
+---
 ---SCP: `ui_set_cutin_alpha` (`sora.cmd(22, 25)`)
 ---@param cutin_id integer Cut-in window slot ID
 ---@param alpha number Target opacity (0.0 = invisible, 1.0 = opaque)
@@ -5138,27 +5874,32 @@ function _ui.set_cutin_back_color(cutin_id, red, green, blue, transparent) end
 function _ui.set_cutin_alpha(cutin_id, alpha, duration, curve) end
 
 ---Check whether a help / tutorial entry is already unlocked in save data.
+---
 ---SCP: `ui_is_help_unlock` (`sora.cmd(22, 33)`)
 ---@param id integer Help / tutorial entry ID
 ---@return integer|number 1 if unlocked, otherwise 0
 function _ui.is_help_unlock(id) end
 
 ---Unlock a help / tutorial entry in save data, optionally announcing it.
+---
 ---SCP: `ui_help_unlock` (`sora.cmd(22, 34)`)
 ---@param id integer Help / tutorial entry ID
 ---@param announce? integer Show unlock notification banner (non-zero = show) (default 1)
 function _ui.help_unlock(id, announce) end
 
 ---Show a non-blocking real-time tutorial hint overlay.
+---
 ---SCP: `ui_show_realtime_help` (`sora.cmd(22, 35)`)
 ---@param id integer Real-time help hint ID
 function _ui.show_realtime_help(id) end
 
 ---Close the currently visible real-time tutorial hint overlay.
+---
 ---SCP: `ui_close_realtime_help` (`sora.cmd(22, 36)`)
 function _ui.close_realtime_help() end
 
 ---Play a location/map-name banner visual effect.
+---
 ---SCP: `ui_mapname_effect` (`sora.cmd(22, 38)`)
 ---@param name string Map name visual asset or label key
 ---@param x number Display X offset
@@ -5167,10 +5908,12 @@ function _ui.close_realtime_help() end
 function _ui.mapname_effect(name, x, y, duration) end
 
 ---Wait until the active map-name banner effect finishes.
+---
 ---SCP: `ui_mapname_effect_wait` (`sora.cmd(22, 39)`)
 function _ui.mapname_effect_wait() end
 
 ---Configure the offscreen render resolution scale and budget for a cut-in window.
+---
 ---SCP: `ui_set_cutin_dynamic_resolution` (`sora.cmd(22, 40)`)
 ---@param id integer Cut-in window slot ID
 ---@param scale number Render resolution scale multiplier
@@ -5178,6 +5921,7 @@ function _ui.mapname_effect_wait() end
 function _ui.set_cutin_dynamic_resolution(id, scale, budget) end
 
 ---Display a timed gameplay tip banner on screen.
+---
 ---SCP: `ui_show_tips` (`sora.cmd(22, 41)`)
 ---@param id integer Tip entry ID
 ---@param seconds number Display duration in seconds
@@ -5187,69 +5931,81 @@ function _ui.show_tips(id, seconds) end
 local _quest = {}
 
 ---Record a completed progress step on a Bracer quest (updates quest notebook log).
+---
 ---SCP: `quest_set_flag` (`sora.cmd(23, 0)`)
----@param index integer Quest ID
+---@param index sora.quest_id|integer Quest ID
 ---@param step integer Step index to record (0-31)
 function _quest.set_flag(index, step) end
 
 ---Set state flag bits on a quest (e.g. accepted, active, completed).
+---
 ---SCP: `quest_set_state` (`sora.cmd(23, 2)`)
----@param index integer Quest ID (9998 applies to all title quests)
+---@param index sora.quest_id|integer Quest ID (9998 applies to all title quests)
 ---@param flags sora.quest_state|integer Quest state flag bitmask to set
 function _quest.set_state(index, flags) end
 
 ---Add bonus Bracer Points (BP) to a quest's completion reward.
+---
 ---SCP: `quest_set_add_bp` (`sora.cmd(23, 5)`)
----@param index integer Quest ID
+---@param index sora.quest_id|integer Quest ID
 ---@param amount integer Bonus BP amount to add
 function _quest.set_add_bp(index, amount) end
 
 ---Test whether a quest's state flags match the specified bitmask.
+---
 ---SCP: `quest_check_state` (`sora.cmd(23, 8)`)
----@param index integer Quest ID
+---@param index sora.quest_id|integer Quest ID
 ---@param bits sora.quest_state|integer Quest state flag bitmask to test
 ---@return integer 1 if any masked quest state flag is set, otherwise 0
 function _quest.check_state(index, bits) end
 
 ---Open the Bracer Guild quest report screen (for listed quest IDs, or all completed quests if omitted).
+---
 ---SCP: `quest_open_report` (`sora.cmd(23, 9)`)
 ---@param voice_param integer Report voice parameter ID
----@param ... integer Zero or more integer quest IDs to report explicitly; if omitted, all completed reportable quests are collected automatically
+---@param ... sora.quest_id|integer Zero or more integer quest IDs to report explicitly; if omitted, all completed reportable quests are collected automatically
 function _quest.open_report(voice_param, ...) end
 
 ---Wait until the quest report UI closes and return its result code.
+---
 ---SCP: `quest_report_wait_close` (`sora.cmd(23, 10)`)
 ---@return integer Quest report result value
 function _quest.report_wait_close() end
 
 ---Open the Bracer Guild quest notice board UI.
+---
 ---SCP: `quest_check_open` (`sora.cmd(23, 11)`)
 function _quest.check_open() end
 
 ---Wait until the quest notice board UI closes.
+---
 ---SCP: `quest_check_wait_close` (`sora.cmd(23, 12)`)
 function _quest.check_wait_close() end
 
 ---Get the accumulated bonus BP currently recorded for a quest.
+---
 ---SCP: `quest_get_add_bp` (`sora.cmd(23, 14)`)
----@param index integer Quest ID
+---@param index sora.quest_id|integer Quest ID
 ---@return integer Accumulated bonus BP value
 function _quest.get_add_bp(index) end
 
 ---Select the appropriate voice ID for a quest report based on category and mode.
+---
 ---SCP: `quest_get_report_voiceid` (`sora.cmd(23, 15)`)
----@param id integer Base report voice ID
+---@param id sora.quest_id|integer Base report voice ID
 ---@param kind integer Report evaluation category ID
 ---@param mode integer Voice selection mode
 ---@return integer Selected report voice ID
 function _quest.get_report_voiceid(id, kind, mode) end
 
 ---Check whether any completed quests are ready to report at the guild.
+---
 ---SCP: `quest_check_reportable` (`sora.cmd(23, 16)`)
 ---@return integer Non-zero if reportable quests exist, otherwise 0
 function _quest.check_reportable() end
 
 ---Run quest manager state refresh and expiration updates.
+---
 ---SCP: `quest_end_management` (`sora.cmd(23, 17)`)
 function _quest.end_management() end
 
@@ -5257,116 +6013,133 @@ function _quest.end_management() end
 local _chrstatus = {}
 
 ---Set a saved character stat value (level, HP, EP, CP, EXP, etc.) for a character or party.
+---
 ---SCP: `chr_status_set` (`sora.cmd(24, 0)`)
----@param chara_id sora.chara|integer Target character ID (supports party slots and party/all constants)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports party slots and party/all constants)
 ---@param kind sora.chrstatus_kind|integer Stat kind ID (level, HP, EP, CP, etc.)
 ---@param value? integer Target stat value (default 0)
 function _chrstatus.set(chara_id, kind, value) end
 
 ---Clear all learned crafts from a character's saved status.
+---
 ---SCP: `chr_status_clear_craft` (`sora.cmd(24, 1)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chrstatus.clear_craft(chara_id) end
 
 ---Teach a craft or S-Craft to a character.
+---
 ---SCP: `chr_status_add_craft` (`sora.cmd(24, 2)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param craft_id? integer Craft skill ID (default 0)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param craft_id? sora.skill_id|integer Craft skill ID (default 0)
 ---@return boolean True if the craft was added
 function _chrstatus.add_craft(chara_id, craft_id) end
 
 ---Grant a character all crafts unlocked up to their current level.
+---
 ---SCP: `chr_status_full_craft` (`sora.cmd(24, 3)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _chrstatus.full_craft(chara_id) end
 
 ---Check whether a character currently has access to a specific orbment art.
+---
 ---SCP: `chr_status_check_arts` (`sora.cmd(24, 7)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param item_id integer Arts skill ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param item_id sora.skill_id|integer Arts skill ID
 ---@return boolean True if the character has the art
 function _chrstatus.check_arts(chara_id, item_id) end
 
 ---Equip an item into a character's equipment slot (optionally without consuming inventory).
+---
 ---SCP: `chr_status_set_equip` (`sora.cmd(24, 8)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Equipment slot index (weapon, armor, boots, accessory)
----@param id integer Equipment item ID
+---@param id sora.item_id|integer Equipment item ID
 ---@param free? integer Grant free flag (non-zero = do not consume inventory, 0 = use inventory) (default 0)
 function _chrstatus.set_equip(chara_id, slot, id, free) end
 
 ---Unequip the item from a character's equipment slot.
+---
 ---SCP: `chr_status_reset_equip` (`sora.cmd(24, 9)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Equipment slot index
 function _chrstatus.reset_equip(chara_id, slot) end
 
 ---Check whether a character currently has a specific item equipped.
+---
 ---SCP: `chr_status_check_equip` (`sora.cmd(24, 10)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param value integer Equipment item ID to check
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param value sora.item_id|integer Equipment item ID to check
 ---@return boolean True if the item is equipped
 function _chrstatus.check_equip(chara_id, value) end
 
 ---Install a quartz into a character's orbment slot (optionally without consuming inventory).
+---
 ---SCP: `chr_status_set_quartz` (`sora.cmd(24, 11)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Orbment quartz slot index (0-based)
----@param id integer Quartz item ID
+---@param id sora.item_id|integer Quartz item ID
 ---@param free? integer Grant free flag (non-zero = do not consume inventory, 0 = use inventory) (default 0)
 function _chrstatus.set_quartz(chara_id, slot, id, free) end
 
 ---Remove the quartz from a character's orbment slot.
+---
 ---SCP: `chr_status_reset_quartz` (`sora.cmd(24, 12)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Orbment quartz slot index (0-based)
 function _chrstatus.reset_quartz(chara_id, slot) end
 
 ---Check whether a character's orbment currently has a specific quartz installed.
+---
 ---SCP: `chr_status_check_quartz` (`sora.cmd(24, 13)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param value integer Quartz item ID to check
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param value sora.item_id|integer Quartz item ID to check
 ---@return boolean True if the quartz is installed
 function _chrstatus.check_quartz(chara_id, value) end
 
 ---Set the unlock level state of an individual orbment slot on a character.
+---
 ---SCP: `chr_status_set_quartz_slot_level` (`sora.cmd(24, 14)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param slot integer Orbment slot index (0-based)
 ---@param state integer Target slot unlock level (0 = locked, 1+ = unlocked tier)
 ---@param force? integer Force overwrite even if lowering level (non-zero = force) (default 0)
 function _chrstatus.set_quartz_slot_level(chara_id, slot, state, force) end
 
 ---Get the current unlock level of an individual orbment slot on a character.
+---
 ---SCP: `chr_status_get_quartz_slot_level` (`sora.cmd(24, 15)`)
----@param chara_id sora.chara|integer Target character ID (direct ID, not party slot)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (direct ID, not party slot)
 ---@param index integer Orbment slot index (0-5)
 ---@return integer Slot unlock level (0 if out of range or missing)
 function _chrstatus.get_quartz_slot_level(chara_id, index) end
 
 ---Apply the default orbment slot unlock table to a character.
+---
 ---SCP: `chr_status_set_quartz_slot_level_table` (`sora.cmd(24, 16)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param force? integer Force overwrite existing slot levels (non-zero = force) (default 0)
 function _chrstatus.set_quartz_slot_level_table(chara_id, force) end
 
 ---Get a saved character stat value (level, HP, EP, CP, EXP, etc.).
+---
 ---SCP: `chr_status_get` (`sora.cmd(24, 21)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param kind sora.chrstatus_kind|integer Stat kind ID to query
 ---@return integer Queried integer stat value
 function _chrstatus.get(chara_id, kind) end
 
 ---Set the default S-Craft bound to a character's S-Break.
+---
 ---SCP: `chr_status_set_sbreak_craft` (`sora.cmd(24, 23)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
----@param skill_id integer Target S-Craft skill ID
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
+---@param skill_id sora.skill_id|integer Target S-Craft skill ID
 function _chrstatus.set_sbreak_craft(chara_id, skill_id) end
 
 ---@class sora.shop
 local _shop = {}
 
 ---Launch a shop session by shop ID with the active speaker as shopkeeper.
+---
 ---SCP: `shop_execute` (`sora.cmd(25, 0)`)
 ---@param shop_id integer Shop table ID
 ---@param slot integer Thread slot index for shop execution
@@ -5374,45 +6147,54 @@ local _shop = {}
 function _shop.execute(shop_id, slot, use_layer4) end
 
 ---Open the shop menu UI and wait until it begins closing.
+---
 ---SCP: `shop_open` (`sora.cmd(25, 1)`)
 function _shop.open() end
 
 ---Close the active shop menu and restore the item-log UI layer.
+---
 ---SCP: `shop_close` (`sora.cmd(25, 2)`)
 function _shop.close() end
 
 ---Wait until the shop menu is completely closed.
+---
 ---SCP: `shop_wait_close` (`sora.cmd(25, 3)`)
 function _shop.wait_close() end
 
 ---Disable field camera collision and snap the camera to the shop's configured viewpoint.
+---
 ---SCP: `shop_apply_camera` (`sora.cmd(25, 4)`)
 ---@param unused_opt integer Unused reserved option parameter
 function _shop.apply_camera(unused_opt) end
 
 ---Override the shopkeeper's closing/farewell voice ID for the active shop.
+---
 ---SCP: `shop_change_voice` (`sora.cmd(25, 5)`)
 ---@param unused_opt integer Unused reserved option parameter
 ---@param voice_id integer Closing farewell voice ID
 function _shop.change_voice(unused_opt, voice_id) end
 
 ---Get the attribute flag bits defined for a shop ID in the shop table.
+---
 ---SCP: `shop_get_flag` (`sora.cmd(25, 6)`)
 ---@param shop_id integer Shop table ID
 ---@return integer Shop attribute flags (0 if not found)
 function _shop.get_flag(shop_id) end
 
 ---Get the guest/assistant character ID registered for the active shop (65535 if none).
+---
 ---SCP: `shop_get_guest_chara` (`sora.cmd(25, 7)`)
 ---@return integer Associated character ID, or 65535 if none
 function _shop.get_guest_chara() end
 
 ---Get the bitmask of actions performed by the player during the current shop visit.
+---
 ---SCP: `shop_get_action` (`sora.cmd(25, 8)`)
 ---@return integer Shop action bitmask (0 if shop menu is absent)
 function _shop.get_action() end
 
 ---Set additional action flag bits on the active shop menu.
+---
 ---SCP: `shop_set_action` (`sora.cmd(25, 9)`)
 ---@param bits integer Shop action flag bitmask to set
 function _shop.set_action(bits) end
@@ -5424,59 +6206,71 @@ local _minigame = {}
 local _game = {}
 
 ---Save clear-count metadata, return to the title screen, and stop the current thread.
+---
 ---SCP: `game_return_to_title` (`sora.cmd(27, 2)`)
 function _game.return_to_title() end
 
 ---End a platform UDS activity card (console compatibility stub; no-op here).
+---
 ---SCP: `game_end_uds_activity` (`sora.cmd(27, 6)`)
 ---@param activity_id string Platform activity identifier string
 function _game.end_uds_activity(activity_id) end
 
 ---Start a platform UDS activity card (console compatibility stub; no-op here).
+---
 ---SCP: `game_start_uds_activity` (`sora.cmd(27, 6)`)
 ---@param activity_id string Platform activity identifier string
 function _game.start_uds_activity(activity_id) end
 
 ---Turn off High-Speed Mode if it is currently active.
+---
 ---SCP: `game_change_high_speed_mode_disable` (`sora.cmd(27, 7)`)
 function _game.change_high_speed_mode_disable() end
 
 ---Evaluate and update completion status for a specific achievement ID.
+---
 ---SCP: `game_update_achieve` (`sora.cmd(27, 8)`)
 ---@param id integer Achievement ID
 function _game.update_achieve(id) end
 
 ---Enable or disable automatic achievement/trophy unlock checking.
+---
 ---SCP: `game_set_achieve_trophy_check_enable` (`sora.cmd(27, 9)`)
 ---@param enabled integer Enable switch (non-zero = enabled, 0 = paused)
 function _game.set_achieve_trophy_check_enable(enabled) end
 
 ---Set or clear script-driven game pause state on UI layer 0.
+---
 ---SCP: `game_set_pause` (`sora.cmd(27, 10)`)
 ---@param paused integer Pause flags (non-zero = pause, 0 = resume)
 function _game.set_pause(paused) end
 
 ---Open a notebook menu (bestiary, recipes, bracer notebook, etc.) and wait until closed.
+---
 ---SCP: `game_open_note_menu` (`sora.cmd(27, 11)`)
 ---@param key integer Notebook menu mode ID
 ---@param page? integer Initial tab or page index (default -1)
 function _game.open_note_menu(key, page) end
 
 ---Get the action flag bitmask recorded during the last notebook menu session.
+---
 ---SCP: `game_get_note_action` (`sora.cmd(27, 12)`)
 ---@return integer Notebook action flags (0 if closed)
 function _game.get_note_action() end
 
 ---Scan the tips table and unlock every tip whose prerequisite flag is satisfied.
+---
 ---SCP: `game_update_tips_unlock` (`sora.cmd(27, 13)`)
 function _game.update_tips_unlock() end
 
 ---Set the character ID tracked by the field footprint system.
+---
 ---SCP: `game_set_foot_print_chr` (`sora.cmd(27, 14)`)
----@param chara_id sora.chara|integer Target character ID (supports sora.chara.*)
+---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 function _game.set_foot_print_chr(chara_id) end
 
 ---Disable or re-enable player input for toggling High-Speed Mode (also turns it off when disabled).
+---
 ---SCP: `game_set_high_speed_mode_input_disable` (`sora.cmd(27, 15)`)
 ---@param active integer Disable switch (non-zero = disable input & turn off, 0 = allow)
 function _game.set_high_speed_mode_input_disable(active) end

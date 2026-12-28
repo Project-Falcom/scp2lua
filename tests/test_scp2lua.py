@@ -60,7 +60,13 @@ from ..ir_builder import (
     _fold_cfg_leftmost_temps,
 )
 from ..lua_codegen import _emit_cond_header, generate_lua_function, generate_lua_program
-from ..meta_gen import generate_sora_meta_lua, write_runtime_and_meta
+from ..meta_gen import (
+    generate_audio_tables_ref_text,
+    generate_sora_meta_lua,
+    generate_tables_meta_lua,
+    generate_tables_stub_meta_lua,
+    write_runtime_and_meta,
+)
 from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
 from ..scp_parser import (
     VALUE_PAYLOAD_MASK,
@@ -228,6 +234,14 @@ class TestParserAndRegistry(unittest.TestCase):
             check_lua54_source(meta_src, meta_path)
             self.assertIn("function sora.is_true(", meta_src)
             self.assertNotIn("sora.truthy", meta_src)
+            # Multi-line docs must never create '----' separators, and @param lines must stay concise
+            for line in meta_src.splitlines():
+                self.assertFalse(line.startswith("----"), f"Unexpected 4-dash doc comment in {meta_path}: {line}")
+                if line.startswith("---@param "):
+                    self.assertLessEqual(len(line), 170, f"Overlong @param line in {meta_path}: {line}")
+                if "part_mask?" in line:
+                    self.assertNotIn("sora.chara.NONE", line)
+                    self.assertIn("0xFFFF", line)
 
         with open(luarc_path, "r", encoding="utf-8") as fh:
             cfg = json.load(fh)
@@ -349,11 +363,13 @@ class TestParserAndRegistry(unittest.TestCase):
         meta_en = generate_sora_meta_lua(reg, sigs, locales["en"], locales["en"], enums=enums)
         self.assertIn(
             "---挂起当前线程，直到角色指定层的动画播放到目标帧（30 FPS 基准）。\n"
+            "---\n"
             "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
             meta_zh,
         )
         self.assertIn(
             "---Wait until the character animation on the given layer reaches the target frame (30 FPS).\n"
+            "---\n"
             "---SCP: `chr_wait_animeclip_frame` (`sora.cmd(1, 26)`)",
             meta_en,
         )
@@ -361,6 +377,37 @@ class TestParserAndRegistry(unittest.TestCase):
         self.assertIn("---@enum sora.curve", meta_zh)
         self.assertIn("---@param mode? sora.fade_mode|integer", meta_zh)
         self.assertIn("---@param ... sora.mes_code|integer|number|string", meta_zh)
+        self.assertIn("---@param id sora.item_id|integer", meta_zh)
+        self.assertIn("---@param skill_id sora.skill_id|integer", meta_zh)
+        self.assertIn("---@param speaker_id sora.chara|sora.chara_name_id|integer", meta_zh)
+
+        stub_src = generate_tables_stub_meta_lua()
+        check_lua54_source(stub_src, "tables.meta.lua")
+        self.assertIn("---@alias sora.item_id integer", stub_src)
+        self.assertIn("---@alias sora.skill_id integer", stub_src)
+
+        sample_tables = {
+            "item": {342: {"ZH": ("红耀石·第１卷", ""), "ZW": ("紅耀石·第１卷", ""), "KR": ("카넬리아 1권", "")}},
+            "skill": {60: {"ZH": ("待命", ""), "ZW": ("待命", ""), "KR": ("대기", "")}},
+            "quest": {151: {"ZH": ("实地研修", ""), "ZW": ("實地研修", ""), "KR": ("현장 연수", "")}},
+            "bgm": {1: {"ZH": ("ed6001", ""), "ZW": ("ed6001", ""), "KR": ("ed6001", "")}},
+            "chara_name": {
+                151: {"ZH": ("伊莉莎", ""), "ZW": ("伊莉莎", ""), "KR": ("엘리사", "")},
+                65535: {"ZH": ("无", ""), "ZW": ("無", ""), "KR": ("없음", "")},
+            },
+            "se": {1005: {"ZH": ("se_k35002", ""), "ZW": ("se_k35002", ""), "KR": ("se_k35002", "")}},
+            "voice": {30001: {"ZH": ("v015_00_0001", "台词A"), "ZW": ("v015_00_0001", "台詞A"), "KR": ("v015_00_0001", "대사A")}},
+        }
+        full_tbl = generate_tables_meta_lua(sample_tables, ("ZH", "ZW", "KR"), skip_chara_ids=[65535])
+        check_lua54_source(full_tbl, "tables.meta.lua")
+        self.assertIn("---| 342 # ZH: 红耀石·第１卷 | ZW: 紅耀石·第１卷 | KR: 카넬리아 1권", full_tbl)
+        self.assertIn("---| 60 # ZH: 待命 | ZW: 待命 | KR: 대기", full_tbl)
+        self.assertIn("---| 1 # ed6001", full_tbl)
+        self.assertIn("---| 151 # ZH: 伊莉莎 | ZW: 伊莉莎 | KR: 엘리사", full_tbl)
+        self.assertNotIn("---| 65535 #", full_tbl)
+        audio_ref = generate_audio_tables_ref_text(sample_tables, ("ZH", "ZW", "KR"))
+        self.assertIn("SE 1005: se_k35002", audio_ref)
+        self.assertIn("VOICE 30001: v015_00_0001 | ZH: 台词A | ZW: 台詞A | KR: 대사A", audio_ref)
 
 
 class TestLoopStructuringAndFormatting(unittest.TestCase):

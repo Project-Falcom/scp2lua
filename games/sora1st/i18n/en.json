@@ -512,13 +512,13 @@
       }
     },
     "sora.sys.call_thread": {
-      "doc": "Start a script function on a character or manager thread slot.",
+      "doc": "Start a script function on a character or manager thread slot.\n\nVariadic `...` forwards positional arguments (integer, number, string, or `sora.ref(...)` varout); omitted trailing args use defaults.",
       "params": {
         "chara_id": "Target character ID (supports sora.chara.*)",
         "thread_slot": "Thread slot index (uses script manager thread when upper nibble is non-zero)",
         "func_target": "Target function name (\"script.func\" or local \"func\")"
       },
-      "variadic_doc": "Positional arguments forwarded to the target script function (integer, number, string, or `sora.ref(...)` varout; omitted trailing args use defaults)"
+      "variadic_doc": "Positional arguments forwarded to the target script function"
     },
     "sora.sys.terminate": {
       "doc": "Terminate the script thread running in a character's thread slot.",
@@ -1264,13 +1264,13 @@
       }
     },
     "sora.chr.play_anime": {
-      "doc": "Start an animation script (Ani) function on a character's thread slot.",
+      "doc": "Start an animation script (Ani) function on a character's thread slot.\n\nOptional variadic `[a0[, a1[, flags]]]` passes up to two Ani arguments plus call flags; omitted items use defaults.",
       "params": {
         "chara_id": "Target character ID (supports sora.chara.*)",
         "thread_slot": "Thread slot index for the Ani function",
         "func_name": "Ani function name (e.g. \"AniWait\")"
       },
-      "variadic_doc": "Optional `[a0[, a1[, flags]]]`: up to two Ani function arguments plus call flags; omitted arguments use the Ani function's declared defaults"
+      "variadic_doc": "Optional Ani arguments `[a0[, a1[, flags]]]`"
     },
     "sora.chr.is_play_ani": {
       "doc": "Check whether a character's thread slot is currently running a specific Ani function.",
@@ -3237,11 +3237,11 @@
       "params": {}
     },
     "sora.mes.message": {
-      "doc": "Display a speech bubble popup above a speaking character and record it in the message log.",
+      "doc": "Display a speech bubble popup above a speaking character and record it in the message log.\n\n**Variadic `...` format**\n- Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags\n- Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek\n- Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:\n  - VOICE / VOICE_3D: voice ID\n  - ITEM: item ID\n  - SKILL: skill ID\n  - NUMBER / FULLWIDTH_NUMBER: number",
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for no speaker)"
       },
-      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
+      "variadic_doc": "Text segments and control codes"
     },
     "sora.mes.wait_prompt": {
       "doc": "Wait until the active dialogue window finishes and closes.",
@@ -3272,11 +3272,11 @@
       "params": {}
     },
     "sora.mes.popup": {
-      "doc": "Display a subtitle line for the specified speaker and record it in the message log.",
+      "doc": "Display a subtitle line for the specified speaker and record it in the message log.\n\n**Variadic `...` format**\n- Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags\n- Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek\n- Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:\n  - VOICE / VOICE_3D: voice ID\n  - ITEM: item ID\n  - SKILL: skill ID\n  - NUMBER / FULLWIDTH_NUMBER: number",
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for narrator)"
       },
-      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
+      "variadic_doc": "Text segments and control codes"
     },
     "sora.mes.subtitle_close_wait": {
       "doc": "Wait until the specified character's subtitle closes.",
@@ -3285,11 +3285,11 @@
       }
     },
     "sora.mes.talk": {
-      "doc": "Display a line of dialogue in the main message window and record it in the log.",
+      "doc": "Display a line of dialogue in the main message window and record it in the log.\n\n**Variadic `...` format**\n- Strings: append text directly; supports `<#E_0#M_0#B_0>` face tags\n- Face tags: E/e=eye, M=mouth, B=eyeball, L/l=lid, G/g=brow, S=scale, H=cheek\n- Codes: parsed as `sora.mes_code.*`; these consume the next integer arg:\n  - VOICE / VOICE_3D: voice ID\n  - ITEM: item ID\n  - SKILL: skill ID\n  - NUMBER / FULLWIDTH_NUMBER: number",
       "params": {
         "speaker_id": "Speaker character ID (sora.chara.NONE for narrator)"
       },
-      "variadic_doc": "Sequential text segments and `sora.mes_code.*` control codes: strings append text (supports `<#E_0#M_0#B_0>` face tags: E/e eye, M mouth, B eyeball, L/l lid, G/g brow, S scale, H cheek); integers are parsed as `sora.mes_code.*`, where `VOICE`/`VOICE_3D`(voice_id), `ITEM`(item_id), `SKILL`(skill_id), and `NUMBER`/`FULLWIDTH_NUMBER`(num) consume the immediately following integer argument"
+      "variadic_doc": "Text segments and control codes"
     },
     "sora.mes.close_wait": {
       "doc": "Wait until the main dialogue window for the specified character closes.",

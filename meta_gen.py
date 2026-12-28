@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .command_registry import CommandEntry, CommandRegistry
 from .game_profile import BASE_LOCALE, CommandSignature, EnumSpec, GameProfile, LocaleBundle
 from .lua_codegen import escape_lua_string
+from .tbl_reader import format_multilocale_label, load_multilocale_tables_from_game_dir
 
 
 DEFAULT_EN_UI: Dict[str, str] = {
@@ -217,31 +218,67 @@ def _format_enum_int(val: int, enum_name: str, enums: Optional[Dict[str, EnumSpe
     return None
 
 
+def _append_doc_lines(lines: List[str], doc: str, meta_line: Optional[str] = None) -> None:
+    """Emit LuaLS `---` doc lines, placing `meta_line` on its own paragraph after the summary."""
+    doc_lines = doc.splitlines() if doc else []
+    if doc_lines:
+        lines.append(f"---{doc_lines[0]}" if doc_lines[0] else "---")
+    if meta_line:
+        if doc_lines:
+            lines.append("---")
+        lines.append(f"---{meta_line}")
+    for dl in doc_lines[1:]:
+        if not dl:
+            lines.append("---")
+        else:
+            lines.append(f"--- {dl}")
+
+
 def _lua_default_literal_with_enum(
     d: Dict[str, Any],
     chara_id_to_name: Dict[int, str],
     enum_name: Optional[str],
     enums: Optional[Dict[str, EnumSpec]],
 ) -> str:
-    if d.get("kind") == "int" and enum_name:
+    if d.get("kind") == "int":
         v = int(d["value"])
-        if enum_name == "chara":
-            if v in chara_id_to_name:
-                return f"sora.chara.{chara_id_to_name[v]}"
+        if enum_name:
+            if enum_name == "chara":
+                if v in chara_id_to_name:
+                    return f"sora.chara.{chara_id_to_name[v]}"
+                return str(v)
+            sym = _format_enum_int(v, enum_name, enums)
+            if sym is not None:
+                return sym
+            espec = enums.get(enum_name) if enums else None
+            if espec is not None and espec.is_flags and v > 0:
+                return f"0x{v:X}"
             return str(v)
-        sym = _format_enum_int(v, enum_name, enums)
-        if sym is not None:
-            return sym
+        if enums:
+            return str(v)
     return _lua_default_literal(d, chara_id_to_name)
 
 
-def _apply_enum_type(base_type: str, enum_name: Optional[str]) -> str:
-    if not enum_name:
-        return base_type
-    et = f"sora.{enum_name}"
-    if et in base_type.split("|"):
-        return base_type
-    return f"{et}|{base_type}"
+def _apply_enum_type(
+    base_type: str,
+    enum_name: Optional[str],
+    table_alias: Optional[str] = None,
+) -> str:
+    parts = base_type.split("|")
+    prefix: List[str] = []
+    if enum_name:
+        et = f"sora.{enum_name}"
+        if et not in parts and et not in prefix:
+            prefix.append(et)
+        if enum_name == "chara":
+            cn = "sora.chara_name_id"
+            if cn not in parts and cn not in prefix:
+                prefix.append(cn)
+    if table_alias:
+        ta = f"sora.{table_alias}"
+        if ta not in parts and ta not in prefix:
+            prefix.append(ta)
+    return "|".join(prefix + parts) if prefix else base_type
 
 
 def _lookup_enum_doc(
@@ -590,8 +627,6 @@ def generate_sora_meta_lua(
             if not doc and e.doc:
                 doc = e.doc
 
-            if doc:
-                lines.append(f"---{doc}")
             if e.wrapper_name:
                 meta_line = wrapper_meta_fmt.format(
                     wrapper=e.wrapper_name,
@@ -605,7 +640,7 @@ def generate_sora_meta_lua(
                     group_name=e.group_name,
                     command=e.command,
                 )
-            lines.append(f"---{meta_line}")
+            _append_doc_lines(lines, doc, meta_line)
 
             meta_ret = _resolve_meta_return_type(e, sig)
 
@@ -614,13 +649,13 @@ def generate_sora_meta_lua(
                 if sig is not None and sig.params:
                     for p in sig.params:
                         leading_names.append(p.name)
-                        ptype = _apply_enum_type(p.type, p.enum)
+                        ptype = _apply_enum_type(p.type, p.enum, p.table_alias)
                         pdesc = pdocs.get(p.name, "")
                         suffix = f" {pdesc}" if pdesc else ""
                         lines.append(f"---@param {p.name} {ptype}{suffix}")
                 vtype = sig.variadic_type if (sig is not None and sig.variadic_type) else "integer|number|string|SoraRef"
-                if sig is not None and sig.variadic_enum:
-                    vtype = _apply_enum_type(vtype, sig.variadic_enum)
+                if sig is not None and (sig.variadic_enum or sig.variadic_table_alias):
+                    vtype = _apply_enum_type(vtype, sig.variadic_enum, sig.variadic_table_alias)
                 vsuffix = f" {var_doc}" if var_doc else ""
                 lines.append(f"---@param ... {vtype}{vsuffix}")
                 if meta_ret:
@@ -638,10 +673,12 @@ def generate_sora_meta_lua(
                         pname = pspec.name
                         sig_type = pspec.type
                         penum = pspec.enum
+                        ptalias = pspec.table_alias
                     else:
                         pname = f"arg{pi}"
                         sig_type = None
                         penum = None
+                        ptalias = None
                     params.append(pname)
                     is_opt = pi >= first_def and (pi - first_def) < len(e.defaults)
                     if pi in varout_set:
@@ -653,8 +690,13 @@ def generate_sora_meta_lua(
                             pdesc = varout_label
                     elif is_opt:
                         d = e.defaults[pi - first_def]
-                        ptype = _apply_enum_type(sig_type or _meta_type_of_default(d), penum)
-                        def_lit = _lua_default_literal_with_enum(d, chara_id_to_name, penum, enum_map)
+                        ptype = _apply_enum_type(sig_type or _meta_type_of_default(d), penum, ptalias)
+                        def_lit = _lua_default_literal_with_enum(
+                            d,
+                            chara_id_to_name,
+                            penum,
+                            enum_map,
+                        )
                         base_desc = pdocs.get(pname, "")
                         if base_desc:
                             pdesc = (
@@ -665,7 +707,7 @@ def generate_sora_meta_lua(
                         else:
                             pdesc = f"{default_label} {def_lit}"
                     else:
-                        ptype = _apply_enum_type(sig_type or "integer|number|string", penum)
+                        ptype = _apply_enum_type(sig_type or "integer|number|string", penum, ptalias)
                         pdesc = pdocs.get(pname, "")
                     opt = "?" if is_opt else ""
                     suffix = f" {pdesc}" if pdesc else ""
@@ -818,6 +860,9 @@ def write_runtime_and_meta(
                     enums=enums,
                 )
             )
+        stub_path = os.path.join(meta_dir, "tables.meta.lua")
+        with open(stub_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(generate_tables_stub_meta_lua())
         generated_metas.append(meta_path)
 
     effective_default = default_lang if (locales and default_lang in locales) else lang_items[0][0]
@@ -825,3 +870,155 @@ def write_runtime_and_meta(
         fh.write(generate_luarc_json(library_path=f"meta/{effective_default}"))
 
     return generated_metas
+
+
+TABLE_ALIAS_SPECS: Tuple[Tuple[str, str, str, bool], ...] = (
+    ("item", "sora.item_id", "Item IDs (t_item.tbl)", False),
+    ("skill", "sora.skill_id", "Skill / Craft / Arts IDs (t_skill.tbl)", False),
+    ("quest", "sora.quest_id", "Quest IDs (t_quest.tbl)", False),
+    ("bgm", "sora.bgm_id", "BGM track IDs (t_bgm.tbl)", True),
+    ("chara_name", "sora.chara_name_id", "Character / NPC IDs (t_name.tbl)", False),
+)
+
+
+def generate_tables_stub_meta_lua() -> str:
+    """Generate a zero-game-data placeholder tables.meta.lua for repository distribution."""
+    lines = [
+        "---@meta",
+        "-- Placeholder game table ID aliases (no game data bundled).",
+        "-- Run `python3 -m tools.scp2lua gen-tables --game-dir <GAME_DIR> --runtime-dir <RUNTIME_DIR>`",
+        "-- to populate multi-locale (ZH / ZW / KR) entries from your local game data tables.",
+        "",
+    ]
+    for _tkey, alias_name, desc, _dedupe in TABLE_ALIAS_SPECS:
+        lines.append(f"---{desc}")
+        lines.append(f"---@alias {alias_name} integer")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def generate_tables_meta_lua(
+    tables_data: Dict[str, Dict[int, Dict[str, Tuple[str, str]]]],
+    tag_order: Sequence[str] = ("ZH", "ZW", "KR", "EN"),
+    *,
+    skip_chara_ids: Optional[Sequence[int]] = None,
+) -> str:
+    """Generate locally extracted multi-locale tables.meta.lua for LuaLS autocomplete & hover."""
+    skip_chara = set(skip_chara_ids or ())
+    tags_label = " / ".join(tag_order) if tag_order else "DEFAULT"
+    lines: List[str] = [
+        "---@meta",
+        f"-- Auto-generated locally by scp2lua gen-tables ({tags_label}).",
+        "-- Pure LuaLS annotations: Lua scripts still pass numeric IDs for cross-locale safety.",
+        "",
+    ]
+
+    for tkey, alias_name, desc, dedupe_identical in TABLE_ALIAS_SPECS:
+        tmap = tables_data.get(tkey, {})
+        entries: List[Tuple[int, str]] = []
+        for rid in sorted(tmap):
+            if tkey == "chara_name" and rid in skip_chara:
+                continue
+            by_tag = {tag: pair[0] for tag, pair in tmap[rid].items() if pair[0]}
+            label = format_multilocale_label(by_tag, tag_order, dedupe_identical=dedupe_identical)
+            if label:
+                entries.append((rid, label))
+        lines.append(f"---{desc} ({len(entries)} entries)")
+        if not entries:
+            lines.append(f"---@alias {alias_name} integer")
+            lines.append("")
+            continue
+        lines.append(f"---@alias {alias_name}")
+        for rid, label in entries:
+            lines.append(f"---| {rid} # {label}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def generate_audio_tables_ref_text(
+    tables_data: Dict[str, Dict[int, Dict[str, Tuple[str, str]]]],
+    tag_order: Sequence[str] = ("ZH", "ZW", "KR", "EN"),
+) -> str:
+    """Generate a searchable plain-text reference for SE & Voice IDs (ignored by LuaLS)."""
+    tags_label = " / ".join(tag_order) if tag_order else "DEFAULT"
+    se_map = tables_data.get("se", {})
+    voice_map = tables_data.get("voice", {})
+    lines: List[str] = [
+        f"# Auto-generated locally by scp2lua gen-tables ({tags_label}).",
+        "# Searchable SE & Voice ID reference (plain text so LuaLS does not preload 24k entries).",
+        "",
+        f"=== SE IDs (t_se.tbl: {len(se_map)} entries) ===",
+    ]
+    for rid in sorted(se_map):
+        by_tag = {tag: pair[0] for tag, pair in se_map[rid].items() if pair[0]}
+        label = format_multilocale_label(by_tag, tag_order, dedupe_identical=True)
+        if label:
+            lines.append(f"SE {rid}: {label}")
+    lines.append("")
+    lines.append(f"=== Voice IDs (t_voice.tbl: {len(voice_map)} entries) ===")
+    for rid in sorted(voice_map):
+        name_by_tag = {tag: pair[0] for tag, pair in voice_map[rid].items() if pair[0]}
+        sub_by_tag = {tag: pair[1] for tag, pair in voice_map[rid].items() if pair[1]}
+        vname = format_multilocale_label(name_by_tag, tag_order, dedupe_identical=True)
+        vsub = format_multilocale_label(sub_by_tag, tag_order, dedupe_identical=True)
+        if vname and vsub:
+            lines.append(f"VOICE {rid}: {vname} | {vsub}")
+        elif vname:
+            lines.append(f"VOICE {rid}: {vname}")
+        elif vsub:
+            lines.append(f"VOICE {rid}: {vsub}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_local_tables_meta(
+    game_dir: str,
+    runtime_dir: str,
+    *,
+    skip_chara_ids: Optional[Sequence[int]] = None,
+    locales: Optional[Sequence[str]] = None,
+) -> Tuple[List[str], Optional[str], Dict[str, int], List[str]]:
+    """Extract multi-locale game tables and write local tables.meta.lua + tables_audio_ref.lua."""
+    tables_data, detected_tags = load_multilocale_tables_from_game_dir(game_dir)
+    if not detected_tags:
+        raise FileNotFoundError(f"No FDK .tbl data tables found under {game_dir}")
+
+    tables_lua = generate_tables_meta_lua(
+        tables_data,
+        tag_order=detected_tags,
+        skip_chara_ids=skip_chara_ids,
+    )
+
+    meta_root = os.path.join(runtime_dir, "meta")
+    target_langs: List[str] = []
+    if locales:
+        target_langs = list(locales)
+    elif os.path.isdir(meta_root):
+        target_langs = sorted(
+            d for d in os.listdir(meta_root) if os.path.isdir(os.path.join(meta_root, d))
+        )
+    if not target_langs:
+        target_langs = ["zh-CN", "en"]
+
+    written_metas: List[str] = []
+    for lang_id in target_langs:
+        lang_dir = os.path.join(meta_root, lang_id)
+        os.makedirs(lang_dir, exist_ok=True)
+        out_path = os.path.join(lang_dir, "tables.meta.lua")
+        with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(tables_lua)
+        written_metas.append(out_path)
+
+    audio_ref_path: Optional[str] = None
+    if tables_data.get("se") or tables_data.get("voice"):
+        os.makedirs(runtime_dir, exist_ok=True)
+        old_lua_ref = os.path.join(runtime_dir, "tables_audio_ref.lua")
+        if os.path.isfile(old_lua_ref):
+            os.remove(old_lua_ref)
+        audio_ref_path = os.path.join(runtime_dir, "tables_audio_ref.txt")
+        with open(audio_ref_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(generate_audio_tables_ref_text(tables_data, tag_order=detected_tags))
+
+    counts = {k: len(v) for k, v in tables_data.items()}
+    return written_metas, audio_ref_path, counts, detected_tags

@@ -6655,7 +6655,8 @@
       "params": [
         {
           "name": "bgm_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "bgm_id"
         },
         {
           "name": "fade_time",
@@ -6855,7 +6856,8 @@
       "params": [
         {
           "name": "bgm_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "bgm_id"
         }
       ],
       "return_type": "void"
@@ -6885,7 +6887,8 @@
       "params": [
         {
           "name": "bgm_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "bgm_id"
         },
         {
           "name": "line",
@@ -8698,7 +8701,8 @@
       "params": [
         {
           "name": "skill_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         },
         {
           "name": "effect_flags_str",
@@ -9778,7 +9782,8 @@
         },
         {
           "name": "skill_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         }
       ],
       "return_type": "void"
@@ -10586,7 +10591,8 @@
         },
         {
           "name": "skill_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         },
         {
           "name": "hit_effect_id",
@@ -11240,7 +11246,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         },
         {
           "name": "count",
@@ -11258,7 +11265,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         },
         {
           "name": "count",
@@ -11272,7 +11280,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "integer"
@@ -11304,7 +11313,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "void"
@@ -11314,7 +11324,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "integer"
@@ -11324,7 +11335,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "integer"
@@ -12500,7 +12512,8 @@
       "params": [
         {
           "name": "index",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         },
         {
           "name": "step",
@@ -12513,7 +12526,8 @@
       "params": [
         {
           "name": "index",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         },
         {
           "name": "flags",
@@ -12527,7 +12541,8 @@
       "params": [
         {
           "name": "index",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         },
         {
           "name": "amount",
@@ -12540,7 +12555,8 @@
       "params": [
         {
           "name": "index",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         },
         {
           "name": "bits",
@@ -12558,6 +12574,7 @@
         }
       ],
       "variadic_type": "integer",
+      "variadic_table_alias": "quest_id",
       "return_type": "void"
     },
     "sora.quest.report_wait_close": {
@@ -12576,7 +12593,8 @@
       "params": [
         {
           "name": "index",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         }
       ],
       "return_type": "integer"
@@ -12585,7 +12603,8 @@
       "params": [
         {
           "name": "id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "quest_id"
         },
         {
           "name": "kind",
@@ -12644,7 +12663,8 @@
         },
         {
           "name": "craft_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         }
       ],
       "return_type": "boolean"
@@ -12668,7 +12688,8 @@
         },
         {
           "name": "item_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         }
       ],
       "return_type": "boolean"
@@ -12687,7 +12708,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         },
         {
           "name": "free",
@@ -12720,7 +12742,8 @@
         {
           "name": "value",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "boolean"
@@ -12739,7 +12762,8 @@
         {
           "name": "id",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         },
         {
           "name": "free",
@@ -12772,7 +12796,8 @@
         {
           "name": "value",
           "type": "integer",
-          "table_comment": "item"
+          "table_comment": "item",
+          "table_alias": "item_id"
         }
       ],
       "return_type": "boolean"
@@ -12851,7 +12876,8 @@
         },
         {
           "name": "skill_id",
-          "type": "integer"
+          "type": "integer",
+          "table_alias": "skill_id"
         }
       ],
       "return_type": "void"

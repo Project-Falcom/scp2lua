@@ -174,6 +174,7 @@ class ParamSpec:
     type: str
     enum: Optional[str] = None
     table_comment: Optional[str] = None
+    table_alias: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -181,6 +182,7 @@ class CommandSignature:
     params: Tuple[ParamSpec, ...] = ()
     variadic_type: Optional[str] = None
     variadic_enum: Optional[str] = None
+    variadic_table_alias: Optional[str] = None
     return_type: Optional[str] = None
 
     @staticmethod
@@ -191,16 +193,19 @@ class CommandSignature:
                 type=str(p["type"]),
                 enum=str(p["enum"]) if p.get("enum") is not None else None,
                 table_comment=str(p["table_comment"]) if p.get("table_comment") is not None else None,
+                table_alias=str(p["table_alias"]) if p.get("table_alias") is not None else None,
             )
             for p in d.get("params", [])
         )
         vtype = d.get("variadic_type")
         venum = d.get("variadic_enum")
+        vtalias = d.get("variadic_table_alias")
         rtype = d.get("return_type")
         return CommandSignature(
             params=params,
             variadic_type=str(vtype) if vtype is not None else None,
             variadic_enum=str(venum) if venum is not None else None,
+            variadic_table_alias=str(vtalias) if vtalias is not None else None,
             return_type=str(rtype) if rtype is not None else None,
         )
 
@@ -212,12 +217,16 @@ class CommandSignature:
                 pd["enum"] = p.enum
             if p.table_comment is not None:
                 pd["table_comment"] = p.table_comment
+            if p.table_alias is not None:
+                pd["table_alias"] = p.table_alias
             plist.append(pd)
         out: Dict[str, Any] = {"params": plist}
         if self.variadic_type is not None:
             out["variadic_type"] = self.variadic_type
         if self.variadic_enum is not None:
             out["variadic_enum"] = self.variadic_enum
+        if self.variadic_table_alias is not None:
+            out["variadic_table_alias"] = self.variadic_table_alias
         if self.return_type is not None:
             out["return_type"] = self.return_type
         return out

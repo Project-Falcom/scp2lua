@@ -26,7 +26,7 @@ from .game_profile import (
 )
 from .ir_builder import build_ir_program
 from .lua_codegen import generate_lua_program
-from .meta_gen import write_runtime_and_meta
+from .meta_gen import write_local_tables_meta, write_runtime_and_meta
 from .pac_reader import iter_pac_entries
 from .scp_parser import parse_scp
 from .tbl_reader import load_item_names_from_game_dir
@@ -235,6 +235,28 @@ def cmd_batch(args: argparse.Namespace) -> int:
     return 0 if not failed else 1
 
 
+def cmd_gen_tables(args: argparse.Namespace) -> int:
+    if not args.game_dir or not os.path.isdir(args.game_dir):
+        print("Error: provide a valid --game-dir (or set SORA1ST_GAME_DIR)", file=sys.stderr)
+        return 2
+    game_dir_profile = resolve_game_dir(args.game)
+    profile = load_game_profile(game_dir_profile)
+    runtime_dir = args.runtime_dir or os.path.join(game_dir_profile, "runtime")
+    skip_chara_ids = [c.value for c in profile.chara_constants]
+    written_metas, audio_ref, counts, tags = write_local_tables_meta(
+        args.game_dir,
+        runtime_dir,
+        skip_chara_ids=skip_chara_ids,
+    )
+    summary = ", ".join(f"{k}={v}" for k, v in counts.items())
+    print(f"Generated local table metadata ({'/'.join(tags)}): {summary}")
+    for mp in written_metas:
+        print(f"  meta: {mp}")
+    if audio_ref:
+        print(f"  audio ref: {audio_ref}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="scp2lua", description="Falcom #scp binary script to Lua 5.4 decompiler")
     sub = p.add_subparsers(dest="subcmd", required=True)
@@ -256,6 +278,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_meta.add_argument("--default-lang", default=BASE_LOCALE, help=f"Default locale for .luarc.json (default: {BASE_LOCALE})")
     p_meta.add_argument("--validate", action="store_true", help="Fail if signatures or i18n bundles have missing/invalid entries")
     p_meta.set_defaults(func=cmd_gen_meta)
+
+    p_tbl = sub.add_parser("gen-tables", help="Extract multi-locale game data tables into local tables.meta.lua")
+    p_tbl.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
+    p_tbl.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Game directory containing table_*.pac archives (or $SORA1ST_GAME_DIR)")
+    p_tbl.add_argument("--runtime-dir", default=None, help="Target runtime directory (writes meta/<lang>/tables.meta.lua + tables_audio_ref.txt)")
+    p_tbl.set_defaults(func=cmd_gen_tables)
 
     p_conv = sub.add_parser("convert", help="Convert a single .dat file to .lua")
     p_conv.add_argument("input", help="Path to input .dat file")
