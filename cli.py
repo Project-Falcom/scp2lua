@@ -9,6 +9,17 @@ import time
 from typing import Iterator, Optional, Tuple
 
 from .command_registry import CommandRegistry, build_registry
+from .game_profile import (
+    BASE_LOCALE,
+    DEFAULT_GAME,
+    GAMES_DIR,
+    PACKAGE_DIR,
+    load_game_profile,
+    load_locales,
+    load_signatures,
+    resolve_game_dir,
+    validate_game_data,
+)
 from .ir_builder import build_ir_program
 from .lua_codegen import generate_lua_program
 from .meta_gen import write_runtime_and_meta
@@ -16,9 +27,9 @@ from .pac_reader import iter_pac_entries
 from .scp_parser import parse_scp
 
 
-PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_REGISTRY_PATH = os.path.join(PACKAGE_DIR, "data", "commands.json")
-DEFAULT_RUNTIME_DIR = os.path.join(PACKAGE_DIR, "runtime")
+DEFAULT_GAME_PROFILE_DIR = resolve_game_dir(DEFAULT_GAME, GAMES_DIR)
+DEFAULT_REGISTRY_PATH = os.path.join(DEFAULT_GAME_PROFILE_DIR, "commands.json")
+DEFAULT_RUNTIME_DIR = os.path.join(DEFAULT_GAME_PROFILE_DIR, "runtime")
 DEFAULT_GAME_DIR = os.environ.get("SORA1ST_GAME_DIR", "")
 
 
@@ -44,31 +55,85 @@ def decompile_bytes(
 ) -> Tuple[str, int, int]:
     prog = parse_scp(raw, name)
     ir_funcs = build_ir_program(prog, registry, emit_lines=emit_lines)
-    lua_src = generate_lua_program(prog, ir_funcs)
+    lua_src = generate_lua_program(prog, ir_funcs, profile=registry.profile)
     folded = sum(1 for f in ir_funcs if f.is_folded_wrapper)
     return lua_src, len(ir_funcs), folded
+
+
+def _resolve_paths(args: argparse.Namespace) -> Tuple[str, str, str, str]:
+    game_id = getattr(args, "game", DEFAULT_GAME) or DEFAULT_GAME
+    profile_dir = resolve_game_dir(game_id, GAMES_DIR)
+    reg_path = getattr(args, "registry", None) or getattr(args, "output", None)
+    if not reg_path:
+        reg_path = os.path.join(profile_dir, "commands.json")
+    runtime_dir = getattr(args, "runtime_dir", None)
+    if not runtime_dir:
+        runtime_dir = os.path.join(profile_dir, "runtime")
+    return game_id, profile_dir, reg_path, runtime_dir
+
+
+def _load_profile_assets(profile_dir: str):
+    sig_path = os.path.join(profile_dir, "signatures.json")
+    i18n_dir = os.path.join(profile_dir, "i18n")
+    signatures = load_signatures(sig_path)
+    locales = load_locales(i18n_dir)
+    return signatures, locales
 
 
 def cmd_gen_registry(args: argparse.Namespace) -> int:
     if not args.dat_dir and not args.game_dir:
         raise SystemExit("error: specify --game-dir (or set SORA1ST_GAME_DIR) or --dat-dir")
-    reg = build_registry(game_dir=args.game_dir, dat_dir=args.dat_dir, docs_json=args.docs_json)
-    reg.save(args.output)
-    write_runtime_and_meta(reg, args.runtime_dir)
-    print(f"Saved {len(reg.entries)} commands to {args.output}")
-    print(f"Generated runtime & VS Code meta files in {args.runtime_dir}")
+    game_id, profile_dir, out_path, runtime_dir = _resolve_paths(args)
+    profile = load_game_profile(game_id, GAMES_DIR)
+    reg = build_registry(game_dir=args.game_dir, dat_dir=args.dat_dir, docs_json=args.docs_json, profile=profile)
+    reg.save(out_path)
+    signatures, locales = _load_profile_assets(profile_dir)
+    metas = write_runtime_and_meta(
+        reg,
+        runtime_dir,
+        signatures=signatures,
+        locales=locales,
+        default_lang=args.default_lang,
+    )
+    print(f"Saved {len(reg.entries)} commands to {out_path}")
+    print(f"Generated runtime & {len(metas)} locale meta file(s) in {runtime_dir}")
     return 0
 
 
 def cmd_gen_meta(args: argparse.Namespace) -> int:
-    reg = CommandRegistry.load(args.registry)
-    write_runtime_and_meta(reg, args.runtime_dir)
-    print(f"Generated runtime & VS Code meta files in {args.runtime_dir}")
+    game_id, profile_dir, reg_path, runtime_dir = _resolve_paths(args)
+    profile = load_game_profile(game_id, GAMES_DIR)
+    reg = CommandRegistry.load(reg_path, profile=profile)
+    signatures, locales = _load_profile_assets(profile_dir)
+    if args.validate:
+        errors = validate_game_data(
+            profile,
+            reg.entries,
+            signatures,
+            locales,
+            require_complete=True,
+            forbid_generic_args=True,
+        )
+        if errors:
+            print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)
+            for err in errors[:50]:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+    metas = write_runtime_and_meta(
+        reg,
+        runtime_dir,
+        signatures=signatures,
+        locales=locales,
+        default_lang=args.default_lang,
+    )
+    print(f"Generated runtime & {len(metas)} locale meta file(s) in {runtime_dir}")
     return 0
 
 
 def cmd_convert(args: argparse.Namespace) -> int:
-    reg = CommandRegistry.load(args.registry)
+    game_id, _profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
+    profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
+    reg = CommandRegistry.load(reg_path, profile=profile)
     with open(args.input, "rb") as fh:
         raw = fh.read()
     lua_src, total_fns, folded = decompile_bytes(raw, os.path.basename(args.input), reg, emit_lines=args.emit_lines)
@@ -86,8 +151,11 @@ def cmd_batch(args: argparse.Namespace) -> int:
     if not args.dat_dir and not args.game_dir:
         raise SystemExit("error: specify --game-dir (or set SORA1ST_GAME_DIR) or --dat-dir")
     t0 = time.monotonic()
-    reg = CommandRegistry.load(args.registry)
-    source = iter_dir_scripts(args.dat_dir) if args.dat_dir else iter_pac_scripts(args.game_dir)
+    game_id, _profile_dir, reg_path, _runtime_dir = _resolve_paths(args)
+    profile = load_game_profile(game_id, GAMES_DIR) if args.registry is None else None
+    reg = CommandRegistry.load(reg_path, profile=profile)
+    prefix = reg.profile.default_script_prefix if reg.profile is not None else "script_sc/"
+    source = iter_dir_scripts(args.dat_dir) if args.dat_dir else iter_pac_scripts(args.game_dir, prefix=prefix)
 
     ok_files = 0
     failed = []
@@ -127,31 +195,38 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="scp2lua", description="Falcom #scp binary script to Lua 5.4 decompiler")
     sub = p.add_subparsers(dest="subcmd", required=True)
 
-    p_reg = sub.add_parser("gen-registry", help="Build commands.json + sora_runtime.lua + sora.meta.lua")
+    p_reg = sub.add_parser("gen-registry", help="Build commands.json + sora_runtime.lua + per-locale sora.meta.lua")
+    p_reg.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
     p_reg.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Game directory containing .pac archives (or $SORA1ST_GAME_DIR)")
     p_reg.add_argument("--dat-dir", default=None, help="Directory of extracted .dat scripts")
     p_reg.add_argument("--docs-json", default=None, help="Optional JSON file providing extra command docs")
-    p_reg.add_argument("--output", default=DEFAULT_REGISTRY_PATH)
-    p_reg.add_argument("--runtime-dir", default=DEFAULT_RUNTIME_DIR)
+    p_reg.add_argument("--output", default=None, help="Override output commands.json path")
+    p_reg.add_argument("--runtime-dir", default=None, help="Override output runtime directory")
+    p_reg.add_argument("--default-lang", default=BASE_LOCALE, help=f"Default locale for .luarc.json (default: {BASE_LOCALE})")
     p_reg.set_defaults(func=cmd_gen_registry)
 
-    p_meta = sub.add_parser("gen-meta", help="Regenerate sora_runtime.lua + sora.meta.lua from commands.json")
-    p_meta.add_argument("--registry", default=DEFAULT_REGISTRY_PATH)
-    p_meta.add_argument("--runtime-dir", default=DEFAULT_RUNTIME_DIR)
+    p_meta = sub.add_parser("gen-meta", help="Regenerate sora_runtime.lua + per-locale sora.meta.lua from game profile")
+    p_meta.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
+    p_meta.add_argument("--registry", default=None, help="Override commands.json path")
+    p_meta.add_argument("--runtime-dir", default=None, help="Override output runtime directory")
+    p_meta.add_argument("--default-lang", default=BASE_LOCALE, help=f"Default locale for .luarc.json (default: {BASE_LOCALE})")
+    p_meta.add_argument("--validate", action="store_true", help="Fail if signatures or i18n bundles have missing/invalid entries")
     p_meta.set_defaults(func=cmd_gen_meta)
 
     p_conv = sub.add_parser("convert", help="Convert a single .dat file to .lua")
     p_conv.add_argument("input", help="Path to input .dat file")
     p_conv.add_argument("-o", "--output", default=None, help="Output .lua path (stdout if omitted)")
-    p_conv.add_argument("--registry", default=DEFAULT_REGISTRY_PATH)
+    p_conv.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
+    p_conv.add_argument("--registry", default=None, help="Override commands.json path")
     p_conv.add_argument("--emit-lines", action="store_true")
     p_conv.set_defaults(func=cmd_convert)
 
     p_bat = sub.add_parser("batch", help="Batch convert all .dat scripts from PACs or a directory")
+    p_bat.add_argument("--game", default=DEFAULT_GAME, help=f"Game profile ID under games/ (default: {DEFAULT_GAME})")
     p_bat.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Game directory containing .pac archives (or $SORA1ST_GAME_DIR)")
     p_bat.add_argument("--dat-dir", default=None, help="Directory of extracted .dat scripts")
     p_bat.add_argument("-o", "--output-dir", default=None)
-    p_bat.add_argument("--registry", default=DEFAULT_REGISTRY_PATH)
+    p_bat.add_argument("--registry", default=None, help="Override commands.json path")
     p_bat.add_argument("--emit-lines", action="store_true")
     p_bat.set_defaults(func=cmd_batch)
 

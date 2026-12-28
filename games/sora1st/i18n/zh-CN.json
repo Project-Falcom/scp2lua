@@ -1,0 +1,6093 @@
+{
+  "version": 1,
+  "lang": "zh-CN",
+  "ui": {
+    "wrapper_label": "原版封装",
+    "default_label": "默认",
+    "varout_label": "输出引用 (varout)",
+    "chara_table_doc": "特殊角色 ID 常量表",
+    "group_table_fmt": "命令组 {gid}（{count} 条命令）"
+  },
+  "chara": {
+    "OWNER": "当前脚本所属角色 (65534)",
+    "PLAYER": "当前操作玩家角色 (65533)",
+    "NONE": "全局/无指定角色 (65535)",
+    "ALL": "全部角色 (65532)",
+    "ALL_FLAGGED": "带标记的全部角色 (65529)",
+    "PARTY_0": "当前队伍第 0 号成员 (65000)",
+    "PARTY_1": "当前队伍第 1 号成员 (65001)",
+    "PARTY_2": "当前队伍第 2 号成员 (65002)",
+    "PARTY_3": "当前队伍第 3 号成员 (65003)",
+    "FOLLOWER_0": "同行者第 0 号 (65050)",
+    "FOLLOWER_1": "同行者第 1 号 (65051)",
+    "FOLLOWER_2": "同行者第 2 号 (65052)",
+    "ACTIVE_PARTY_0": "前排参战第 0 号 (65053)",
+    "ACTIVE_PARTY_1": "前排参战第 1 号 (65054)",
+    "BATTLE_ACTING": "战斗当前行动角色 (65504)",
+    "BATTLE_PARTY": "战斗我方全体 (65505)",
+    "BATTLE_TARGETS": "战斗当前目标列表 (65506)",
+    "BATTLE_TARGET": "战斗当前主目标 (65507)",
+    "BATTLE_NEAREST": "战斗最近目标角色 (65508)",
+    "BATTLE_ACTIVE": "战斗当前回合角色 (65514)",
+    "BATTLE_ACTION_TARGETS": "战斗动作目标列表 (65515)",
+    "BATTLE_ACTION_TARGET": "战斗当前动作目标 (65516)",
+    "BATTLE_CURRENT": "战斗当前角色 (65517)",
+    "BATTLE_TURN": "战斗回合角色 (65518)"
+  },
+  "groups": {
+    "sys": "系统标志位、线程、计时器、全局变量与数学命令",
+    "chr": "角色坐标、移动、动画、附加物与外观控制命令",
+    "camera": "相机目标、视点、距离、视野角、跟随与路径命令",
+    "event": "事件流程、Maya 过场播放器与跳过控制命令",
+    "fade": "画面淡入、淡出与等待淡入淡出命令",
+    "mes": "对话框、头顶气泡、字幕与文本样式命令",
+    "sound": "2D/3D 音效、BGM、语音播放与混音器 DSP 命令",
+    "pad": "手柄震动命令",
+    "movie": "过场视频播放与同步命令",
+    "trophy": "成就/奖杯解锁命令",
+    "debug": "调试注释命令（发行版为空操作）",
+    "map": "地图物体、宝箱、光照、雾效、天气与碰撞命令",
+    "party": "队伍编成、队长、参战阵容与队列管理命令",
+    "btl": "战斗流程、目标、命中判定、AI 登记与场地命令",
+    "effect": "特效生成、变换、挂载、飞行轨迹与色彩命令",
+    "menu": "选项菜单创建、条目配置、选择与等待命令",
+    "item": "背包道具、米拉、勋章与料理配方命令",
+    "savedata": "存读档界面与系统持久化数据命令",
+    "portrait": "2D 立绘/插画显示与动画命令",
+    "screen": "屏幕后处理：动态模糊、景深、单色与滤镜命令",
+    "avoice": "地图主动语音（Active Voice）播放与状态命令",
+    "mapjump": "快速移动传送点解锁、置灰与传送命令",
+    "ui": "HUD、插画演出、帮助窗口、提示与地名横幅命令",
+    "quest": "任务状态、目标进度与游击士报告结算命令",
+    "chrstatus": "角色属性、HP/EP/CP、装备、结晶回路与战技命令",
+    "shop": "商店开启、语音、机位与交易控制命令",
+    "minigame": "小游戏控制命令",
+    "game": "全局游戏模式、暂停、奖杯开关与系统杂项命令"
+  },
+  "builtins": {
+    "sora.cmd": {
+      "doc": "按命令组号与命令号直接调用底层脚本命令。",
+      "params": {
+        "group": "命令组号 (0..27)",
+        "command": "组内命令号",
+        "...": "底层命令实参"
+      }
+    },
+    "sora.call": {
+      "doc": "跨脚本调用另一脚本中的函数（对应 Opcode::CallScript）。",
+      "params": {
+        "script_name": "目标脚本名（空串表示当前脚本）",
+        "func_name": "目标函数名",
+        "...": "调用实参"
+      }
+    },
+    "sora.goto_script": {
+      "doc": "跨脚本尾跳转并替换当前线程执行目标（对应 Opcode::GotoScript）。",
+      "params": {
+        "script_name": "目标脚本名",
+        "func_name": "目标函数名",
+        "...": "调用实参"
+      }
+    },
+    "sora.ref": {
+      "doc": "创建 varout 输出参数引用盒。",
+      "params": {
+        "initial": "初始值"
+      }
+    },
+    "sora.field_ref": {
+      "doc": "创建指向表字段（通常为 globals）的 varout 引用代理。",
+      "params": {
+        "tbl": "目标表",
+        "key": "字段名"
+      }
+    },
+    "sora.is_true": {
+      "doc": "按 #scp 规则判定数值真值（字符串为假，浮点截断后非 0 为真，整数非 0 为真）。",
+      "params": {
+        "v": "待判定值"
+      }
+    },
+    "sora.b2i": {
+      "doc": "将 Lua 布尔值转为 #scp 整数（1 或 0）。",
+      "params": {
+        "v": "布尔值"
+      }
+    },
+    "sora.div": {
+      "doc": "按 #scp 规则执行除法（双整数向零截断，任一浮点走浮点除法）。",
+      "params": {
+        "a": "被除数",
+        "b": "除数"
+      }
+    },
+    "sora.mod": {
+      "doc": "按 #scp 规则执行 30 位有符号向零取模。",
+      "params": {
+        "a": "被除数",
+        "b": "除数"
+      }
+    },
+    "sora.land": {
+      "doc": "按 #scp 规则执行急求值逻辑与，返回 0 或 1。",
+      "params": {
+        "a": "左操作数",
+        "b": "右操作数"
+      }
+    },
+    "sora.lor": {
+      "doc": "按 #scp 规则执行急求值逻辑或，返回 0 或 1。",
+      "params": {
+        "a": "左操作数",
+        "b": "右操作数"
+      }
+    },
+    "sora.lnot": {
+      "doc": "按 #scp 规则执行逻辑非，返回 0 或 1。",
+      "params": {
+        "a": "操作数"
+      }
+    },
+    "sora.band": {
+      "doc": "执行 30 位有符号按位与。",
+      "params": {
+        "a": "左操作数",
+        "b": "右操作数"
+      }
+    },
+    "sora.bor": {
+      "doc": "执行 30 位有符号按位或。",
+      "params": {
+        "a": "左操作数",
+        "b": "右操作数"
+      }
+    },
+    "sora.bnot": {
+      "doc": "执行 30 位有符号按位非。",
+      "params": {
+        "a": "操作数"
+      }
+    }
+  },
+  "commands": {
+    "sora.sys.flag": {
+      "doc": "检查指定全局剧情标志位是否已置位。",
+      "params": {
+        "flag_id": "剧情标志位 ID"
+      }
+    },
+    "sora.sys.set_flag": {
+      "doc": "将指定全局剧情标志位置为真。",
+      "params": {
+        "flag_id": "剧情标志位 ID"
+      }
+    },
+    "sora.sys.reset_flag": {
+      "doc": "清除指定全局剧情标志位。",
+      "params": {
+        "flag_id": "剧情标志位 ID"
+      }
+    },
+    "sora.sys.call_thread": {
+      "doc": "在指定角色或系统线程槽上启动脚本函数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "thread_slot": "线程槽位索引",
+        "func_target": "目标函数名或 '脚本名.函数名'"
+      },
+      "variadic_doc": "传递给目标函数的实参"
+    },
+    "sora.sys.terminate": {
+      "doc": "停止指定角色或系统槽位上正在运行的脚本线程。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "thread_slot": "线程槽位索引"
+      }
+    },
+    "sora.sys.wait_terminate": {
+      "doc": "等待指定角色或系统槽位上的脚本线程结束。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "thread_slot": "线程槽位索引"
+      }
+    },
+    "sora.sys.wait": {
+      "doc": "按游戏缩放时间等待指定秒数。",
+      "params": {
+        "seconds": "等待时长（秒）"
+      }
+    },
+    "sora.sys.wait_f": {
+      "doc": "按游戏缩放时间等待指定 30 FPS 帧数。",
+      "params": {
+        "frames": "等待帧数（30 FPS 基准）"
+      }
+    },
+    "sora.sys.reset_flag_range": {
+      "doc": "清除指定闭区间内的全部全局剧情标志位。",
+      "params": {
+        "first_flag": "起始标志位 ID（含）",
+        "last_flag": "结束标志位 ID（含）"
+      }
+    },
+    "sora.sys.printf": {
+      "doc": "调试格式化打印（发行版为空操作）。",
+      "params": {
+        "format_str": "格式字符串"
+      },
+      "variadic_doc": "格式化参数"
+    },
+    "sora.sys.global_work": {
+      "doc": "读取指定槽位的全局剧情工作变量。",
+      "params": {
+        "work_id": "全局工作变量槽位索引"
+      }
+    },
+    "sora.sys.set_end_hook_function": {
+      "doc": "设置系统结束hook函数。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.sys.reset_end_hook_function": {
+      "doc": "重置系统结束hook函数。",
+      "params": {}
+    },
+    "sora.sys.begin_async_16": {
+      "doc": "开始系统async（别名）。",
+      "params": {
+        "mode": "模式"
+      }
+    },
+    "sora.sys.end_async_17": {
+      "doc": "结束系统async（别名）。",
+      "params": {}
+    },
+    "sora.sys.set_game_speed_18": {
+      "doc": "设置系统game速度（别名）。",
+      "params": {
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "index": "索引值"
+      }
+    },
+    "sora.sys.rand": {
+      "doc": "执行系统rand。",
+      "params": {
+        "low": "low（参数）",
+        "high": "high（参数）"
+      }
+    },
+    "sora.sys.math_sin_20": {
+      "doc": "计算弧度角的正弦值（别名）。",
+      "params": {
+        "radians": "弧度角"
+      }
+    },
+    "sora.sys.math_cos_21": {
+      "doc": "计算弧度角的余弦值（别名）。",
+      "params": {
+        "radians": "弧度角"
+      }
+    },
+    "sora.sys.math_sqrt_23": {
+      "doc": "计算浮点数的平方根（别名）。",
+      "params": {
+        "value": "输入数值"
+      }
+    },
+    "sora.sys.math_pow_24": {
+      "doc": "执行系统mathpow（别名）。",
+      "params": {
+        "base": "base（浮点参数）",
+        "exponent": "exponent（浮点参数）"
+      }
+    },
+    "sora.sys.math_min": {
+      "doc": "执行系统math最小。",
+      "params": {
+        "left": "left（参数）",
+        "right": "right（参数）"
+      }
+    },
+    "sora.sys.math_max_26": {
+      "doc": "执行系统math最大（别名）。",
+      "params": {
+        "left": "left（参数）",
+        "right": "right（参数）"
+      }
+    },
+    "sora.sys.wait_i_27": {
+      "doc": "按真实未缩放时间等待指定 30 FPS 帧数（别名）。",
+      "params": {
+        "frames": "等待帧数（30 FPS 基准）"
+      }
+    },
+    "sora.sys.start_timer": {
+      "doc": "开始系统计时器。",
+      "params": {}
+    },
+    "sora.sys.stop_timer": {
+      "doc": "停止系统计时器。",
+      "params": {}
+    },
+    "sora.sys.wait_timer": {
+      "doc": "等待系统计时器。",
+      "params": {
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sys.get_timer": {
+      "doc": "获取系统计时器。",
+      "params": {}
+    },
+    "sora.sys.get_deltatime_32": {
+      "doc": "获取系统帧间隔时间（别名）。",
+      "params": {}
+    },
+    "sora.sys.info_35": {
+      "doc": "按属性 ID 查询系统运行时信息（别名）。",
+      "params": {
+        "info_id": "系统信息属性 ID"
+      }
+    },
+    "sora.sys.math_atan2_36": {
+      "doc": "执行系统mathatan2（别名）。",
+      "params": {
+        "y": "Y 坐标",
+        "x": "X 坐标"
+      }
+    },
+    "sora.sys.math_abs": {
+      "doc": "执行系统mathabs。",
+      "params": {
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.sys.set_global_work": {
+      "doc": "向指定槽位的全局剧情工作变量写入值。",
+      "params": {
+        "work_id": "全局工作变量槽位索引",
+        "value": "待写入的值"
+      }
+    },
+    "sora.sys.set_end_hook_function_42": {
+      "doc": "设置系统结束hook函数（别名）。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.sys.reset_end_hook_function_43": {
+      "doc": "重置系统结束hook函数（别名）。",
+      "params": {}
+    },
+    "sora.sys.begin_async": {
+      "doc": "开始系统async。",
+      "params": {
+        "mode": "模式"
+      }
+    },
+    "sora.sys.end_async": {
+      "doc": "结束系统async。",
+      "params": {}
+    },
+    "sora.sys.set_game_speed": {
+      "doc": "设置系统game速度。",
+      "params": {
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "index": "索引值"
+      }
+    },
+    "sora.sys.rand_47": {
+      "doc": "执行系统rand（别名）。",
+      "params": {
+        "low": "low（参数）",
+        "high": "high（参数）"
+      }
+    },
+    "sora.sys.math_sin": {
+      "doc": "计算弧度角的正弦值。",
+      "params": {
+        "radians": "弧度角"
+      }
+    },
+    "sora.sys.math_cos": {
+      "doc": "计算弧度角的余弦值。",
+      "params": {
+        "radians": "弧度角"
+      }
+    },
+    "sora.sys.math_sqrt": {
+      "doc": "计算浮点数的平方根。",
+      "params": {
+        "value": "输入数值"
+      }
+    },
+    "sora.sys.math_pow": {
+      "doc": "执行系统mathpow。",
+      "params": {
+        "base": "base（浮点参数）",
+        "exponent": "exponent（浮点参数）"
+      }
+    },
+    "sora.sys.math_min_53": {
+      "doc": "执行系统math最小（别名）。",
+      "params": {
+        "left": "left（参数）",
+        "right": "right（参数）"
+      }
+    },
+    "sora.sys.math_max": {
+      "doc": "执行系统math最大。",
+      "params": {
+        "left": "left（参数）",
+        "right": "right（参数）"
+      }
+    },
+    "sora.sys.wait_i": {
+      "doc": "按真实未缩放时间等待指定 30 FPS 帧数。",
+      "params": {
+        "frames": "等待帧数（30 FPS 基准）"
+      }
+    },
+    "sora.sys.start_timer_56": {
+      "doc": "开始系统计时器（别名）。",
+      "params": {}
+    },
+    "sora.sys.stop_timer_57": {
+      "doc": "停止系统计时器（别名）。",
+      "params": {}
+    },
+    "sora.sys.wait_timer_58": {
+      "doc": "等待系统计时器（别名）。",
+      "params": {
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sys.get_timer_59": {
+      "doc": "获取系统计时器（别名）。",
+      "params": {}
+    },
+    "sora.sys.get_deltatime": {
+      "doc": "获取系统帧间隔时间。",
+      "params": {}
+    },
+    "sora.sys.show_now_loading": {
+      "doc": "显示系统nowloading。",
+      "params": {}
+    },
+    "sora.sys.hide_now_loading": {
+      "doc": "隐藏系统nowloading。",
+      "params": {}
+    },
+    "sora.sys.info": {
+      "doc": "按属性 ID 查询系统运行时信息（如输入状态、难度、语言等）。",
+      "params": {
+        "info_id": "系统信息属性 ID"
+      }
+    },
+    "sora.sys.math_atan2": {
+      "doc": "执行系统mathatan2。",
+      "params": {
+        "y": "Y 坐标",
+        "x": "X 坐标"
+      }
+    },
+    "sora.sys.is_execute": {
+      "doc": "检查是否系统execute。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.sys.wait_t": {
+      "doc": "按真实未缩放时间等待指定秒数。",
+      "params": {
+        "seconds": "真实等待时长（秒）"
+      }
+    },
+    "sora.chr.set_pos": {
+      "doc": "设置角色的世界 XYZ 坐标及可选朝向偏航角。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "yaw": "朝向偏航角（度）"
+      }
+    },
+    "sora.chr.set_rot": {
+      "doc": "设置角色旋转。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.chr.set_flag": {
+      "doc": "设置角色标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.reset_flag": {
+      "doc": "重置角色标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.look_dir": {
+      "doc": "调整视线朝向角色dir。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "angle_a": "angle a（浮点参数）",
+        "angle_b": "angle b（浮点参数）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.look_chr": {
+      "doc": "调整视线朝向角色角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.look_pos": {
+      "doc": "调整视线朝向角色位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.look_roll": {
+      "doc": "调整视线朝向角色滚转角。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "angle": "角度（度）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.look_reset": {
+      "doc": "调整视线朝向角色重置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.move_to": {
+      "doc": "让角色移动到指定世界 XYZ 坐标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "speed": "移动速度",
+        "gait": "步态模式",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.move_forward": {
+      "doc": "移动角色向前。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "distance": "距离",
+        "speed": "移动或播放速度",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.wait_move": {
+      "doc": "等待角色移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.stop_move": {
+      "doc": "停止角色移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "blend_time": "过渡混合时长（秒）"
+      }
+    },
+    "sora.chr.set_move_easing": {
+      "doc": "设置角色移动easing。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "decel_time": "decel 时长（秒）"
+      }
+    },
+    "sora.chr.turn_to": {
+      "doc": "转向角色到目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "yaw": "偏航角（度）",
+        "duration": "持续时长（秒）",
+        "flags": "选项标志位",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.turn_to_chr": {
+      "doc": "转向角色到目标角色。",
+      "params": {
+        "group": "分组 ID",
+        "target": "target（整数参数）",
+        "duration": "持续时长（秒）",
+        "flags": "选项标志位",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.wait_turn": {
+      "doc": "等待角色转向。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.curve_reset": {
+      "doc": "执行角色curve重置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.curve_add": {
+      "doc": "执行角色curve添加。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.chr.curve_to": {
+      "doc": "执行角色curve到目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "speed": "移动或播放速度",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_color": {
+      "doc": "设置角色颜色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "index": "索引值",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.chr.set_alpha": {
+      "doc": "设置角色不透明度。",
+      "params": {
+        "group": "分组 ID",
+        "alpha": "不透明度",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.set_specular": {
+      "doc": "设置角色高光。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "index": "索引值",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.chr.play_animeclip": {
+      "doc": "播放角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "clip_name": "动画片段名",
+        "blend_time": "过渡混合时长（秒）",
+        "loop": "循环标志（0=单次，1=循环）",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.stop_animeclip": {
+      "doc": "停止角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "fade_time": "淡入/淡出时长（秒）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.wait_animeclip": {
+      "doc": "等待角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.wait_animeclip_frame": {
+      "doc": "等待角色动画片段帧。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "frame": "帧号（30 FPS）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.wait_animeclip_frame_by_name": {
+      "doc": "等待角色上指定名称的动画片段播放到目标帧（30 FPS 基准）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "frame": "目标帧号（30 FPS）",
+        "clip_name": "待匹配的动画片段名",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.set_animeclip_speed": {
+      "doc": "设置角色动画片段速度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "speed": "移动或播放速度",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.create": {
+      "doc": "执行角色创建。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "model": "model（字符串参数）",
+        "status_name": "status 名称",
+        "state_flags": "state 标志位"
+      }
+    },
+    "sora.chr.release": {
+      "doc": "执行角色释放。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.info": {
+      "doc": "查询角色的运行时属性（位置、朝向、动作状态、数值等）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "info_id": "角色属性类型 ID"
+      }
+    },
+    "sora.chr.check_flag": {
+      "doc": "检查角色标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mask": "位掩码"
+      }
+    },
+    "sora.chr.add_animeclip_table": {
+      "doc": "添加角色动画片段数据表。",
+      "params": {
+        "group": "分组 ID",
+        "file": "file（字符串参数）",
+        "name": "资源或目标名称",
+        "include_node": "include node（字符串参数）",
+        "exclude_node": "exclude node（字符串参数）"
+      }
+    },
+    "sora.chr.load_animeclip": {
+      "doc": "加载角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "file": "file（字符串参数）",
+        "name": "资源或目标名称",
+        "include_node": "include node（字符串参数）",
+        "exclude_node": "exclude node（字符串参数）"
+      }
+    },
+    "sora.chr.release_animeclip": {
+      "doc": "释放角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.load_animeclip_group": {
+      "doc": "加载角色动画片段分组。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "group": "分组 ID"
+      }
+    },
+    "sora.chr.release_animeclip_group": {
+      "doc": "释放角色动画片段分组。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "group": "分组 ID"
+      }
+    },
+    "sora.chr.load_animeclip_by_anifunc": {
+      "doc": "加载角色动画片段按动画函数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "func_name": "函数名"
+      }
+    },
+    "sora.chr.release_animeclip_by_anifunc": {
+      "doc": "释放角色动画片段按动画函数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "func_name": "函数名"
+      }
+    },
+    "sora.chr.set_animeclip_frame": {
+      "doc": "设置角色动画片段帧。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "frame": "帧号（30 FPS）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.get_animeclip_frame": {
+      "doc": "获取角色动画片段帧。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.set_animeclip_frame_ratio": {
+      "doc": "设置角色动画片段帧进度比例。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "progress": "progress（浮点参数）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.get_animeclip_frame_ratio": {
+      "doc": "获取角色动画片段帧进度比例。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.is_play_animeclip": {
+      "doc": "检查是否角色播放中动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.set_animeclip_blend_easing": {
+      "doc": "设置角色动画片段混合easing。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "curve": "插值缓动曲线类型",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.set_animeclip_blend_type": {
+      "doc": "设置角色动画片段混合类型。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mode": "模式",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.wait_animeclip_loop": {
+      "doc": "等待角色动画片段loop。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.play_anime": {
+      "doc": "在指定角色的动画线程槽上调用动画脚本函数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "thread_slot": "角色动画线程槽位",
+        "func_name": "动画脚本函数名"
+      },
+      "variadic_doc": "可选过渡时长、倍速与标志位"
+    },
+    "sora.chr.is_play_ani": {
+      "doc": "检查是否角色播放中动画。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.set_pointlight_enable": {
+      "doc": "设置角色pointlight启用状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "enabled": "非 0 启用，0 禁用",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.set_ik_influence": {
+      "doc": "设置角色IKinfluence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "weight": "混合权重",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.set_arm_ik_target_pos": {
+      "doc": "设置角色armIK目标位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）",
+        "mode": "模式"
+      }
+    },
+    "sora.chr.reset_arm_ik_target_pos": {
+      "doc": "重置角色armIK目标位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.start_constrain_move": {
+      "doc": "开始角色constrain移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "mode": "模式",
+        "scale": "缩放比例",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.reset_constrain_move": {
+      "doc": "重置角色constrain移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.pin_ik": {
+      "doc": "执行角色pinIK。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用",
+        "duration": "持续时长（秒）",
+        "keep": "keep（整数参数）"
+      }
+    },
+    "sora.chr.attach_ik": {
+      "doc": "挂载或控制附加物角色IK。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "node_name": "骨骼或模型节点名",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "target_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.detach_ik": {
+      "doc": "卸载/分离角色IK。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.set_look_ik_node_lock": {
+      "doc": "设置角色视线IK骨骼节点锁定。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "skip": "skip（整数参数）"
+      }
+    },
+    "sora.chr.set_look_ik_influence": {
+      "doc": "设置角色视线IKinfluence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "weight": "混合权重",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.look_camera": {
+      "doc": "调整视线朝向角色相机。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "index": "索引值"
+      }
+    },
+    "sora.chr.move_to_chr": {
+      "doc": "移动角色到目标角色。",
+      "params": {
+        "group": "分组 ID",
+        "target": "target（整数参数）",
+        "speed": "移动或播放速度",
+        "distance": "距离",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.move_to_chr_pos": {
+      "doc": "移动角色到目标角色位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "speed": "移动或播放速度",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.stop_turn": {
+      "doc": "停止角色转向。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.free_move": {
+      "doc": "让角色在指定圆心与半径范围内随机自由移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "center_x": "区域中心 X 坐标",
+        "center_y": "区域中心 Y 坐标",
+        "center_z": "区域中心 Z 坐标",
+        "radius": "移动半径",
+        "speed": "移动速度",
+        "gait": "步态模式",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.free_move_base_pos": {
+      "doc": "执行角色free移动base位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "radius": "半径",
+        "speed": "移动或播放速度",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.attach_load_model": {
+      "doc": "挂载或控制附加物角色加载模型。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "model": "model（字符串参数）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.attach_release_obj": {
+      "doc": "挂载或控制附加物角色释放物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.attach_obj": {
+      "doc": "挂载或控制附加物角色物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "parent_node": "parent node（字符串参数）",
+        "child_node": "child node（字符串参数）"
+      }
+    },
+    "sora.chr.detach_obj": {
+      "doc": "卸载/分离角色物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.attach_bind_chr_animeclip": {
+      "doc": "保留空操作命令（附加物动画绑定）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "unused_1": "未使用参数",
+        "unused_2": "未使用参数"
+      }
+    },
+    "sora.chr.attach_play_animeclip": {
+      "doc": "播放角色附加物体上的动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "clip_name": "动画片段名",
+        "blend_time": "过渡混合时长（秒）",
+        "flags": "选项标志位",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.attach_wait_animeclip": {
+      "doc": "等待角色附加物体指定层的动画播放完毕。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.attach_set_animeclip_frame": {
+      "doc": "将角色附加物体的动画片段跳转到指定帧。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "frame": "目标帧号",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.attach_set_animeclip_speed": {
+      "doc": "设置角色附加物体指定动画层的播放倍速。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "speed": "播放倍速",
+        "layer": "动画层索引"
+      }
+    },
+    "sora.chr.attach_set_color": {
+      "doc": "挂载或控制附加物角色设置颜色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_alpha": {
+      "doc": "插值修改角色附加物体的不透明度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "alpha": "不透明度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_specular": {
+      "doc": "挂载或控制附加物角色设置高光。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_rim_power": {
+      "doc": "插值修改角色附加物体的轮廓光强度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "rim_power": "轮廓光强度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_stealth": {
+      "doc": "插值修改角色附加物体的隐身折射强度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "refraction": "隐身折射强度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_offset": {
+      "doc": "挂载或控制附加物角色设置偏移。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "translation_x": "translation X 分量",
+        "translation_y": "translation Y 分量",
+        "translation_z": "translation Z 分量",
+        "angle_x": "angle X 分量",
+        "angle_y": "angle Y 分量",
+        "angle_z": "angle Z 分量",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例"
+      }
+    },
+    "sora.chr.face": {
+      "doc": "执行角色表情。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "text": "文本字符串"
+      }
+    },
+    "sora.chr.set_dynamic_bone_influence": {
+      "doc": "设置角色动态骨骼influence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "name": "资源或目标名称",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_dynamic_bone_collider_enable": {
+      "doc": "启用或禁用角色指定名称的动态骨骼碰撞体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "enabled": "非 0 启用，0 禁用",
+        "collider_name": "动态骨骼碰撞体名称"
+      }
+    },
+    "sora.chr.reset_dynamic_bone": {
+      "doc": "重置角色动态骨骼。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "level": "等级",
+        "frames": "帧数（30 FPS）"
+      }
+    },
+    "sora.chr.set_dynamic_bone_move_sensitivity": {
+      "doc": "设置角色动态骨骼移动sensitivity。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.set_light_rot": {
+      "doc": "设置角色光照旋转。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "view": "view（整数参数）"
+      }
+    },
+    "sora.chr.set_light_rot_99": {
+      "doc": "设置角色光照旋转（别名）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.reset_light_rot": {
+      "doc": "重置角色光照旋转。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "view": "view（整数参数）"
+      }
+    },
+    "sora.chr.reset_light_rot_100": {
+      "doc": "重置角色光照旋转（别名）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.allow_attack_homing_rot": {
+      "doc": "设置攻击自动锁敌修正角度与转向速度（度）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "homing_angle_deg": "锁敌角度范围（度，负值表示 180°）",
+        "homing_turn_speed_deg": "锁敌转向速度（度/秒）"
+      }
+    },
+    "sora.chr.allow_attack_lever": {
+      "doc": "启用或禁用攻击期间的摇杆方向转向。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "enabled": "非 0 允许方向转向"
+      }
+    },
+    "sora.chr.allow_attack_turn_rot": {
+      "doc": "设置攻击期间允许转向的最大角度限制（度）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "turn_limit_deg": "最大转向角度（度）"
+      }
+    },
+    "sora.chr.allow_controll": {
+      "doc": "设置动画期间允许玩家取消行动的操作掩码。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "cancel_mask": "允许的玩家取消操作位掩码"
+      }
+    },
+    "sora.chr.allow_next_attack": {
+      "doc": "设置允许状态：角色下一个攻击。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "input": "input（整数参数）"
+      }
+    },
+    "sora.chr.allow_next_attack_input": {
+      "doc": "设置允许状态：角色下一个攻击input。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_disable_damage_time": {
+      "doc": "设置角色禁用状态伤害时间。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.set_super_armor_time": {
+      "doc": "设置角色superarmor时间。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.set_animeclip_weight": {
+      "doc": "设置角色动画片段权重。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "weight": "混合权重",
+        "duration": "持续时长（秒）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.set_rim_power": {
+      "doc": "设置角色轮廓光强度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "index": "索引值",
+        "alternate": "alternate（整数参数）"
+      }
+    },
+    "sora.chr.set_stealth": {
+      "doc": "设置角色隐身折射。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.set_talk_event": {
+      "doc": "为角色绑定对话交互脚本与函数名。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "script_name": "目标脚本名",
+        "func_name": "对话处理函数名"
+      }
+    },
+    "sora.chr.check_asset_name": {
+      "doc": "检查角色资源名称。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.check_status_id": {
+      "doc": "检查角色状态ID。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.get_distance": {
+      "doc": "获取角色距离。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（整数参数）"
+      }
+    },
+    "sora.chr.create_clone": {
+      "doc": "创建角色clone。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "state_flags": "state 标志位"
+      }
+    },
+    "sora.chr.jump_to": {
+      "doc": "让角色按抛物线跳跃到目标 XYZ 坐标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "height": "跳跃最高高度",
+        "gravity": "重力加速度",
+        "gait": "移动模式",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.jump_to_chr": {
+      "doc": "执行角色跳跃到目标角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "spacing": "spacing（浮点参数）",
+        "height": "高度",
+        "gravity": "重力加速度",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.get_jump_max_height_time_remain": {
+      "doc": "获取角色跳跃最大高度时间remain。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.add_foot_step": {
+      "doc": "添加角色脚步脚步声。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "frame": "帧号（30 FPS）",
+        "layer": "动画或界面层索引",
+        "node_name": "骨骼或模型节点名",
+        "flags": "选项标志位",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.chr.clear_foot_step": {
+      "doc": "清除角色脚步脚步声。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.set_display_name": {
+      "doc": "设置角色display名称。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.knockback": {
+      "doc": "执行角色knockback。",
+      "params": {
+        "first_id": "first ID",
+        "second_id": "second ID",
+        "power": "强度",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "ratio": "归一化比例（0.0 到 1.0）"
+      }
+    },
+    "sora.chr.vibrate": {
+      "doc": "执行角色vibrate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.set_speed": {
+      "doc": "设置角色速度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "delay": "延迟时长（秒）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.get_ani_param": {
+      "doc": "获取角色动画参数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "key": "属性或查询键",
+        "index": "索引值"
+      }
+    },
+    "sora.chr.set_talk_distance": {
+      "doc": "设置角色对话距离。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.set_collision_radius": {
+      "doc": "设置角色碰撞半径。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.reset_collision_radius": {
+      "doc": "重置角色碰撞半径。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.update": {
+      "doc": "执行角色更新。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.create_joint_controller": {
+      "doc": "创建角色骨骼节点controller。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.delete_joint_controller": {
+      "doc": "删除角色骨骼节点controller。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.set_joint_pos": {
+      "doc": "覆盖角色骨骼节点的局部平移向量。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_joint_rot": {
+      "doc": "覆盖角色骨骼节点的局部旋转角度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_joint_scl": {
+      "doc": "覆盖角色骨骼节点的局部缩放向量。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.move_forward_accelerate": {
+      "doc": "移动角色向前accelerate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "speed": "移动或播放速度",
+        "accel_time": "accel 时长（秒）",
+        "decel_time": "decel 时长（秒）",
+        "gait": "移动步态/动画风格",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.wait_turn_ratio": {
+      "doc": "等待角色转向进度比例。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（浮点参数）"
+      }
+    },
+    "sora.chr.move_to_path": {
+      "doc": "让角色沿指定地图路径移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "path_name": "地图路径名称",
+        "speed": "移动速度",
+        "start_distance": "路径起始距离",
+        "gait": "步态模式",
+        "flags": "选项标志位",
+        "turn_rate": "转向平滑速率",
+        "end_distance": "路径终止距离"
+      }
+    },
+    "sora.chr.show_emotion": {
+      "doc": "在角色头顶显示表情气泡图标。",
+      "params": {
+        "emotion_id": "表情气泡 ID",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "scale": "气泡缩放比例",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.wait_emotion": {
+      "doc": "等待角色表情气泡。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.stop_emotion": {
+      "doc": "停止角色表情气泡。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.attach_chr": {
+      "doc": "将另一个角色挂载到父角色的指定骨骼节点上。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "other_chara_id": "待挂载的子角色 ID",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移"
+      }
+    },
+    "sora.chr.detach_chr": {
+      "doc": "卸载/分离角色角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "chara_id_2": "目标角色 ID（支持 sora.chara.*） #2"
+      }
+    },
+    "sora.chr.replace_material": {
+      "doc": "执行角色replace材质。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mode": "模式"
+      }
+    },
+    "sora.chr.set_move_sensor": {
+      "doc": "配置角色的移动障碍检测盒与停步/重启加速计时参数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "center_x": "检测盒中心 X",
+        "center_y": "检测盒中心 Y",
+        "center_z": "检测盒中心 Z",
+        "half_extent_x": "检测盒半宽 X",
+        "half_extent_z": "检测盒半深 Z",
+        "stop_fade": "停步过渡时长（秒）",
+        "wait_limit": "受阻最大等待时长（秒）",
+        "restart_accel_time": "恢复移动后的加速时长（秒）"
+      }
+    },
+    "sora.chr.set_stand_type": {
+      "doc": "设置角色的站姿模式及过渡参数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "stand_type": "站姿模式",
+        "param_a": "站姿过渡参数 A",
+        "param_b": "站姿过渡参数 B"
+      }
+    },
+    "sora.chr.get_joint_pos": {
+      "doc": "获取角色骨骼节点的世界或局部 XYZ 坐标并写入输出引用。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "out_x": "输出 X 坐标（浮点）",
+        "out_y": "输出 Y 坐标（浮点）",
+        "out_z": "输出 Z 坐标（浮点）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.merge_ani_script": {
+      "doc": "执行角色merge动画脚本。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.turn_to_fit_chr": {
+      "doc": "转向角色到目标fit角色。",
+      "params": {
+        "group": "分组 ID",
+        "target": "target（整数参数）",
+        "offset": "offset（浮点参数）",
+        "duration": "持续时长（秒）",
+        "flags": "选项标志位",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.get_animeclip_speed": {
+      "doc": "获取角色动画片段速度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.has_ani_function": {
+      "doc": "检查是否拥有角色动画函数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.is_exist": {
+      "doc": "检查是否角色存在。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.change_skin": {
+      "doc": "切换/修改角色skin。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "skin": "skin（字符串参数）",
+        "immediate": "非 0 立即生效"
+      }
+    },
+    "sora.chr.is_armed": {
+      "doc": "检查是否角色armed。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.attach_to_map_obj": {
+      "doc": "挂载或控制附加物角色到目标地图物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "object_name": "地图物体名",
+        "node_name": "骨骼或模型节点名",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.chr.detach_from_map_obj": {
+      "doc": "卸载/分离角色从地图物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.set_wind_influence": {
+      "doc": "设置角色风场influence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.adjust_motion_speed_by_move_to_speed": {
+      "doc": "设置角色移动速度区间到动画播放倍速区间的映射范围。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "min_move_speed": "最小移动速度",
+        "max_move_speed": "最大移动速度",
+        "min_motion_speed": "最小动画倍速",
+        "max_motion_speed": "最大动画倍速"
+      }
+    },
+    "sora.chr.set_move_end_turn": {
+      "doc": "设置角色移动结束后的转身角度与速度参数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "turn_angle": "结束转身角度（度）",
+        "turn_speed": "转身速度",
+        "turn_mode": "转身模式标志",
+        "blend_time": "过渡时长（秒）"
+      }
+    },
+    "sora.chr.set_bounding": {
+      "doc": "设置角色bounding。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "min_x": "min X 分量",
+        "min_y": "min Y 分量",
+        "min_z": "min Z 分量",
+        "max_x": "max X 分量",
+        "max_y": "max Y 分量",
+        "max_z": "max Z 分量"
+      }
+    },
+    "sora.chr.reset_bounding": {
+      "doc": "重置角色bounding。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.set_node_visible": {
+      "doc": "设置角色骨骼节点可见性。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.set_shop_function": {
+      "doc": "为角色绑定商店交互脚本函数名。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "script_name": "目标脚本名",
+        "func_name": "商店交互函数名",
+        "extra_name": "辅助函数名或标签"
+      }
+    },
+    "sora.chr.is_attach_asset": {
+      "doc": "检查是否角色附加物资源。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "model_name": "模型资源名",
+        "node_name": "骨骼或模型节点名"
+      }
+    },
+    "sora.chr.load_replace_material": {
+      "doc": "加载角色replace材质。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "model_name": "模型资源名"
+      }
+    },
+    "sora.chr.release_replace_material": {
+      "doc": "释放角色replace材质。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "entry": "entry（整数参数）"
+      }
+    },
+    "sora.chr.set_replace_material_enable": {
+      "doc": "设置角色replace材质启用状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.chr.is_node_exist": {
+      "doc": "检查是否角色骨骼节点存在。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.get_animeclip_time_length": {
+      "doc": "获取角色动画片段时间length。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.is_other_chr_nearby": {
+      "doc": "检查是否角色other角色nearby。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "range": "范围距离",
+        "max_angle": "max angle（浮点参数）"
+      }
+    },
+    "sora.chr.create_dynamic_bone_collider_plane": {
+      "doc": "创建角色动态骨骼碰撞体plane。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "point_x": "point X 分量",
+        "point_y": "point Y 分量",
+        "point_z": "point Z 分量",
+        "angle_x": "angle X 分量",
+        "angle_y": "angle Y 分量",
+        "angle_z": "angle Z 分量",
+        "name": "资源或目标名称",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.delete_dynamic_bone_collider": {
+      "doc": "删除角色动态骨骼碰撞体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.pause_move": {
+      "doc": "暂停角色移动。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "pause": "pause（整数参数）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.chr.set_shadow_dir": {
+      "doc": "设置角色阴影dir。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.chr.turn_to_camera": {
+      "doc": "转向角色到目标相机。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "length": "长度",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.turn_to_safety_angle": {
+      "doc": "转向角色到目标safety角度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "length": "长度",
+        "curve": "插值缓动曲线类型",
+        "offset": "offset（浮点参数）",
+        "duration_2": "持续时长（秒） #2",
+        "flags": "选项标志位",
+        "curve_2": "插值缓动曲线类型 #2"
+      }
+    },
+    "sora.chr.get_move_distance": {
+      "doc": "获取角色移动距离。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "use_value": "use value（整数参数）",
+        "per_second": "per second（整数参数）"
+      }
+    },
+    "sora.chr.start_eye_dart": {
+      "doc": "开始角色视点dart。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "range_x": "range X 分量",
+        "range_y": "range Y 分量",
+        "wait_min": "wait min（浮点参数）",
+        "wait_max": "wait max（浮点参数）"
+      }
+    },
+    "sora.chr.stop_eye_dart": {
+      "doc": "停止角色视点dart。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.set_look_ik_interpolate_speed": {
+      "doc": "设置角色视线IKinterpolate速度。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.replace_animeclip_table": {
+      "doc": "执行角色replace动画片段数据表。",
+      "params": {
+        "group": "分组 ID",
+        "file": "file（字符串参数）",
+        "name": "资源或目标名称",
+        "include_node": "include node（字符串参数）",
+        "exclude_node": "exclude node（字符串参数）"
+      }
+    },
+    "sora.chr.has_animeclip": {
+      "doc": "检查是否拥有角色动画片段。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.attach_load_replace_material": {
+      "doc": "挂载或控制附加物角色加载replace材质。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "id": "编号 ID",
+        "model_name": "模型资源名"
+      }
+    },
+    "sora.chr.attach_release_replace_material": {
+      "doc": "挂载或控制附加物角色释放replace材质。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "entry": "entry（整数参数）"
+      }
+    },
+    "sora.chr.attach_set_replace_material_enable": {
+      "doc": "挂载或控制附加物角色设置replace材质启用状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "entry_id": "entry ID",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.chr.set_joint_weight": {
+      "doc": "设置角色骨骼节点权重。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "weight": "混合权重",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.attach_set_dynamic_bone_influence": {
+      "doc": "挂载或控制附加物角色设置动态骨骼influence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.set_shadow_offset": {
+      "doc": "设置角色阴影偏移。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chr.lock_dynamic_bone": {
+      "doc": "执行角色锁定动态骨骼。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "state": "状态值"
+      }
+    },
+    "sora.chr.set_look_ik_angle_limit": {
+      "doc": "设置角色视线IK角度上限。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼或模型节点名",
+        "pitch_min": "pitch min（浮点参数）",
+        "pitch_max": "pitch max（浮点参数）",
+        "yaw_min": "yaw min（浮点参数）",
+        "yaw_max": "yaw max（浮点参数）"
+      }
+    },
+    "sora.chr.check_hit_event_box": {
+      "doc": "检查角色命中事件box。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "index": "索引值"
+      }
+    },
+    "sora.chr.check_side_event_box": {
+      "doc": "检查角色side事件box。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "index": "索引值",
+        "angle": "角度（度）"
+      }
+    },
+    "sora.chr.set_dissolve": {
+      "doc": "设置角色溶解效果。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.set_driven_key_influence": {
+      "doc": "设置角色drivenkeyinfluence。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "weight": "混合权重",
+        "duration": "持续时长（秒）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.set_node_anim_var": {
+      "doc": "在指定角色上调用动画脚本函数并传入附加参数。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "func_name": "动画脚本函数名"
+      },
+      "variadic_doc": "透传给函数的附加参数"
+    },
+    "sora.chr.wait_animeclip_frame_from_end": {
+      "doc": "等待角色动画片段帧从结束。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "frame": "帧号（30 FPS）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.chr.node_bind_pose": {
+      "doc": "执行角色骨骼节点绑定pose。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.chr.clone_state": {
+      "doc": "执行角色clonestate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "source_id": "来源角色 ID",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.chr.get_rotation_diff_to_other_chr": {
+      "doc": "获取角色旋转diff到目标other角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（整数参数）",
+        "unsigned_angle": "unsigned angle（整数参数）"
+      }
+    },
+    "sora.chr.set_look_event": {
+      "doc": "设置角色视线事件。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "value": "数值或通用参数",
+        "angle": "角度（度）"
+      }
+    },
+    "sora.chr.clear_animeclip_table_group": {
+      "doc": "清除角色动画片段数据表分组。",
+      "params": {
+        "group": "分组 ID"
+      }
+    },
+    "sora.chr.fit_ground": {
+      "doc": "执行角色fit地面。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chr.attach_check_asset_name": {
+      "doc": "挂载或控制附加物角色检查资源名称。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.chr.is_attach_obj": {
+      "doc": "检查是否角色附加物物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.attach_backup_state": {
+      "doc": "挂载或控制附加物角色backupstate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.attach_restore_state": {
+      "doc": "挂载或控制附加物角色restorestate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.chr.get_map_height": {
+      "doc": "查询角色指定偏移处的地面高度并写入输出引用。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "out_height": "输出地面高度（浮点）"
+      }
+    },
+    "sora.chr.check_occlude": {
+      "doc": "检查角色occlude。",
+      "params": {
+        "first_id": "first ID",
+        "second_id": "second ID"
+      }
+    },
+    "sora.chr.set_look_distance": {
+      "doc": "设置角色视线距离。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.camera.lookat": {
+      "doc": "设置相机注视目标 XYZ 坐标。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.eye": {
+      "doc": "设置相机视点 XYZ 坐标。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.rotate": {
+      "doc": "设置相机欧拉旋转角度（度）。",
+      "params": {
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.distance": {
+      "doc": "设置相机到注视目标的距离。",
+      "params": {
+        "distance": "相机距离",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.fov": {
+      "doc": "设置相机垂直视野角（FOV，度）。",
+      "params": {
+        "fov": "视野角（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.wait": {
+      "doc": "等待指定相机插值通道完成。",
+      "params": {
+        "part_mask": "待等待的相机通道掩码",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.stop": {
+      "doc": "立即同步并停止相机当前插值。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.pitch": {
+      "doc": "设置相机俯仰角（绕 X 轴，度）。",
+      "params": {
+        "pitch": "俯仰角（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.near_plane_distance": {
+      "doc": "执行相机nearplane距离。",
+      "params": {
+        "near_clip": "near clip（浮点参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.camera.far_plane_distance": {
+      "doc": "执行相机farplane距离。",
+      "params": {
+        "far_clip": "far clip（浮点参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.camera.lookat2": {
+      "doc": "向相机注视目标累加相对 XYZ 偏移。",
+      "params": {
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.rotate2": {
+      "doc": "向相机累加相对欧拉旋转角度（度）。",
+      "params": {
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.distance2": {
+      "doc": "向相机距离累加相对偏移量。",
+      "params": {
+        "delta": "距离增量",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.set_calc_mode": {
+      "doc": "设置相机控制器的计算模式。",
+      "params": {
+        "mode": "相机计算模式",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.lookat_chr": {
+      "doc": "将相机注视目标移动到指定角色节点加世界空间偏移处。",
+      "params": {
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.lookat_chr2": {
+      "doc": "将相机注视目标移动到指定角色节点加角色局部偏移处。",
+      "params": {
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.rotate_chr": {
+      "doc": "基于指定角色朝向设置相机旋转角度。",
+      "params": {
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.reset_fit_charas": {
+      "doc": "重置相机fitcharas。",
+      "params": {
+        "mode": "模式"
+      }
+    },
+    "sora.camera.add_fit_chara": {
+      "doc": "添加相机fit角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "radius": "半径"
+      }
+    },
+    "sora.camera.fit_charas": {
+      "doc": "执行相机fitcharas。",
+      "params": {
+        "duration": "持续时长（秒）",
+        "min_distance": "最小距离",
+        "max_distance": "最大距离",
+        "smooth": "smooth（整数参数）"
+      }
+    },
+    "sora.camera.rotate_safety_angle": {
+      "doc": "旋转相机safety角度。",
+      "params": {
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.camera.battle_neutral": {
+      "doc": "执行相机战斗neutral。",
+      "params": {
+        "clear_side_view": "clear side view（整数参数）",
+        "duration": "持续时长（秒）",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.camera.vibrate": {
+      "doc": "执行相机vibrate。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "roll": "滚转角（度）",
+        "fade_in": "fade in（浮点参数）",
+        "duration": "持续时长（秒）",
+        "fade_out": "fade out（浮点参数）",
+        "flags": "选项标志位",
+        "period": "period（浮点参数）",
+        "index": "索引值"
+      }
+    },
+    "sora.camera.push_status": {
+      "doc": "执行相机push状态。",
+      "params": {}
+    },
+    "sora.camera.pop_status": {
+      "doc": "执行相机pop状态。",
+      "params": {
+        "parts": "部位/通道掩码",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.camera.set_talk_mode": {
+      "doc": "设置相机对话模式。",
+      "params": {
+        "distance": "距离",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.camera.set_first_person_talk_mode": {
+      "doc": "设置相机firstperson对话模式。",
+      "params": {
+        "distance": "距离",
+        "fov_degrees": "fov degrees（浮点参数）",
+        "height": "高度"
+      }
+    },
+    "sora.camera.set_lp_mode": {
+      "doc": "设置相机lp模式。",
+      "params": {
+        "distance": "距离",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.camera.update": {
+      "doc": "执行相机更新。",
+      "params": {}
+    },
+    "sora.camera.follow_chr": {
+      "doc": "设置相机持续跟随指定角色及可选骨骼节点。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "node_name": "骨骼/模型节点名",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.follow_chr_reset": {
+      "doc": "取消相机的角色跟随。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.follow_chr_offset": {
+      "doc": "插值修改相机跟随偏移量。",
+      "params": {
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.remove_fit_chara": {
+      "doc": "移除相机fit角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.camera.set_atari_enable": {
+      "doc": "设置相机atari启用状态。",
+      "params": {
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.camera.keyframe_set": {
+      "doc": "开始录制相机关键帧路径。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.keyframe_start": {
+      "doc": "结束录制并开始播放相机关键帧路径。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.get_distance": {
+      "doc": "获取当前相机距离。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.get_pitch": {
+      "doc": "获取当前相机俯仰角（度）。",
+      "params": {
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.behind_chr": {
+      "doc": "执行相机behind角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "pitch": "俯仰角（度）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "camera": "camera（整数参数）"
+      }
+    },
+    "sora.camera.behind_chr_rotate": {
+      "doc": "执行相机behind角色rotate。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "pitch": "俯仰角（度）",
+        "yaw": "偏航角（度）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "camera": "camera（整数参数）"
+      }
+    },
+    "sora.camera.rotate_to_chr": {
+      "doc": "旋转相机使其朝向指定角色并叠加偏移与角度修正。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "pitch_offset": "俯仰角偏移（度）",
+        "yaw_offset": "偏航角偏移（度）",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "camera_id": "相机控制器索引"
+      }
+    },
+    "sora.camera.change_mode": {
+      "doc": "切换/修改相机模式。",
+      "params": {
+        "index": "索引值"
+      }
+    },
+    "sora.event.begin": {
+      "doc": "执行事件begin。",
+      "params": {
+        "requested": "requested（整数参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.event.end_": {
+      "doc": "执行事件结束。",
+      "params": {
+        "requested": "requested（整数参数）"
+      }
+    },
+    "sora.event.maya_scene_load_animeclip": {
+      "doc": "向指定 Maya 场景播放器加载动画片段。",
+      "params": {
+        "path": "Maya 场景动画资源路径",
+        "state_name": "动画状态名",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_release": {
+      "doc": "停止并释放指定 Maya 场景播放器。",
+      "params": {
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_play_animeclip": {
+      "doc": "在指定 Maya 场景播放器上播放已加载的动画片段。",
+      "params": {
+        "clip_name": "动画片段名",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_wait_animeclip": {
+      "doc": "等待指定 Maya 场景播放器当前动画播放完成。",
+      "params": {
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_set_origin": {
+      "doc": "设置 Maya 场景播放器的世界原点（可基于角色加偏移与偏航角）。",
+      "params": {
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "yaw_offset": "偏航角偏移（度）",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_set_animeclip_speed": {
+      "doc": "设置 Maya 场景播放器的播放倍速。",
+      "params": {
+        "speed": "播放倍速",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_set_animeclip_frame": {
+      "doc": "将 Maya 场景播放器的动画跳转到指定帧。",
+      "params": {
+        "frames": "目标帧号",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.event.maya_scene_attach_camera": {
+      "doc": "执行事件Maya场景附加物相机。",
+      "params": {
+        "name": "资源或目标名称",
+        "index": "索引值",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.event.maya_scene_detach_camera": {
+      "doc": "执行事件Maya场景detach相机。",
+      "params": {
+        "index": "索引值",
+        "sync": "sync（整数参数）"
+      }
+    },
+    "sora.event.maya_scene_attach_chr": {
+      "doc": "执行事件Maya场景附加物角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼或模型节点名",
+        "index": "索引值"
+      }
+    },
+    "sora.event.maya_scene_detach_chr": {
+      "doc": "执行事件Maya场景detach角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "index": "索引值"
+      }
+    },
+    "sora.event.maya_scene_set_camera": {
+      "doc": "执行事件Maya场景设置相机。",
+      "params": {
+        "view": "view（整数参数）",
+        "index": "索引值"
+      }
+    },
+    "sora.event.finalize": {
+      "doc": "执行事件finalize。",
+      "params": {
+        "keep_argument": "keep argument（整数参数）"
+      }
+    },
+    "sora.event.next": {
+      "doc": "执行事件下一个。",
+      "params": {}
+    },
+    "sora.event.pre_next": {
+      "doc": "执行事件前置下一个。",
+      "params": {
+        "next": "next（整数参数）"
+      }
+    },
+    "sora.event.is_map_change": {
+      "doc": "检查是否事件地图切换。",
+      "params": {}
+    },
+    "sora.event.pre_end": {
+      "doc": "执行事件前置结束。",
+      "params": {}
+    },
+    "sora.event.get_mode": {
+      "doc": "获取事件模式。",
+      "params": {}
+    },
+    "sora.event.skip_enable": {
+      "doc": "执行事件跳过启用状态。",
+      "params": {}
+    },
+    "sora.event.reset_allskip": {
+      "doc": "重置事件allskip。",
+      "params": {}
+    },
+    "sora.event.entry_chr": {
+      "doc": "执行事件entry角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "set_flags": "set 标志位",
+        "clear_flags": "clear 标志位"
+      }
+    },
+    "sora.event.talk_entry": {
+      "doc": "执行事件对话entry。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位",
+        "inactive": "inactive（整数参数）"
+      }
+    },
+    "sora.event.set_talk_chr_flag": {
+      "doc": "设置事件对话角色标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.event.reset_talk_chr_flag": {
+      "doc": "重置事件对话角色标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mask": "位掩码"
+      }
+    },
+    "sora.event.clear_talk_chr_flag_all": {
+      "doc": "清除事件对话角色标志位全部。",
+      "params": {}
+    },
+    "sora.event.set_talk_entry_chr_flag": {
+      "doc": "设置事件对话entry角色标志位。",
+      "params": {
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.event.party_charas_ready_to_talk": {
+      "doc": "执行事件队伍charasready到目标对话。",
+      "params": {
+        "mode": "模式",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.event.is_talk_entry": {
+      "doc": "检查是否事件对话entry。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.event.update_markers": {
+      "doc": "更新事件markers。",
+      "params": {}
+    },
+    "sora.event.get_id": {
+      "doc": "获取事件ID。",
+      "params": {}
+    },
+    "sora.event.set_que": {
+      "doc": "设置事件que。",
+      "params": {
+        "event_id": "event ID",
+        "option": "option（整数参数）"
+      }
+    },
+    "sora.event.get_prev_talk_event_mode": {
+      "doc": "获取事件上一个对话事件模式。",
+      "params": {}
+    },
+    "sora.event.jump_event_end_map": {
+      "doc": "执行事件跳跃事件结束地图。",
+      "params": {}
+    },
+    "sora.event.is_jump_event_end_map": {
+      "doc": "检查是否事件跳跃事件结束地图。",
+      "params": {}
+    },
+    "sora.event.wait_talk_entry_charas_load": {
+      "doc": "等待事件对话entrycharas加载。",
+      "params": {}
+    },
+    "sora.event.is_seamless_end": {
+      "doc": "检查是否事件seamless结束。",
+      "params": {}
+    },
+    "sora.event.reset_talk_chr_flag_group": {
+      "doc": "重置事件对话角色标志位分组。",
+      "params": {
+        "group": "分组 ID",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.fade.fade_in": {
+      "doc": "淡入/淡出淡入淡出入。",
+      "params": {
+        "duration": "持续时长（秒）",
+        "mode": "模式",
+        "alpha": "不透明度",
+        "index": "索引值"
+      }
+    },
+    "sora.fade.fade_wait": {
+      "doc": "淡入/淡出淡入淡出等待。",
+      "params": {
+        "index": "索引值"
+      }
+    },
+    "sora.fade.fade_wait_capture": {
+      "doc": "淡入/淡出淡入淡出等待capture。",
+      "params": {}
+    },
+    "sora.mes.message": {
+      "doc": "在说话角色头顶气泡显示消息并记入对话履历。",
+      "params": {
+        "speaker_id": "说话角色 ID（无角色传 sora.chara.NONE）"
+      },
+      "variadic_doc": "消息文本片段与控制码"
+    },
+    "sora.mes.wait_prompt": {
+      "doc": "等待消息prompt。",
+      "params": {}
+    },
+    "sora.mes.popup_close_wait": {
+      "doc": "执行消息气泡消息关闭等待。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.mes.message_close": {
+      "doc": "执行消息消息关闭。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mode": "模式"
+      }
+    },
+    "sora.mes.popup_pos": {
+      "doc": "设置字幕/气泡消息窗口的屏幕坐标。",
+      "params": {
+        "x": "屏幕 X 坐标",
+        "y": "屏幕 Y 坐标"
+      }
+    },
+    "sora.mes.popup_reset_pos": {
+      "doc": "执行消息气泡消息重置位置。",
+      "params": {}
+    },
+    "sora.mes.popup": {
+      "doc": "在字幕窗口显示说话角色消息并记入履历。",
+      "params": {
+        "speaker_id": "说话角色 ID（无角色传 sora.chara.NONE）"
+      },
+      "variadic_doc": "字幕文本片段与控制码"
+    },
+    "sora.mes.subtitle_close_wait": {
+      "doc": "执行消息字幕关闭等待。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.mes.talk": {
+      "doc": "在对话窗口显示说话角色消息并记入对话履历。",
+      "params": {
+        "speaker_id": "说话角色 ID（无角色传 sora.chara.NONE）"
+      },
+      "variadic_doc": "对话文本片段与控制码"
+    },
+    "sora.mes.close_wait": {
+      "doc": "关闭消息等待。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.mes.coordinate": {
+      "doc": "设置对话窗口位置、最小尺寸及移动插值参数。",
+      "params": {
+        "x": "屏幕 X 坐标",
+        "y": "屏幕 Y 坐标",
+        "min_width": "窗口最小宽度",
+        "min_height": "窗口最小高度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.mes.reset_coordinate": {
+      "doc": "重置消息coordinate。",
+      "params": {}
+    },
+    "sora.mes.set_auto": {
+      "doc": "启用或禁用对话消息强制自动推进。",
+      "params": {
+        "enabled": "非 0 开启强制自动推进，0 关闭"
+      }
+    },
+    "sora.mes.set_chr_text_color": {
+      "doc": "设置消息角色text颜色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "preset": "预设索引"
+      }
+    },
+    "sora.sound.begin_setup_voice": {
+      "doc": "开始音频setup语音。",
+      "params": {}
+    },
+    "sora.sound.end_setup_voice": {
+      "doc": "结束音频setup语音。",
+      "params": {}
+    },
+    "sora.sound.create_voice": {
+      "doc": "创建音频语音。",
+      "params": {
+        "index": "索引值",
+        "type": "type（整数参数）",
+        "side_chain": "side chain（整数参数）",
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.sound.set_output_voice": {
+      "doc": "设置音频output语音。",
+      "params": {
+        "source_index": "source 索引",
+        "send_index": "send 索引",
+        "volume": "音量",
+        "target_index": "target 索引",
+        "input_index": "混音输入索引"
+      }
+    },
+    "sora.sound.set_output_mastermix_voice": {
+      "doc": "设置音频outputmastermix语音。",
+      "params": {
+        "index": "索引值",
+        "send_index": "send 索引",
+        "volume": "音量",
+        "input_index": "混音输入索引"
+      }
+    },
+    "sora.sound.set_filter": {
+      "doc": "配置指定声道上的音频滤波器参数。",
+      "params": {
+        "voice_index": "音频声道索引",
+        "filter_index": "滤波器槽位索引",
+        "filter_type": "滤波器类型 ID",
+        "frequency": "截止/中心频率（Hz）",
+        "q_factor": "滤波器品质因数 Q",
+        "duration": "插值持续时长（秒）"
+      }
+    },
+    "sora.sound.mute_filter": {
+      "doc": "禁用指定声道上的音频滤波器。",
+      "params": {
+        "voice_index": "音频声道索引",
+        "filter_index": "滤波器槽位索引",
+        "duration": "插值持续时长（秒）"
+      }
+    },
+    "sora.sound.set_reverb_preset": {
+      "doc": "设置音频混响预设。",
+      "params": {
+        "index": "索引值",
+        "preset": "预设索引"
+      }
+    },
+    "sora.sound.mute_reverb": {
+      "doc": "静音/禁用音频混响。",
+      "params": {
+        "handle": "handle（整数参数）"
+      }
+    },
+    "sora.sound.set_delay": {
+      "doc": "设置音频延迟。",
+      "params": {
+        "index": "索引值",
+        "delay": "延迟时长（秒）",
+        "feedback": "feedback（浮点参数）"
+      }
+    },
+    "sora.sound.mute_delay": {
+      "doc": "静音/禁用音频延迟。",
+      "params": {
+        "handle": "handle（整数参数）"
+      }
+    },
+    "sora.sound.set_compressor": {
+      "doc": "配置指定声道上的音频压缩器 DSP 参数。",
+      "params": {
+        "voice_index": "音频声道索引",
+        "threshold": "压缩器参数 0（阈值）",
+        "ratio": "压缩器参数 1（压缩比）",
+        "attack": "压缩器参数 2（起音时间）",
+        "release": "压缩器参数 3（释放时间）",
+        "gain": "压缩器参数 4（增益补偿）",
+        "mode": "压缩器模式",
+        "side_chain": "非 0 启用侧链",
+        "duration": "插值持续时长（秒）"
+      }
+    },
+    "sora.sound.mute_compressor": {
+      "doc": "静音/禁用音频压缩器。",
+      "params": {
+        "handle": "handle（整数参数）"
+      }
+    },
+    "sora.sound.set_voice_volume": {
+      "doc": "设置音频语音音量。",
+      "params": {
+        "index": "索引值",
+        "volume": "音量",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sound.set_voice_output_volume": {
+      "doc": "设置音频语音output音量。",
+      "params": {
+        "index": "索引值",
+        "send_index": "send 索引",
+        "volume": "音量",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sound.play_se": {
+      "doc": "按音效 ID 播放 2D 音效。",
+      "params": {
+        "se_id": "音效 ID",
+        "volume_offset": "音量偏移",
+        "attack": "淡入起音时长（秒）",
+        "pan": "立体声声像（-1.0 到 1.0）",
+        "pitch": "音高倍率",
+        "channel": "播放通道（-1 自动分配）",
+        "input_index": "混音输入总线索引",
+        "group_id": "音频组 ID（-1 为默认）"
+      }
+    },
+    "sora.sound.play_se3D": {
+      "doc": "在角色节点或世界坐标处播放 3D 音效。",
+      "params": {
+        "se_id": "音效 ID",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "volume_offset": "音量偏移",
+        "attack": "淡入起音时长（秒）",
+        "pan": "声像偏移",
+        "pitch": "音高倍率",
+        "node_name": "骨骼/模型节点名",
+        "max_distance": "最大可听距离",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "channel": "播放通道（-1 自动分配）",
+        "input_index": "混音输入总线索引",
+        "group_id": "音频组 ID（-1 为默认）"
+      }
+    },
+    "sora.sound.stop_se": {
+      "doc": "停止指定音效并可附加淡出时长。",
+      "params": {
+        "se_id": "音效 ID",
+        "fade_time": "淡出时长（秒）"
+      }
+    },
+    "sora.sound.stop_se_target": {
+      "doc": "停止音频音效目标。",
+      "params": {
+        "group": "分组 ID",
+        "channel_index": "channel 索引",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sound.set_se_volume": {
+      "doc": "设置音频音效音量。",
+      "params": {
+        "se_id": "音效 ID",
+        "volume": "音量",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.sound.set_voice_flag": {
+      "doc": "设置音频语音标志位。",
+      "params": {
+        "index": "索引值",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.sound.reset_voice_flag": {
+      "doc": "重置音频语音标志位。",
+      "params": {
+        "index": "索引值",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.sound.play_se_map_obj": {
+      "doc": "播放音频音效地图物体。",
+      "params": {
+        "se_id": "音效 ID",
+        "object_name": "地图物体名",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "node_name": "骨骼或模型节点名",
+        "max_distance": "最大距离",
+        "volume_offset": "音量偏移",
+        "attack": "起音时长（秒）",
+        "pan": "立体声声像（-1.0 到 1.0）",
+        "pitch": "俯仰角（度）",
+        "channel": "音频通道索引（-1 自动）",
+        "input_index": "混音输入索引",
+        "group": "分组 ID"
+      }
+    },
+    "sora.sound.play_bgm": {
+      "doc": "播放音频背景音乐。",
+      "params": {
+        "bgm_id": "背景音乐 ID",
+        "fade_time": "淡入/淡出时长（秒）",
+        "line": "line（整数参数）",
+        "volume_offset": "音量偏移",
+        "start_sample": "start sample（整数参数）",
+        "channel": "音频通道索引（-1 自动）"
+      }
+    },
+    "sora.sound.stop_bgm": {
+      "doc": "停止音频背景音乐。",
+      "params": {
+        "fade_time": "淡入/淡出时长（秒）",
+        "line": "line（整数参数）"
+      }
+    },
+    "sora.sound.wait_stop_bgm": {
+      "doc": "等待音频停止背景音乐。",
+      "params": {
+        "line": "line（整数参数）"
+      }
+    },
+    "sora.sound.play_voice": {
+      "doc": "播放音频语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "voice_id": "语音 ID",
+        "volume_offset": "音量偏移",
+        "pan": "立体声声像（-1.0 到 1.0）",
+        "pitch": "俯仰角（度）",
+        "channel": "音频通道索引（-1 自动）",
+        "input_index": "混音输入索引"
+      }
+    },
+    "sora.sound.play_voice3D": {
+      "doc": "在角色或世界偏移位置播放 3D 语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "voice_id": "语音 ID",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "max_distance": "最大可听距离",
+        "volume_offset": "音量偏移",
+        "pan": "声像偏移",
+        "pitch": "音高倍率",
+        "channel": "播放通道",
+        "input_index": "混音输入总线索引"
+      }
+    },
+    "sora.sound.play_voice_ext": {
+      "doc": "从候选语音列表中随机选择一个语音 ID 并为角色播放。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      },
+      "variadic_doc": "候选语音 ID 列表（0 跳过播放）"
+    },
+    "sora.sound.play_voice_cond": {
+      "doc": "从候选语音列表中随机选择一个语音 ID 并在指定 3D 位置播放。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "max_distance": "最大可听距离"
+      },
+      "variadic_doc": "候选语音 ID 列表（0 跳过播放）"
+    },
+    "sora.sound.wait_voice": {
+      "doc": "等待音频语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "voice_id": "语音 ID"
+      }
+    },
+    "sora.sound.set_env_se_actor_enable": {
+      "doc": "设置音频环境音效actor启用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.sound.play_bgm_table": {
+      "doc": "按 BGM 表索引切换当前地图背景音乐。",
+      "params": {
+        "bgm_id": "BGM 表 ID"
+      }
+    },
+    "sora.sound.play_battle_bgmset": {
+      "doc": "播放音频战斗bgmset。",
+      "params": {
+        "battle_id": "battle ID",
+        "fade_time": "淡入/淡出时长（秒）",
+        "line1": "line1（整数参数）",
+        "line2": "line2（整数参数）"
+      }
+    },
+    "sora.sound.is_play_bgm": {
+      "doc": "检查是否音频播放中背景音乐。",
+      "params": {
+        "bgm_id": "背景音乐 ID",
+        "line": "line（整数参数）"
+      }
+    },
+    "sora.sound.is_play_voice": {
+      "doc": "检查是否音频播放中语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "voice_id": "语音 ID"
+      }
+    },
+    "sora.pad.vibrate": {
+      "doc": "按包络参数触发手柄震动。",
+      "params": {
+        "left_motor": "左/低频马达强度",
+        "right_motor": "右/高频马达强度",
+        "attack": "震动渐强时长（秒）",
+        "sustain": "震动持续时长（秒）",
+        "release": "震动渐弱时长（秒）"
+      }
+    },
+    "sora.movie.play": {
+      "doc": "执行视频播放中。",
+      "params": {
+        "name": "资源或目标名称",
+        "video": "视频播放器槽位索引",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.movie.wait": {
+      "doc": "执行视频等待。",
+      "params": {
+        "video": "视频播放器槽位索引"
+      }
+    },
+    "sora.trophy.unlock": {
+      "doc": "执行奖杯解锁。",
+      "params": {
+        "trophy": "奖杯 ID"
+      }
+    },
+    "sora.debug.wait": {
+      "doc": "调试等待断点（发行版为空操作）。",
+      "params": {}
+    },
+    "sora.debug.set_anifunc_annotation": {
+      "doc": "为动画函数登记调试注释标签（发行版为空操作）。",
+      "params": {
+        "func_name": "动画函数名",
+        "label": "编辑器显示说明"
+      }
+    },
+    "sora.debug.aniflag_annotation": {
+      "doc": "为动画标志位登记调试注释标签（发行版为空操作）。",
+      "params": {
+        "flag_bit": "动画标志位数值",
+        "label": "编辑器显示标签"
+      }
+    },
+    "sora.map.load_npc_table": {
+      "doc": "加载地图npc数据表。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.load_mons_table": {
+      "doc": "加载地图mons数据表。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.event_box_set_enable": {
+      "doc": "执行地图事件box设置启用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.camera_get_default_fov": {
+      "doc": "执行地图相机获取default视野角。",
+      "params": {}
+    },
+    "sora.map.get_map_place_id": {
+      "doc": "获取地图地图地点ID。",
+      "params": {}
+    },
+    "sora.map.get_current_place_id": {
+      "doc": "获取地图当前地点ID。",
+      "params": {}
+    },
+    "sora.map.change_env": {
+      "doc": "切换/修改地图环境。",
+      "params": {
+        "environment": "environment（整数参数）"
+      }
+    },
+    "sora.map.get_env_id": {
+      "doc": "获取地图环境ID。",
+      "params": {}
+    },
+    "sora.map.reset_env": {
+      "doc": "重置地图环境。",
+      "params": {
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.map.set_wind_force": {
+      "doc": "设置地图风场强制。",
+      "params": {
+        "force": "非 0 强制执行",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.map.set_color": {
+      "doc": "插值设置地图整体色调 RGBA 颜色。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "alpha": "不透明度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.map.set_visible": {
+      "doc": "设置地图可见性。",
+      "params": {
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.check_name": {
+      "doc": "检查地图名称。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.get_frame_count": {
+      "doc": "获取地图帧数量。",
+      "params": {}
+    },
+    "sora.map.get_frame_duration_time": {
+      "doc": "获取地图帧duration时间。",
+      "params": {
+        "frames": "帧数（30 FPS）"
+      }
+    },
+    "sora.map.obj_check_asset_name": {
+      "doc": "执行地图物体检查资源名称。",
+      "params": {
+        "name": "资源或目标名称",
+        "model": "model（字符串参数）"
+      }
+    },
+    "sora.map.play_obj_anime": {
+      "doc": "播放地图物体动画，可附带起始帧、播放倍速与标志位。",
+      "params": {
+        "object_name": "地图物体名（空串表示脚本所属物体）",
+        "anim_name": "动画名"
+      },
+      "variadic_doc": "可选起始帧、倍速与标志位"
+    },
+    "sora.map.obj_play_animeclip": {
+      "doc": "执行地图物体播放中动画片段。",
+      "params": {
+        "name": "资源或目标名称",
+        "anim_name": "动画名称",
+        "fade_time": "淡入/淡出时长（秒）",
+        "flags": "选项标志位",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.obj_wait_animeclip": {
+      "doc": "执行地图物体等待动画片段。",
+      "params": {
+        "name": "资源或目标名称",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.obj_wait_animeclip_loop": {
+      "doc": "执行地图物体等待动画片段loop。",
+      "params": {
+        "name": "资源或目标名称",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.obj_set_alpha": {
+      "doc": "执行地图物体设置不透明度。",
+      "params": {
+        "name": "资源或目标名称",
+        "alpha": "不透明度",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.map.npc_arrange": {
+      "doc": "执行地图npcarrange。",
+      "params": {}
+    },
+    "sora.map.mons_arrange": {
+      "doc": "执行地图monsarrange。",
+      "params": {}
+    },
+    "sora.map.obj_set_flag": {
+      "doc": "执行地图物体设置标志位。",
+      "params": {
+        "name": "资源或目标名称",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.map.obj_reset_flag": {
+      "doc": "执行地图物体重置标志位。",
+      "params": {
+        "name": "资源或目标名称",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.map.obj_set_pos": {
+      "doc": "执行地图物体设置位置。",
+      "params": {
+        "name": "资源或目标名称",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.map.obj_set_rot": {
+      "doc": "执行地图物体设置旋转。",
+      "params": {
+        "name": "资源或目标名称",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.map.set_place_check_mode": {
+      "doc": "设置地图地点检查模式。",
+      "params": {
+        "mode": "模式",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.map.obj_tbox_get": {
+      "doc": "开启并领取指定地图宝箱内容。",
+      "params": {
+        "object_name": "宝箱物体名称"
+      }
+    },
+    "sora.map.group_reset_noload": {
+      "doc": "执行地图分组重置noload。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.group_set_noload": {
+      "doc": "执行地图分组设置noload。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.apply_noload_groups": {
+      "doc": "应用地图noloadgroups。",
+      "params": {}
+    },
+    "sora.map.set_heal_obj": {
+      "doc": "配置地图回复装置物体的参数。",
+      "params": {
+        "object_name": "地图回复物体名称",
+        "heal_mode": "回复模式",
+        "param_a": "回复选项参数 A",
+        "param_b": "回复选项参数 B"
+      }
+    },
+    "sora.map.set_particle_fog_enable": {
+      "doc": "设置地图particle雾效启用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.set_particle_fog_alpha": {
+      "doc": "设置地图particle雾效不透明度。",
+      "params": {
+        "name": "资源或目标名称",
+        "alpha": "不透明度",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.map.set_shadow_color": {
+      "doc": "插值设置地图阴影 RGB 色调。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.map.set_fog_param": {
+      "doc": "插值设置地图距离雾与高度雾参数。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "near_distance": "雾效起始距离",
+        "far_distance": "雾效结束距离",
+        "intensity": "雾效强度",
+        "height_min": "高度雾下限",
+        "height_max": "高度雾上限",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.map.reset_fog_param": {
+      "doc": "重置地图雾效参数。",
+      "params": {
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.map.set_atmosphere_param": {
+      "doc": "插值设置地图大气散射参数。",
+      "params": {
+        "fade_start": "大气渐变起始距离",
+        "fade_end": "大气渐变结束距离",
+        "intensity": "大气强度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型",
+        "unused_flag": "未使用标志参数"
+      }
+    },
+    "sora.map.obj_set_door_state": {
+      "doc": "执行地图物体设置doorstate。",
+      "params": {
+        "name": "资源或目标名称",
+        "mode": "模式"
+      }
+    },
+    "sora.map.set_minimap_node_enable": {
+      "doc": "设置地图minimap骨骼节点启用状态。",
+      "params": {
+        "key": "属性或查询键",
+        "node_name": "骨骼或模型节点名",
+        "visible": "非 0 显示，0 隐藏"
+      }
+    },
+    "sora.map.open_minimap_node": {
+      "doc": "打开地图minimap骨骼节点。",
+      "params": {
+        "key": "属性或查询键",
+        "node_name": "骨骼或模型节点名"
+      }
+    },
+    "sora.map.is_minimap_node_open": {
+      "doc": "检查是否地图minimap骨骼节点打开。",
+      "params": {
+        "key": "属性或查询键",
+        "node_name": "骨骼或模型节点名"
+      }
+    },
+    "sora.map.set_lookpoint_enable": {
+      "doc": "设置地图lookpoint启用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.obj_play_effect": {
+      "doc": "执行地图物体播放中特效。",
+      "params": {
+        "name": "资源或目标名称",
+        "slot": "槽位索引",
+        "id": "编号 ID",
+        "flags": "选项标志位",
+        "start_time": "start 时长（秒）"
+      }
+    },
+    "sora.map.obj_stop_effect": {
+      "doc": "执行地图物体停止特效。",
+      "params": {
+        "name": "资源或目标名称",
+        "id": "编号 ID",
+        "mode": "模式"
+      }
+    },
+    "sora.map.obj_attach_effect": {
+      "doc": "将特效挂载并定位到地图物体的指定节点上。",
+      "params": {
+        "object_name": "地图物体名",
+        "effect_id": "特效槽位 ID",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.map.effect_set_enable": {
+      "doc": "执行地图特效设置启用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.wait_delay_load": {
+      "doc": "等待地图延迟资源加载完成。",
+      "params": {
+        "unused_0": "未使用参数",
+        "unused_1": "未使用参数"
+      }
+    },
+    "sora.map.set_entry_name_disable": {
+      "doc": "设置地图entry名称禁用状态。",
+      "params": {
+        "name": "资源或目标名称",
+        "enabled": "非 0 启用，0 禁用"
+      }
+    },
+    "sora.map.obj_set_animeclip_frame": {
+      "doc": "执行地图物体设置动画片段帧。",
+      "params": {
+        "name": "资源或目标名称",
+        "frame": "帧号（30 FPS）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.load_script": {
+      "doc": "为当前地图额外加载一个脚本文件。",
+      "params": {
+        "script_name": "脚本逻辑路径名"
+      }
+    },
+    "sora.map.setup_break_object": {
+      "doc": "执行地图setupbreak物体。",
+      "params": {}
+    },
+    "sora.map.setup_fishing_spots": {
+      "doc": "执行地图setupfishingspots。",
+      "params": {}
+    },
+    "sora.map.obj_get_animeclip_frame_length": {
+      "doc": "执行地图物体获取动画片段帧length。",
+      "params": {
+        "name": "资源或目标名称",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.exec_warp": {
+      "doc": "执行地图execwarp。",
+      "params": {}
+    },
+    "sora.map.obj_set_animeclip_speed": {
+      "doc": "执行地图物体设置动画片段速度。",
+      "params": {
+        "name": "资源或目标名称",
+        "speed": "移动或播放速度",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.map.clear_object_operation_records": {
+      "doc": "清除地图物体operationrecords。",
+      "params": {}
+    },
+    "sora.map.get_event_box_index": {
+      "doc": "获取地图事件box索引。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.add_wind_field": {
+      "doc": "添加地图风场field。",
+      "params": {
+        "target": "target（整数参数）",
+        "type": "type（整数参数）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "radius": "半径",
+        "falloff": "falloff（浮点参数）",
+        "strength": "强度",
+        "frequency": "frequency（浮点参数）",
+        "speed": "移动或播放速度",
+        "lift": "lift（浮点参数）",
+        "fade_in": "fade in（浮点参数）",
+        "sustain": "sustain（浮点参数）",
+        "fade_out": "fade out（浮点参数）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.map.clear_wind_field": {
+      "doc": "清除地图风场field。",
+      "params": {
+        "group": "分组 ID",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.map.set_rain_count_scale": {
+      "doc": "设置地图雨滴粒子数量倍率。",
+      "params": {
+        "scale": "雨滴粒子数量倍率",
+        "unused_duration": "未使用时长参数",
+        "unused_curve": "未使用曲线参数"
+      }
+    },
+    "sora.map.get_place_flag": {
+      "doc": "获取地图地点标志位。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.map.obj_tbox_open": {
+      "doc": "打开指定地图宝箱物体。",
+      "params": {
+        "object_name": "宝箱物体名称"
+      }
+    },
+    "sora.map.obj_tbox_close": {
+      "doc": "关闭指定地图宝箱物体。",
+      "params": {
+        "object_name": "宝箱物体名称"
+      }
+    },
+    "sora.map.obj_get_pos": {
+      "doc": "获取地图物体的世界 XYZ 坐标并写入输出引用。",
+      "params": {
+        "object_name": "地图物体名（空串表示脚本所属物体）",
+        "out_x": "输出 X 坐标（浮点）",
+        "out_y": "输出 Y 坐标（浮点）",
+        "out_z": "输出 Z 坐标（浮点）"
+      }
+    },
+    "sora.map.obj_get_rot": {
+      "doc": "执行地图物体获取旋转。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.map.set_dynamic_light_intensity": {
+      "doc": "设置地图动态光照intensity。",
+      "params": {
+        "name": "资源或目标名称",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.map.wait_shadowmap_render": {
+      "doc": "等待地图阴影贴图渐进渲染达到目标进度阈值。",
+      "params": {
+        "progress_a": "阴影渲染进度阈值 A",
+        "progress_b": "阴影渲染进度阈值 B",
+        "progress_c": "阴影渲染进度阈值 C"
+      }
+    },
+    "sora.map.field_item_arrange": {
+      "doc": "执行地图field道具arrange。",
+      "params": {}
+    },
+    "sora.map.obj_door_open_if_chr_overlap": {
+      "doc": "执行地图物体door打开if角色overlap。",
+      "params": {
+        "name": "资源或目标名称",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.party.clear": {
+      "doc": "清空指定队伍槽位的全部成员。",
+      "params": {
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.join": {
+      "doc": "执行队伍join。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.party.separate": {
+      "doc": "将指定角色移出队伍。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.set_leader": {
+      "doc": "设置指定队伍的队长角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.change": {
+      "doc": "执行队伍切换。",
+      "params": {
+        "index": "索引值"
+      }
+    },
+    "sora.party.is_join": {
+      "doc": "检查是否队伍join。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.apply_charas": {
+      "doc": "应用队伍charas。",
+      "params": {
+        "mode": "模式"
+      }
+    },
+    "sora.party.get_chrid": {
+      "doc": "获取队伍中指定序号位置的成员角色 ID。",
+      "params": {
+        "member_index": "队伍成员序号",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.get_chr_count": {
+      "doc": "获取指定队伍的成员数量。",
+      "params": {
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.get_chr_index": {
+      "doc": "查询角色在队伍中的序号（不在队中返回 -1）。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.is_attacker": {
+      "doc": "检查角色是否处于前排参战编队。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.is_leader": {
+      "doc": "检查角色是否为当前队伍队长。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.insert": {
+      "doc": "执行队伍insert。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "position": "position（整数参数）",
+        "party_index": "队伍槽位索引",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.party.set_no_playable": {
+      "doc": "设置或取消队伍成员的不可操作/隐藏状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "hidden": "非 0 标记为不可操作",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.check_flag": {
+      "doc": "检查队伍成员的状态标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "flag_mask": "成员标志位掩码",
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.apply_party_out_gf": {
+      "doc": "同步更新离队成员相关的全局标志位。",
+      "params": {
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.sort": {
+      "doc": "按默认角色顺序整理队伍排列。",
+      "params": {
+        "party_index": "队伍槽位索引"
+      }
+    },
+    "sora.party.copy": {
+      "doc": "将来源队伍槽位的成员编成复制到目标队伍槽位。",
+      "params": {
+        "target_party": "目标队伍槽位索引",
+        "source_party": "来源队伍槽位索引"
+      }
+    },
+    "sora.btl.damage": {
+      "doc": "执行战斗伤害。",
+      "params": {
+        "targets": "targets（整数参数）",
+        "source_id": "来源角色 ID",
+        "record_flags": "record 标志位",
+        "scale": "缩放比例"
+      }
+    },
+    "sora.btl.damage_0": {
+      "doc": "执行战斗伤害（别名）。",
+      "params": {
+        "targets": "targets（整数参数）",
+        "source_id": "来源角色 ID"
+      }
+    },
+    "sora.btl.damage_0_2": {
+      "doc": "造成伤害战斗0（别名）。",
+      "params": {
+        "targets": "targets（整数参数）",
+        "source_id": "来源角色 ID",
+        "record_flags": "record 标志位"
+      }
+    },
+    "sora.btl.damage_anime": {
+      "doc": "造成伤害战斗动画。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "multiplier": "multiplier（整数参数）"
+      }
+    },
+    "sora.btl.damage_knockdown": {
+      "doc": "造成伤害战斗knockdown。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）",
+        "multiplier": "multiplier（整数参数）"
+      }
+    },
+    "sora.btl.sort_target": {
+      "doc": "按指定排序方式重排战斗角色的目标列表。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "sort_mode": "目标排序方式"
+      }
+    },
+    "sora.btl.get_remain_target": {
+      "doc": "获取战斗remain目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.next_target": {
+      "doc": "执行战斗下一个目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.is_target": {
+      "doc": "检查是否战斗目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "chara_id_2": "目标角色 ID（支持 sora.chara.*） #2"
+      }
+    },
+    "sora.btl.skill_begin": {
+      "doc": "开始战斗技能演出会话（保存镜头/状态并隐藏界面）。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.skill_end": {
+      "doc": "结束或中止指定战斗角色的当前技能行动。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "flags": "可选结束标志位"
+      }
+    },
+    "sora.btl.set_charge_attack_gauge": {
+      "doc": "设置战斗charge攻击gauge。",
+      "params": {
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.wait_fattack_hold": {
+      "doc": "等待战斗fattackhold。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "threshold": "阈值"
+      }
+    },
+    "sora.btl.check_hit": {
+      "doc": "检查战斗命中。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.reset_check_hit": {
+      "doc": "重置指定战斗角色的已命中对象记录。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.monster_create": {
+      "doc": "执行战斗monster创建。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "status_name": "status 名称",
+        "area_name": "area 名称"
+      }
+    },
+    "sora.btl.monster_dead_release": {
+      "doc": "执行战斗monster阵亡释放。",
+      "params": {}
+    },
+    "sora.btl.start": {
+      "doc": "执行战斗起始。",
+      "params": {
+        "name": "资源或目标名称",
+        "script_name": "脚本名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.arrange_chr": {
+      "doc": "执行战斗arrange角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "mode": "模式",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "center_target": "center target（整数参数）",
+        "spacing": "spacing（浮点参数）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.skill_pre_end": {
+      "doc": "结束战斗技能演出会话并恢复场景与界面。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.scraft_space_load": {
+      "doc": "执行战斗S 战技space加载。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.btl.scraft_space": {
+      "doc": "切换战斗 S 战技专用演出空间场景。",
+      "params": {
+        "scene_id": "S 战技演出空间 ID"
+      }
+    },
+    "sora.btl.move_to_skill": {
+      "doc": "移动战斗到目标技能。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "speed": "移动或播放速度",
+        "func_name": "函数名",
+        "stop_distance": "stop distance（浮点参数）"
+      }
+    },
+    "sora.btl.get_chr_info": {
+      "doc": "获取战斗角色属性信息。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.btl.get_sys_info": {
+      "doc": "获取战斗sys属性信息。",
+      "params": {
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.btl.is_battle": {
+      "doc": "检查是否战斗战斗。",
+      "params": {
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.btl.get_collision_distance": {
+      "doc": "从角色指定高度沿俯仰/偏航角发射碰撞射线并返回命中距离（未命中返回 -1）。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "height": "射线起点高度偏移",
+        "pitch": "射线俯仰角（度）",
+        "yaw": "射线偏航角（度）",
+        "unused_flag": "未使用标志参数"
+      }
+    },
+    "sora.btl.set_pre_pos": {
+      "doc": "同步保存战斗角色行动前的位置。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.set_pre_rot": {
+      "doc": "同步保存战斗角色行动前的朝向。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.ai_skill": {
+      "doc": "为当前脚本所属战斗角色登记一条 AI 专属技能定义。",
+      "params": {
+        "skill_id": "技能 ID",
+        "effect_flags_str": "效果旗标字符串",
+        "kind": "技能种类",
+        "element": "属性 ID",
+        "flags_str": "技能标志字符串",
+        "range_type": "范围类型",
+        "range_distance": "射程距离",
+        "range_radius": "范围半径",
+        "radius": "附加半径",
+        "eff1_type": "效果 1 类型",
+        "eff1_val1": "效果 1 参数 1",
+        "eff1_val2": "效果 1 参数 2",
+        "eff1_val3": "效果 1 参数 3",
+        "eff2_type": "效果 2 类型",
+        "eff2_val1": "效果 2 参数 1",
+        "eff2_val2": "效果 2 参数 2",
+        "eff2_val3": "效果 2 参数 3",
+        "eff3_type": "效果 3 类型",
+        "eff3_val1": "效果 3 参数 1",
+        "eff3_val2": "效果 3 参数 2",
+        "eff3_val3": "效果 3 参数 3",
+        "eff4_type": "效果 4 类型",
+        "eff4_val1": "效果 4 参数 1",
+        "eff4_val2": "效果 4 参数 2",
+        "eff4_val3": "效果 4 参数 3",
+        "eff5_type": "效果 5 类型",
+        "eff5_val1": "效果 5 参数 1",
+        "eff5_val2": "效果 5 参数 2",
+        "eff5_val3": "效果 5 参数 3",
+        "stun_power": "晕眩值",
+        "cast_time": "咏唱时间",
+        "delay": "行动后硬直延迟",
+        "cost": "消耗值",
+        "anim_name": "动画函数名",
+        "skill_name": "技能名称",
+        "description": "技能描述文本"
+      }
+    },
+    "sora.btl.ai_algo": {
+      "doc": "向当前战斗 AI 例程追加一条带条件判定的行动项。",
+      "params": {
+        "action_id": "行动/技能 ID",
+        "flags_str": "行动标志字符串",
+        "probability": "执行概率/权重",
+        "max_uses": "最大使用次数",
+        "cond_type": "条件类型 ID",
+        "cond_param0": "条件参数 0",
+        "cond_param1": "条件参数 1",
+        "target_mode": "目标选择方式",
+        "target_param": "目标选择参数",
+        "unk_param": "未查明含义的 AI 行动参数"
+      }
+    },
+    "sora.btl.ai_summon": {
+      "doc": "为当前脚本所属战斗角色的 AI 登记可召唤魔兽条目。",
+      "params": {
+        "summon_kind": "召唤角色/种类 ID",
+        "monster_name": "魔兽名称",
+        "unk_param": "未查明含义的召唤参数",
+        "summon_flags": "召唤标志位"
+      }
+    },
+    "sora.btl.die": {
+      "doc": "执行战斗die。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "silent": "非 0 静默执行"
+      }
+    },
+    "sora.btl.escape": {
+      "doc": "让指定战斗角色撤离战斗。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_create": {
+      "doc": "执行战斗角色创建。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "model": "model（字符串参数）",
+        "status_name": "status 名称",
+        "state_flags": "state 标志位"
+      }
+    },
+    "sora.btl.chr_create_clone": {
+      "doc": "基于父角色创建一个继承状态的战斗分身角色。",
+      "params": {
+        "parent_id": "源父角色 ID",
+        "clone_id": "新分身角色 ID",
+        "state_flags": "初始状态标志位",
+        "allow_create": "非 0 允许在父角色缺失时新建"
+      }
+    },
+    "sora.btl.chr_release": {
+      "doc": "执行战斗角色释放。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.get_slope_angle_to_chr": {
+      "doc": "获取战斗slope角度到目标角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（整数参数）"
+      }
+    },
+    "sora.btl.slope_camera_to_chr": {
+      "doc": "执行战斗slope相机到目标角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（整数参数）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型",
+        "invert": "invert（整数参数）"
+      }
+    },
+    "sora.btl.chr_keep_distance_from_target": {
+      "doc": "执行战斗角色keep距离从目标。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "distance": "距离"
+      }
+    },
+    "sora.btl.chr_keep_distance_from_wall": {
+      "doc": "执行战斗角色keep距离从wall。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "angle": "角度（度）",
+        "distance": "距离"
+      }
+    },
+    "sora.btl.chr_find_position_to_put": {
+      "doc": "执行战斗角色find位置到目标put。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target": "target（整数参数）",
+        "start_radius": "start radius（浮点参数）",
+        "max_radius": "max radius（浮点参数）",
+        "mode": "模式",
+        "occupancy_radius": "occupancy radius（浮点参数）"
+      }
+    },
+    "sora.btl.move_skill_space": {
+      "doc": "移动战斗技能space。",
+      "params": {}
+    },
+    "sora.btl.reset_move_skill_space": {
+      "doc": "重置战斗移动技能space。",
+      "params": {}
+    },
+    "sora.btl.set_field_monster_specular": {
+      "doc": "设置战斗fieldmonster高光。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "index": "索引值",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.btl.set_field_monster_omen_turn": {
+      "doc": "设置战斗fieldmonsteromen转向。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "turn_start_time": "turn start 时长（秒）",
+        "turn_end_time": "turn end 时长（秒）",
+        "turn_strength": "turn strength（浮点参数）"
+      }
+    },
+    "sora.btl.absorb": {
+      "doc": "执行战斗absorb。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "center_target": "center target（整数参数）",
+        "speed": "移动或播放速度",
+        "duration": "持续时长（秒）",
+        "angle0": "angle0（浮点参数）",
+        "angle1": "angle1（浮点参数）",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.set_condition": {
+      "doc": "设置战斗异常状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "key": "属性或查询键",
+        "value": "数值或通用参数",
+        "turns": "turns（整数参数）",
+        "rate": "倍率",
+        "effect_value": "effect value（整数参数）",
+        "unk18": "未查明含义的参数",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.btl.check_condition": {
+      "doc": "查询角色的战斗状态/条件数值。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "condition_key": "状态/条件键 ID",
+        "unused_opt": "未使用可选参数"
+      }
+    },
+    "sora.btl.chr_set_at_delay": {
+      "doc": "执行战斗角色设置AT延迟。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.set_targets": {
+      "doc": "保留空操作命令（设置战斗目标）。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "unused_name": "未使用字符串参数",
+        "unused_opt": "未使用可选参数"
+      }
+    },
+    "sora.btl.change_sub_skill": {
+      "doc": "切换/修改战斗扣除技能。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID",
+        "use_targets": "use targets（整数参数）"
+      }
+    },
+    "sora.btl.chr_list_init": {
+      "doc": "执行战斗角色列表init。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "filter": "filter（整数参数）"
+      }
+    },
+    "sora.btl.chr_list_reset": {
+      "doc": "将战斗角色的目标列表迭代器重置到开头。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_list_next": {
+      "doc": "将战斗角色的目标列表迭代器推进到下一个目标。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_list_get_remain": {
+      "doc": "获取战斗角色目标列表中剩余未遍历的目标数。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_add_disable_skill": {
+      "doc": "执行战斗角色添加禁用状态技能。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.chr_is_hostile": {
+      "doc": "执行战斗角色ishostile。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "chara_id_2": "目标角色 ID（支持 sora.chara.*） #2"
+      }
+    },
+    "sora.btl.chr_is_need_weak_motion": {
+      "doc": "执行战斗角色isneedweakmotion。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_set_flag": {
+      "doc": "执行战斗角色设置标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.btl.chr_reset_flag": {
+      "doc": "执行战斗角色重置标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.btl.chr_check_flag": {
+      "doc": "执行战斗角色检查标志位。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.btl.play_voice": {
+      "doc": "播放战斗语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.btl.has_voice": {
+      "doc": "检查是否拥有战斗语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.btl.result_wait_close": {
+      "doc": "执行战斗result等待关闭。",
+      "params": {}
+    },
+    "sora.btl.arrange_chr_in_skill_space": {
+      "doc": "执行战斗arrange角色入技能space。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "spacing": "spacing（浮点参数）",
+        "target_spacing": "target spacing（浮点参数）"
+      }
+    },
+    "sora.btl.set_ui_alpha": {
+      "doc": "设置战斗界面不透明度。",
+      "params": {
+        "condition": "状态异常/条件 ID",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.btl.unlock_enemy_note_flag": {
+      "doc": "执行战斗解锁enemynote标志位。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.btl.check_flag": {
+      "doc": "检查战斗标志位。",
+      "params": {
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.btl.skip_set_allow": {
+      "doc": "允许或禁止跳过战斗行动演出。",
+      "params": {
+        "allow": "非 0 允许跳过"
+      }
+    },
+    "sora.btl.skip_is_running": {
+      "doc": "执行战斗跳过is运行中。",
+      "params": {}
+    },
+    "sora.btl.check_play_damage_voice": {
+      "doc": "检查战斗播放中伤害语音。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.btl.sbreak": {
+      "doc": "执行战斗sbreak。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.chr_look_controller_set_enable": {
+      "doc": "执行战斗角色视线controller设置启用状态。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.force_end": {
+      "doc": "执行战斗强制结束。",
+      "params": {
+        "mode": "模式"
+      }
+    },
+    "sora.btl.result_will_open": {
+      "doc": "执行战斗resultwill打开。",
+      "params": {}
+    },
+    "sora.btl.clear_hp_stopper": {
+      "doc": "清除战斗HPstopper。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.register_hp_stopper": {
+      "doc": "登记战斗HPstopper。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "flag_id": "剧情标志位 ID"
+      }
+    },
+    "sora.btl.register_hp_stopper_ratio": {
+      "doc": "登记战斗HPstopper进度比例。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数",
+        "flag_id": "剧情标志位 ID"
+      }
+    },
+    "sora.btl.set_map_color": {
+      "doc": "插值设置战斗场地地图的 RGBA 色调。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "alpha": "不透明度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.btl.check_latest_battle_enemy": {
+      "doc": "检查战斗latest战斗enemy。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.btl.wait_damage_end": {
+      "doc": "等待战斗伤害结束。",
+      "params": {}
+    },
+    "sora.btl.clear_damage": {
+      "doc": "清除战斗伤害。",
+      "params": {}
+    },
+    "sora.btl.check_support_ability": {
+      "doc": "检查战斗supportability。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "ability_id": "ability ID"
+      }
+    },
+    "sora.btl.show_support_ability_name": {
+      "doc": "显示战斗supportability名称。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "ability_id": "ability ID"
+      }
+    },
+    "sora.btl.get_continuous_support_ability": {
+      "doc": "获取战斗continuoussupportability。",
+      "params": {}
+    },
+    "sora.btl.get_support_ability_activate_count": {
+      "doc": "获取战斗supportabilityactivate数量。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "key": "属性或查询键"
+      }
+    },
+    "sora.btl.chr_keep_distance_from_chr": {
+      "doc": "执行战斗角色keep距离从角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "distance": "距离",
+        "yaw": "偏航角（度）",
+        "spread": "spread（浮点参数）"
+      }
+    },
+    "sora.btl.open_brave_attack_cutin": {
+      "doc": "打开战斗brave攻击插画演出。",
+      "params": {}
+    },
+    "sora.btl.show_drop_sepith": {
+      "doc": "显示战斗dropsepith。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.wait": {
+      "doc": "执行战斗等待。",
+      "params": {}
+    },
+    "sora.btl.result_open": {
+      "doc": "执行战斗result打开。",
+      "params": {}
+    },
+    "sora.btl.show_skill_name": {
+      "doc": "显示战斗技能名称。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "skill_id": "技能/战技 ID"
+      }
+    },
+    "sora.btl.get_brave_gauge": {
+      "doc": "获取战斗bravegauge。",
+      "params": {}
+    },
+    "sora.btl.set_brave_gauge": {
+      "doc": "设置战斗bravegauge。",
+      "params": {
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.set_overdrive_point": {
+      "doc": "设置战斗overdrivepoint。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.give_at_bonus": {
+      "doc": "为指定战斗角色行动条上的下一次行动赋予 AT 奖励。",
+      "params": {
+        "chara_id": "战斗角色 ID（支持 sora.chara.*）",
+        "bonus_id": "AT 奖励类型 ID",
+        "unused_opt": "未使用可选参数"
+      }
+    },
+    "sora.btl.chr_set_support_ability": {
+      "doc": "执行战斗角色设置supportability。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "ability_id": "ability ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "force_protect": "force protect（整数参数）"
+      }
+    },
+    "sora.btl.get_area_pos": {
+      "doc": "获取指定战斗区域点的 XYZ 坐标与偏航角并写入输出引用。",
+      "params": {
+        "area_name": "战斗区域/点位名称",
+        "out_x": "输出 X 坐标（浮点）",
+        "out_y": "输出 Y 坐标（浮点）",
+        "out_z": "输出 Z 坐标（浮点）",
+        "out_yaw": "输出偏航角（浮点，度）"
+      }
+    },
+    "sora.btl.reserve_at": {
+      "doc": "执行战斗reserveAT。",
+      "params": {
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.btl.ai_move_pos": {
+      "doc": "执行战斗ai移动位置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标"
+      }
+    },
+    "sora.btl.reserve_damage_ratio": {
+      "doc": "执行战斗reserve伤害进度比例。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "amount": "数量"
+      }
+    },
+    "sora.btl.chr_register_scraft_space": {
+      "doc": "执行战斗角色registerS 战技space。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.btl.high_light_ui": {
+      "doc": "执行战斗high光照界面。",
+      "params": {
+        "mode": "模式",
+        "dismiss_on_decide": "dismiss on decide（整数参数）"
+      }
+    },
+    "sora.btl.camera_rotate_for_attack": {
+      "doc": "执行战斗相机rotatefor攻击。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.effect.load": {
+      "doc": "执行特效加载。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID",
+        "name": "资源或目标名称",
+        "mode": "模式"
+      }
+    },
+    "sora.effect.release": {
+      "doc": "执行特效释放。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID",
+        "mode": "模式"
+      }
+    },
+    "sora.effect.play": {
+      "doc": "执行特效播放中。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "slot": "槽位索引",
+        "id": "编号 ID",
+        "flags": "选项标志位",
+        "start_time": "start 时长（秒）",
+        "layer": "动画或界面层索引"
+      }
+    },
+    "sora.effect.stop": {
+      "doc": "执行特效停止。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID",
+        "mode": "模式",
+        "delay": "延迟时长（秒）"
+      }
+    },
+    "sora.effect.set_transform": {
+      "doc": "设置特效的世界坐标、欧拉旋转与缩放。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例"
+      }
+    },
+    "sora.effect.set_transform_chr": {
+      "doc": "以指定角色节点为基准设置特效的偏移、旋转与缩放。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.set_transform_equip": {
+      "doc": "以角色附加物体的指定节点为基准设置特效变换。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.attach_chr": {
+      "doc": "将特效绑定并持续跟随指定角色的骨骼节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.attach_equip": {
+      "doc": "将特效绑定并持续跟随角色附加物体的指定节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "attach_id": "附加物体 ID",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.attach_maya_scene_node": {
+      "doc": "将特效绑定并持续跟随 Maya 场景播放器中的指定节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "node_name": "骨骼/模型节点名",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "flags": "选项标志位",
+        "player_index": "Maya 场景播放器索引"
+      }
+    },
+    "sora.effect.set_transform_chr_close_collision": {
+      "doc": "将特效贴合定位到目标角色的最近碰撞面处。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_name": "骨骼/模型节点名",
+        "attach_id": "附加物体 ID"
+      }
+    },
+    "sora.effect.set_transform_chr_sphere": {
+      "doc": "在角色 A 与角色 B 两个节点连线上按指定距离定位特效。",
+      "params": {
+        "chara_a_id": "角色 A ID（特效所有者）",
+        "effect_id": "特效槽位 ID",
+        "chara_b_id": "角色 B ID",
+        "offset_a_x": "角色 A 偏移 X",
+        "offset_a_y": "角色 A 偏移 Y",
+        "offset_a_z": "角色 A 偏移 Z",
+        "rot_x": "绕 X 轴旋转角度（度）",
+        "rot_y": "绕 Y 轴旋转角度（度）",
+        "rot_z": "绕 Z 轴旋转角度（度）",
+        "scale_x": "X 轴缩放比例",
+        "scale_y": "Y 轴缩放比例",
+        "scale_z": "Z 轴缩放比例",
+        "node_a_name": "角色 A 节点名",
+        "attach_a_id": "角色 A 附加物体 ID",
+        "offset_b_x": "角色 B 偏移 X",
+        "offset_b_y": "角色 B 偏移 Y",
+        "offset_b_z": "角色 B 偏移 Z",
+        "distance": "从角色 B 朝向角色 A 前进的距离",
+        "node_b_name": "角色 B 节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.play_fattack": {
+      "doc": "播放特效fattack。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "skill_id": "技能/战技 ID",
+        "hit_effect_id": "hit effect ID",
+        "stun_effect_id": "stun effect ID",
+        "name": "资源或目标名称",
+        "effect_scale": "effect scale 系数/速率",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "id": "编号 ID"
+      }
+    },
+    "sora.effect.move_to_chr_parabolic": {
+      "doc": "让特效沿抛物线轨迹飞向目标角色节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "height": "抛物线高度",
+        "gravity": "重力加速度",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.move_to_chr_homing": {
+      "doc": "让特效以追踪导弹方式飞向目标角色节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "speed": "初始速度",
+        "acceleration": "加速度",
+        "roll": "初始滚转角",
+        "pitch": "初始俯仰角",
+        "turn_rate": "追踪转向速率",
+        "delay": "追踪生效延迟（秒）",
+        "end_time": "最大飞行时长（秒）",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.move_to_chr_revolve_homing": {
+      "doc": "让特效沿旋转曲线轨迹飞向目标角色节点。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "duration": "插值持续时长（秒）",
+        "euler_x": "曲线俯仰角",
+        "euler_y": "曲线偏航角",
+        "roll": "曲线滚转角",
+        "curve": "缓动曲线类型",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "node_name": "骨骼/模型节点名",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.effect.wait_move": {
+      "doc": "等待特效移动。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.effect.set_color": {
+      "doc": "插值设置特效的 RGB 色调。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.effect.set_alpha": {
+      "doc": "设置特效不透明度。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.effect.set_specular": {
+      "doc": "插值设置特效的高光 RGB 颜色。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.effect.set_hsv": {
+      "doc": "插值设置特效的 HSV 色彩调节参数。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "hue": "色相偏移",
+        "saturation": "饱和度",
+        "value": "明度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.effect.is_play": {
+      "doc": "检查是否特效播放中。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.effect.is_loaded": {
+      "doc": "检查是否特效loaded。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.effect.play_foot_step": {
+      "doc": "播放特效脚步脚步声。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.effect.adjust_pitch_by_chr": {
+      "doc": "根据目标角色位置在限幅角度内调整特效俯仰角。",
+      "params": {
+        "owner_id": "所属角色 ID（支持 sora.chara.*）",
+        "effect_id": "特效槽位 ID",
+        "target_id": "目标角色 ID（支持 sora.chara.*）",
+        "lower_angle": "俯仰角下限（度）",
+        "upper_angle": "俯仰角上限（度）"
+      }
+    },
+    "sora.effect.detach": {
+      "doc": "执行特效detach。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID"
+      }
+    },
+    "sora.effect.adjust_pitch_by_breack_obj": {
+      "doc": "执行特效adjust俯仰角按breack物体。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "id": "编号 ID",
+        "lower": "lower（浮点参数）",
+        "upper": "upper（浮点参数）"
+      }
+    },
+    "sora.effect.set_speed": {
+      "doc": "设置特效速度。",
+      "params": {
+        "owner": "owner（整数参数）",
+        "id": "编号 ID",
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.effect.load_auto": {
+      "doc": "加载特效自动。",
+      "params": {
+        "name": "资源或目标名称"
+      }
+    },
+    "sora.menu.create": {
+      "doc": "执行菜单创建。",
+      "params": {
+        "slot": "槽位索引",
+        "kind": "类型/种类 ID",
+        "visible_count": "visible 数量",
+        "font_size": "font size（整数参数）"
+      }
+    },
+    "sora.menu.additem": {
+      "doc": "执行菜单additem。",
+      "params": {
+        "slot": "槽位索引",
+        "text": "文本字符串",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.menu.open": {
+      "doc": "执行菜单打开。",
+      "params": {
+        "slot": "槽位索引",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "mode": "模式",
+        "script": "script（字符串参数）"
+      }
+    },
+    "sora.menu.close": {
+      "doc": "执行菜单关闭。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.menu.wait": {
+      "doc": "执行菜单等待。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.menu.is_canceled": {
+      "doc": "检查是否菜单已取消。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.menu.disable_item": {
+      "doc": "禁用菜单道具。",
+      "params": {
+        "slot": "槽位索引",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.menu.grayout_item": {
+      "doc": "执行菜单置灰状态道具。",
+      "params": {
+        "slot": "槽位索引",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.menu.set_cursor_pos": {
+      "doc": "设置菜单cursor位置。",
+      "params": {
+        "slot": "槽位索引",
+        "selected": "selected（整数参数）"
+      }
+    },
+    "sora.menu.get_cursor_pos": {
+      "doc": "获取菜单cursor位置。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.menu.enable_update": {
+      "doc": "启用菜单更新。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.item.add": {
+      "doc": "执行道具添加。",
+      "params": {
+        "id": "编号 ID",
+        "count": "数量",
+        "notify": "notify（整数参数）"
+      }
+    },
+    "sora.item.sub": {
+      "doc": "执行道具扣除。",
+      "params": {
+        "id": "编号 ID",
+        "count": "数量"
+      }
+    },
+    "sora.item.count_get": {
+      "doc": "执行道具数量获取。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.item.gold_add": {
+      "doc": "增加玩家持有的米拉（货币）。",
+      "params": {
+        "amount": "增加的米拉数量"
+      }
+    },
+    "sora.item.gold_sub": {
+      "doc": "执行道具米拉扣除。",
+      "params": {
+        "amount": "数量"
+      }
+    },
+    "sora.item.gold_get": {
+      "doc": "执行道具米拉获取。",
+      "params": {}
+    },
+    "sora.item.set_used": {
+      "doc": "设置道具used。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.item.is_eat": {
+      "doc": "检查是否道具eat。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.item.is_food": {
+      "doc": "检查是否道具food。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.savedata.auto_save": {
+      "doc": "执行存档自动存档。",
+      "params": {}
+    },
+    "sora.savedata.open_menu": {
+      "doc": "打开存档菜单。",
+      "params": {
+        "slot": "槽位索引"
+      }
+    },
+    "sora.savedata.capture_thumbnail": {
+      "doc": "执行存档capturethumbnail。",
+      "params": {}
+    },
+    "sora.savedata.auto_chapter_save": {
+      "doc": "触发章节结束自动存档并等待存档完成。",
+      "params": {
+        "chapter_id": "自动存档章节编号"
+      }
+    },
+    "sora.portrait.create": {
+      "doc": "在屏幕上创建并显示 2D 立绘/插画。",
+      "params": {
+        "portrait_id": "立绘槽位 ID",
+        "path": "贴图资源路径",
+        "x": "屏幕 X 坐标",
+        "y": "屏幕 Y 坐标",
+        "width": "显示宽度",
+        "height": "显示高度",
+        "centered": "非 0 以中心点对齐"
+      }
+    },
+    "sora.portrait.release": {
+      "doc": "执行立绘释放。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.portrait.show": {
+      "doc": "执行立绘显示。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.portrait.hide": {
+      "doc": "执行立绘隐藏。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.portrait.set_color": {
+      "doc": "插值设置立绘的 RGB 颜色。",
+      "params": {
+        "portrait_id": "立绘槽位 ID",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.portrait.set_alpha": {
+      "doc": "设置立绘不透明度。",
+      "params": {
+        "id": "编号 ID",
+        "alpha": "不透明度",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.portrait.set_top_most": {
+      "doc": "设置立绘topmost。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.portrait.set_pos": {
+      "doc": "设置立绘位置。",
+      "params": {
+        "id": "编号 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.portrait.set_scale": {
+      "doc": "设置立绘缩放。",
+      "params": {
+        "id": "编号 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.portrait.set_render_layer": {
+      "doc": "设置立绘renderlayer。",
+      "params": {
+        "id": "编号 ID",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.screen.blur_set_default": {
+      "doc": "执行屏幕动态模糊设置default。",
+      "params": {
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.screen.blur_set_camera": {
+      "doc": "设置相机动态模糊参数与淡入淡出包络。",
+      "params": {
+        "strength": "模糊强度",
+        "intensity": "模糊浓度",
+        "depth_start": "模糊起始深度",
+        "depth_end": "模糊结束深度",
+        "unused_mode": "未使用参数",
+        "fade_in": "淡入时长（秒）",
+        "sustain": "持续时长（秒）",
+        "fade_out": "淡出时长（秒）"
+      }
+    },
+    "sora.screen.blur_set_radial": {
+      "doc": "设置径向动态模糊参数与中心点。",
+      "params": {
+        "target_x": "径向中心 X",
+        "target_y": "径向中心 Y",
+        "target_z": "径向中心 Z",
+        "world_space": "非 0 表示目标为世界空间坐标",
+        "strength": "模糊强度",
+        "intensity": "模糊浓度",
+        "radial_radius": "中心清晰半径",
+        "radial_exp": "径向衰减指数",
+        "fade_in": "淡入时长（秒）",
+        "sustain": "持续时长（秒）",
+        "fade_out": "淡出时长（秒）",
+        "depth_start": "模糊起始深度",
+        "depth_end": "模糊结束深度",
+        "overlay_pass": "非 0 在叠加层渲染"
+      }
+    },
+    "sora.screen.blur_attach_chr": {
+      "doc": "执行屏幕动态模糊附加物角色。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "name": "资源或目标名称",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "strength": "强度",
+        "intensity": "浓度/强度",
+        "radial_radius": "radial radius（浮点参数）",
+        "radial_exp": "radial exp（浮点参数）",
+        "fade_in": "fade in（浮点参数）",
+        "hold": "hold（浮点参数）",
+        "fade_out": "fade out（浮点参数）",
+        "depth_start": "depth start（浮点参数）",
+        "depth_end": "depth end（浮点参数）"
+      }
+    },
+    "sora.screen.blur_end": {
+      "doc": "执行屏幕动态模糊结束。",
+      "params": {
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.screen.dof_set_enable": {
+      "doc": "启用或禁用景深（DoF）后处理效果。",
+      "params": {
+        "enabled": "非 0 启用景深"
+      }
+    },
+    "sora.screen.dof_set_blur_level": {
+      "doc": "执行屏幕景深设置动态模糊等级。",
+      "params": {
+        "target": "target（浮点参数）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.dof_set_focus_camera_look": {
+      "doc": "执行屏幕景深设置focus相机视线。",
+      "params": {
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.dof_set_focus_chr": {
+      "doc": "将景深焦点对准指定角色的骨骼节点及偏移处。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "node_name": "骨骼/模型节点名",
+        "offset_x": "X 偏移",
+        "offset_y": "Y 偏移",
+        "offset_z": "Z 偏移",
+        "follow": "非 0 持续追踪角色",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.screen.dof_set_focus_pos": {
+      "doc": "执行屏幕景深设置focus位置。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "z": "Z 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.dof_set_focus_range": {
+      "doc": "执行屏幕景深设置focus范围。",
+      "params": {
+        "start": "起始值或偏移",
+        "end_val": "结束值或偏移",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.monotone_set_intensity": {
+      "doc": "执行屏幕单色滤镜设置intensity。",
+      "params": {
+        "target": "target（浮点参数）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.monotone_set_mul_color": {
+      "doc": "设置画面单色滤镜正片叠底 RGB 颜色。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量"
+      }
+    },
+    "sora.screen.monotone_set_add_color": {
+      "doc": "设置画面单色滤镜叠加 RGB 颜色。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量"
+      }
+    },
+    "sora.screen.negaposi_set_intensity": {
+      "doc": "执行屏幕negaposi设置intensity。",
+      "params": {
+        "target": "target（浮点参数）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.map_mask_set_intensity": {
+      "doc": "执行屏幕地图遮罩设置intensity。",
+      "params": {
+        "target": "target（浮点参数）",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.map_mask_set_color": {
+      "doc": "设置地图遮罩层 RGB 颜色。",
+      "params": {
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量"
+      }
+    },
+    "sora.screen.pause_filter_on": {
+      "doc": "淡入画面暂停/合成滤镜。",
+      "params": {
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.screen.pause_filter_off": {
+      "doc": "淡出画面暂停/合成滤镜。",
+      "params": {
+        "duration": "插值持续时长（秒）"
+      }
+    },
+    "sora.screen.dof_set_near_fade_exp": {
+      "doc": "执行屏幕景深设置near淡入淡出经验值。",
+      "params": {
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.dof_set_far_fade_exp": {
+      "doc": "执行屏幕景深设置far淡入淡出经验值。",
+      "params": {
+        "value": "数值或通用参数",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.screen.blur_set_line": {
+      "doc": "设置线性方向动态模糊参数。",
+      "params": {
+        "target_x": "参考点 X",
+        "target_y": "参考点 Y",
+        "target_z": "参考点 Z",
+        "angle": "模糊方向角度（度）",
+        "strength": "模糊强度",
+        "intensity": "模糊浓度",
+        "fade_in": "淡入时长（秒）",
+        "sustain": "持续时长（秒）",
+        "fade_out": "淡出时长（秒）",
+        "depth_start": "模糊起始深度",
+        "depth_end": "模糊结束深度"
+      }
+    },
+    "sora.screen.is_pause_filter_active": {
+      "doc": "检查是否屏幕暂停滤镜active。",
+      "params": {}
+    },
+    "sora.screen.set_ui_vfx_low_resolution": {
+      "doc": "切换 UI 特效的低分辨率渲染模式。",
+      "params": {
+        "enabled": "非 0 启用 UI 特效低分辨率渲染"
+      }
+    },
+    "sora.avoice.play": {
+      "doc": "按 ID 排队并播放主动语音（Active Voice）。",
+      "params": {
+        "avoice_id": "主动语音 ID",
+        "unused_opt": "未使用可选参数"
+      }
+    },
+    "sora.avoice.wait": {
+      "doc": "等待指定主动语音播放完毕。",
+      "params": {
+        "avoice_id": "主动语音 ID"
+      }
+    },
+    "sora.avoice.play_general": {
+      "doc": "播放主动语音general。",
+      "params": {
+        "kind": "类型/种类 ID",
+        "options": "options（整数参数）"
+      }
+    },
+    "sora.avoice.clear": {
+      "doc": "执行主动语音清除。",
+      "params": {}
+    },
+    "sora.avoice.is_play": {
+      "doc": "检查指定主动语音是否正在排队或播放。",
+      "params": {
+        "avoice_id": "主动语音 ID"
+      }
+    },
+    "sora.mapjump.register_spot_by_region": {
+      "doc": "解锁指定区域内的全部快速移动传送点。",
+      "params": {
+        "region_id": "区域分组 ID"
+      }
+    },
+    "sora.mapjump.unregister_spot": {
+      "doc": "锁定/注销指定快速移动传送点。",
+      "params": {
+        "spot_id": "传送点 ID"
+      }
+    },
+    "sora.mapjump.set_grayout": {
+      "doc": "将指定快速移动传送点置灰（暂不可传送）。",
+      "params": {
+        "spot_id": "传送点 ID"
+      }
+    },
+    "sora.mapjump.set_grayout_by_region": {
+      "doc": "将指定区域内全部快速移动传送点置灰。",
+      "params": {
+        "region_id": "区域分组 ID"
+      }
+    },
+    "sora.mapjump.reset_grayout": {
+      "doc": "取消指定快速移动传送点的置灰状态。",
+      "params": {
+        "spot_id": "传送点 ID"
+      }
+    },
+    "sora.mapjump.reset_grayout_by_area": {
+      "doc": "取消指定大区下全部快速移动传送点的置灰状态。",
+      "params": {
+        "area_id": "传送大区 ID"
+      }
+    },
+    "sora.mapjump.select_map": {
+      "doc": "直接快速传送至指定传送点。",
+      "params": {
+        "spot_id": "传送点 ID"
+      }
+    },
+    "sora.mapjump.register_notify": {
+      "doc": "登记快速移动notify。",
+      "params": {}
+    },
+    "sora.mapjump.reset_states": {
+      "doc": "重置快速移动states。",
+      "params": {}
+    },
+    "sora.ui.open_cinema_frame": {
+      "doc": "打开界面cinema帧。",
+      "params": {}
+    },
+    "sora.ui.close_cinema_frame": {
+      "doc": "关闭界面cinema帧。",
+      "params": {}
+    },
+    "sora.ui.wait_button": {
+      "doc": "等待界面button。",
+      "params": {
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "show_icon": "show icon（整数参数）",
+        "se_id": "音效 ID",
+        "text": "文本字符串"
+      }
+    },
+    "sora.ui.create_cutin": {
+      "doc": "创建界面插画演出。",
+      "params": {
+        "id": "编号 ID",
+        "size": "size（整数参数）",
+        "offscreen_id": "offscreen ID"
+      }
+    },
+    "sora.ui.set_cutin_vertex": {
+      "doc": "设置界面插画演出vertex。",
+      "params": {
+        "id": "编号 ID",
+        "corner": "corner（整数参数）",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.ui.cutin_add_chr": {
+      "doc": "执行界面插画演出添加角色。",
+      "params": {
+        "id": "编号 ID",
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.ui.open_cutin": {
+      "doc": "打开界面插画演出。",
+      "params": {
+        "id": "编号 ID",
+        "seconds": "时长（秒）"
+      }
+    },
+    "sora.ui.close_cutin": {
+      "doc": "关闭界面插画演出。",
+      "params": {
+        "id": "编号 ID",
+        "seconds": "时长（秒）"
+      }
+    },
+    "sora.ui.move_cutin": {
+      "doc": "移动界面插画演出。",
+      "params": {
+        "id": "编号 ID",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）",
+        "curve": "插值缓动曲线类型"
+      }
+    },
+    "sora.ui.show_help": {
+      "doc": "显示界面帮助窗口。",
+      "params": {
+        "id": "编号 ID",
+        "battle_help": "battle help（整数参数）",
+        "x": "X 坐标",
+        "y": "Y 坐标"
+      }
+    },
+    "sora.ui.set_cutin_back_color": {
+      "doc": "设置插画演出离屏视图的背景清除色。",
+      "params": {
+        "cutin_id": "插画槽位 ID",
+        "red": "红色分量",
+        "green": "绿色分量",
+        "blue": "蓝色分量",
+        "transparent": "非 0 透明背景，0 不透明背景"
+      }
+    },
+    "sora.ui.set_cutin_alpha": {
+      "doc": "插值设置插画演出主精灵的不透明度。",
+      "params": {
+        "cutin_id": "插画槽位 ID",
+        "alpha": "不透明度",
+        "duration": "插值持续时长（秒）",
+        "curve": "缓动曲线类型"
+      }
+    },
+    "sora.ui.is_help_unlock": {
+      "doc": "检查是否界面帮助窗口解锁。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.ui.help_unlock": {
+      "doc": "执行界面帮助窗口解锁。",
+      "params": {
+        "id": "编号 ID",
+        "announce": "announce（整数参数）"
+      }
+    },
+    "sora.ui.show_realtime_help": {
+      "doc": "显示界面realtime帮助窗口。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.ui.close_realtime_help": {
+      "doc": "关闭界面realtime帮助窗口。",
+      "params": {}
+    },
+    "sora.ui.mapname_effect": {
+      "doc": "执行界面地名特效。",
+      "params": {
+        "name": "资源或目标名称",
+        "x": "X 坐标",
+        "y": "Y 坐标",
+        "duration": "持续时长（秒）"
+      }
+    },
+    "sora.ui.mapname_effect_wait": {
+      "doc": "执行界面地名特效等待。",
+      "params": {}
+    },
+    "sora.ui.set_cutin_dynamic_resolution": {
+      "doc": "设置界面插画演出动态resolution。",
+      "params": {
+        "id": "编号 ID",
+        "scale": "缩放比例",
+        "budget": "budget（浮点参数）"
+      }
+    },
+    "sora.ui.show_tips": {
+      "doc": "显示界面提示。",
+      "params": {
+        "id": "编号 ID",
+        "seconds": "时长（秒）"
+      }
+    },
+    "sora.quest.set_flag": {
+      "doc": "设置任务标志位。",
+      "params": {
+        "index": "索引值",
+        "step": "step（整数参数）"
+      }
+    },
+    "sora.quest.set_state": {
+      "doc": "设置任务state。",
+      "params": {
+        "index": "索引值",
+        "flags": "选项标志位"
+      }
+    },
+    "sora.quest.set_add_bp": {
+      "doc": "设置任务添加bp。",
+      "params": {
+        "index": "索引值",
+        "amount": "数量"
+      }
+    },
+    "sora.quest.check_state": {
+      "doc": "检查任务state。",
+      "params": {
+        "index": "索引值",
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.quest.open_report": {
+      "doc": "打开游击士任务报告结算界面。",
+      "params": {
+        "voice_param": "报告语音参数"
+      },
+      "variadic_doc": "待结算的任务 ID 列表"
+    },
+    "sora.quest.report_wait_close": {
+      "doc": "执行任务report等待关闭。",
+      "params": {}
+    },
+    "sora.quest.check_open": {
+      "doc": "检查任务打开。",
+      "params": {}
+    },
+    "sora.quest.check_wait_close": {
+      "doc": "检查任务等待关闭。",
+      "params": {}
+    },
+    "sora.quest.get_add_bp": {
+      "doc": "获取任务添加bp。",
+      "params": {
+        "index": "索引值"
+      }
+    },
+    "sora.quest.get_report_voiceid": {
+      "doc": "获取任务reportvoiceid。",
+      "params": {
+        "id": "编号 ID",
+        "kind": "类型/种类 ID",
+        "mode": "模式"
+      }
+    },
+    "sora.quest.check_reportable": {
+      "doc": "检查任务reportable。",
+      "params": {}
+    },
+    "sora.quest.end_management": {
+      "doc": "结束任务management。",
+      "params": {}
+    },
+    "sora.chrstatus.set": {
+      "doc": "执行角色状态设置。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chrstatus.clear_craft": {
+      "doc": "清除角色状态战技。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chrstatus.add_craft": {
+      "doc": "添加角色状态战技。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "craft_id": "craft ID"
+      }
+    },
+    "sora.chrstatus.full_craft": {
+      "doc": "执行角色状态full战技。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.chrstatus.check_arts": {
+      "doc": "检查角色状态魔法。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "item_id": "道具 ID"
+      }
+    },
+    "sora.chrstatus.set_equip": {
+      "doc": "设置角色状态装备。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "id": "编号 ID",
+        "free": "free（整数参数）"
+      }
+    },
+    "sora.chrstatus.reset_equip": {
+      "doc": "重置角色状态装备。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引"
+      }
+    },
+    "sora.chrstatus.check_equip": {
+      "doc": "检查角色状态装备。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chrstatus.set_quartz": {
+      "doc": "设置角色状态quartz。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "id": "编号 ID",
+        "free": "free（整数参数）"
+      }
+    },
+    "sora.chrstatus.reset_quartz": {
+      "doc": "重置角色状态quartz。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引"
+      }
+    },
+    "sora.chrstatus.check_quartz": {
+      "doc": "检查角色状态quartz。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "value": "数值或通用参数"
+      }
+    },
+    "sora.chrstatus.set_quartz_slot_level": {
+      "doc": "设置角色状态quartzslot等级。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "slot": "槽位索引",
+        "state": "状态值",
+        "force": "非 0 强制执行"
+      }
+    },
+    "sora.chrstatus.get_quartz_slot_level": {
+      "doc": "获取角色状态quartzslot等级。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "index": "索引值"
+      }
+    },
+    "sora.chrstatus.set_quartz_slot_level_table": {
+      "doc": "设置角色状态quartzslot等级数据表。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "force": "非 0 强制执行"
+      }
+    },
+    "sora.chrstatus.get": {
+      "doc": "执行角色状态获取。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "kind": "类型/种类 ID"
+      }
+    },
+    "sora.chrstatus.set_sbreak_craft": {
+      "doc": "设置角色状态sbreak战技。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）",
+        "skill_id": "技能/战技 ID"
+      }
+    },
+    "sora.shop.execute": {
+      "doc": "执行商店execute。",
+      "params": {
+        "shop_id": "商店 ID",
+        "slot": "槽位索引",
+        "use_layer4": "use layer4（整数参数）"
+      }
+    },
+    "sora.shop.open": {
+      "doc": "执行商店打开。",
+      "params": {}
+    },
+    "sora.shop.close": {
+      "doc": "执行商店关闭。",
+      "params": {}
+    },
+    "sora.shop.wait_close": {
+      "doc": "等待商店关闭。",
+      "params": {}
+    },
+    "sora.shop.apply_camera": {
+      "doc": "应用当前商店的预设相机机位。",
+      "params": {
+        "unused_opt": "未使用参数"
+      }
+    },
+    "sora.shop.change_voice": {
+      "doc": "修改商店店主开场语音 ID。",
+      "params": {
+        "unused_opt": "未使用参数",
+        "voice_id": "语音 ID"
+      }
+    },
+    "sora.shop.get_flag": {
+      "doc": "获取商店标志位。",
+      "params": {
+        "shop_id": "商店 ID"
+      }
+    },
+    "sora.shop.get_guest_chara": {
+      "doc": "获取商店guest角色。",
+      "params": {}
+    },
+    "sora.shop.get_action": {
+      "doc": "获取商店action。",
+      "params": {}
+    },
+    "sora.shop.set_action": {
+      "doc": "设置商店action。",
+      "params": {
+        "bits": "bits（整数参数）"
+      }
+    },
+    "sora.game.return_to_title": {
+      "doc": "执行游戏return到目标title。",
+      "params": {}
+    },
+    "sora.game.end_uds_activity": {
+      "doc": "结束平台活动追踪条目（PC 端为空操作）。",
+      "params": {
+        "activity_id": "平台活动 ID"
+      }
+    },
+    "sora.game.start_uds_activity": {
+      "doc": "开始平台活动追踪条目（PC 端为空操作）。",
+      "params": {
+        "activity_id": "平台活动 ID"
+      }
+    },
+    "sora.game.change_high_speed_mode_disable": {
+      "doc": "切换/修改游戏high速度模式禁用状态。",
+      "params": {}
+    },
+    "sora.game.update_achieve": {
+      "doc": "更新游戏achieve。",
+      "params": {
+        "id": "编号 ID"
+      }
+    },
+    "sora.game.set_achieve_trophy_check_enable": {
+      "doc": "启用或禁用成就/奖杯解锁检测。",
+      "params": {
+        "enabled": "非 0 启用奖杯检测"
+      }
+    },
+    "sora.game.set_pause": {
+      "doc": "设置或解除全局游戏暂停状态。",
+      "params": {
+        "paused": "非 0 暂停，0 恢复"
+      }
+    },
+    "sora.game.open_note_menu": {
+      "doc": "打开游戏note菜单。",
+      "params": {
+        "key": "属性或查询键",
+        "page": "page（整数参数）"
+      }
+    },
+    "sora.game.get_note_action": {
+      "doc": "获取游戏noteaction。",
+      "params": {}
+    },
+    "sora.game.update_tips_unlock": {
+      "doc": "更新游戏提示解锁。",
+      "params": {}
+    },
+    "sora.game.set_foot_print_chr": {
+      "doc": "设置地图脚印效果对应的角色 ID。",
+      "params": {
+        "chara_id": "目标角色 ID（支持 sora.chara.*）"
+      }
+    },
+    "sora.game.set_high_speed_mode_input_disable": {
+      "doc": "设置游戏high速度模式input禁用状态。",
+      "params": {
+        "active": "active（整数参数）"
+      }
+    }
+  }
+}

@@ -1,22 +1,162 @@
-"""Generates sora_runtime.lua, sora.meta.lua (VS Code LuaLS ---@meta), and .luarc.json."""
+"""Generates sora_runtime.lua, per-locale sora.meta.lua (LuaLS ---@meta), and .luarc.json."""
 
 from __future__ import annotations
 
 import json
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
-from .command_registry import CHARA_CONSTANTS, CHARA_ID_TO_NAME, COMMAND_GROUPS, CommandEntry, CommandRegistry
+from .command_registry import CommandEntry, CommandRegistry
+from .game_profile import BASE_LOCALE, CommandSignature, GameProfile, LocaleBundle
 from .lua_codegen import escape_lua_string
 
 
-def _lua_default_literal(d: Dict[str, Any]) -> str:
+DEFAULT_EN_UI: Dict[str, str] = {
+    "wrapper_label": "wrapper",
+    "default_label": "default",
+    "varout_label": "output reference (varout)",
+    "chara_table_doc": "Special character ID constants",
+    "group_table_fmt": "Command group {gid} ({count} commands)",
+}
+
+DEFAULT_BUILTINS_EN: List[Dict[str, Any]] = [
+    {
+        "name": "sora.cmd",
+        "doc": "Invoke a raw script command by group and command ID.",
+        "params": [
+            ("group", "integer", "Command group ID"),
+            ("command", "integer", "Command index within group"),
+            ("...", "integer|number|string|SoraRef", "Raw command arguments"),
+        ],
+        "return": ("integer|number|string|nil", ""),
+        "signature": "function sora.cmd(group, command, ...) end",
+    },
+    {
+        "name": "sora.call",
+        "doc": "Call a function in another script (Opcode::CallScript).",
+        "params": [
+            ("script_name", "string", "Target script name (empty string for current script)"),
+            ("func_name", "string", "Target function name"),
+            ("...", "integer|number|string|SoraRef", "Call arguments"),
+        ],
+        "return": ("integer|number|string|nil", ""),
+        "signature": "function sora.call(script_name, func_name, ...) end",
+    },
+    {
+        "name": "sora.goto_script",
+        "doc": "Tail-jump to a function in another script, replacing the active thread (Opcode::GotoScript).",
+        "params": [
+            ("script_name", "string", "Target script name"),
+            ("func_name", "string", "Target function name"),
+            ("...", "integer|number|string|SoraRef", "Call arguments"),
+        ],
+        "return": None,
+        "signature": "function sora.goto_script(script_name, func_name, ...) end",
+    },
+    {
+        "name": "sora.ref",
+        "doc": "Create a varout reference box holding an initial value.",
+        "generic": "T",
+        "params": [("initial", "T", "Initial value")],
+        "return": ("SoraRef<T>", ""),
+        "signature": "function sora.ref(initial) end",
+    },
+    {
+        "name": "sora.field_ref",
+        "doc": "Create a varout reference proxy bound to a table field (typically globals).",
+        "params": [
+            ("tbl", "table", "Target table"),
+            ("key", "string", "Field name"),
+        ],
+        "return": ("SoraRef<any>", ""),
+        "signature": "function sora.field_ref(tbl, key) end",
+    },
+    {
+        "name": "sora.is_true",
+        "doc": "Evaluate #scp truthiness (strings are false; floats truncate to int; non-zero ints are true).",
+        "params": [("v", "any", "Value to test")],
+        "return": ("boolean", ""),
+        "signature": "function sora.is_true(v) end",
+    },
+    {
+        "name": "sora.b2i",
+        "doc": "Convert a Lua boolean to #scp integer (1 or 0).",
+        "params": [("v", "boolean", "Boolean value")],
+        "return": ("integer", ""),
+        "signature": "function sora.b2i(v) end",
+    },
+    {
+        "name": "sora.div",
+        "doc": "Perform #scp division (truncating int division when both operands are integers, float otherwise).",
+        "params": [
+            ("a", "number", "Dividend"),
+            ("b", "number", "Divisor"),
+        ],
+        "return": ("number", ""),
+        "signature": "function sora.div(a, b) end",
+    },
+    {
+        "name": "sora.mod",
+        "doc": "Perform 30-bit signed #scp remainder (truncating toward zero).",
+        "params": [
+            ("a", "number", "Dividend"),
+            ("b", "number", "Divisor"),
+        ],
+        "return": ("integer", ""),
+        "signature": "function sora.mod(a, b) end",
+    },
+    {
+        "name": "sora.land",
+        "doc": "Eager #scp logical AND returning 0 or 1.",
+        "params": [("a", "any", "Left operand"), ("b", "any", "Right operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.land(a, b) end",
+    },
+    {
+        "name": "sora.lor",
+        "doc": "Eager #scp logical OR returning 0 or 1.",
+        "params": [("a", "any", "Left operand"), ("b", "any", "Right operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.lor(a, b) end",
+    },
+    {
+        "name": "sora.lnot",
+        "doc": "#scp logical NOT returning 0 or 1.",
+        "params": [("a", "any", "Operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.lnot(a) end",
+    },
+    {
+        "name": "sora.band",
+        "doc": "30-bit signed #scp bitwise AND.",
+        "params": [("a", "number", "Left operand"), ("b", "number", "Right operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.band(a, b) end",
+    },
+    {
+        "name": "sora.bor",
+        "doc": "30-bit signed #scp bitwise OR.",
+        "params": [("a", "number", "Left operand"), ("b", "number", "Right operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.bor(a, b) end",
+    },
+    {
+        "name": "sora.bnot",
+        "doc": "30-bit signed #scp bitwise NOT.",
+        "params": [("a", "number", "Operand")],
+        "return": ("integer", ""),
+        "signature": "function sora.bnot(a) end",
+    },
+]
+
+
+def _lua_default_literal(d: Dict[str, Any], chara_id_to_name: Dict[int, str]) -> str:
     kind = d.get("kind")
     val = d.get("value")
     if kind == "int":
         iv = int(val)
-        if iv in CHARA_ID_TO_NAME:
-            return f"sora.chara.{CHARA_ID_TO_NAME[iv]}"
+        if iv in chara_id_to_name:
+            return f"sora.chara.{chara_id_to_name[iv]}"
         return str(iv)
     if kind == "float":
         s = repr(float(val))
@@ -39,8 +179,24 @@ def _meta_type_of_default(d: Dict[str, Any]) -> str:
     return "any"
 
 
-def generate_sora_runtime_lua(registry: CommandRegistry) -> str:
+def _get_ui_text(key: str, locale: Optional[LocaleBundle], fallback: Optional[LocaleBundle]) -> str:
+    if locale is not None and key in locale.ui:
+        return locale.ui[key]
+    if fallback is not None and key in fallback.ui:
+        return fallback.ui[key]
+    return DEFAULT_EN_UI.get(key, key)
+
+
+def generate_sora_runtime_lua(
+    registry: CommandRegistry,
+    en_locale: Optional[LocaleBundle] = None,
+) -> str:
     """Generate runnable Lua 5.4 runtime contract (sora_runtime.lua)."""
+    profile: Optional[GameProfile] = registry.profile
+    groups = profile.groups if profile is not None else registry.groups
+    chara_constants = profile.chara_constants if profile is not None else []
+    chara_id_to_name = profile.chara_id_to_name if profile is not None else {}
+
     lines: List[str] = [
         "-- Auto-generated by scp2lua/meta_gen.py",
         "-- Lua 5.4 runtime contract matching #scp Thread & Value semantics.",
@@ -176,39 +332,39 @@ def generate_sora_runtime_lua(registry: CommandRegistry) -> str:
         "",
         "sora.chara = {",
     ]
-    for cname, cval, cdoc in CHARA_CONSTANTS:
-        lines.append(f"    {cname} = {cval}, -- {cdoc}")
+    for cc in chara_constants:
+        cdoc = en_locale.chara.get(cc.name, "") if en_locale is not None else ""
+        if cdoc:
+            lines.append(f"    {cc.name} = {cc.value}, -- {cdoc}")
+        else:
+            lines.append(f"    {cc.name} = {cc.value},")
     lines.append("}")
     lines.append("")
 
-    # Initialize all 28 group tables
-    for gid in sorted(COMMAND_GROUPS):
-        gname = COMMAND_GROUPS[gid]
+    for gid in sorted(groups):
+        gname = groups[gid]
         lines.append(f"sora.{gname} = {{}}")
     lines.append("")
 
-    # Generate forwarding functions for every registered command and alias
+    # Always keep p0..pN inside sora_runtime.lua to guarantee zero shadowing of `sora` or Lua globals
     for e in registry.entries:
         if e.is_variadic or not e.arg_map:
             call_expr = f"sora.cmd({e.group}, {e.command}, ...)"
             if e.return_type == "bool":
                 call_expr = f"sora.is_true({call_expr})"
-            lines.append(
-                f"function sora.{e.group_name}.{e.method}(...) return {call_expr} end"
-            )
+            lines.append(f"function sora.{e.group_name}.{e.method}(...) return {call_expr} end")
             continue
 
         params = [f"p{i}" for i in range(e.param_count)]
-        # Apply default values matching Function::defaultsOffset (aligned to trailing params)
         def_stmts: List[str] = []
         if e.defaults:
             first_def = e.param_count - len(e.defaults)
             for di, d in enumerate(e.defaults):
                 pidx = first_def + di
                 if 0 <= pidx < e.param_count:
-                    def_stmts.append(f"if p{pidx} == nil then p{pidx} = {_lua_default_literal(d)} end")
+                    lit = _lua_default_literal(d, chara_id_to_name)
+                    def_stmts.append(f"if p{pidx} == nil then p{pidx} = {lit} end")
 
-        # Build CMD arguments in exact Thread::Argument(0..argc-1) order
         fwd_args: List[str] = []
         for slot in e.arg_map:
             if slot.kind == "param":
@@ -246,180 +402,257 @@ def generate_sora_runtime_lua(registry: CommandRegistry) -> str:
     return "\n".join(lines)
 
 
-def generate_sora_meta_lua(registry: CommandRegistry) -> str:
-    """Generate VS Code LuaLS (sumneko.lua) ---@meta declaration file."""
+def _lookup_cmd_doc(
+    full_name: str,
+    locale: Optional[LocaleBundle],
+    fallback: Optional[LocaleBundle],
+) -> Tuple[str, Dict[str, str], str, str]:
+    loc_entry = locale.commands.get(full_name, {}) if locale is not None else {}
+    fb_entry = fallback.commands.get(full_name, {}) if fallback is not None else {}
+    doc = str(loc_entry.get("doc") or fb_entry.get("doc") or "")
+    ret_doc = str(loc_entry.get("return_doc") or fb_entry.get("return_doc") or "")
+    var_doc = str(loc_entry.get("variadic_doc") or fb_entry.get("variadic_doc") or "")
+    pdocs: Dict[str, str] = {}
+    for src in (fb_entry.get("params", {}), loc_entry.get("params", {})):
+        if isinstance(src, dict):
+            for k, v in src.items():
+                if v:
+                    pdocs[str(k)] = str(v)
+    return doc, pdocs, ret_doc, var_doc
+
+
+def _resolve_meta_return_type(entry: CommandEntry, sig: Optional[CommandSignature]) -> Optional[str]:
+    if sig is not None and sig.return_type is not None:
+        if sig.return_type == "void":
+            return None
+        return sig.return_type
+    if entry.return_type == "bool":
+        return "boolean"
+    if entry.return_type == "int":
+        return "integer"
+    return "integer|number|string|nil"
+
+
+def generate_sora_meta_lua(
+    registry: CommandRegistry,
+    signatures: Optional[Dict[str, CommandSignature]] = None,
+    locale: Optional[LocaleBundle] = None,
+    fallback_locale: Optional[LocaleBundle] = None,
+) -> str:
+    """Generate LuaLS (sumneko.lua) ---@meta declaration file for a specific locale."""
+    profile: Optional[GameProfile] = registry.profile
+    groups = profile.groups if profile is not None else registry.groups
+    chara_constants = profile.chara_constants if profile is not None else []
+    chara_id_to_name = profile.chara_id_to_name if profile is not None else {}
+    game_label = profile.display_name if profile is not None else "scp2lua"
+    lang_id = locale.lang if locale is not None else BASE_LOCALE
+
+    wrapper_label = _get_ui_text("wrapper_label", locale, fallback_locale)
+    default_label = _get_ui_text("default_label", locale, fallback_locale)
+    varout_label = _get_ui_text("varout_label", locale, fallback_locale)
+    chara_table_doc = _get_ui_text("chara_table_doc", locale, fallback_locale)
+    group_table_fmt = _get_ui_text("group_table_fmt", locale, fallback_locale)
+
     lines: List[str] = [
         "---@meta",
-        "-- Auto-generated by scp2lua/meta_gen.py for VS Code Lua Language Server (sumneko.lua).",
+        f"-- Auto-generated by scp2lua/meta_gen.py for Lua Language Server ({game_label}, locale={lang_id}).",
         "",
         "---@class SoraRef<T>",
         "---@field v any",
         "",
         "---@class sora.chara",
     ]
-    for cname, _cval, cdoc in CHARA_CONSTANTS:
-        lines.append(f"---@field {cname} integer {cdoc}")
+    for cc in chara_constants:
+        cdoc = ""
+        if locale is not None and cc.name in locale.chara:
+            cdoc = locale.chara[cc.name]
+        elif fallback_locale is not None and cc.name in fallback_locale.chara:
+            cdoc = fallback_locale.chara[cc.name]
+        suffix = f" {cdoc}" if cdoc else ""
+        lines.append(f"---@field {cc.name} integer{suffix}")
     lines.append("")
 
-    by_group: Dict[int, List[CommandEntry]] = {gid: [] for gid in COMMAND_GROUPS}
+    by_group: Dict[int, List[CommandEntry]] = {gid: [] for gid in groups}
     for e in registry.entries:
-        by_group[e.group].append(e)
+        by_group.setdefault(e.group, []).append(e)
 
-    for gid in sorted(COMMAND_GROUPS):
-        gname = COMMAND_GROUPS[gid]
+    for gid in sorted(groups):
+        gname = groups[gid]
         lines.append(f"---@class sora.{gname}")
         lines.append(f"local _{gname} = {{}}")
         lines.append("")
-        for e in by_group[gid]:
+        for e in by_group.get(gid, []):
+            sig = signatures.get(e.full_name) if signatures else None
+            doc, pdocs, ret_doc, var_doc = _lookup_cmd_doc(e.full_name, locale, fallback_locale)
+            if not doc and e.doc:
+                doc = e.doc
+
             header_doc = f"CommandGroup {e.group} ({e.group_name}) #{e.command}"
             if e.wrapper_name:
-                header_doc += f" (原版封装: {e.wrapper_name})"
+                header_doc += f" ({wrapper_label}: {e.wrapper_name})"
             lines.append(f"---{header_doc}")
-            if e.doc:
-                lines.append(f"---{e.doc}")
+            if doc:
+                lines.append(f"---{doc}")
 
-            if e.return_type == "bool":
-                meta_ret = "boolean"
-            elif e.return_type == "int":
-                meta_ret = "integer"
-            else:
-                meta_ret = "integer|number|string|nil"
+            meta_ret = _resolve_meta_return_type(e, sig)
 
-            if e.is_variadic or not e.arg_map:
-                lines.append("---@param ... integer|number|string|SoraRef")
-                lines.append(f"---@return {meta_ret}")
-                lines.append(f"function _{gname}.{e.method}(...) end")
+            if e.is_variadic or (not e.arg_map and e.param_count == 0 and (sig is None or sig.variadic_type is not None)):
+                leading_names: List[str] = []
+                if sig is not None and sig.params:
+                    for p in sig.params:
+                        leading_names.append(p.name)
+                        pdesc = pdocs.get(p.name, "")
+                        suffix = f" {pdesc}" if pdesc else ""
+                        lines.append(f"---@param {p.name} {p.type}{suffix}")
+                vtype = sig.variadic_type if (sig is not None and sig.variadic_type) else "integer|number|string|SoraRef"
+                vsuffix = f" {var_doc}" if var_doc else ""
+                lines.append(f"---@param ... {vtype}{vsuffix}")
+                if meta_ret:
+                    rsuffix = f" {ret_doc}" if ret_doc else ""
+                    lines.append(f"---@return {meta_ret}{rsuffix}")
+                sig_args = ", ".join(leading_names + ["..."])
+                lines.append(f"function _{gname}.{e.method}({sig_args}) end")
             else:
                 first_def = e.param_count - len(e.defaults)
                 varout_set = set(e.varout_params)
                 params: List[str] = []
                 for pi in range(e.param_count):
-                    pname = f"arg{pi}"
+                    if sig is not None and pi < len(sig.params):
+                        pname = sig.params[pi].name
+                        sig_type = sig.params[pi].type
+                    else:
+                        pname = f"arg{pi}"
+                        sig_type = None
                     params.append(pname)
+                    is_opt = pi >= first_def and (pi - first_def) < len(e.defaults)
                     if pi in varout_set:
                         ptype = "SoraRef"
-                        pdesc = "输出引用参数 (varout)"
-                    elif pi >= first_def and (pi - first_def) < len(e.defaults):
+                        base_desc = pdocs.get(pname, "")
+                        if base_desc:
+                            pdesc = f"{base_desc} ({varout_label})"
+                        else:
+                            pdesc = varout_label
+                    elif is_opt:
                         d = e.defaults[pi - first_def]
-                        ptype = _meta_type_of_default(d)
-                        pdesc = f"默认 {_lua_default_literal(d)}"
+                        ptype = sig_type or _meta_type_of_default(d)
+                        def_lit = _lua_default_literal(d, chara_id_to_name)
+                        base_desc = pdocs.get(pname, "")
+                        if base_desc:
+                            pdesc = f"{base_desc} ({default_label} {def_lit})"
+                        else:
+                            pdesc = f"{default_label} {def_lit}"
                     else:
-                        ptype = "integer|number|string"
-                        pdesc = ""
-                    opt = "?" if pi >= first_def else ""
+                        ptype = sig_type or "integer|number|string"
+                        pdesc = pdocs.get(pname, "")
+                    opt = "?" if is_opt else ""
                     suffix = f" {pdesc}" if pdesc else ""
                     lines.append(f"---@param {pname}{opt} {ptype}{suffix}")
-                lines.append(f"---@return {meta_ret}")
+                if meta_ret:
+                    rsuffix = f" {ret_doc}" if ret_doc else ""
+                    lines.append(f"---@return {meta_ret}{rsuffix}")
                 lines.append(f"function _{gname}.{e.method}({', '.join(params)}) end")
             lines.append("")
 
     lines.append("---@class sora")
-    lines.append("---@field chara sora.chara 特殊角色 ID 常量表")
-    for gid in sorted(COMMAND_GROUPS):
-        gname = COMMAND_GROUPS[gid]
-        lines.append(f"---@field {gname} sora.{gname} 命令组 {gid} ({len(by_group[gid])} 条命令)")
+    lines.append(f"---@field chara sora.chara {chara_table_doc}")
+    for gid in sorted(groups):
+        gname = groups[gid]
+        gdoc = ""
+        if locale is not None and gname in locale.groups:
+            gdoc = locale.groups[gname]
+        elif fallback_locale is not None and gname in fallback_locale.groups:
+            gdoc = fallback_locale.groups[gname]
+        else:
+            gdoc = group_table_fmt.format(gid=gid, count=len(by_group.get(gid, [])))
+        lines.append(f"---@field {gname} sora.{gname} {gdoc}")
     lines.append("sora = {}")
     lines.append("")
-    lines.extend([
-        "---直接调用原版底层命令 (group, command, ...)",
-        "---@param group integer 命令组号 (0..27)",
-        "---@param command integer 命令号",
-        "---@param ... integer|number|string|SoraRef",
-        "---@return integer|number|string|nil",
-        "function sora.cmd(group, command, ...) end",
-        "",
-        "---跨脚本调用另一脚本中的函数（对应 Opcode::CallScript）",
-        "---@param script_name string 目标脚本名（空串表示当前脚本）",
-        "---@param func_name string 目标函数名",
-        "---@param ... integer|number|string|SoraRef",
-        "---@return integer|number|string|nil",
-        "function sora.call(script_name, func_name, ...) end",
-        "",
-        "---跨脚本尾跳转并替换当前线程执行目标（对应 Opcode::GotoScript）",
-        "---@param script_name string 目标脚本名",
-        "---@param func_name string 目标函数名",
-        "---@param ... integer|number|string|SoraRef",
-        "function sora.goto_script(script_name, func_name, ...) end",
-        "",
-        "---创建 varout 输出参数引用盒",
-        "---@generic T",
-        "---@param initial T",
-        "---@return SoraRef<T>",
-        "function sora.ref(initial) end",
-        "",
-        "---创建指向全局表字段的 varout 引用代理",
-        "---@param tbl table",
-        "---@param key string",
-        "---@return SoraRef<any>",
-        "function sora.field_ref(tbl, key) end",
-        "",
-        "---按 #scp 规则判定数值真值（字符串为假，浮点截断后非 0 为真，整数非 0 为真）",
-        "---@param v any",
-        "---@return boolean",
-        "function sora.is_true(v) end",
-        "",
-        "---布尔转整数 0/1",
-        "---@param v boolean",
-        "---@return integer",
-        "function sora.b2i(v) end",
-        "",
-        "---按 #scp 规则执行除法（双整数向零截断，任一浮点走浮点除法）",
-        "---@param a number",
-        "---@param b number",
-        "---@return number",
-        "function sora.div(a, b) end",
-        "",
-        "---按 #scp 规则执行 30 位有符号向零取模",
-        "---@param a number",
-        "---@param b number",
-        "---@return integer",
-        "function sora.mod(a, b) end",
-        "",
-        "---按 #scp 规则执行急求值逻辑与/或/非及 30 位位运算",
-        "---@param a any",
-        "---@param b any",
-        "---@return integer",
-        "function sora.land(a, b) end",
-        "---@param a any",
-        "---@param b any",
-        "---@return integer",
-        "function sora.lor(a, b) end",
-        "---@param a any",
-        "---@return integer",
-        "function sora.lnot(a) end",
-        "---@param a number",
-        "---@param b number",
-        "---@return integer",
-        "function sora.band(a, b) end",
-        "---@param a number",
-        "---@param b number",
-        "---@return integer",
-        "function sora.bor(a, b) end",
-        "---@param a number",
-        "---@return integer",
-        "function sora.bnot(a) end",
-        "",
-    ])
+
+    for item in DEFAULT_BUILTINS_EN:
+        bname = item["name"]
+        loc_b = locale.builtins.get(bname, {}) if locale is not None else {}
+        fb_b = fallback_locale.builtins.get(bname, {}) if fallback_locale is not None else {}
+        bdoc = str(loc_b.get("doc") or fb_b.get("doc") or item["doc"])
+        bpdocs: Dict[str, str] = {}
+        for src in (fb_b.get("params", {}), loc_b.get("params", {})):
+            if isinstance(src, dict):
+                for k, v in src.items():
+                    if v:
+                        bpdocs[str(k)] = str(v)
+        lines.append(f"---{bdoc}")
+        if item.get("generic"):
+            lines.append(f"---@generic {item['generic']}")
+        for pname, ptype, pdefault_doc in item["params"]:
+            pdesc = bpdocs.get(pname, pdefault_doc)
+            lines.append(f"---@param {pname} {ptype} {pdesc}" if pdesc else f"---@param {pname} {ptype}")
+        if item["return"] is not None:
+            rtype, rdefault_doc = item["return"]
+            rdoc = str(loc_b.get("return_doc") or fb_b.get("return_doc") or rdefault_doc)
+            lines.append(f"---@return {rtype} {rdoc}" if rdoc else f"---@return {rtype}")
+        lines.append(item["signature"])
+        lines.append("")
+
     return "\n".join(lines)
 
 
-def generate_luarc_json() -> str:
+def generate_luarc_json(library_path: str = "meta/en") -> str:
     cfg = {
         "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
         "runtime.version": "Lua 5.4",
         "diagnostics.globals": ["sora", "globals"],
-        "workspace.library": ["."],
+        "workspace.library": [library_path],
         "workspace.checkThirdParty": False,
         "completion.callSnippet": "Replace",
     }
     return json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
 
 
-def write_runtime_and_meta(registry: CommandRegistry, runtime_dir: str) -> None:
+def write_runtime_and_meta(
+    registry: CommandRegistry,
+    runtime_dir: str,
+    *,
+    signatures: Optional[Dict[str, CommandSignature]] = None,
+    locales: Optional[Dict[str, LocaleBundle]] = None,
+    default_lang: str = BASE_LOCALE,
+) -> List[str]:
+    """Write sora_runtime.lua, meta/<lang>/sora.meta.lua for every locale, and .luarc.json.
+
+    Returns the list of generated locale meta file paths.
+    """
     os.makedirs(runtime_dir, exist_ok=True)
+
+    # Remove legacy flat sora.meta.lua if present so LuaLS never loads duplicates
+    legacy_meta = os.path.join(runtime_dir, "sora.meta.lua")
+    if os.path.isfile(legacy_meta):
+        os.remove(legacy_meta)
+
+    en_locale = locales.get(BASE_LOCALE) if locales else None
     with open(os.path.join(runtime_dir, "sora_runtime.lua"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(generate_sora_runtime_lua(registry))
-    with open(os.path.join(runtime_dir, "sora.meta.lua"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(generate_sora_meta_lua(registry))
+        fh.write(generate_sora_runtime_lua(registry, en_locale=en_locale))
+
+    generated_metas: List[str] = []
+    if locales:
+        lang_items = sorted(locales.items())
+    else:
+        lang_items = [(BASE_LOCALE, LocaleBundle(lang=BASE_LOCALE))]
+
+    for lang_id, bundle in lang_items:
+        meta_dir = os.path.join(runtime_dir, "meta", lang_id)
+        os.makedirs(meta_dir, exist_ok=True)
+        meta_path = os.path.join(meta_dir, "sora.meta.lua")
+        with open(meta_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(
+                generate_sora_meta_lua(
+                    registry,
+                    signatures=signatures,
+                    locale=bundle,
+                    fallback_locale=en_locale if lang_id != BASE_LOCALE else None,
+                )
+            )
+        generated_metas.append(meta_path)
+
+    effective_default = default_lang if (locales and default_lang in locales) else lang_items[0][0]
     with open(os.path.join(runtime_dir, ".luarc.json"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(generate_luarc_json())
+        fh.write(generate_luarc_json(library_path=f"meta/{effective_default}"))
+
+    return generated_metas

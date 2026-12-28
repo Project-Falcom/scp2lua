@@ -6,7 +6,7 @@
     "globals"
   ],
   "workspace.library": [
-    "."
+    "meta/zh-CN"
   ],
   "workspace.checkThirdParty": false,
   "completion.callSnippet": "Replace"

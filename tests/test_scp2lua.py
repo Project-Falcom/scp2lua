@@ -18,11 +18,29 @@ import json
 import math
 import os
 import struct
+import tempfile
 import unittest
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from ..cli import DEFAULT_GAME_DIR, DEFAULT_REGISTRY_PATH, DEFAULT_RUNTIME_DIR, decompile_bytes
-from ..command_registry import COMMAND_GROUPS, CommandRegistry
+from ..cli import (
+    DEFAULT_GAME_DIR,
+    DEFAULT_GAME_PROFILE_DIR,
+    DEFAULT_REGISTRY_PATH,
+    DEFAULT_RUNTIME_DIR,
+    decompile_bytes,
+)
+from ..command_registry import ArgSlotSpec, CommandEntry, CommandRegistry
+from ..game_profile import (
+    CharaConstant,
+    CommandSignature,
+    GameProfile,
+    LocaleBundle,
+    ParamSpec,
+    load_locales,
+    load_signatures,
+    validate_game_data,
+)
+from ..meta_gen import write_runtime_and_meta
 from ..pac_reader import FLAG_LARGE_ENTRIES, FPAC_MAGIC, read_pac_directory, read_pac_file
 from ..scp_parser import (
     VALUE_PAYLOAD_MASK,
@@ -140,7 +158,10 @@ class TestParserAndRegistry(unittest.TestCase):
 
     def test_registry_integrity_and_meta(self) -> None:
         reg = CommandRegistry.load(REGISTRY_PATH)
-        self.assertEqual(len(reg.capacities), len(COMMAND_GROUPS))
+        self.assertIsNotNone(reg.profile)
+        assert reg.profile is not None
+        self.assertEqual(reg.profile.game_id, "sora1st")
+        self.assertEqual(len(reg.capacities), len(reg.groups))
         # Regression check: chrstatus/mapjump must not overwrite chr/map capacities
         self.assertGreaterEqual(reg.capacities[1], 200)
         self.assertGreaterEqual(reg.capacities[11], 100)
@@ -164,23 +185,129 @@ class TestParserAndRegistry(unittest.TestCase):
         self.assertEqual(reg.get_return_type(0, 63), "any")
         self.assertTrue(reg.is_readonly(0, 63))    # sys.info can return float MoveX/MoveY
 
-        # Runtime & meta files must parse cleanly as Lua 5.4 and use sora.is_true (never sora.truthy)
+        # Runtime & per-locale meta files must parse cleanly as Lua 5.4 and avoid duplicate flat sora.meta.lua
         rt_path = os.path.join(RUNTIME_DIR, "sora_runtime.lua")
-        meta_path = os.path.join(RUNTIME_DIR, "sora.meta.lua")
         luarc_path = os.path.join(RUNTIME_DIR, ".luarc.json")
+        self.assertFalse(os.path.exists(os.path.join(RUNTIME_DIR, "sora.meta.lua")))
         with open(rt_path, "r", encoding="utf-8") as fh:
             rt_src = fh.read()
         check_lua54_source(rt_src, rt_path)
         self.assertIn("function sora.is_true(", rt_src)
         self.assertNotIn("sora.truthy", rt_src)
-        with open(meta_path, "r", encoding="utf-8") as fh:
-            meta_src = fh.read()
-        check_lua54_source(meta_src, meta_path)
-        self.assertIn("function sora.is_true(", meta_src)
-        self.assertNotIn("sora.truthy", meta_src)
+
+        meta_files = sorted(glob.glob(os.path.join(RUNTIME_DIR, "meta", "*", "sora.meta.lua")))
+        self.assertGreaterEqual(len(meta_files), 1)
+        for meta_path in meta_files:
+            with open(meta_path, "r", encoding="utf-8") as fh:
+                meta_src = fh.read()
+            check_lua54_source(meta_src, meta_path)
+            self.assertIn("function sora.is_true(", meta_src)
+            self.assertNotIn("sora.truthy", meta_src)
+
         with open(luarc_path, "r", encoding="utf-8") as fh:
             cfg = json.load(fh)
         self.assertEqual(cfg["runtime.version"], "Lua 5.4")
+        libs = cfg["workspace.library"]
+        self.assertEqual(len(libs), 1)
+        self.assertTrue(libs[0].startswith("meta/"), f"Expected single locale subdir in .luarc.json, got {libs}")
+        self.assertTrue(os.path.isfile(os.path.join(RUNTIME_DIR, libs[0], "sora.meta.lua")))
+
+    def test_multi_game_profile_isolation_and_i18n_fallback(self) -> None:
+        mock_profile = GameProfile(
+            game_id="mock2nd",
+            display_name="Mock 2nd Chapter",
+            default_script_prefix="script_2nd/",
+            groups={0: "sys", 1: "actor"},
+            capacities={0: 4, 1: 4},
+            chara_constants=[CharaConstant("SELF", 65001)],
+        )
+        entries = [
+            CommandEntry(
+                group=1,
+                group_name="actor",
+                command=2,
+                method="jump",
+                full_name="sora.actor.jump",
+                wrapper_name="actor_jump",
+                param_count=2,
+                defaults=[{"kind": "int", "value": 65001}],
+                arg_map=[ArgSlotSpec("param", 0), ArgSlotSpec("param", 1)],
+                return_type="bool",
+                is_readonly=False,
+            ),
+        ]
+        reg = CommandRegistry(mock_profile.capacities, entries, groups=mock_profile.groups, profile=mock_profile)
+        sigs = {
+            "sora.actor.jump": CommandSignature(
+                params=(ParamSpec("height", "number"), ParamSpec("target_id", "integer")),
+                return_type="boolean",
+            ),
+        }
+        locales = {
+            "en": LocaleBundle(
+                lang="en",
+                chara={"SELF": "Current actor (65001)"},
+                commands={
+                    "sora.actor.jump": {
+                        "doc": "Make actor jump.",
+                        "params": {"height": "Jump height", "target_id": "Actor ID"},
+                    }
+                },
+            ),
+            "zh-CN": LocaleBundle(
+                lang="zh-CN",
+                ui={"wrapper_label": "原版封装", "default_label": "默认"},
+                chara={"SELF": "当前角色 (65001)"},
+                commands={
+                    "sora.actor.jump": {
+                        "doc": "让角色跳跃",
+                        "params": {"height": "跳跃高度"},
+                    }
+                },
+            ),
+        }
+        self.assertEqual(
+            validate_game_data(mock_profile, entries, sigs, {"en": locales["en"]}, require_complete=True),
+            [],
+        )
+        with tempfile.TemporaryDirectory() as td:
+            metas = write_runtime_and_meta(reg, td, signatures=sigs, locales=locales, default_lang="zh-CN")
+            self.assertEqual(len(metas), 2)
+            with open(os.path.join(td, "sora_runtime.lua"), "r", encoding="utf-8") as fh:
+                rt = fh.read()
+            self.assertIn("SELF = 65001", rt)
+            self.assertIn("function sora.actor.jump(p0, p1)", rt)
+            self.assertIn("sora.chara.SELF", rt)
+            with open(os.path.join(td, "meta", "zh-CN", "sora.meta.lua"), "r", encoding="utf-8") as fh:
+                zh_meta = fh.read()
+            self.assertIn("function _actor.jump(height, target_id) end", zh_meta)
+            self.assertIn("跳跃高度", zh_meta)
+            # Missing target_id translation falls back cleanly to English
+            self.assertIn("Actor ID (默认 sora.chara.SELF)", zh_meta)
+            with open(os.path.join(td, ".luarc.json"), "r", encoding="utf-8") as fh:
+                luarc = json.load(fh)
+            self.assertEqual(luarc["workspace.library"], ["meta/zh-CN"])
+
+    def test_sora1st_signatures_and_i18n_complete_when_present(self) -> None:
+        sig_path = os.path.join(DEFAULT_GAME_PROFILE_DIR, "signatures.json")
+        i18n_dir = os.path.join(DEFAULT_GAME_PROFILE_DIR, "i18n")
+        if not os.path.isfile(sig_path):
+            self.skipTest("signatures.json not yet generated")
+        reg = CommandRegistry.load(REGISTRY_PATH)
+        assert reg.profile is not None
+        sigs = load_signatures(sig_path)
+        locales = load_locales(i18n_dir)
+        self.assertIn("en", locales)
+        self.assertIn("zh-CN", locales)
+        errs = validate_game_data(
+            reg.profile,
+            reg.entries,
+            sigs,
+            locales,
+            require_complete=True,
+            forbid_generic_args=True,
+        )
+        self.assertEqual(errs, [], "Validation errors:\n" + "\n".join(errs[:20]))
 
 
 class TestLua54Validator(unittest.TestCase):
@@ -256,8 +383,9 @@ class TestAll789DecompiledScriptsSyntax(unittest.TestCase):
         if probe is None:
             self.skipTest("Official luac5.4 binary not installed")
         self.assertEqual(probe, "", f"sora_runtime.lua failed luac5.4: {probe}")
-        meta_err = check_with_luac_if_available(os.path.join(RUNTIME_DIR, "sora.meta.lua"))
-        self.assertEqual(meta_err, "", f"sora.meta.lua failed luac5.4: {meta_err}")
+        for meta_path in sorted(glob.glob(os.path.join(RUNTIME_DIR, "meta", "*", "sora.meta.lua"))):
+            meta_err = check_with_luac_if_available(meta_path)
+            self.assertEqual(meta_err, "", f"{meta_path} failed luac5.4: {meta_err}")
 
         lua_files = sorted(glob.glob(os.path.join(BATCH_OUT_DIR, "**", "*.lua"), recursive=True))
         self.assertEqual(len(lua_files), 789)

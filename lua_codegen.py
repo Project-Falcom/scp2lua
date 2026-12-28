@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 import re
-from typing import List, Optional, Set, Tuple
+from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 
 from .cfg_structurer import (
     BreakNode,
@@ -15,7 +16,7 @@ from .cfg_structurer import (
     WhileNode,
     structure_function,
 )
-from .command_registry import CHARA_ID_TO_NAME, LUA_KEYWORDS
+from .game_profile import GameProfile, LUA_KEYWORDS
 from .ir_builder import (
     AddrOfExpr,
     AssignStmt,
@@ -112,27 +113,21 @@ def escape_lua_string(text: str) -> str:
     return "".join(out)
 
 
-NO_CHARA_SYMBOL_CALLS = frozenset({
-    "sora.sys.flag",
-    "sora.sys.set_flag",
-    "sora.sys.reset_flag",
-    "sora.sys.reset_flag_range",
-    "sora.sys.wait",
-    "sora.sys.wait_f",
-    "sora.sys.wait_i",
-    "sora.sys.wait_i_27",
-    "sora.sys.wait_t",
-    "sora.sys.rand",
-    "sora.sys.rand_47",
-    "sora.sys.global_work",
-    "sora.sys.set_global_work",
-})
+_ACTIVE_CHARA_ID_TO_NAME: ContextVar[Dict[int, str]] = ContextVar("_ACTIVE_CHARA_ID_TO_NAME", default={})
+_ACTIVE_NO_CHARA_SYMBOL_CALLS: ContextVar[FrozenSet[str]] = ContextVar(
+    "_ACTIVE_NO_CHARA_SYMBOL_CALLS", default=frozenset()
+)
 
 
-def format_tagged_literal(tv: TaggedValue, symbolize_ids: bool = True) -> str:
+def format_tagged_literal(
+    tv: TaggedValue,
+    symbolize_ids: bool = True,
+    chara_id_to_name: Optional[Dict[int, str]] = None,
+) -> str:
     if tv.kind == ValueType.INT:
-        if symbolize_ids and tv.int_val in CHARA_ID_TO_NAME:
-            return f"sora.chara.{CHARA_ID_TO_NAME[tv.int_val]}"
+        id_map = _ACTIVE_CHARA_ID_TO_NAME.get() if chara_id_to_name is None else chara_id_to_name
+        if symbolize_ids and tv.int_val in id_map:
+            return f"sora.chara.{id_map[tv.int_val]}"
         return str(tv.int_val)
     if tv.kind == ValueType.FLOAT:
         return format_float30(tv.float_val, tv.raw)
@@ -268,7 +263,7 @@ def emit_expr(
 
     if isinstance(expr, CallExpr):
         if expr.kind == "sora":
-            sym_args = expr.target not in NO_CHARA_SYMBOL_CALLS
+            sym_args = expr.target not in _ACTIVE_NO_CHARA_SYMBOL_CALLS.get()
             args_s = ", ".join(emit_expr(a, 0, False, symbolize_ids=sym_args) for a in expr.args)
             code = f"{expr.target}({args_s})"
         elif expr.kind == "cmd":
@@ -1301,29 +1296,41 @@ def _collect_emitted_regs(nodes: List[CfgNode], capture_r0: bool) -> Set[int]:
     return regs
 
 
-def generate_lua_program(prog: ScpProgram, ir_funcs: List[IrFunction]) -> str:
-    lines: List[str] = [
-        f"-- Decompiled by scp2lua from {prog.name}",
-        "",
-    ]
-    if prog.globals:
-        lines.append("globals = {")
-        for g in prog.globals:
-            init = '""' if g.is_string else "0"
-            lines.append(f"    {sanitize_ident(g.name)} = {init},")
-        lines.append("}")
-        lines.append("")
+def generate_lua_program(
+    prog: ScpProgram,
+    ir_funcs: List[IrFunction],
+    profile: Optional[GameProfile] = None,
+) -> str:
+    tok_ids = _ACTIVE_CHARA_ID_TO_NAME.set(profile.chara_id_to_name if profile is not None else {})
+    tok_nosym = _ACTIVE_NO_CHARA_SYMBOL_CALLS.set(
+        profile.no_chara_symbol_calls if profile is not None else frozenset()
+    )
+    try:
+        lines: List[str] = [
+            f"-- Decompiled by scp2lua from {prog.name}",
+            "",
+        ]
+        if prog.globals:
+            lines.append("globals = {")
+            for g in prog.globals:
+                init = '""' if g.is_string else "0"
+                lines.append(f"    {sanitize_ident(g.name)} = {init},")
+            lines.append("}")
+            lines.append("")
 
-    emitted_count = 0
-    for ir_fn in ir_funcs:
-        if ir_fn.is_folded_wrapper:
-            continue
-        lines.extend(generate_lua_function(ir_fn))
-        lines.append("")
-        emitted_count += 1
+        emitted_count = 0
+        for ir_fn in ir_funcs:
+            if ir_fn.is_folded_wrapper:
+                continue
+            lines.extend(generate_lua_function(ir_fn))
+            lines.append("")
+            emitted_count += 1
 
-    if emitted_count == 0 and not prog.globals:
-        lines.append("-- (no non-wrapper functions)")
-        lines.append("")
+        if emitted_count == 0 and not prog.globals:
+            lines.append("-- (no non-wrapper functions)")
+            lines.append("")
 
-    return "\n".join(lines)
+        return "\n".join(lines)
+    finally:
+        _ACTIVE_CHARA_ID_TO_NAME.reset(tok_ids)
+        _ACTIVE_NO_CHARA_SYMBOL_CALLS.reset(tok_nosym)

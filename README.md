@@ -5,7 +5,8 @@ Falcom `#scp` binary script (`.dat`) to Lua 5.4 decompiler, runtime contract, an
 - Pure Python 3.10+ standard library (zero external dependencies)
 - Built-in FPAC (`.pac`) archive reader (standard 16-byte and large 32-byte entry tables)
 - Structured Lua 5.4 output with boolean & read-only short-circuit optimization
-- Full VS Code autocomplete metadata (`runtime/sora.meta.lua` + `runtime/.luarc.json`)
+- Per-game profile layout (`games/<game_id>/`) supporting multiple titles independently (`sora1st`, future `sora2nd`, etc.)
+- Multi-language VS Code LuaLS autocomplete metadata (`games/<game_id>/runtime/meta/<lang>/sora.meta.lua` + `.luarc.json`)
 - Official `luac5.4` & `lua5.4` differential verification suite
 
 ## Usage
@@ -14,20 +15,20 @@ Run from the parent directory containing `scp2lua` (or with `PYTHONPATH` pointin
 
 ```bash
 # Convert a single .dat script
-python3 -m scp2lua convert path/to/script.dat -o output.lua
+python3 -m scp2lua convert --game sora1st path/to/script.dat -o output.lua
 
 # Batch convert all scripts directly from a game directory (.pac archives)
 export SORA1ST_GAME_DIR="/path/to/game"
-python3 -m scp2lua batch -o ./scp
+python3 -m scp2lua batch --game sora1st -o ./scp
 
 # Batch convert from an extracted .dat directory
-python3 -m scp2lua batch --dat-dir /path/to/extracted_dats -o ./scp
+python3 -m scp2lua batch --game sora1st --dat-dir /path/to/extracted_dats -o ./scp
 
-# Rebuild command registry, runtime contract, and VS Code meta
-python3 -m scp2lua gen-registry --game-dir /path/to/game
+# Rebuild command registry, runtime contract, and per-locale VS Code meta
+python3 -m scp2lua gen-registry --game sora1st --game-dir /path/to/game
 
-# Regenerate runtime contract and VS Code meta from data/commands.json
-python3 -m scp2lua gen-meta
+# Regenerate runtime contract and validate signatures + all i18n bundles
+python3 -m scp2lua gen-meta --game sora1st --default-lang en --validate
 ```
 
 ## Decompiled Lua Samples
@@ -113,9 +114,21 @@ function TargetsSetAround(arg0, arg1, arg2, arg3, arg4)
 end
 ```
 
-## VS Code Autocomplete
+## VS Code Autocomplete & i18n
 
-Install the [Lua Language Server (`sumneko.lua`)](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) extension and add `runtime/` to `Lua.workspace.library` (or open a workspace using `runtime/.luarc.json`).
+Install the [Lua Language Server (`sumneko.lua`)](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) extension. Each game profile provides per-locale static definition files under `games/<game_id>/runtime/meta/<lang>/sora.meta.lua` (e.g., `en` and `zh-CN`).
+
+Point `workspace.library` in `.luarc.json` to **one** locale directory (never the parent `runtime/` directory, to avoid duplicate definitions):
+
+```json
+{
+  "runtime.version": "Lua 5.4",
+  "diagnostics.globals": ["sora", "globals"],
+  "workspace.library": ["runtime/meta/zh-CN"]
+}
+```
+
+Switch language at any time by changing `"runtime/meta/zh-CN"` to `"runtime/meta/en"` and saving `.luarc.json`. Open the root `sora_ext/` folder as your VS Code workspace (or place a `.luarc.json` pointing to `../../runtime/meta/<lang>` inside an individual mod subfolder).
 
 ## Tests
 
