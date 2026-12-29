@@ -385,6 +385,765 @@
       "values": {
         "NO_WINDOW": "仅在后台解码播放，不打开全屏影片窗"
       }
+    },
+    "anime_play_flag": {
+      "doc": "动画片段播放选项标志位（用于 `chr.play_animeclip` / `chr.attach_play_animeclip` / `map.obj_play_animeclip`）",
+      "values": {
+        "LOOP": "循环播放动画",
+        "RESTART": "从头重新播放（时间归零）",
+        "REMOVE_ALTERNATE": "移除当前备用动画",
+        "QUANTIZE": "按 30 帧每秒量化采样时间",
+        "CUT_LAYER": "立即停止同层其他动画（不淡出）",
+        "MODEL_LOOP": "使用模型自带动画信息的循环标记"
+      }
+    },
+    "anime_layer_mode": {
+      "doc": "动画层混合通道模式标志位（用于 `chr.set_animeclip_blend_type`）",
+      "values": {
+        "OVERRIDE": "覆盖混合模式",
+        "ROTATION": "混合旋转通道",
+        "TRANSLATION": "混合平移通道",
+        "SCALE": "混合缩放通道"
+      }
+    },
+    "chr_arm_ik_mode": {
+      "doc": "角色手臂 IK 目标模式标志位（用于 `chr.set_arm_ik_target_pos`）",
+      "values": {
+        "DIRECTION": "目标为末端位置加上角色旋转后的方向偏移",
+        "MODEL_AXES": "在模型空间中以目标方向替换未锁定轴分量",
+        "ACTIVE": "启用手臂 IK 控制器",
+        "NODE_OFFSET": "目标为挂载节点位置加上角色旋转后的偏移",
+        "KEEP_X": "保持末端原始 X 分量（不覆盖 X）",
+        "KEEP_Y": "保持末端原始 Y 分量（不覆盖 Y）",
+        "KEEP_Z": "保持末端原始 Z 分量（不覆盖 Z）",
+        "NODE_POINT": "目标为挂载节点上的指定局部点",
+        "NODE_POINT_ALT": "目标为挂载节点上的指定局部点（备用模式）",
+        "PARTNER_ALIGN": "对齐伙伴手臂末端朝向到目标节点参考点"
+      }
+    },
+    "chr_constrain_mode": {
+      "doc": "角色节点位移跟随模式（用于 `chr.start_constrain_move`）",
+      "values": {
+        "NODE": "取节点相对模型根的位移",
+        "NODE_NEGATE": "取节点相对模型根位移的反方向",
+        "CURVE": "取动画层中以节点为目标的平移曲线增量",
+        "CURVE_ABSOLUTE": "以起始位置加上平移曲线绝对值",
+        "NODE_NEGATE_HORIZONTAL": "仅对节点相对位移的水平分量取反"
+      }
+    },
+    "chr_attach_model_flag": {
+      "doc": "角色附加模型加载选项标志位（用于 `chr.attach_load_model`）",
+      "values": {
+        "FOLLOW_ANIMATION": "附加模型同步跟随角色动画状态",
+        "COLLIDER": "为附加模型启用碰撞体"
+      }
+    },
+    "chr_dynamic_bone_flag": {
+      "doc": "动态骨骼权重调整选项标志位（用于 `chr.set_dynamic_bone_influence`）",
+      "values": {
+        "BY_PARTICLE": "按粒子节点名称而非骨骼组名称匹配",
+        "RECURSIVE": "递归作用于目标粒子及全部子粒子",
+        "REPORT_MISSING": "找不到目标骨骼或节点时输出调试日志"
+      }
+    },
+    "chr_plane_collider_flag": {
+      "doc": "动态骨骼平面碰撞体选项标志位（用于 `chr.create_dynamic_bone_collider_plane`）",
+      "values": {
+        "DETACHED": "不挂载到指定骨骼节点（保持脱离状态）"
+      }
+    },
+    "chr_driven_key_flag": {
+      "doc": "驱动关键帧影响权重筛选标志位（用于 `chr.set_driven_key_influence`）",
+      "values": {
+        "ROTATION": "作用于旋转驱动关键帧",
+        "TRANSLATION": "作用于平移驱动关键帧",
+        "DYNAMIC_BONE": "作用于动态骨骼驱动关键帧",
+        "ALL": "作用于全部类型的驱动关键帧"
+      }
+    },
+    "chr_cancel_flag": {
+      "doc": "玩家角色动作取消许可掩码（用于 `chr.allow_controll`）",
+      "values": {
+        "AVOID": "允许以回避取消当前动作",
+        "GENERAL": "允许一般操作（对话、攻击、联携、切队长等）",
+        "ENCOUNT": "允许切入回合制指令战斗",
+        "MOVE": "允许以移动取消当前动作",
+        "HARD_ATTACK": "允许以蓄力强击取消当前动作",
+        "ALL": "允许全部玩家控制与动作取消"
+      }
+    },
+    "chr_attack_input": {
+      "doc": "玩家连击输入接受与触发掩码（用于 `chr.allow_next_attack` / `chr.allow_next_attack_input`）",
+      "values": {
+        "ATTACK": "普通攻击（同时允许联携攻击）",
+        "AVOID": "回避动作",
+        "HARD_ATTACK": "蓄力强击",
+        "COMBI_ATTACK": "联携攻击",
+        "ALL": "允许全部后续战斗输入"
+      }
+    },
+    "chr_footstep_flag": {
+      "doc": "角色脚步声事件选项标志位（用于 `chr.add_foot_step`）",
+      "values": {
+        "NO_DISTANCE": "忽略相机距离与遮挡裁剪，强制播放脚步音效",
+        "NO_EFFECT": "仅播放音效，不生成脚步尘土/水花特效"
+      }
+    },
+    "chr_joint_space": {
+      "doc": "角色关节坐标查询参考空间（用于 `chr.get_joint_pos`）",
+      "values": {
+        "ACTOR": "相对角色世界矩阵的局部坐标",
+        "LOCAL": "关节节点自身的本地平移坐标",
+        "WORLD": "世界空间绝对坐标"
+      }
+    },
+    "chr_emotion": {
+      "doc": "角色头顶气泡/表情图标编号（用于 `chr.show_emotion`）",
+      "values": {
+        "TALK_0": "对话图标（样式 0）",
+        "TALK_1": "对话图标（样式 1）",
+        "SHOP_0": "商店图标（样式 0）",
+        "SHOP_1": "商店图标（样式 1）",
+        "REPORT_0": "报告图标（样式 0）",
+        "REPORT_1": "报告图标（样式 1）",
+        "CHECK_0": "调查图标（样式 0）",
+        "CHECK_1": "调查图标（样式 1）",
+        "FISH_0": "钓鱼图标（样式 0）",
+        "FISH_1": "钓鱼图标（样式 1）",
+        "LOOP": "通用循环气泡图标",
+        "PA": "灵感/灵光一闪（`emo_pa`）",
+        "HIYAASE": "冷汗（`emo_hiyaase`）",
+        "BIKHATE": "惊疑 `!?`（`emo_bikhate`）",
+        "HATENA": "疑问 `?`（`emo_hatena`）",
+        "TEN": "沉默 `...`（`emo_ten`）",
+        "BIKKURI": "惊讶 `!`（`emo_bikkuri`）",
+        "AOZAME": "发青/消沉黑线（`emo_aozame`）",
+        "ASE": "流汗/焦急（`emo_ase`）",
+        "WBIKKURI": "大惊 `!!`（`emo_wbikkuri`）",
+        "KIRA": "闪亮/星星（`emo_kira`）",
+        "LOVE": "爱心（`emo_love`）",
+        "MOYA": "郁闷/乌云（`emo_moya`）",
+        "MUKA": "生气/青筋（`emo_muka`）",
+        "RUN": "开心音符（`emo_run`）",
+        "SHOCK": "震惊/打击（`emo_shock`）",
+        "WAI": "欢喜/兴奋（`emo_wai`）",
+        "TERE": "害羞/脸红（`emo_tere`）",
+        "HATE_UP": "持续疑惑（`emo_hate_up`）",
+        "PIKO": "灵光叮咚（`emo_piko`）",
+        "ZZZ": "打瞌睡 `Zzz`（`emo_zzz`）"
+      }
+    },
+    "chr_emotion_flag": {
+      "doc": "角色表情气泡显示选项标志位（用于 `chr.show_emotion`）",
+      "values": {
+        "LOOP": "入场动画结束后切入循环保持显示",
+        "SILENT": "不播放表情图标默认音效",
+        "OFFSCREEN": "渲染到角色离屏视图相机",
+        "FOLLOW": "每帧持续跟随角色头顶位置"
+      }
+    },
+    "chr_material_mode": {
+      "doc": "角色异常状态材质覆盖模式（用于 `chr.replace_material`）",
+      "values": {
+        "NONE": "清除异常材质覆盖，恢复原始材质",
+        "ICE": "冰冻材质覆盖（`ice`）",
+        "STONE": "石化材质覆盖（`stone`）",
+        "SILHOUETTE": "剪影材质覆盖（`silhouette`）"
+      }
+    },
+    "chr_stand_type": {
+      "doc": "角色站立贴地与重力模式（用于 `chr.set_stand_type`）",
+      "values": {
+        "GRAVITY": "常规重力落地模式",
+        "ALIGN": "直接贴合地面高度",
+        "SURFACE": "贴合地形法线表面",
+        "SURFACE_TILT": "按前进方向与坡度倾斜贴合地形表面"
+      }
+    },
+    "chr_copy_pose_flag": {
+      "doc": "角色姿势复制选项标志位（用于 `chr.clone_state`）",
+      "values": {
+        "ANIMATION": "复制各层当前播放动画、时间与播放速度",
+        "TRANSFORM": "复制位置、旋转并复位动态骨骼",
+        "FREEZE": "复制动画后将播放速度冻结为 0"
+      }
+    },
+    "camera_calc_mode": {
+      "doc": "相机视角计算模式（用于 `camera.set_calc_mode`）",
+      "values": {
+        "ORBIT": "目标环绕模式（由注视点、距离与角度反算相机位置）",
+        "FREE": "自由视角模式（由相机位置、距离与角度推算注视点）"
+      }
+    },
+    "camera_fit_reset_mode": {
+      "doc": "多角色框选相机重置模式（用于 `camera.reset_fit_charas`）",
+      "values": {
+        "STOP": "停止追踪并释放框选状态",
+        "KEEP": "保持当前追踪结果继续维持状态",
+        "CLEAR_COLLIDERS": "仅清除碰撞体列表但保持框选追踪"
+      }
+    },
+    "camera_shake_flag": {
+      "doc": "相机震动选项标志位（用于 `camera.vibrate`）",
+      "values": {
+        "FIXED": "使用固定振幅而非随机衰减方向",
+        "LOOP": "循环持续震动直至手动停止",
+        "TARGET_ONLY": "仅震动注视点而不偏移相机机位"
+      }
+    },
+    "event_maya_attach_flag": {
+      "doc": "过场动画相机绑定选项标志位（用于 `event.maya_scene_attach_camera`）",
+      "values": {
+        "PUSH_IN": "绑定时自动压入当前相机状态栈"
+      }
+    },
+    "event_maya_detach_flag": {
+      "doc": "过场动画相机解绑选项标志位（用于 `event.maya_scene_detach_camera`）",
+      "values": {
+        "SYNC": "解绑时将过场相机当前变换同步回主相机"
+      }
+    },
+    "event_gather_mode": {
+      "doc": "对话准备聚拢队伍模式（用于 `event.party_charas_ready_to_talk`）",
+      "values": {
+        "NORMAL": "常规聚拢并面向对话目标",
+        "PARTY_KEEP": "保留队形聚拢",
+        "SILENT": "静默就位（跳过站位演出动作）",
+        "FACE_POINT": "面向指定坐标点就位"
+      }
+    },
+    "event_gather_flag": {
+      "doc": "对话准备聚拢选项标志位（用于 `event.party_charas_ready_to_talk`）",
+      "values": {
+        "KEEP_WEAPON": "保持武器拔出状态，不自动收刀"
+      }
+    },
+    "mes_close_mode": {
+      "doc": "消息窗口关闭方式（用于 `mes.message_close`）",
+      "values": {
+        "FINISH": "正常结束关闭消息窗",
+        "ABORT": "强制中止关闭消息窗"
+      }
+    },
+    "sound_voice_type": {
+      "doc": "音频自定义声道类型（用于 `sound.create_voice`）",
+      "values": {
+        "SUBMIX": "子混音总线声道",
+        "REVERB": "混响效果声道",
+        "DELAY": "延迟回声效果声道"
+      }
+    },
+    "sound_filter_type": {
+      "doc": "音频双二阶滤波器类型（用于 `sound.set_filter`）",
+      "values": {
+        "LOW_PASS": "低通滤波",
+        "HIGH_PASS": "高通滤波",
+        "BAND_PASS": "带通滤波",
+        "NOTCH": "陷波滤波"
+      }
+    },
+    "sound_reverb_preset": {
+      "doc": "音频 `I3DL2` 混响环境预设（用于 `sound.set_reverb_preset`）",
+      "values": {
+        "DEFAULT": "默认混响",
+        "GENERIC": "通用室内",
+        "PADDED_CELL": "吸音软室",
+        "ROOM": "普通房间",
+        "BATHROOM": "浴室",
+        "LIVING_ROOM": "客厅",
+        "STONE_ROOM": "石室",
+        "AUDITORIUM": "礼堂",
+        "CONCERT_HALL": "音乐厅",
+        "CAVE": "洞窟",
+        "ARENA": "竞技场",
+        "HANGAR": "机库",
+        "CARPETED_HALLWAY": "地毯走廊",
+        "HALLWAY": "走廊",
+        "STONE_CORRIDOR": "石砌长廊",
+        "ALLEY": "小巷",
+        "FOREST": "森林",
+        "CITY": "城镇街道",
+        "MOUNTAINS": "山谷",
+        "QUARRY": "采石场",
+        "PLAIN": "平原",
+        "PARKING_LOT": "停车场",
+        "SEWER_PIPE": "下水管道",
+        "UNDERWATER": "水下",
+        "SMALL_ROOM": "小房间",
+        "MEDIUM_ROOM": "中等房间",
+        "LARGE_ROOM": "大房间",
+        "MEDIUM_HALL": "中等大厅",
+        "LARGE_HALL": "大型大厅",
+        "PLATE": "金属板混响"
+      }
+    },
+    "sound_compressor_mode": {
+      "doc": "音频动态压缩器电平检测模式（用于 `sound.set_compressor`）",
+      "values": {
+        "PEAK": "峰值检测模式",
+        "RMS": "均方根（`RMS`）检测模式"
+      }
+    },
+    "sound_voice_flag": {
+      "doc": "音频声道状态标志位（用于 `sound.set_voice_flag` / `sound.reset_voice_flag`）",
+      "values": {
+        "DISABLE_3D": "禁用该声道的 3D 空间化衰减计算"
+      }
+    },
+    "map_obj_flag": {
+      "doc": "地图物体状态标志位（用于 `map.obj_set_flag` / `map.obj_reset_flag`）",
+      "values": {
+        "NEAR_FADE": "启用近距渐隐",
+        "FAR_CLIP": "阴影投射距离使用远裁剪面",
+        "FRUSTUM_CULL": "启用视锥裁剪",
+        "FOLLOW_CAMERA": "跟随相机位置（且不投射阴影）",
+        "STATIC_BATCH": "由静态网格合批管理",
+        "COLLISION_BEND": "受角色碰撞产生弯曲形变",
+        "NO_SHADOW": "禁止投射阴影",
+        "CAMERA_NEAR_FADE": "禁用近距渐隐的相机近距标记",
+        "NAV_OBSTACLE": "作为寻路网格动态障碍物",
+        "NO_COLLISION": "禁用碰撞体（并从寻路障碍中移除）",
+        "HIDDEN": "隐藏物体渲染",
+        "DISABLED": "禁用物体（隐藏、无碰撞且停用行为）",
+        "HAS_BEHAVIOR": "已绑定可破坏/交互行为组件",
+        "BATTLE_FADED": "战斗中淡出隐藏的障碍物体标记",
+        "MULTI_INSTANCE": "按多实例矩阵批量渲染",
+        "MIRROR": "镜面反射物体",
+        "SWITCH": "开关型可破坏物体（受击打开而非碎裂）",
+        "GROUND_OFFSET": "角色站在其碰撞体上时随物体移动偏移",
+        "BATTLE_HIDE_OBSTACLE": "进入战斗时自动淡出隐藏的障碍物",
+        "BATTLE_RESTORE_COLLISION": "退出战斗时恢复此前关闭的碰撞体",
+        "MOVED": "静态合批物体发生位移需刷新",
+        "FORCE_BATCH_UPDATE": "强制每帧刷新静态合批变换"
+      }
+    },
+    "map_place_check_mode": {
+      "doc": "地图区域位置检测基准模式（用于 `map.set_place_check_mode`）",
+      "values": {
+        "PLAYER": "以当前操作玩家角色位置为准",
+        "CAMERA": "以当前相机位置为准",
+        "CHARA": "以指定角色位置为准"
+      }
+    },
+    "map_door_state": {
+      "doc": "地图门机关预设状态（用于 `map.obj_set_door_state`）",
+      "values": {
+        "WAIT": "关闭待机状态（`Wait`）",
+        "WAIT_1": "正向敞开保持状态（`Wait1`）",
+        "WAIT_2": "反向敞开保持状态（`Wait2`）"
+      }
+    },
+    "map_wind_type": {
+      "doc": "地图风场力方向类型（用于 `map.add_wind_field`）",
+      "values": {
+        "RADIAL": "中心放射状扩散风场",
+        "SWIRL_RIGHT": "右旋切向涡流风场",
+        "SWIRL_LEFT": "左旋切向涡流风场"
+      }
+    },
+    "map_wind_flag": {
+      "doc": "地图风场选项标志位（用于 `map.add_wind_field`）",
+      "values": {
+        "FOLLOW_CHARA": "风场位置随绑定角色实时移动",
+        "GROUP_ONLY": "仅作用于同一分组编号的对象"
+      }
+    },
+    "party_flag": {
+      "doc": "队伍成员身份与状态标志位（用于 `party.join` / `party.insert` / `party.check_flag`）",
+      "values": {
+        "GUEST": "临时客座成员",
+        "COMPANION": "同行 NPC 成员",
+        "ACCOMPANY": "随行护卫成员",
+        "UNK08": "保留队伍标志位 `0x8`",
+        "FORCED_ATTACKER": "强制出战攻击成员",
+        "HIDDEN": "隐藏不显示在队伍模型与界面中",
+        "UNK80": "保留队伍标志位 `0x80`",
+        "ESCORT": "受护送目标成员",
+        "HIDE_BATTLE_HUD": "战斗中隐藏该成员状态界面",
+        "NON_COMBAT": "非战斗成员（不参与战斗）"
+      }
+    },
+    "party_apply_flag": {
+      "doc": "队伍角色刷新配置选项标志位（用于 `party.apply_charas`）",
+      "values": {
+        "IF_CHANGED": "仅在编队发生变化时刷新",
+        "KEEP": "保留现有角色站位与状态",
+        "WARP_FACE_LEADER": "传送归位后统一朝向队长方向",
+        "NO_WARP_ANIMATION": "跳过随从归位过渡动画",
+        "IMMEDIATE": "立即同步完成编队应用",
+        "NO_REBUILD": "不重建角色实体，仅同步参数"
+      }
+    },
+    "btl_flag": {
+      "doc": "战斗全局规则与状态标志位（用于 `btl.start` / `btl.check_flag`）",
+      "values": {
+        "FIRST_STRIKE": "我方先制攻击优势开局",
+        "OVERDRIVE_BONUS": "开局附加超驱动槽奖励",
+        "DIRECT_STAND_BY": "直接进入战斗待机站位",
+        "EVENT_BATTLE": "剧情事件战斗",
+        "ALLOW_ESCAPE": "允许撤退逃跑",
+        "AMBUSH": "敌方偷袭背击开局",
+        "KEEP_ALLY_POSITIONS": "保留我方在地图上的初始位置",
+        "KEEP_ENEMY_POSITIONS": "保留敌方在地图上的初始位置",
+        "SKIP_FIELD_PARTY_SAVE": "跳过进入战斗前的地图队伍位置保存",
+        "NO_RESULT": "战后不显示结算画面",
+        "MUTE_SE": "静音战斗进入与常规音效",
+        "ALLOW_CONTINUE": "战败后允许重试或继续剧情",
+        "KEEP_BATTLE_STATE": "保留上一场战斗的弱点与状态数据",
+        "DEMO_BATTLE": "演示战斗模式",
+        "NO_END_FADE": "战斗结束时不执行黑屏淡出",
+        "SHOW_RESULT": "强制显示战后结算画面"
+      }
+    },
+    "btl_chr_flag": {
+      "doc": "战斗角色对象行为标志位（用于 `btl.chr_set_flag` / `btl.chr_reset_flag` / `btl.chr_check_flag`）",
+      "values": {
+        "AVOID_INVINCIBLE": "回避无敌帧生效中",
+        "AVOID_BLOCK": "回避格挡判定生效中",
+        "ESCAPED": "已脱离战斗",
+        "DEFENDING": "处于防御姿态",
+        "DAMAGE_REQUESTED": "已请求受击伤害处理",
+        "OVERDRIVE_READY_EFFECT_PLAYED": "已播放超驱动就绪特效",
+        "NO_STUN_DECAY": "暂停眩晕槽自然衰减",
+        "DAMAGE_ANIMATION": "正在播放受击动画",
+        "BONUS_RESPAWN": "允许作为额外波次/召唤重生",
+        "SKIP_KNOCK_OUT": "跳过击倒倒地演出",
+        "STUNNED_ON_BATTLE_END": "战斗结束时保持眩晕标记",
+        "DIRECT_WARP_BACK": "行动后直接瞬移归位",
+        "NO_AUTO_DOWN": "HP 归零时不自动判定倒地",
+        "PAUSE_FIELD_STUN": "暂停原野眩晕计时",
+        "SUMMONER_ONLY_TARGET": "仅允许召唤者作为目标",
+        "KEEP_STUN_BELOW_MAX": "将眩晕槽上限钳制在满值以下（不会破防）",
+        "ALWAYS_MISS": "所有攻击强制落空",
+        "NO_FIELD_CONDITION_EFFECT": "隐藏原野异常状态特效",
+        "DISABLE_LOOK": "禁止战斗角色自动注视目标",
+        "DEATHBLOW_TRIGGERED": "已触发即死效果标记",
+        "ALWAYS_ENCOUNTER": "接触时强制触发遇敌战斗",
+        "MONSTER_DISABLED": "禁用地图魔兽战斗实体"
+      }
+    },
+    "btl_collect_flag": {
+      "doc": "战斗角色列表筛选标志位（用于 `btl.chr_list_init`）",
+      "values": {
+        "PARTY": "包含场上我方参战成员",
+        "RESERVE": "包含后备待命成员",
+        "OPPONENTS": "包含敌对阵营角色",
+        "SAME_SIDE": "包含同阵营角色",
+        "SELF_TARGETS": "包含当前已选定的目标列表",
+        "SELF": "包含发起者自身",
+        "GUESTS": "包含客座/援助角色",
+        "LIVING_OPPONENTS": "包含存活的敌对阵营角色",
+        "SKIP_DOWNED_UNLESS_REVIVABLE": "排除无法复活的倒地角色",
+        "SUMMONED": "包含已召唤单位",
+        "SUMMONED_NOW": "仅包含本次行动刚召唤的单位",
+        "SUB_UNITS": "包含附属子单位（部位/分身）",
+        "SKIP_INCAPACITATED": "排除全部战斗不能角色"
+      }
+    },
+    "btl_record_flag": {
+      "doc": "战斗伤害与效果结算记录标志位（用于 `btl.damage` / `btl.damage_0_2`）",
+      "values": {
+        "RATE_ROLLED": "已完成命中/概率判定",
+        "CRITICAL": "标记为暴击伤害",
+        "ORBMENT": "标记为导力器触发效果",
+        "FOLLOWER_ATTACK": "标记为随从/追击攻击（放大跳字）",
+        "ABSORBED": "标记为吸收/护盾抵消",
+        "NO_BUFF_EFFECT": "抑制增益/减益视觉特效弹出",
+        "WAIT_ATTACKER": "等待攻击方动作同步后再结算弹出",
+        "ARTS": "标记为导力魔法伤害"
+      }
+    },
+    "btl_sort_mode": {
+      "doc": "战斗目标列表排序方式（用于 `btl.sort_target`）",
+      "values": {
+        "DISTANCE_ASC": "按距发起者的水平距离由近到远排序",
+        "DISTANCE_DESC": "按距发起者的水平距离由远到近排序",
+        "SHUFFLE": "随机打乱目标顺序",
+        "LOCAL_X_DESC": "按角色局部坐标 X 从左到右降序排列",
+        "LOCAL_X_ASC": "按角色局部坐标 X 从右到左升序排列"
+      }
+    },
+    "btl_skill_scene_flag": {
+      "doc": "战技演出会话开始/结束选项标志位（用于 `btl.skill_begin` / `btl.skill_pre_end`）",
+      "values": {
+        "SAVE_CHARA_FLAGS": "保存或恢复场上角色状态标志位",
+        "SAVE_CAMERA": "保存或恢复演出前相机状态",
+        "HIDE_HUD": "隐藏或淡回战斗 HUD 界面"
+      }
+    },
+    "btl_arrange_mode": {
+      "doc": "战斗角色排布阵型模式（用于 `btl.arrange_chr`）",
+      "values": {
+        "CIRCLE_CENTER": "首个角色居中、其余围绕中心排布成圆",
+        "CIRCLE": "全部角色围绕中心排布成圆",
+        "CIRCLE_FREE": "环形排布并自动微调空位避免重叠",
+        "LINE_ALTERNATE": "以中心为基准左右交替横排",
+        "LINE": "按顺序居中排成一列横排"
+      }
+    },
+    "btl_arrange_flag": {
+      "doc": "战斗角色排布选项标志位（用于 `btl.arrange_chr`）",
+      "values": {
+        "START_ANGLE": "使用自定义起始偏航角",
+        "FIXED_YAW": "保持统一朝向而非面向中心",
+        "GROUND": "通过射线检测将排布坐标贴合地面高度",
+        "SKIP_SLOT": "跳过空槽位编号"
+      }
+    },
+    "btl_spot_mode": {
+      "doc": "战斗空位搜索偏好模式（用于 `btl.chr_find_position_to_put`）",
+      "values": {
+        "NEAREST": "优先选择距离最近的可用空位",
+        "FARTHEST": "优先选择距离最远的可用空位"
+      }
+    },
+    "btl_pull_flag": {
+      "doc": "战斗吸引拉扯选项标志位（用于 `btl.absorb`）",
+      "values": {
+        "HIT_REACTION": "命中时同步触发目标受击硬直动作"
+      }
+    },
+    "btl_condition_flag": {
+      "doc": "战斗异常/增益状态附加选项标志位（用于 `btl.set_condition`）",
+      "values": {
+        "NO_LINK": "不联动同步到关联单位",
+        "IMMEDIATE": "立即生效状态变更",
+        "HIDE_TURNS": "在界面隐藏剩余回合数显示",
+        "NO_SKIP_TICK": "首次施加后当回合即开始扣减回合数",
+        "APPLIED": "标记为已生效状态条目"
+      }
+    },
+    "btl_result_mode": {
+      "doc": "战斗强制结算结果模式（用于 `btl.force_end`）",
+      "values": {
+        "NONE": "清除强制结果标记",
+        "VICTORY": "强制判定我方胜利",
+        "GAME_OVER": "强制判定全灭游戏结束",
+        "ESCAPE": "强制判定撤退逃跑",
+        "EVENT_DEFEAT": "强制判定剧情败北（不触发游戏结束）"
+      }
+    },
+    "btl_guide_mode": {
+      "doc": "战斗指令按钮高亮引导模式（用于 `btl.high_light_ui`）",
+      "values": {
+        "ATTACK_ONLY": "仅高亮普通攻击指令",
+        "CRAFT_ONLY": "仅高亮战技指令",
+        "ATTACK_CRAFT_ONLY": "仅高亮普通攻击与战技指令",
+        "ARTS_ONLY": "仅高亮导力魔法指令",
+        "OVERDRIVE_ONLY": "仅高亮超驱动指令"
+      }
+    },
+    "btl_skill_kind": {
+      "doc": "战斗技能类别（用于 `btl.ai_skill`）",
+      "values": {
+        "NONE": "无类别/普通攻击",
+        "CRAFT": "战技",
+        "ARTS": "导力魔法",
+        "SCRAFT": "S 战技",
+        "ORBMENT": "导力器特殊技能",
+        "ITEM": "道具使用",
+        "ITEM_SKILL": "道具触发技能"
+      }
+    },
+    "btl_element": {
+      "doc": "七耀属性枚举（用于 `btl.ai_skill`）",
+      "values": {
+        "NONE": "无属性",
+        "EARTH": "地属性",
+        "WATER": "水属性",
+        "FIRE": "火属性",
+        "WIND": "风属性",
+        "TIME": "时属性",
+        "SPACE": "空属性",
+        "MIRAGE": "幻属性"
+      }
+    },
+    "btl_ai_cond": {
+      "doc": "战斗 AI 行动触发条件类型（用于 `btl.ai_algo`）",
+      "values": {
+        "RANDOM": "按概率随机触发",
+        "TURN": "达到指定回合条件",
+        "HP": "自身 HP 百分比阈值",
+        "FRIEND_HP": "友方 HP 百分比阈值",
+        "AFTER_DAMAGE": "受击受伤后触发",
+        "SELF_CONDITION": "自身持有指定异常/增益状态",
+        "SELF_NOT_CONDITION": "自身未持有指定状态",
+        "FRIEND_NUM": "友方存活数量条件",
+        "AT_BONUS": "当前行动格带有指定 AT 奖励",
+        "SUMMON_COUNT": "已召唤单位数量条件",
+        "CHECK_FUNCTION": "调用脚本检查函数判定",
+        "SUMMONED_THERE": "指定召唤单位在场",
+        "SUMMONED_NOT_THERE": "指定召唤单位不在场",
+        "HOSTILE_TURN": "敌对阵营行动回合条件",
+        "WAIT_TURN": "距上次使用经过指定回合数",
+        "WHEN_SBREAK": "响应 S-Break 插队时触发",
+        "COUNTER_AT_LEAST": "AI 计数器大于等于阈值",
+        "COUNTER_AT_MOST": "AI 计数器小于等于阈值",
+        "SCRIPT_FLAG": "指定全局脚本旗标为真",
+        "TURN_END_HP": "回合结束时自身 HP 阈值",
+        "TURN_END_COUNT": "回合结束时计数条件",
+        "BATTLE_STARTING": "开战瞬间触发",
+        "AFTER_ALL_TURN": "全体回合数条件",
+        "TURN_END_HP_NUM": "回合结束时自身 HP 绝对值阈值",
+        "TURN_END_HP_SLIP": "持续伤害结算后 HP 百分比阈值",
+        "TURN_END_DIE": "倒地时触发反击/遗言行动",
+        "TURN_END_ATTACKED": "回合结束前受到攻击后触发",
+        "TURN_END_HP_SLIP_NUM": "持续伤害结算后 HP 绝对值阈值",
+        "TURN_END_COUNTER_AT_LEAST": "回合结束时 AI 计数器大于等于阈值",
+        "TURN_END_COUNTER_AT_MOST": "回合结束时 AI 计数器小于等于阈值",
+        "TURN_END_SELF_CONDITION": "回合结束时自身持有指定状态"
+      }
+    },
+    "btl_ai_target": {
+      "doc": "战斗 AI 目标选择策略（用于 `btl.ai_algo`）",
+      "values": {
+        "RAND": "随机选择有效目标",
+        "NEAR": "优先选择最近目标",
+        "FAR": "优先选择最远目标",
+        "ARIA": "优先选择正在咏唱驱动中的目标",
+        "MANY": "优先选择范围覆盖人数最多的落点",
+        "SELF": "以自身为目标",
+        "COND": "优先选择持有指定状态的目标",
+        "NOT_COND": "优先选择未持有指定状态的目标",
+        "HP": "按 HP 阈值筛选目标",
+        "NONE": "无需选定目标",
+        "SUMMON": "以己方召唤单位为目标",
+        "MOST_HP": "选择当前 HP 最高的目标",
+        "LEAST_HP": "选择当前 HP 最低的目标",
+        "CONCENTRATE_RANDOM": "锁定随机目标持续集火",
+        "FEMALE": "优先选择女性目标",
+        "MALE": "优先选择男性目标",
+        "AT_FAST": "优先选择行动顺位最靠前的目标",
+        "AT_DELAY": "优先选择行动顺位最靠后的目标",
+        "DEAD_ENEMY": "选择已倒地的同阵营单位",
+        "MOST_CP": "选择当前 CP 最高的目标",
+        "CHR": "锁定指定角色编号",
+        "TURN": "按行动轮次选择目标"
+      }
+    },
+    "btl_summon_flag": {
+      "doc": "战斗召唤单位生命周期标志位（用于 `btl.ai_summon`）",
+      "values": {
+        "DIE_WITH_SUMMONER": "召唤者倒地时同步击倒召唤单位",
+        "KEEP_ACTOR": "召唤单位倒地后保留地图角色实体"
+      }
+    },
+    "effect_stop_mode": {
+      "doc": "特效实例停止发射模式（用于 `effect.stop` / `effect.release` / `map.obj_stop_effect`）",
+      "values": {
+        "ALL": "立即清除全部发射器与粒子",
+        "LOOPING": "停止循环发射器，让现有粒子自然播完",
+        "AUTOMATIC": "自动停止非持续发射器",
+        "ALL_WITH_EVENTS": "立即清除全部发射器并触发停止事件",
+        "LOOPING_WITH_EVENTS": "停止循环发射器并触发停止事件",
+        "AUTOMATIC_WITH_EVENTS": "自动停止发射器并触发停止事件"
+      }
+    },
+    "effect_flag": {
+      "doc": "特效播放、附着与弹道运动选项标志位（用于 `effect.play` / `effect.attach_*` / `effect.set_transform_*` / `effect.move_to_*`）",
+      "values": {
+        "FOLLOW_ROTATION": "跟随父节点旋转方向",
+        "FOLLOW_SCALE": "跟随父节点缩放比例",
+        "ACTOR_ROTATION": "叠加目标角色世界旋转",
+        "FACE_MOVE_DIRECTION": "朝向移动方向（双角色连线定位时表示以 Z 轴为上方向）",
+        "FACE_MOVE_DIRECTION_PITCHED": "朝向移动方向并绕 X 轴旋转 90 度（双角色连线定位时表示沿连线定向）",
+        "SNAP_COLLIDER": "抛物线落地时对齐碰撞体表面",
+        "KEEP_VISIBLE_GROUP": "不受分组隐藏控制影响",
+        "KEEP_VISIBLE": "不受全局特效隐藏控制影响",
+        "FOLLOW_MATRIX": "直接使用父节点完整世界矩阵",
+        "TILT": "按相对仰角绕水平轴倾斜",
+        "ACTOR_ALPHA": "透明度随所属角色淡入淡出同步",
+        "FIELD_ALPHA": "透明度受地图场景淡入淡出控制",
+        "HOMING_HIT_AFTER_DELAY": "追踪弹道仅在延迟时间结束后判定命中",
+        "FORCE": "即使特效控制器挂起也强制播放",
+        "LAYER": "分配到强制渲染层",
+        "PERSISTENT": "设为持久特效（不被常规批量清理）",
+        "HIDE_IN_MENU": "打开菜单或事件遮蔽时透明度归零",
+        "HOMING_TARGET_TOUCH": "追踪目标点取角色接触判定点",
+        "HOMING_CONVERGE": "追踪弹道在起止时间间按三次曲线收敛到目标"
+      }
+    },
+    "menu_kind": {
+      "doc": "脚本菜单外观样式种类（用于 `menu.create`）",
+      "values": {
+        "WINDOW": "标准列表窗口样式",
+        "WINDOW_FRAMED": "带装饰外框列表窗口样式",
+        "BUTTON": "按钮组样式",
+        "BUTTON_ALT": "备用按钮组样式"
+      }
+    },
+    "menu_mode": {
+      "doc": "脚本菜单交互与显示选项标志位（用于 `menu.open`）",
+      "values": {
+        "CANCELABLE": "允许按取消键关闭菜单（返回 -1）",
+        "SILENT_DECIDE": "禁用确认选项时的默认音效",
+        "CLAMP_ENDS": "光标到达首尾时不循环回绕",
+        "HIDEABLE": "允许按隐藏界面键暂时隐藏菜单",
+        "LOG_HELP": "显示对话履历按键提示",
+        "NO_PAGE": "禁用翻页快捷键",
+        "ARROW": "显示上下翻页指示箭头",
+        "NO_FADE": "禁用菜单打开与关闭淡入淡出",
+        "NO_WHEEL": "禁用鼠标滚轮滚动选项",
+        "NO_MOUSE_MOVE": "禁用鼠标悬停移动焦点",
+        "ALT_VERTICAL": "启用备用纵向导航键位",
+        "IGNORE_HELD_MOVE": "打开瞬间忽略已按住的方向输入"
+      }
+    },
+    "portrait_layer": {
+      "doc": "立绘渲染层级（用于 `portrait.set_render_layer`）",
+      "values": {
+        "DEFAULT": "默认立绘渲染层",
+        "FRONT": "前景置顶渲染层"
+      }
+    },
+    "avoice_option": {
+      "doc": "主动语音触发选项标志位（用于 `avoice.play_general`）",
+      "values": {
+        "ALWAYS": "忽略地图状态、战斗与屏蔽旗标，强制触发"
+      }
+    },
+    "ui_cutin_size": {
+      "doc": "切入贴图画布尺寸规格（用于 `ui.create_cutin`）",
+      "values": {
+        "SIZE_256": "256 x 256 尺寸规格",
+        "SIZE_512": "512 x 512 尺寸规格",
+        "SIZE_1024": "1024 x 1024 尺寸规格",
+        "SIZE_1920X1080": "1920 x 1080 全屏尺寸规格"
+      }
+    },
+    "ui_cutin_corner": {
+      "doc": "切入贴图四边形顶点角索引（用于 `ui.set_cutin_vertex`）",
+      "values": {
+        "TOP_LEFT": "左上角顶点",
+        "TOP_RIGHT": "右上角顶点",
+        "BOTTOM_LEFT": "左下角顶点",
+        "BOTTOM_RIGHT": "右下角顶点"
+      }
+    },
+    "equip_slot": {
+      "doc": "角色装备与外观配饰槽位（用于 `chrstatus.set_equip` / `chrstatus.reset_equip`）",
+      "values": {
+        "WEAPON": "武器槽位",
+        "ARMOR": "防具槽位",
+        "BOOTS": "靴子槽位",
+        "ACCESSORY_1": "饰品槽位 1",
+        "ACCESSORY_2": "饰品槽位 2",
+        "COSTUME": "服装外观槽位",
+        "ATTACH_1": "头部/身体配饰槽位 1",
+        "ATTACH_2": "头部/身体配饰槽位 2",
+        "ATTACH_3": "头部/身体配饰槽位 3",
+        "HAIR": "发型外观槽位"
+      }
+    },
+    "note_menu_tab": {
+      "doc": "记事本菜单初始打开页签（用于 `game.open_note_menu`）",
+      "values": {
+        "MAIN": "游击士手册/委托页签",
+        "BATTLE": "战斗手册页签",
+        "COOK": "料理手册页签",
+        "BOOKS": "书籍收藏页签",
+        "HELP": "教程帮助页签"
+      }
     }
   },
   "groups": {
@@ -2536,7 +3295,7 @@
         "name": "目标骨骼节点名（空字符串表示全部 Driven Key）",
         "weight": "目标权重（0.0~1.0）",
         "duration": "插值过渡时长（秒，0 为立即生效）",
-        "flags": "Driven Key 类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 Dynamic Bone 类）"
+        "flags": "Driven Key 类别过滤掩码（参见 sora.chr_driven_key_flag）"
       }
     },
     "sora.chr.set_node_anim_var": {
@@ -2826,7 +3585,7 @@
     "sora.camera.reset_fit_charas": {
       "doc": "重置地图相机的多角色同框接近状态或清空待避让角色列表。",
       "params": {
-        "mode": "重置模式（1 保持不变、2 仅清空角色列表、其余停止接近并重置）"
+        "mode": "重置模式（参见 sora.camera_fit_reset_mode）"
       }
     },
     "sora.camera.add_fit_chara": {

@@ -1804,7 +1804,7 @@ COMMANDS = {
             "name": ("目标骨骼节点名（空字符串表示全部 Driven Key）", "Target bone node name (empty string = all driven keys)"),
             "weight": ("目标权重（0.0~1.0）", "Target influence weight (0.0 to 1.0)"),
             "duration": _DUR,
-            "flags": ("Driven Key 类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 Dynamic Bone 类）", "Driven-key category filter bitmask (bit 0 = rotation, bit 1 = type 7, bit 2 = dynamic bone)"),
+            "flags": ("Driven Key 类别过滤掩码（参见 sora.chr_driven_key_flag）", "Driven-key category filter bitmask (see sora.chr_driven_key_flag)"),
         },
     ),
     "sora.chr.set_node_anim_var": cmd(

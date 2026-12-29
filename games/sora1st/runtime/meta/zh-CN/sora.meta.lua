@@ -601,7 +601,7 @@ function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, e
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param clip_name string 动画片段名称
 ---@param blend_time number 与上一动作的淡入混合时长（秒）
----@param loop? integer 播放循环标志（0 单次播放，非 0 循环等）（默认 0）
+---@param loop? sora.anime_play_flag|integer 播放循环标志（0 单次播放，非 0 循环等）（默认 0）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.play_animeclip(chara_id, clip_name, blend_time, loop, layer) end
 
@@ -786,7 +786,7 @@ function _chr.set_animeclip_blend_easing(chara_id, curve, layer) end
 ---
 ---SCP: `chr_set_animeclip_blend_type` (`sora.cmd(1, 45)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param mode integer 动画层混合模式编号
+---@param mode sora.anime_layer_mode|integer 动画层混合模式编号
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.set_animeclip_blend_type(chara_id, mode, layer) end
 
@@ -843,7 +843,7 @@ function _chr.set_ik_influence(chara_id, name, weight, duration) end
 ---@param y number 目标位置 Y
 ---@param z number 目标位置 Z
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
----@param mode integer 坐标空间与定位模式
+---@param mode sora.chr_arm_ik_mode|integer 坐标空间与定位模式
 function _chr.set_arm_ik_target_pos(chara_id, name, x, y, z, duration, mode) end
 
 ---平滑清除角色手臂/肢体 IK 的自定义目标位置并恢复原动画姿态。
@@ -859,7 +859,7 @@ function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 ---SCP: `chr_start_constrain_move` (`sora.cmd(1, 59)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param name string 驱动位移的基准骨骼节点名
----@param mode? integer 约束移动模式编号（默认 0）
+---@param mode? sora.chr_constrain_mode|integer 约束移动模式编号（默认 sora.chr_constrain_mode.NODE）
 ---@param scale? number 位移缩放系数（默认 1.0）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.start_constrain_move(chara_id, name, mode, scale, layer) end
@@ -982,7 +982,7 @@ function _chr.free_move_base_pos(chara_id, radius, speed, gait, flags) end
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param id integer 附加物槽位编号
 ---@param model string 附加物模型资源名
----@param flags? integer 加载与初始化选项标志位（默认 0）
+---@param flags? sora.chr_attach_model_flag|integer 加载与初始化选项标志位（默认 0）
 function _chr.attach_load_model(chara_id, id, model, flags) end
 
 ---删除并释放角色指定槽位的附加物模型。
@@ -1023,7 +1023,7 @@ function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 ---@param attach_id integer 附加物槽位编号
 ---@param clip_name string 附加物动画片段名
 ---@param blend_time number 淡入混合时长（秒）
----@param flags? integer 播放循环与选项标志位（默认 0）
+---@param flags? sora.anime_play_flag|integer 播放循环与选项标志位（默认 0）
 ---@param layer? integer 动画层索引（0 为主动作层）（默认 0）
 function _chr.attach_play_animeclip(chara_id, attach_id, clip_name, blend_time, flags, layer) end
 
@@ -1137,7 +1137,7 @@ function _chr.face(chara_id, text) end
 ---@param value number 目标物理权重（0.0 冻结跟随动画，1.0 完全物理摆动）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
 ---@param name? string Dynamic Bone 或根骨骼名称（空串表示全部）（默认 ""）
----@param flags? integer 匹配方式标志位（位 0 按节点粒子匹配，位 1 递归子节点）（默认 0）
+---@param flags? sora.chr_dynamic_bone_flag|integer 匹配方式标志位（位 0 按节点粒子匹配，位 1 递归子节点）（默认 0）
 function _chr.set_dynamic_bone_influence(chara_id, value, duration, name, flags) end
 
 ---开启或关闭角色模型上指定 Dynamic Bone 碰撞体（空名称操作全部）。
@@ -1223,21 +1223,21 @@ function _chr.allow_attack_turn_rot(chara_id, turn_limit_deg) end
 ---
 ---SCP: `chr_allow_controll` (`sora.cmd(1, 101)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param cancel_mask? integer 允许取消的动作类型位掩码（默认 65535）
+---@param cancel_mask? sora.chr_cancel_flag|integer 允许取消的动作类型位掩码（默认 sora.chr_cancel_flag.ALL）
 function _chr.allow_controll(chara_id, cancel_mask) end
 
 ---在动作脚本中触发或开放下一段连击动作的衔接窗口。
 ---
 ---SCP: `chr_allow_next_attack` (`sora.cmd(1, 102)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param input? integer 允许衔接的输入动作类型编号（默认 65535）
+---@param input? sora.chr_attack_input|integer 允许衔接的输入动作类型编号（默认 sora.chr_attack_input.ALL）
 function _chr.allow_next_attack(chara_id, input) end
 
 ---在动作脚本中设置玩家可预输入的后续动作类型掩码。
 ---
 ---SCP: `chr_allow_next_attack_input` (`sora.cmd(1, 103)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 接受预输入的动作标志位掩码（默认 65535）
+---@param flags? sora.chr_attack_input|integer 接受预输入的动作标志位掩码（默认 sora.chr_attack_input.ALL）
 function _chr.allow_next_attack_input(chara_id, flags) end
 
 ---为玩家角色设置无敌免伤持续时长（秒）。
@@ -1362,7 +1362,7 @@ function _chr.get_jump_max_height_time_remain(chara_id) end
 ---@param frame integer 触发帧位置（30 FPS 基准）
 ---@param layer integer 动画层索引（0 为主动作层）
 ---@param node_name string 对应的脚部骨骼节点名
----@param flags? integer 脚步事件选项标志位（默认 0）
+---@param flags? sora.chr_footstep_flag|integer 脚步事件选项标志位（默认 0）
 ---@param kind? integer 脚步声/特效种类编号（默认 0）
 function _chr.add_foot_step(chara_id, frame, layer, node_name, flags, kind) end
 
@@ -1538,13 +1538,13 @@ function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, fla
 ---在角色头顶弹出情绪气泡图标（如感叹号、问号、汗滴、音符等）。
 ---
 ---SCP: `chr_show_emotion` (`sora.cmd(1, 137)`)
----@param emotion_id integer 情绪图标类型编号
+---@param emotion_id sora.chr_emotion|integer 情绪图标类型编号
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param offset_x number 相对头顶的显示偏移 X
 ---@param offset_y number 相对头顶的显示偏移 Y
 ---@param offset_z number 相对头顶的显示偏移 Z
 ---@param scale? number 图标缩放倍率（默认 1.0）
----@param flags? integer 图标显示选项标志位（默认 0）
+---@param flags? sora.chr_emotion_flag|integer 图标显示选项标志位（默认 0）
 function _chr.show_emotion(emotion_id, chara_id, offset_x, offset_y, offset_z, scale, flags) end
 
 ---挂起当前线程，直到角色头顶当前打开的情绪图标演出结束并关闭。
@@ -1581,7 +1581,7 @@ function _chr.detach_chr(chara_id, chara_id_2) end
 ---
 ---SCP: `chr_replace_material` (`sora.cmd(1, 142)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param mode integer 材质替换模式编号（0 恢复原材质）
+---@param mode sora.chr_material_mode|integer 材质替换模式编号（0 恢复原材质）
 function _chr.replace_material(chara_id, mode) end
 
 ---为移动中的角色配置前方障碍/避让感应区域及停顿恢复参数。
@@ -1602,7 +1602,7 @@ function _chr.set_move_sensor(chara_id, center_x, center_y, center_z, half_exten
 ---
 ---SCP: `chr_set_stand_type` (`sora.cmd(1, 144)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param stand_type integer 站立占位类型编号
+---@param stand_type sora.chr_stand_type|integer 站立占位类型编号
 ---@param param_a? number 占位长度参数（默认 0.0）
 ---@param param_b? number 占位宽度参数（默认 0.0）
 function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
@@ -1615,7 +1615,7 @@ function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 ---@param out_x SoraRef 输出坐标 X (varout)
 ---@param out_y SoraRef 输出坐标 Y (varout)
 ---@param out_z SoraRef 输出坐标 Z (varout)
----@param flags? integer 坐标空间标志（位 2 世界坐标，位 0 局部平移，否则角色空间坐标）（默认 0）
+---@param flags? sora.chr_joint_space|integer 坐标空间标志（位 2 世界坐标，位 0 局部平移，否则角色空间坐标）（默认 sora.chr_joint_space.ACTOR）
 function _chr.get_joint_pos(chara_id, node_name, out_x, out_y, out_z, flags) end
 
 ---加载并合并一份附加动画脚本（ani/<名称>）到角色的可调用函数表中。
@@ -1716,7 +1716,7 @@ function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
 ---@param turn_angle number 目标收尾转向角度（度）
 ---@param turn_speed number 收尾转向速度/角度参数（度）
----@param turn_mode? integer 收尾转向模式编号（默认 3）
+---@param turn_mode? sora.curve|integer 收尾转向模式编号（默认 sora.curve.COSINE_IN_OUT）
 ---@param blend_time? number 转向结束角度容差/过渡参数（默认 1）
 function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, blend_time) end
 
@@ -1824,7 +1824,7 @@ function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 ---@param angle_y number 平面法线欧拉角 Y（度）
 ---@param angle_z number 平面法线欧拉角 Z（度）
 ---@param name string 附着的骨骼节点名（flags 位 0 置位时生效）
----@param flags? integer 碰撞体选项标志位（位 0 附着至指定骨骼）（默认 0）
+---@param flags? sora.chr_plane_collider_flag|integer 碰撞体选项标志位（位 0 附着至指定骨骼）（默认 0）
 function _chr.create_dynamic_bone_collider_plane(chara_id, id, point_x, point_y, point_z, angle_x, angle_y, angle_z, name, flags) end
 
 ---删除角色模型上指定编号的自定义动态骨骼碰撞体。
@@ -2027,7 +2027,7 @@ function _chr.set_dissolve(chara_id, value, duration, curve) end
 ---@param name string 目标骨骼节点名（空字符串表示全部 Driven Key）
 ---@param weight number 目标权重（0.0~1.0）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
----@param flags? integer Driven Key 类别过滤掩码（位 0 旋转类、位 1 类型 7、位 2 Dynamic Bone 类）（默认 255）
+---@param flags? sora.chr_driven_key_flag|integer Driven Key 类别过滤掩码（参见 sora.chr_driven_key_flag）（默认 sora.chr_driven_key_flag.ALL）
 function _chr.set_driven_key_influence(chara_id, name, weight, duration, flags) end
 
 ---以指定角色为所有者立即同步调用其 Ani 动画脚本函数。
@@ -2061,7 +2061,7 @@ function _chr.node_bind_pose(chara_id, name, duration, curve) end
 ---SCP: `chr_clone_state` (`sora.cmd(1, 213)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 接收姿势与状态的目标角色 ID
 ---@param source_id sora.chara|sora.chara_name_id|integer 作为复制来源的源角色 ID
----@param flags integer 要复制的状态项位掩码
+---@param flags sora.chr_copy_pose_flag|integer 要复制的状态项位掩码
 function _chr.clone_state(chara_id, source_id, flags) end
 
 ---计算角色当前正面朝向与指向目标角色方向之间的水平夹角（度）。
@@ -2275,7 +2275,7 @@ function _camera.distance2(delta, duration, curve, camera_id) end
 ---设置相机控制器的姿态解算方式（如注视点+距离模式或视点模式）。
 ---
 ---SCP: `camera_set_calc_mode` (`sora.cmd(2, 14)`)
----@param mode integer 相机解算模式编号
+---@param mode sora.camera_calc_mode|integer 相机解算模式编号
 ---@param camera_id? integer 相机控制器编号（-1 为当前主相机，0 起为离屏相机）（默认 -1）
 function _camera.set_calc_mode(mode, camera_id) end
 
@@ -2320,7 +2320,7 @@ function _camera.rotate_chr(target_id, rot_x, rot_y, rot_z, duration, curve, cam
 ---重置地图相机的多角色同框接近状态或清空待避让角色列表。
 ---
 ---SCP: `camera_reset_fit_charas` (`sora.cmd(2, 18)`)
----@param mode? integer 重置模式（1 保持不变、2 仅清空角色列表、其余停止接近并重置）（默认 0）
+---@param mode? sora.camera_fit_reset_mode|integer 重置模式（参见 sora.camera_fit_reset_mode）（默认 sora.camera_fit_reset_mode.STOP）
 function _camera.reset_fit_charas(mode) end
 
 ---将指定角色加入地图相机的同框构图/防遮挡角色列表。
@@ -2363,7 +2363,7 @@ function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 ---@param fade_in number 震动淡入时长（秒）
 ---@param duration number 震动持续时长（秒）
 ---@param fade_out? number 震动淡出时长（秒）（默认 0.0）
----@param flags? integer 震动行为标志位（默认 0）
+---@param flags? sora.camera_shake_flag|integer 震动行为标志位（默认 0）
 ---@param period? number 震动周期（秒，非正数时默认 1/30 秒）（默认 0.0）
 ---@param index? integer 震动通道编号（0 或 1）（默认 0）
 function _camera.vibrate(x, y, roll, fade_in, duration, fade_out, flags, period, index) end
@@ -2590,14 +2590,14 @@ function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 ---SCP: `event_maya_scene_attach_camera` (`sora.cmd(3, 9)`)
 ---@param name string Maya 场景中的相机节点名
 ---@param index? integer Maya 场景播放器编号（默认 0）
----@param flags? integer 绑定选项标志位（位 2 控制推近标志）（默认 0）
+---@param flags? sora.event_maya_attach_flag|integer 绑定选项标志位（位 2 控制推近标志）（默认 0）
 function _event.maya_scene_attach_camera(name, index, flags) end
 
 ---解除 Maya 过场动画的相机绑定并归还相机控制权。
 ---
 ---SCP: `event_maya_scene_detach_camera` (`sora.cmd(3, 10)`)
 ---@param index? integer Maya 场景播放器编号（默认 0）
----@param sync? integer 解绑同步选项（位 0 置位时将当前控制器与渲染相机同步）（默认 0）
+---@param sync? sora.event_maya_detach_flag|integer 解绑同步选项（位 0 置位时将当前控制器与渲染相机同步）（默认 0）
 function _event.maya_scene_detach_camera(index, sync) end
 
 ---将指定角色绑定到 Maya 过场动画的节点上随过场驱动。
@@ -2670,15 +2670,15 @@ function _event.reset_allskip() end
 ---
 ---SCP: `event_entry_chr` (`sora.cmd(3, 29)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param set_flags? integer 要置位的角色演出状态标志位（默认 0）
----@param clear_flags? integer 要清除的角色演出状态标志位（默认 0）
+---@param set_flags? sora.chr_flag|integer 要置位的角色演出状态标志位（默认 0）
+---@param clear_flags? sora.chr_flag|integer 要清除的角色演出状态标志位（默认 0）
 function _event.entry_chr(chara_id, set_flags, clear_flags) end
 
 ---将指定角色加入默认对话角色组，并配置其对话参与状态。
 ---
 ---SCP: `talk_entry` (`sora.cmd(3, 31)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 要置位的对话组状态标志位（默认 0）
+---@param flags? sora.chr_flag|integer 要置位的对话组状态标志位（默认 0）
 ---@param inactive? integer 是否以非活跃状态加入（非 0 表示非活跃）（默认 0）
 function _event.talk_entry(chara_id, flags, inactive) end
 
@@ -2710,8 +2710,8 @@ function _event.set_talk_entry_chr_flag(bits) end
 ---将队伍成员集合站位并面向当前对话对象，准备进入对话演出。
 ---
 ---SCP: `event_party_charas_ready_to_talk` (`sora.cmd(3, 36)`)
----@param mode integer 集合站位方式编号
----@param flags? integer 集合行为控制标志位（默认 0）
+---@param mode sora.event_gather_mode|integer 集合站位方式编号
+---@param flags? sora.event_gather_flag|integer 集合行为控制标志位（默认 0）
 function _event.party_charas_ready_to_talk(mode, flags) end
 
 ---检查指定角色是否属于当前活跃事件或对话角色组。
@@ -2832,7 +2832,7 @@ function _mes.popup_close_wait(id) end
 ---
 ---SCP: `mes_message_close` (`sora.cmd(5, 3)`)
 ---@param chara_id? sora.chara|sora.chara_name_id|integer 目标角色 ID（sora.chara.NONE 表示全部角色）（默认 sora.chara.NONE）
----@param mode? integer 关闭模式与窗口类型过滤（默认 0）
+---@param mode? sora.mes_close_mode|integer 关闭模式与窗口类型过滤（默认 sora.mes_close_mode.FINISH）
 function _mes.message_close(chara_id, mode) end
 
 ---覆盖头顶对话气泡在屏幕上的显示偏移坐标。
@@ -2937,7 +2937,7 @@ function _sound.end_setup_voice() end
 ---
 ---SCP: `sound_create_voice` (`sora.cmd(6, 2)`)
 ---@param index integer 混音器声部编号
----@param type integer 声部类型编号
+---@param type sora.sound_voice_type|integer 声部类型编号
 ---@param side_chain integer Side-chain 输入源声部编号（无侧链传 -1）
 ---@param name string 声部调试名称
 function _sound.create_voice(index, type, side_chain, name) end
@@ -2966,7 +2966,7 @@ function _sound.set_output_mastermix_voice(index, send_index, volume, input_inde
 ---SCP: `sound_set_filter` (`sora.cmd(6, 5)`)
 ---@param voice_index integer 混音器声部编号
 ---@param filter_index integer 声部内的滤波器槽位索引
----@param filter_type integer 滤波器类型编号（低通、高通、带通等）
+---@param filter_type sora.sound_filter_type|integer 滤波器类型编号（低通、高通、带通等）
 ---@param frequency number 截止/中心频率（赫兹）
 ---@param q_factor number 品质因数 Q 值（控制共振峰锐度）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
@@ -2984,7 +2984,7 @@ function _sound.mute_filter(voice_index, filter_index, duration) end
 ---
 ---SCP: `sound_set_reverb_preset` (`sora.cmd(6, 8)`)
 ---@param index integer 混音器声部编号
----@param preset integer Reverb 预设编号
+---@param preset sora.sound_reverb_preset|integer Reverb 预设编号
 function _sound.set_reverb_preset(index, preset) end
 
 ---关闭指定混音器声部上的 Reverb 效果器。
@@ -3016,7 +3016,7 @@ function _sound.mute_delay(handle) end
 ---@param attack number 起音响应时间
 ---@param release number 释放恢复时间
 ---@param gain number 输出补偿增益（分贝）
----@param mode integer Compressor 检测模式
+---@param mode sora.sound_compressor_mode|integer Compressor 检测模式
 ---@param side_chain integer Side-chain 输入声部编号（无侧链传 -1）
 ---@param duration number 插值过渡时长（秒，0 为立即生效）
 function _sound.set_compressor(voice_index, threshold, ratio, attack, release, gain, mode, side_chain, duration) end
@@ -3103,14 +3103,14 @@ function _sound.set_se_volume(se_id, volume, duration) end
 ---
 ---SCP: `sound_set_voice_flag` (`sora.cmd(6, 25)`)
 ---@param index integer 混音器声部编号
----@param bits integer 要置位的声部标志位掩码
+---@param bits sora.sound_voice_flag|integer 要置位的声部标志位掩码
 function _sound.set_voice_flag(index, bits) end
 
 ---清除指定混音器声部的控制标志位。
 ---
 ---SCP: `sound_reset_voice_flag` (`sora.cmd(6, 26)`)
 ---@param index integer 混音器声部编号
----@param bits integer 要清除的声部标志位掩码
+---@param bits sora.sound_voice_flag|integer 要清除的声部标志位掩码
 function _sound.reset_voice_flag(index, bits) end
 
 ---在指定地图物体（或其模型节点）的位置播放三维空间音效（3D SE）。
@@ -3432,7 +3432,7 @@ function _map.play_obj_anime(object_name, anim_name, ...) end
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param anim_name string 动画片段名
 ---@param fade_time number 淡入混合时长（秒）
----@param flags? integer 播放循环与选项标志位（默认 0）
+---@param flags? sora.anime_play_flag|integer 播放循环与选项标志位（默认 0）
 ---@param layer? integer 动画层索引（默认 0）
 function _map.obj_play_animeclip(name, anim_name, fade_time, flags, layer) end
 
@@ -3473,14 +3473,14 @@ function _map.mons_arrange() end
 ---
 ---SCP: `map_obj_set_flag` (`sora.cmd(11, 28)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
----@param flags integer 要置位的地图物体标志位掩码
+---@param flags sora.map_obj_flag|integer 要置位的地图物体标志位掩码
 function _map.obj_set_flag(name, flags) end
 
 ---清除指定地图物体的状态标志位并记录变更。
 ---
 ---SCP: `map_obj_reset_flag` (`sora.cmd(11, 29)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
----@param flags integer 要清除的地图物体标志位掩码
+---@param flags sora.map_obj_flag|integer 要清除的地图物体标志位掩码
 function _map.obj_reset_flag(name, flags) end
 
 ---立即移动指定地图物体到新的世界坐标并记录变更。
@@ -3504,7 +3504,7 @@ function _map.obj_set_rot(name, x, y, z) end
 ---设置地图区域地点判定的参考对象模式。
 ---
 ---SCP: `map_set_place_check_mode` (`sora.cmd(11, 33)`)
----@param mode integer 地点判定模式（如 0 玩家、1 相机、2 指定角色）
+---@param mode sora.map_place_check_mode|integer 地点判定模式（如 0 玩家、1 相机、2 指定角色）
 ---@param chara_id? sora.chara|sora.chara_name_id|integer 当 mode 为 2 时作为判定基准的角色 ID（默认 sora.chara.NONE）
 function _map.set_place_check_mode(mode, chara_id) end
 
@@ -3603,7 +3603,7 @@ function _map.set_atmosphere_param(fade_start, fade_end, intensity, duration, cu
 ---
 ---SCP: `map_obj_set_door_state` (`sora.cmd(11, 56)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
----@param mode integer 门状态模式（0 关闭、1 打开方向 1、2 打开方向 2）
+---@param mode sora.map_door_state|integer 门状态模式（0 关闭、1 打开方向 1、2 打开方向 2）
 function _map.obj_set_door_state(name, mode) end
 
 ---控制指定地点小地图上某个独立图层部件的显示或隐藏。
@@ -3642,7 +3642,7 @@ function _map.set_lookpoint_enable(name, enabled) end
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param slot integer 特效资源槽位编号
 ---@param id integer 播放后的特效实例编号
----@param flags? integer 特效播放选项标志位（默认 0）
+---@param flags? sora.effect_flag|integer 特效播放选项标志位（默认 0）
 ---@param start_time? number 起始播放时间偏移（秒）（默认 0.0）
 function _map.obj_play_effect(name, slot, id, flags, start_time) end
 
@@ -3651,7 +3651,7 @@ function _map.obj_play_effect(name, slot, id, flags, start_time) end
 ---SCP: `map_obj_stop_effect` (`sora.cmd(11, 63)`)
 ---@param name string 地图物体名称（空字符串表示当前脚本所属物体）
 ---@param id integer 要停止的特效实例编号
----@param mode? integer 停止方式（0 平滑自然结束，非 0 立即销毁等）（默认 1）
+---@param mode? sora.effect_stop_mode|integer 停止方式（0 平滑自然结束，非 0 立即销毁等）（默认 sora.effect_stop_mode.LOOPING）
 function _map.obj_stop_effect(name, id, mode) end
 
 ---将特效挂接到指定地图物体的模型节点上并设置局部变换。
@@ -3669,7 +3669,7 @@ function _map.obj_stop_effect(name, id, mode) end
 ---@param scale_y number 局部缩放 Y
 ---@param scale_z number 局部缩放 Z
 ---@param node_name? string 地图物体上的挂接节点名（空串使用根节点）（默认 ""）
----@param flags? integer 挂接变换标志位（默认 3）
+---@param flags? sora.effect_flag|integer 挂接变换标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 function _map.obj_attach_effect(object_name, effect_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---启用或停用地图中预先摆放的静态环境特效物体。
@@ -3754,7 +3754,7 @@ function _map.get_event_box_index(name) end
 ---
 ---SCP: `map_add_wind_field` (`sora.cmd(11, 87)`)
 ---@param target sora.chara|sora.chara_name_id|integer 目标角色或战斗目标 ID（支持 sora.chara.*）
----@param type integer 风场形态类型（如径向爆发、定向吹拂、涡旋等）
+---@param type sora.map_wind_type|integer 风场形态类型（如径向爆发、定向吹拂、涡旋等）
 ---@param offset_x number 相对目标的局部偏移 X
 ---@param offset_y number 相对目标的局部偏移 Y
 ---@param offset_z number 相对目标的局部偏移 Z
@@ -3767,7 +3767,7 @@ function _map.get_event_box_index(name) end
 ---@param fade_in number 风力淡入时长（秒）
 ---@param sustain number 风力维持时长（秒）
 ---@param fade_out number 风力淡出时长（秒）
----@param flags? integer 风场行为标志位（默认 0）
+---@param flags? sora.map_wind_flag|integer 风场行为标志位（默认 0）
 function _map.add_wind_field(target, type, offset_x, offset_y, offset_z, radius, falloff, strength, frequency, speed, lift, fade_in, sustain, fade_out, flags) end
 
 ---淡出并清除指定分组或全部动态风场源。
@@ -3863,7 +3863,7 @@ function _party.clear(party_index) end
 ---SCP: `party_join` (`sora.cmd(12, 1)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 要加入队伍的角色 ID
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
----@param flags? integer 队伍成员属性标志位（如不可离队、同行者、固定参战等）（默认 0）
+---@param flags? sora.party_flag|integer 队伍成员属性标志位（如不可离队、同行者、固定参战等）（默认 0）
 function _party.join(chara_id, party_index, flags) end
 
 ---将指定角色从队伍编成中移出，并在需要时自动重选队长。
@@ -3897,7 +3897,7 @@ function _party.is_join(chara_id, party_index) end
 ---按当前队伍编成重建并刷新地图中的队伍角色实体与战斗界面头像。
 ---
 ---SCP: `party_apply_charas` (`sora.cmd(12, 6)`)
----@param mode? integer 重建方式标志（含立即标志时同步刷新，否则通过地图状态异步重建并等待）（默认 0）
+---@param mode? sora.party_apply_flag|integer 重建方式标志（含立即标志时同步刷新，否则通过地图状态异步重建并等待）（默认 0）
 function _party.apply_charas(mode) end
 
 ---按队列顺位索引查询队伍成员的角色 ID（越界时返回 65535）。
@@ -3945,7 +3945,7 @@ function _party.is_leader(chara_id, party_index) end
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID
 ---@param position integer 目标顺位索引（0 起）
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
----@param flags? integer 成员属性标志位（默认 0）
+---@param flags? sora.party_flag|integer 成员属性标志位（默认 0）
 function _party.insert(chara_id, position, party_index, flags) end
 
 ---设置队伍成员是否处于不可操作/隐藏（仅随行或暂离界面）状态。
@@ -3960,7 +3960,7 @@ function _party.set_no_playable(chara_id, hidden, party_index) end
 ---
 ---SCP: `party_check_flag` (`sora.cmd(12, 21)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID
----@param flag_mask integer 要检测的成员属性标志位掩码
+---@param flag_mask sora.party_flag|integer 要检测的成员属性标志位掩码
 ---@param party_index? integer 队伍编号（-1 为当前活动队伍，0~3 为指定编队槽）（默认 -1）
 ---@return integer 按位与结果（非 0 表示对应标志已置位）
 function _party.check_flag(chara_id, flag_mask, party_index) end
@@ -3992,7 +3992,7 @@ local _btl = {}
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
 ---@param targets sora.chara|sora.chara_name_id|integer 受击目标集合或角色 ID（支持 sora.chara.BATTLE_TARGETS 等）
 ---@param source_id sora.chara|sora.chara_name_id|integer 施放技能的攻击方角色 ID
----@param record_flags? integer 伤害记录与演出选项标志位（如连击统计、多段收尾等）（默认 0）
+---@param record_flags? sora.btl_record_flag|integer 伤害记录与演出选项标志位（如连击统计、多段收尾等）（默认 0）
 ---@param scale? integer 本次命中伤害倍率百分比（100 为标准倍率，差值作为倍率加成）（默认 100）
 function _btl.damage(targets, source_id, record_flags, scale) end
 
@@ -4008,7 +4008,7 @@ function _btl.damage_0(targets, source_id) end
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
 ---@param targets sora.chara|sora.chara_name_id|integer 受击目标集合或角色 ID
 ---@param source_id sora.chara|sora.chara_name_id|integer 施放技能的攻击方角色 ID
----@param record_flags? integer 伤害记录与演出选项标志位（默认 0）
+---@param record_flags? sora.btl_record_flag|integer 伤害记录与演出选项标志位（默认 0）
 function _btl.damage_0_2(targets, source_id, record_flags) end
 
 ---触发指定角色播放受击动作动画，并可附带受击伤害力度系数。
@@ -4030,7 +4030,7 @@ function _btl.damage_knockdown(chara_id, duration, multiplier) end
 ---
 ---SCP: `btl_sort_target` (`sora.cmd(13, 3)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param sort_mode integer 目标列表排序方式编号（如按距离由近到远等）
+---@param sort_mode sora.btl_sort_mode|integer 目标列表排序方式编号（如按距离由近到远等）
 function _btl.sort_target(chara_id, sort_mode) end
 
 ---获取角色当前动作目标列表中尚未遍历处理的剩余目标数量。
@@ -4058,7 +4058,7 @@ function _btl.is_target(chara_id, chara_id_2) end
 ---
 ---SCP: `btl_skill_begin` (`sora.cmd(13, 9)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 技能开场控制标志位（默认 0）
+---@param flags? sora.btl_skill_scene_flag|integer 技能开场控制标志位（默认 0）
 function _btl.skill_begin(chara_id, flags) end
 
 ---宣告角色技能演出段结束，收尾状态并准备切回回合流程。
@@ -4116,18 +4116,18 @@ function _btl.monster_dead_release() end
 ---SCP: `btl_start` (`sora.cmd(13, 21)`)
 ---@param name string 战斗配置表条目名
 ---@param script_name? string 战斗演出或事件脚本名（空字符串使用默认）（默认 ""）
----@param flags? integer 开战条件与规则标志位（如必胜、禁止逃跑、优势开战等）（默认 0）
+---@param flags? sora.btl_flag|integer 开战条件与规则标志位（如必胜、禁止逃跑、优势开战等）（默认 0）
 function _btl.start(name, script_name, flags) end
 
 ---按指定阵型模式重新排列参战角色的战斗站位与间距。
 ---
 ---SCP: `btl_arrange_chr` (`sora.cmd(13, 22)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 主体参考角色 ID
----@param mode integer 站位排列模式编号
+---@param mode sora.btl_arrange_mode|integer 站位排列模式编号
 ---@param target_id sora.chara|sora.chara_name_id|integer 对峙目标角色 ID
 ---@param center_target sora.chara|sora.chara_name_id|integer 阵型中心参考角色或目标 ID
 ---@param spacing number 角色之间的站位间距
----@param flags? integer 排列行为选项标志位（默认 0）
+---@param flags? sora.btl_arrange_flag|integer 排列行为选项标志位（默认 0）
 ---@return integer|number 排列结果数值
 function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, flags) end
 
@@ -4135,7 +4135,7 @@ function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, fla
 ---
 ---SCP: `btl_skill_pre_end` (`sora.cmd(13, 23)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param flags? integer 提前收尾选项标志位（默认 0）
+---@param flags? sora.btl_skill_scene_flag|integer 提前收尾选项标志位（默认 0）
 function _btl.skill_pre_end(chara_id, flags) end
 
 ---加载 S 战技专用独立演出空间场景（scene/<名称>），若已有旧空间则先卸载。
@@ -4211,8 +4211,8 @@ function _btl.set_pre_rot(chara_id) end
 ---SCP: `btl_ai_skill` (`sora.cmd(13, 33)`)
 ---@param skill_id sora.skill_id|integer AI 技能编号
 ---@param effect_flags_str string 技能特效/类型标记字符串
----@param kind integer 技能类别（物理、魔法、辅助等）
----@param element integer 技能属性编号（地、水、火、风、时、空、幻等）
+---@param kind sora.btl_skill_kind|integer 技能类别（物理、魔法、辅助等）
+---@param element sora.btl_element|integer 技能属性编号（地、水、火、风、时、空、幻等）
 ---@param flags_str string 技能属性标志字符串
 ---@param range_type integer 作用范围形状类型（单体、圆形、直线、扇形、全体等）
 ---@param range_distance number 最大施放射程距离
@@ -4254,10 +4254,10 @@ function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, ran
 ---@param flags_str string AI 规则标志字符串
 ---@param probability integer 权重或触发概率值
 ---@param max_uses integer 最大使用次数限制（0 表示不限）
----@param cond_type integer 触发条件类型编号（如 HP 比例、回合数、己方人数等）
+---@param cond_type sora.btl_ai_cond|integer 触发条件类型编号（如 HP 比例、回合数、己方人数等）
 ---@param cond_param0 integer 触发条件参数 1
 ---@param cond_param1 integer 触发条件参数 2
----@param target_mode integer 目标筛选策略编号（如随机、最低 HP、最近等）
+---@param target_mode sora.btl_ai_target|integer 目标筛选策略编号（如随机、最低 HP、最近等）
 ---@param target_param integer 目标筛选附加参数
 ---@param unk_param integer 附加规则参数
 function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, cond_param0, cond_param1, target_mode, target_param, unk_param) end
@@ -4268,7 +4268,7 @@ function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, co
 ---@param summon_kind integer 召唤槽位或召唤分类编号
 ---@param monster_name string 被召唤魔兽的状态表条目名
 ---@param unk_param integer 召唤附加参数
----@param summon_flags integer 召唤行为标志位
+---@param summon_flags sora.btl_summon_flag|integer 召唤行为标志位
 function _btl.ai_summon(summon_kind, monster_name, unk_param, summon_flags) end
 
 ---立即令指定角色陷入无法战斗状态（可选择静默归零 HP 或播放阵亡演出）。
@@ -4348,7 +4348,7 @@ function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 ---@param target sora.chara|sora.chara_name_id|integer 搜索中心参考目标角色 ID
 ---@param start_radius number 搜索起始内圈半径
 ---@param max_radius number 搜索最大外圈半径
----@param mode? integer 空位搜索策略模式编号（默认 0）
+---@param mode? sora.btl_spot_mode|integer 空位搜索策略模式编号（默认 0）
 ---@param occupancy_radius? number 空位所需的最小占位半径（默认 -1）
 ---@return integer 找到合适空位返回 1，否则返回 0
 function _btl.chr_find_position_to_put(chara_id, target, start_radius, max_radius, mode, occupancy_radius) end
@@ -4393,7 +4393,7 @@ function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_ti
 ---@param duration number 牵引持续时长（秒）
 ---@param angle0? number 扇形/偏移角参数 1（度）（默认 0）
 ---@param angle1? number 扇形/偏移角参数 2（度）（默认 0）
----@param flags? integer 牵引行为选项标志位（默认 0）
+---@param flags? sora.btl_pull_flag|integer 牵引行为选项标志位（默认 0）
 function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, flags) end
 
 ---为战斗角色附加或刷新指定异常状态、增益或 AI 条件标记。
@@ -4406,7 +4406,7 @@ function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, f
 ---@param rate? integer 触发概率百分比（默认 0）
 ---@param effect_value? integer 附加效果强度值（默认 0）
 ---@param unk18? integer 扩展效果参数（默认 0）
----@param flags? integer 状态施加选项标志位（默认 0）
+---@param flags? sora.btl_condition_flag|integer 状态施加选项标志位（默认 0）
 function _btl.set_condition(chara_id, key, value, turns, rate, effect_value, unk18, flags) end
 
 ---查询战斗角色当前身上的 AI 状态表或指定状态键对应的数值。
@@ -4445,7 +4445,7 @@ function _btl.change_sub_skill(chara_id, kind, use_targets) end
 ---
 ---SCP: `btl_chr_list_init` (`sora.cmd(13, 60)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param filter integer 角色筛选过滤条件掩码（如敌方、我方、存活等）
+---@param filter sora.btl_collect_flag|integer 角色筛选过滤条件掩码（如敌方、我方、存活等）
 function _btl.chr_list_init(chara_id, filter) end
 
 ---将角色内部战斗角色遍历列表的游标重置回开头（索引 0）。
@@ -4493,21 +4493,21 @@ function _btl.chr_is_need_weak_motion(chara_id) end
 ---
 ---SCP: `btl_chr_set_flag` (`sora.cmd(13, 71)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer 要置位的战斗角色标志位掩码
+---@param bits sora.btl_chr_flag|integer 要置位的战斗角色标志位掩码
 function _btl.chr_set_flag(chara_id, bits) end
 
 ---清除指定战斗角色的战斗状态属性对象标志位。
 ---
 ---SCP: `btl_chr_reset_flag` (`sora.cmd(13, 72)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer 要清除的战斗角色标志位掩码
+---@param bits sora.btl_chr_flag|integer 要清除的战斗角色标志位掩码
 function _btl.chr_reset_flag(chara_id, bits) end
 
 ---检测指定战斗角色的战斗状态属性对象是否包含指定标志位。
 ---
 ---SCP: `btl_chr_check_flag` (`sora.cmd(13, 73)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param bits integer 待检测的战斗角色标志位掩码
+---@param bits sora.btl_chr_flag|integer 待检测的战斗角色标志位掩码
 ---@return boolean 任一目标标志位已置位时返回 true
 function _btl.chr_check_flag(chara_id, bits) end
 
@@ -4557,7 +4557,7 @@ function _btl.unlock_enemy_note_flag(name) end
 ---检测战斗管理器的全局战斗状态标志位是否置位。
 ---
 ---SCP: `btl_check_flag` (`sora.cmd(13, 88)`)
----@param bits integer 待检测的战斗全局标志位掩码
+---@param bits sora.btl_flag|integer 待检测的战斗全局标志位掩码
 ---@return boolean 任一目标标志位已置位时返回 true
 function _btl.check_flag(bits) end
 
@@ -4597,7 +4597,7 @@ function _btl.chr_look_controller_set_enable(chara_id, value) end
 ---以指定结算结果模式强制结束当前指令战斗（如强制胜利、强制撤退或剧情中断）。
 ---
 ---SCP: `btl_force_end` (`sora.cmd(13, 97)`)
----@param mode integer 强制结束模式（1 胜利、2 战败/撤退、5 特殊中断、0 清除）
+---@param mode sora.btl_result_mode|integer 强制结束模式（1 胜利、2 战败/撤退、5 特殊中断、0 清除）
 function _btl.force_end(mode) end
 
 ---检查当前战斗结束后是否将弹出战斗结算画面。
@@ -4802,7 +4802,7 @@ function _btl.chr_register_scraft_space(chara_id) end
 ---在战斗教学或引导中弹出高亮提示框与按键指引，可配置是否等待确认关闭。
 ---
 ---SCP: `btl_high_light_ui` (`sora.cmd(13, 130)`)
----@param mode integer 要高亮引导的界面区域或教学编号
+---@param mode sora.btl_guide_mode|integer 要高亮引导的界面区域或教学编号
 ---@param dismiss_on_decide integer 是否等待玩家按下确认键关闭（非 0 等待确认）
 function _btl.high_light_ui(mode, dismiss_on_decide) end
 
@@ -4830,7 +4830,7 @@ function _effect.load(owner, id, name, mode) end
 ---SCP: `effect_release` (`sora.cmd(14, 1)`)
 ---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 要释放的特效资源槽位编号
----@param mode? integer 释放与停止选项模式（默认 0）
+---@param mode? sora.effect_stop_mode|integer 释放与停止选项模式（默认 sora.effect_stop_mode.ALL）
 function _effect.release(owner, id, mode) end
 
 ---从已加载的特效资源槽位生成一个特效播放实例。
@@ -4839,7 +4839,7 @@ function _effect.release(owner, id, mode) end
 ---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param slot integer 已加载的特效资源槽位编号
 ---@param id? integer 分配给该播放实例的实例编号（默认 -2）
----@param flags? integer 播放选项标志位（如循环、跟随缩放等）（默认 0）
+---@param flags? sora.effect_flag|integer 播放选项标志位（如循环、跟随缩放等）（默认 0）
 ---@param start_time? number 起始时间偏移（秒，0 从头播放）（默认 0.0）
 ---@param layer? integer 渲染图层编号（-1 自动沿用角色离屏视图或主场景层）（默认 -1）
 function _effect.play(owner, slot, id, flags, start_time, layer) end
@@ -4849,7 +4849,7 @@ function _effect.play(owner, slot, id, flags, start_time, layer) end
 ---SCP: `effect_stop` (`sora.cmd(14, 3)`)
 ---@param owner sora.chara|sora.chara_name_id|integer 特效所属对象 ID（支持 sora.chara.*，sora.chara.NONE 表示地图全局特效）
 ---@param id integer 要停止的特效实例编号
----@param mode? integer 停止模式（0 停止发射自然淡出，非 0 立即清除等）（默认 1）
+---@param mode? sora.effect_stop_mode|integer 停止模式（0 停止发射自然淡出，非 0 立即清除等）（默认 sora.effect_stop_mode.LOOPING）
 ---@param delay? number 停止前的延迟时间（秒，0 为立即）（默认 0.0）
 function _effect.stop(owner, id, mode, delay) end
 
@@ -4885,7 +4885,7 @@ function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z
 ---@param scale_y number 缩放 Y
 ---@param scale_z number 缩放 Z
 ---@param node_name? string 目标角色上的骨骼节点名（空串使用角色原点）（默认 ""）
----@param flags? integer 继承目标旋转/缩放的变换标志位（默认 3）
+---@param flags? sora.effect_flag|integer 继承目标旋转/缩放的变换标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---以指定角色附加物（如武器）的当前姿态为基准放置特效（一次性对齐）。
@@ -4905,7 +4905,7 @@ function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, off
 ---@param scale_y number 缩放 Y
 ---@param scale_z number 缩放 Z
 ---@param node_name? string 附加物模型上的节点名（空串使用根节点）（默认 ""）
----@param flags? integer 继承旋转/缩放的变换标志位（默认 3）
+---@param flags? sora.effect_flag|integer 继承旋转/缩放的变换标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效持续绑定挂接到指定角色（或其骨骼节点）上随角色运动。
@@ -4924,7 +4924,7 @@ function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, 
 ---@param scale_y number 缩放 Y
 ---@param scale_z number 缩放 Z
 ---@param node_name? string 目标角色上的骨骼节点名（空串使用角色根节点）（默认 ""）
----@param flags? integer 绑定继承选项标志位（默认 3）
+---@param flags? sora.effect_flag|integer 绑定继承选项标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效持续绑定挂接到指定角色附加物（如武器）的节点上随其运动。
@@ -4944,7 +4944,7 @@ function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, 
 ---@param scale_y number 缩放 Y
 ---@param scale_z number 缩放 Z
 ---@param node_name? string 附加物模型上的节点名（空串使用根节点）（默认 ""）
----@param flags? integer 绑定继承选项标志位（默认 3）
+---@param flags? sora.effect_flag|integer 绑定继承选项标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---将特效绑定到 Maya 过场动画场景的指定节点上随过场运动。
@@ -4962,7 +4962,7 @@ function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_
 ---@param scale_x? number 缩放 X（默认 1.0）
 ---@param scale_y? number 缩放 Y（默认 1.0）
 ---@param scale_z? number 缩放 Z（默认 1.0）
----@param flags? integer 绑定继承选项标志位（默认 3）
+---@param flags? sora.effect_flag|integer 绑定继承选项标志位（默认 sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE）
 ---@param player_index? integer Maya 场景播放器编号（默认 0）
 function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, flags, player_index) end
 
@@ -5007,7 +5007,7 @@ function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_i
 ---@param offset_b_z number 角色 B 端参考点偏移 Z
 ---@param distance number 沿 A→B 连线偏移的距离或插值比例
 ---@param node_b_name string 角色 B 端骨骼节点名（空串使用根节点）
----@param flags integer 定位与朝向对齐标志位
+---@param flags sora.effect_flag|integer 定位与朝向对齐标志位
 function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, offset_a_x, offset_a_y, offset_a_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_a_name, attach_a_id, offset_b_x, offset_b_y, offset_b_z, distance, node_b_name, flags) end
 
 ---播放带地图快捷战斗攻击判定信息的技能特效（附带命中与眩晕特效）。
@@ -5038,7 +5038,7 @@ function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effe
 ---@param offset_y number 目标落点偏移 Y
 ---@param offset_z number 目标落点偏移 Z
 ---@param node_name string 目标骨骼节点名（空串使用角色中心）
----@param flags? integer 轨迹选项标志位（如贴合碰撞体、锁定玩家接触物体等）（默认 8）
+---@param flags? sora.effect_flag|integer 轨迹选项标志位（如贴合碰撞体、锁定玩家接触物体等）（默认 sora.effect_flag.FACE_MOVE_DIRECTION）
 function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, gravity, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---让特效以可调转向速率制导追踪飞向目标角色（常用于魔法弹与远程战技）。
@@ -5058,7 +5058,7 @@ function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, g
 ---@param offset_y number 目标命中点偏移 Y
 ---@param offset_z number 目标命中点偏移 Z
 ---@param node_name string 目标骨骼节点名（空串使用角色中心）
----@param flags? integer 制导选项标志位（默认 8）
+---@param flags? sora.effect_flag|integer 制导选项标志位（默认 sora.effect_flag.FACE_MOVE_DIRECTION）
 function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, acceleration, roll, pitch, turn_rate, delay, end_time, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---让特效沿带弯曲偏转的曲线弧道在指定时长内飞抵目标角色。
@@ -5076,7 +5076,7 @@ function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, accel
 ---@param offset_y number 目标命中点偏移 Y
 ---@param offset_z number 目标命中点偏移 Z
 ---@param node_name string 目标骨骼节点名（空串使用角色中心）
----@param flags? integer 曲线轨迹选项标志位（默认 0）
+---@param flags? sora.effect_flag|integer 曲线轨迹选项标志位（默认 0）
 function _effect.move_to_chr_revolve_homing(owner_id, effect_id, target_id, duration, euler_x, euler_y, roll, curve, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---挂起当前线程，直到指定特效实例的抛物/追踪/曲线飞行到达终点。
@@ -5206,7 +5206,7 @@ local _menu = {}
 ---
 ---SCP: `menu_create` (`sora.cmd(15, 12)`)
 ---@param slot integer 菜单槽位编号
----@param kind integer 菜单外观种类编号
+---@param kind sora.menu_kind|integer 菜单外观种类编号
 ---@param visible_count? integer 单页最大可见选项行数（默认 0）
 ---@param font_size? integer 选项文字字号大小（默认 32）
 function _menu.create(slot, kind, visible_count, font_size) end
@@ -5225,7 +5225,7 @@ function _menu.additem(slot, text, value) end
 ---@param slot integer 菜单槽位编号
 ---@param x integer 菜单窗口屏幕横坐标 X
 ---@param y integer 菜单窗口屏幕纵坐标 Y
----@param mode? integer 打开与取消行为模式（如是否允许按取消键关闭）（默认 1）
+---@param mode? sora.menu_mode|integer 打开与取消行为模式（如是否允许按取消键关闭）（默认 sora.menu_mode.CANCELABLE）
 ---@param script? string 附加交互回调脚本名（无回调传空字符串）（默认 ""）
 function _menu.open(slot, x, y, mode, script) end
 
@@ -5454,7 +5454,7 @@ function _portrait.set_scale(id, x, y, duration, curve) end
 ---
 ---SCP: `portrait_set_render_layer` (`sora.cmd(18, 13)`)
 ---@param id integer 立绘槽位编号
----@param kind integer 渲染层类型编号
+---@param kind sora.portrait_layer|integer 渲染层类型编号
 function _portrait.set_render_layer(id, kind) end
 
 ---@class sora.screen
@@ -5701,7 +5701,7 @@ function _avoice.wait(avoice_id) end
 ---
 ---SCP: `avoice_play_general` (`sora.cmd(20, 2)`)
 ---@param kind integer 通用 Active Voice 情景类别编号
----@param options? integer 触发条件选项参数（默认 0）
+---@param options? sora.avoice_option|integer 触发条件选项参数（默认 0）
 ---@return boolean 成功受理播放请求时返回 true
 function _avoice.play_general(kind, options) end
 
@@ -5799,7 +5799,7 @@ function _ui.wait_button(x, y, show_icon, se_id, text) end
 ---
 ---SCP: `ui_create_cutin` (`sora.cmd(22, 11)`)
 ---@param id integer Cutin 窗口槽位编号
----@param size integer Cutin 缓冲尺寸规格编号
+---@param size sora.ui_cutin_size|integer Cutin 缓冲尺寸规格编号
 ---@param offscreen_id? integer 绑定的离屏渲染视图编号（默认 -1）
 function _ui.create_cutin(id, size, offscreen_id) end
 
@@ -5807,7 +5807,7 @@ function _ui.create_cutin(id, size, offscreen_id) end
 ---
 ---SCP: `ui_set_cutin_vertex` (`sora.cmd(22, 12)`)
 ---@param id integer Cutin 窗口槽位编号
----@param corner integer 顶点索引（0~3 对应四个角）
+---@param corner sora.ui_cutin_corner|integer 顶点索引（0~3 对应四个角）
 ---@param x number 目标顶点屏幕坐标 X
 ---@param y number 目标顶点屏幕坐标 Y
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0.0）
@@ -6052,7 +6052,7 @@ function _chrstatus.check_arts(chara_id, item_id) end
 ---
 ---SCP: `chr_status_set_equip` (`sora.cmd(24, 8)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 装备栏位编号（武器、防具、鞋、饰品等）
+---@param slot sora.equip_slot|integer 装备栏位编号（武器、防具、鞋、饰品等）
 ---@param id sora.item_id|integer 装备道具编号
 ---@param free? integer 是否免费赠送装上（非 0 不扣背包，0 从背包取用）（默认 0）
 function _chrstatus.set_equip(chara_id, slot, id, free) end
@@ -6061,7 +6061,7 @@ function _chrstatus.set_equip(chara_id, slot, id, free) end
 ---
 ---SCP: `chr_status_reset_equip` (`sora.cmd(24, 9)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer 目标角色 ID（支持 sora.chara.*）
----@param slot integer 装备栏位编号
+---@param slot sora.equip_slot|integer 装备栏位编号
 function _chrstatus.reset_equip(chara_id, slot) end
 
 ---检查指定角色身上是否正装备着指定道具编号的装备。
@@ -6248,7 +6248,7 @@ function _game.set_pause(paused) end
 ---打开游戏手册菜单（如战斗手册、料理手册、游击士手册）并等待玩家关闭。
 ---
 ---SCP: `game_open_note_menu` (`sora.cmd(27, 11)`)
----@param key integer 手册打开类别/模式编号
+---@param key sora.note_menu_tab|integer 手册打开类别/模式编号
 ---@param page? integer 默认打开的页签或条目索引（默认 -1）
 function _game.open_note_menu(key, page) end
 
@@ -6278,25 +6278,90 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@class sora
 ---@field id sora.id 多语言只读名称查 ID 映射表（item / skill / quest / chara / bgm）
 ---@field chara sora.chara 特殊角色 ID 常量表
+---@field anime_layer_mode sora.anime_layer_mode 动画层混合通道模式标志位（用于 `chr.set_animeclip_blend_type`）
+---@field anime_play_flag sora.anime_play_flag 动画片段播放选项标志位（用于 `chr.play_animeclip` / `chr.attach_play_animeclip` / `map.obj_play_animeclip`）
 ---@field async_mode sora.async_mode 脚本异步块执行模式（用于 `sys.begin_async`）
+---@field avoice_option sora.avoice_option 主动语音触发选项标志位（用于 `avoice.play_general`）
+---@field btl_ai_cond sora.btl_ai_cond 战斗 AI 行动触发条件类型（用于 `btl.ai_algo`）
+---@field btl_ai_target sora.btl_ai_target 战斗 AI 目标选择策略（用于 `btl.ai_algo`）
+---@field btl_arrange_flag sora.btl_arrange_flag 战斗角色排布选项标志位（用于 `btl.arrange_chr`）
+---@field btl_arrange_mode sora.btl_arrange_mode 战斗角色排布阵型模式（用于 `btl.arrange_chr`）
+---@field btl_chr_flag sora.btl_chr_flag 战斗角色对象行为标志位（用于 `btl.chr_set_flag` / `btl.chr_reset_flag` / `btl.chr_check_flag`）
 ---@field btl_chr_info sora.btl_chr_info 战斗角色运行时信息查询编号（用于 `btl.get_chr_info`）
+---@field btl_collect_flag sora.btl_collect_flag 战斗角色列表筛选标志位（用于 `btl.chr_list_init`）
+---@field btl_condition_flag sora.btl_condition_flag 战斗异常/增益状态附加选项标志位（用于 `btl.set_condition`）
+---@field btl_element sora.btl_element 七耀属性枚举（用于 `btl.ai_skill`）
+---@field btl_flag sora.btl_flag 战斗全局规则与状态标志位（用于 `btl.start` / `btl.check_flag`）
+---@field btl_guide_mode sora.btl_guide_mode 战斗指令按钮高亮引导模式（用于 `btl.high_light_ui`）
 ---@field btl_mode sora.btl_mode 战斗模式位掩码（用于 `btl.is_battle`）
+---@field btl_pull_flag sora.btl_pull_flag 战斗吸引拉扯选项标志位（用于 `btl.absorb`）
+---@field btl_record_flag sora.btl_record_flag 战斗伤害与效果结算记录标志位（用于 `btl.damage` / `btl.damage_0_2`）
+---@field btl_result_mode sora.btl_result_mode 战斗强制结算结果模式（用于 `btl.force_end`）
+---@field btl_skill_kind sora.btl_skill_kind 战斗技能类别（用于 `btl.ai_skill`）
+---@field btl_skill_scene_flag sora.btl_skill_scene_flag 战技演出会话开始/结束选项标志位（用于 `btl.skill_begin` / `btl.skill_pre_end`）
+---@field btl_sort_mode sora.btl_sort_mode 战斗目标列表排序方式（用于 `btl.sort_target`）
+---@field btl_spot_mode sora.btl_spot_mode 战斗空位搜索偏好模式（用于 `btl.chr_find_position_to_put`）
+---@field btl_summon_flag sora.btl_summon_flag 战斗召唤单位生命周期标志位（用于 `btl.ai_summon`）
 ---@field btl_sys_info sora.btl_sys_info 战斗全局系统信息查询编号（用于 `btl.get_sys_info`）
+---@field camera_calc_mode sora.camera_calc_mode 相机视角计算模式（用于 `camera.set_calc_mode`）
+---@field camera_fit_reset_mode sora.camera_fit_reset_mode 多角色框选相机重置模式（用于 `camera.reset_fit_charas`）
 ---@field camera_part sora.camera_part 相机通道位掩码（用于 `camera.wait` / `camera.pop_status`）
+---@field camera_shake_flag sora.camera_shake_flag 相机震动选项标志位（用于 `camera.vibrate`）
+---@field chr_arm_ik_mode sora.chr_arm_ik_mode 角色手臂 IK 目标模式标志位（用于 `chr.set_arm_ik_target_pos`）
+---@field chr_attach_model_flag sora.chr_attach_model_flag 角色附加模型加载选项标志位（用于 `chr.attach_load_model`）
+---@field chr_attack_input sora.chr_attack_input 玩家连击输入接受与触发掩码（用于 `chr.allow_next_attack` / `chr.allow_next_attack_input`）
+---@field chr_cancel_flag sora.chr_cancel_flag 玩家角色动作取消许可掩码（用于 `chr.allow_controll`）
+---@field chr_constrain_mode sora.chr_constrain_mode 角色节点位移跟随模式（用于 `chr.start_constrain_move`）
+---@field chr_copy_pose_flag sora.chr_copy_pose_flag 角色姿势复制选项标志位（用于 `chr.clone_state`）
+---@field chr_driven_key_flag sora.chr_driven_key_flag 驱动关键帧影响权重筛选标志位（用于 `chr.set_driven_key_influence`）
+---@field chr_dynamic_bone_flag sora.chr_dynamic_bone_flag 动态骨骼权重调整选项标志位（用于 `chr.set_dynamic_bone_influence`）
+---@field chr_emotion sora.chr_emotion 角色头顶气泡/表情图标编号（用于 `chr.show_emotion`）
+---@field chr_emotion_flag sora.chr_emotion_flag 角色表情气泡显示选项标志位（用于 `chr.show_emotion`）
 ---@field chr_flag sora.chr_flag 角色状态标志位（用于 `chr.set_flag` / `reset_flag` / `check_flag` / `create`）
+---@field chr_footstep_flag sora.chr_footstep_flag 角色脚步声事件选项标志位（用于 `chr.add_foot_step`）
 ---@field chr_gait sora.chr_gait 角色移动步态类型（用于 `chr.move_to` / `move_forward` / `jump_to` 等）
 ---@field chr_info sora.chr_info 角色运行时属性查询编号（用于 `chr.info`）
+---@field chr_joint_space sora.chr_joint_space 角色关节坐标查询参考空间（用于 `chr.get_joint_pos`）
+---@field chr_material_mode sora.chr_material_mode 角色异常状态材质覆盖模式（用于 `chr.replace_material`）
 ---@field chr_move_flag sora.chr_move_flag 角色移动行为标志位（用于 `chr.move_to` / `move_forward` / `curve_to` / `jump_to` 等）
+---@field chr_plane_collider_flag sora.chr_plane_collider_flag 动态骨骼平面碰撞体选项标志位（用于 `chr.create_dynamic_bone_collider_plane`）
+---@field chr_stand_type sora.chr_stand_type 角色站立贴地与重力模式（用于 `chr.set_stand_type`）
 ---@field chr_turn_flag sora.chr_turn_flag 角色转向行为标志位（用于 `chr.turn_to` / `turn_to_chr` / `turn_to_fit_chr`）
 ---@field chrstatus_kind sora.chrstatus_kind 角色能力与状态效果种类（用于 `chrstatus.set` / `chrstatus.get`）
 ---@field curve sora.curve 插值缓动曲线类型
+---@field effect_flag sora.effect_flag 特效播放、附着与弹道运动选项标志位（用于 `effect.play` / `effect.attach_*` / `effect.set_transform_*` / `effect.move_to_*`）
 ---@field effect_load sora.effect_load 特效资源槽位加载模式（用于 `effect.load`）
+---@field effect_stop_mode sora.effect_stop_mode 特效实例停止发射模式（用于 `effect.stop` / `effect.release` / `map.obj_stop_effect`）
+---@field equip_slot sora.equip_slot 角色装备与外观配饰槽位（用于 `chrstatus.set_equip` / `chrstatus.reset_equip`）
+---@field event_gather_flag sora.event_gather_flag 对话准备聚拢选项标志位（用于 `event.party_charas_ready_to_talk`）
+---@field event_gather_mode sora.event_gather_mode 对话准备聚拢队伍模式（用于 `event.party_charas_ready_to_talk`）
+---@field event_maya_attach_flag sora.event_maya_attach_flag 过场动画相机绑定选项标志位（用于 `event.maya_scene_attach_camera`）
+---@field event_maya_detach_flag sora.event_maya_detach_flag 过场动画相机解绑选项标志位（用于 `event.maya_scene_detach_camera`）
 ---@field event_mode sora.event_mode 剧情事件与对话运行模式
 ---@field fade_mode sora.fade_mode 画面 Fade 淡入淡出样式模式
+---@field map_door_state sora.map_door_state 地图门机关预设状态（用于 `map.obj_set_door_state`）
+---@field map_obj_flag sora.map_obj_flag 地图物体状态标志位（用于 `map.obj_set_flag` / `map.obj_reset_flag`）
+---@field map_place_check_mode sora.map_place_check_mode 地图区域位置检测基准模式（用于 `map.set_place_check_mode`）
+---@field map_wind_flag sora.map_wind_flag 地图风场选项标志位（用于 `map.add_wind_field`）
+---@field map_wind_type sora.map_wind_type 地图风场力方向类型（用于 `map.add_wind_field`）
+---@field menu_kind sora.menu_kind 脚本菜单外观样式种类（用于 `menu.create`）
+---@field menu_mode sora.menu_mode 脚本菜单交互与显示选项标志位（用于 `menu.open`）
+---@field mes_close_mode sora.mes_close_mode 消息窗口关闭方式（用于 `mes.message_close`）
 ---@field mes_code sora.mes_code 消息文本内嵌控制码（用于 `sora.mes.message` / `talk` / `popup` 变参）
 ---@field movie_flag sora.movie_flag 过场视频播放选项标志位（用于 `movie.play`）
+---@field note_menu_tab sora.note_menu_tab 记事本菜单初始打开页签（用于 `game.open_note_menu`）
+---@field party_apply_flag sora.party_apply_flag 队伍角色刷新配置选项标志位（用于 `party.apply_charas`）
+---@field party_flag sora.party_flag 队伍成员身份与状态标志位（用于 `party.join` / `party.insert` / `party.check_flag`）
+---@field portrait_layer sora.portrait_layer 立绘渲染层级（用于 `portrait.set_render_layer`）
 ---@field quest_state sora.quest_state 游击士任务状态标志位（用于 `quest.set_state` / `quest.check_state`）
+---@field sound_compressor_mode sora.sound_compressor_mode 音频动态压缩器电平检测模式（用于 `sound.set_compressor`）
+---@field sound_filter_type sora.sound_filter_type 音频双二阶滤波器类型（用于 `sound.set_filter`）
+---@field sound_reverb_preset sora.sound_reverb_preset 音频 `I3DL2` 混响环境预设（用于 `sound.set_reverb_preset`）
+---@field sound_voice_flag sora.sound_voice_flag 音频声道状态标志位（用于 `sound.set_voice_flag` / `sound.reset_voice_flag`）
+---@field sound_voice_type sora.sound_voice_type 音频自定义声道类型（用于 `sound.create_voice`）
 ---@field sys_info sora.sys_info 系统状态与输入查询编号（用于 `sys.info`）
+---@field ui_cutin_corner sora.ui_cutin_corner 切入贴图四边形顶点角索引（用于 `ui.set_cutin_vertex`）
+---@field ui_cutin_size sora.ui_cutin_size 切入贴图画布尺寸规格（用于 `ui.create_cutin`）
 ---@field sys sora.sys 系统 Flag、线程、Timer、GlobalWork 与数学命令
 ---@field chr sora.chr 角色坐标、移动、动画、Attachment 与外观控制命令
 ---@field camera sora.camera 相机 Target、Eye、距离、FOV、跟随与 Keyframe 路径命令
@@ -6464,6 +6529,36 @@ sora.chara = {
     OWNED_11 = 22011,
 }
 
+---动画层混合通道模式标志位（用于 `chr.set_animeclip_blend_type`）
+---@enum sora.anime_layer_mode
+sora.anime_layer_mode = {
+    ---覆盖混合模式
+    OVERRIDE = 0x1,
+    ---混合旋转通道
+    ROTATION = 0x2,
+    ---混合平移通道
+    TRANSLATION = 0x4,
+    ---混合缩放通道
+    SCALE = 0x8,
+}
+
+---动画片段播放选项标志位（用于 `chr.play_animeclip` / `chr.attach_play_animeclip` / `map.obj_play_animeclip`）
+---@enum sora.anime_play_flag
+sora.anime_play_flag = {
+    ---循环播放动画
+    LOOP = 0x1,
+    ---从头重新播放（时间归零）
+    RESTART = 0x2,
+    ---移除当前备用动画
+    REMOVE_ALTERNATE = 0x4,
+    ---按 30 帧每秒量化采样时间
+    QUANTIZE = 0x8,
+    ---立即停止同层其他动画（不淡出）
+    CUT_LAYER = 0x10,
+    ---使用模型自带动画信息的循环标记
+    MODEL_LOOP = 0x20,
+}
+
 ---脚本异步块执行模式（用于 `sys.begin_async`）
 ---@enum sora.async_mode
 sora.async_mode = {
@@ -6473,6 +6568,206 @@ sora.async_mode = {
     NORMAL = 1,
     ---加载阶段异步执行模式
     LOADING = 2,
+}
+
+---主动语音触发选项标志位（用于 `avoice.play_general`）
+---@enum sora.avoice_option
+sora.avoice_option = {
+    ---忽略地图状态、战斗与屏蔽旗标，强制触发
+    ALWAYS = 0x4,
+}
+
+---战斗 AI 行动触发条件类型（用于 `btl.ai_algo`）
+---@enum sora.btl_ai_cond
+sora.btl_ai_cond = {
+    ---按概率随机触发
+    RANDOM = 0,
+    ---达到指定回合条件
+    TURN = 1,
+    ---自身 HP 百分比阈值
+    HP = 2,
+    ---友方 HP 百分比阈值
+    FRIEND_HP = 3,
+    ---受击受伤后触发
+    AFTER_DAMAGE = 4,
+    ---自身持有指定异常/增益状态
+    SELF_CONDITION = 5,
+    ---自身未持有指定状态
+    SELF_NOT_CONDITION = 6,
+    ---友方存活数量条件
+    FRIEND_NUM = 7,
+    ---当前行动格带有指定 AT 奖励
+    AT_BONUS = 8,
+    ---已召唤单位数量条件
+    SUMMON_COUNT = 9,
+    ---调用脚本检查函数判定
+    CHECK_FUNCTION = 10,
+    ---指定召唤单位在场
+    SUMMONED_THERE = 12,
+    ---指定召唤单位不在场
+    SUMMONED_NOT_THERE = 13,
+    ---敌对阵营行动回合条件
+    HOSTILE_TURN = 14,
+    ---距上次使用经过指定回合数
+    WAIT_TURN = 15,
+    ---响应 S-Break 插队时触发
+    WHEN_SBREAK = 16,
+    ---AI 计数器大于等于阈值
+    COUNTER_AT_LEAST = 17,
+    ---AI 计数器小于等于阈值
+    COUNTER_AT_MOST = 18,
+    ---指定全局脚本旗标为真
+    SCRIPT_FLAG = 19,
+    ---回合结束时自身 HP 阈值
+    TURN_END_HP = 20,
+    ---回合结束时计数条件
+    TURN_END_COUNT = 21,
+    ---开战瞬间触发
+    BATTLE_STARTING = 22,
+    ---全体回合数条件
+    AFTER_ALL_TURN = 23,
+    ---回合结束时自身 HP 绝对值阈值
+    TURN_END_HP_NUM = 24,
+    ---持续伤害结算后 HP 百分比阈值
+    TURN_END_HP_SLIP = 25,
+    ---倒地时触发反击/遗言行动
+    TURN_END_DIE = 26,
+    ---回合结束前受到攻击后触发
+    TURN_END_ATTACKED = 27,
+    ---持续伤害结算后 HP 绝对值阈值
+    TURN_END_HP_SLIP_NUM = 29,
+    ---回合结束时 AI 计数器大于等于阈值
+    TURN_END_COUNTER_AT_LEAST = 30,
+    ---回合结束时 AI 计数器小于等于阈值
+    TURN_END_COUNTER_AT_MOST = 31,
+    ---回合结束时自身持有指定状态
+    TURN_END_SELF_CONDITION = 32,
+}
+
+---战斗 AI 目标选择策略（用于 `btl.ai_algo`）
+---@enum sora.btl_ai_target
+sora.btl_ai_target = {
+    ---随机选择有效目标
+    RAND = 0,
+    ---优先选择最近目标
+    NEAR = 1,
+    ---优先选择最远目标
+    FAR = 2,
+    ---优先选择正在咏唱驱动中的目标
+    ARIA = 3,
+    ---优先选择范围覆盖人数最多的落点
+    MANY = 4,
+    ---以自身为目标
+    SELF = 5,
+    ---优先选择持有指定状态的目标
+    COND = 7,
+    ---优先选择未持有指定状态的目标
+    NOT_COND = 8,
+    ---按 HP 阈值筛选目标
+    HP = 9,
+    ---无需选定目标
+    NONE = 10,
+    ---以己方召唤单位为目标
+    SUMMON = 11,
+    ---选择当前 HP 最高的目标
+    MOST_HP = 13,
+    ---选择当前 HP 最低的目标
+    LEAST_HP = 14,
+    ---锁定随机目标持续集火
+    CONCENTRATE_RANDOM = 15,
+    ---优先选择女性目标
+    FEMALE = 16,
+    ---优先选择男性目标
+    MALE = 17,
+    ---优先选择行动顺位最靠前的目标
+    AT_FAST = 18,
+    ---优先选择行动顺位最靠后的目标
+    AT_DELAY = 19,
+    ---选择已倒地的同阵营单位
+    DEAD_ENEMY = 20,
+    ---选择当前 CP 最高的目标
+    MOST_CP = 21,
+    ---锁定指定角色编号
+    CHR = 22,
+    ---按行动轮次选择目标
+    TURN = 23,
+}
+
+---战斗角色排布选项标志位（用于 `btl.arrange_chr`）
+---@enum sora.btl_arrange_flag
+sora.btl_arrange_flag = {
+    ---使用自定义起始偏航角
+    START_ANGLE = 0x1,
+    ---保持统一朝向而非面向中心
+    FIXED_YAW = 0x2,
+    ---通过射线检测将排布坐标贴合地面高度
+    GROUND = 0x4,
+    ---跳过空槽位编号
+    SKIP_SLOT = 0x8,
+}
+
+---战斗角色排布阵型模式（用于 `btl.arrange_chr`）
+---@enum sora.btl_arrange_mode
+sora.btl_arrange_mode = {
+    ---首个角色居中、其余围绕中心排布成圆
+    CIRCLE_CENTER = 0,
+    ---全部角色围绕中心排布成圆
+    CIRCLE = 1,
+    ---环形排布并自动微调空位避免重叠
+    CIRCLE_FREE = 2,
+    ---以中心为基准左右交替横排
+    LINE_ALTERNATE = 3,
+    ---按顺序居中排成一列横排
+    LINE = 4,
+}
+
+---战斗角色对象行为标志位（用于 `btl.chr_set_flag` / `btl.chr_reset_flag` / `btl.chr_check_flag`）
+---@enum sora.btl_chr_flag
+sora.btl_chr_flag = {
+    ---回避无敌帧生效中
+    AVOID_INVINCIBLE = 0x1,
+    ---回避格挡判定生效中
+    AVOID_BLOCK = 0x2,
+    ---已脱离战斗
+    ESCAPED = 0x4,
+    ---处于防御姿态
+    DEFENDING = 0x8,
+    ---已请求受击伤害处理
+    DAMAGE_REQUESTED = 0x10,
+    ---已播放超驱动就绪特效
+    OVERDRIVE_READY_EFFECT_PLAYED = 0x20,
+    ---暂停眩晕槽自然衰减
+    NO_STUN_DECAY = 0x40,
+    ---正在播放受击动画
+    DAMAGE_ANIMATION = 0x200,
+    ---允许作为额外波次/召唤重生
+    BONUS_RESPAWN = 0x800,
+    ---跳过击倒倒地演出
+    SKIP_KNOCK_OUT = 0x2000,
+    ---战斗结束时保持眩晕标记
+    STUNNED_ON_BATTLE_END = 0x4000,
+    ---行动后直接瞬移归位
+    DIRECT_WARP_BACK = 0x10000,
+    ---HP 归零时不自动判定倒地
+    NO_AUTO_DOWN = 0x20000,
+    ---暂停原野眩晕计时
+    PAUSE_FIELD_STUN = 0x40000,
+    ---仅允许召唤者作为目标
+    SUMMONER_ONLY_TARGET = 0x100000,
+    ---将眩晕槽上限钳制在满值以下（不会破防）
+    KEEP_STUN_BELOW_MAX = 0x200000,
+    ---所有攻击强制落空
+    ALWAYS_MISS = 0x400000,
+    ---隐藏原野异常状态特效
+    NO_FIELD_CONDITION_EFFECT = 0x800000,
+    ---禁止战斗角色自动注视目标
+    DISABLE_LOOK = 0x1000000,
+    ---已触发即死效果标记
+    DEATHBLOW_TRIGGERED = 0x2000000,
+    ---接触时强制触发遇敌战斗
+    ALWAYS_ENCOUNTER = 0x4000000,
+    ---禁用地图魔兽战斗实体
+    MONSTER_DISABLED = 0x8000000,
 }
 
 ---战斗角色运行时信息查询编号（用于 `btl.get_chr_info`）
@@ -6498,6 +6793,125 @@ sora.btl_chr_info = {
     UNLOCKED_RECIPE_ITEM_ID = 16,
 }
 
+---战斗角色列表筛选标志位（用于 `btl.chr_list_init`）
+---@enum sora.btl_collect_flag
+sora.btl_collect_flag = {
+    ---包含场上我方参战成员
+    PARTY = 0x1,
+    ---包含后备待命成员
+    RESERVE = 0x2,
+    ---包含敌对阵营角色
+    OPPONENTS = 0x4,
+    ---包含同阵营角色
+    SAME_SIDE = 0x8,
+    ---包含当前已选定的目标列表
+    SELF_TARGETS = 0x10,
+    ---包含发起者自身
+    SELF = 0x20,
+    ---包含客座/援助角色
+    GUESTS = 0x40,
+    ---包含存活的敌对阵营角色
+    LIVING_OPPONENTS = 0x80,
+    ---排除无法复活的倒地角色
+    SKIP_DOWNED_UNLESS_REVIVABLE = 0x100,
+    ---包含已召唤单位
+    SUMMONED = 0x200,
+    ---仅包含本次行动刚召唤的单位
+    SUMMONED_NOW = 0x400,
+    ---包含附属子单位（部位/分身）
+    SUB_UNITS = 0x800,
+    ---排除全部战斗不能角色
+    SKIP_INCAPACITATED = 0x8000,
+}
+
+---战斗异常/增益状态附加选项标志位（用于 `btl.set_condition`）
+---@enum sora.btl_condition_flag
+sora.btl_condition_flag = {
+    ---不联动同步到关联单位
+    NO_LINK = 0x1,
+    ---立即生效状态变更
+    IMMEDIATE = 0x2,
+    ---在界面隐藏剩余回合数显示
+    HIDE_TURNS = 0x10,
+    ---首次施加后当回合即开始扣减回合数
+    NO_SKIP_TICK = 0x20,
+    ---标记为已生效状态条目
+    APPLIED = 0x80,
+}
+
+---七耀属性枚举（用于 `btl.ai_skill`）
+---@enum sora.btl_element
+sora.btl_element = {
+    ---无属性
+    NONE = 0,
+    ---地属性
+    EARTH = 1,
+    ---水属性
+    WATER = 2,
+    ---火属性
+    FIRE = 3,
+    ---风属性
+    WIND = 4,
+    ---时属性
+    TIME = 5,
+    ---空属性
+    SPACE = 6,
+    ---幻属性
+    MIRAGE = 7,
+}
+
+---战斗全局规则与状态标志位（用于 `btl.start` / `btl.check_flag`）
+---@enum sora.btl_flag
+sora.btl_flag = {
+    ---我方先制攻击优势开局
+    FIRST_STRIKE = 0x1,
+    ---开局附加超驱动槽奖励
+    OVERDRIVE_BONUS = 0x2,
+    ---直接进入战斗待机站位
+    DIRECT_STAND_BY = 0x4,
+    ---剧情事件战斗
+    EVENT_BATTLE = 0x8,
+    ---允许撤退逃跑
+    ALLOW_ESCAPE = 0x10,
+    ---敌方偷袭背击开局
+    AMBUSH = 0x20,
+    ---保留我方在地图上的初始位置
+    KEEP_ALLY_POSITIONS = 0x40,
+    ---保留敌方在地图上的初始位置
+    KEEP_ENEMY_POSITIONS = 0x80,
+    ---跳过进入战斗前的地图队伍位置保存
+    SKIP_FIELD_PARTY_SAVE = 0x100,
+    ---战后不显示结算画面
+    NO_RESULT = 0x200,
+    ---静音战斗进入与常规音效
+    MUTE_SE = 0x1000,
+    ---战败后允许重试或继续剧情
+    ALLOW_CONTINUE = 0x2000,
+    ---保留上一场战斗的弱点与状态数据
+    KEEP_BATTLE_STATE = 0x4000,
+    ---演示战斗模式
+    DEMO_BATTLE = 0x80000,
+    ---战斗结束时不执行黑屏淡出
+    NO_END_FADE = 0x100000,
+    ---强制显示战后结算画面
+    SHOW_RESULT = 0x200000,
+}
+
+---战斗指令按钮高亮引导模式（用于 `btl.high_light_ui`）
+---@enum sora.btl_guide_mode
+sora.btl_guide_mode = {
+    ---仅高亮普通攻击指令
+    ATTACK_ONLY = 0,
+    ---仅高亮战技指令
+    CRAFT_ONLY = 1,
+    ---仅高亮普通攻击与战技指令
+    ATTACK_CRAFT_ONLY = 2,
+    ---仅高亮导力魔法指令
+    ARTS_ONLY = 3,
+    ---仅高亮超驱动指令
+    OVERDRIVE_ONLY = 4,
+}
+
 ---战斗模式位掩码（用于 `btl.is_battle`）
 ---@enum sora.btl_mode
 sora.btl_mode = {
@@ -6505,6 +6919,112 @@ sora.btl_mode = {
     TURN_BATTLE = 0x1,
     ---地图即时快捷战斗
     FIELD_ACTION = 0x2,
+}
+
+---战斗吸引拉扯选项标志位（用于 `btl.absorb`）
+---@enum sora.btl_pull_flag
+sora.btl_pull_flag = {
+    ---命中时同步触发目标受击硬直动作
+    HIT_REACTION = 0x1,
+}
+
+---战斗伤害与效果结算记录标志位（用于 `btl.damage` / `btl.damage_0_2`）
+---@enum sora.btl_record_flag
+sora.btl_record_flag = {
+    ---已完成命中/概率判定
+    RATE_ROLLED = 0x1,
+    ---标记为暴击伤害
+    CRITICAL = 0x2,
+    ---标记为导力器触发效果
+    ORBMENT = 0x10,
+    ---标记为随从/追击攻击（放大跳字）
+    FOLLOWER_ATTACK = 0x20,
+    ---标记为吸收/护盾抵消
+    ABSORBED = 0x40,
+    ---抑制增益/减益视觉特效弹出
+    NO_BUFF_EFFECT = 0x80,
+    ---等待攻击方动作同步后再结算弹出
+    WAIT_ATTACKER = 0x100,
+    ---标记为导力魔法伤害
+    ARTS = 0x200,
+}
+
+---战斗强制结算结果模式（用于 `btl.force_end`）
+---@enum sora.btl_result_mode
+sora.btl_result_mode = {
+    ---清除强制结果标记
+    NONE = 0,
+    ---强制判定我方胜利
+    VICTORY = 1,
+    ---强制判定全灭游戏结束
+    GAME_OVER = 2,
+    ---强制判定撤退逃跑
+    ESCAPE = 3,
+    ---强制判定剧情败北（不触发游戏结束）
+    EVENT_DEFEAT = 5,
+}
+
+---战斗技能类别（用于 `btl.ai_skill`）
+---@enum sora.btl_skill_kind
+sora.btl_skill_kind = {
+    ---无类别/普通攻击
+    NONE = 0,
+    ---战技
+    CRAFT = 1,
+    ---导力魔法
+    ARTS = 2,
+    ---S 战技
+    SCRAFT = 3,
+    ---导力器特殊技能
+    ORBMENT = 4,
+    ---道具使用
+    ITEM = 5,
+    ---道具触发技能
+    ITEM_SKILL = 6,
+}
+
+---战技演出会话开始/结束选项标志位（用于 `btl.skill_begin` / `btl.skill_pre_end`）
+---@enum sora.btl_skill_scene_flag
+sora.btl_skill_scene_flag = {
+    ---保存或恢复场上角色状态标志位
+    SAVE_CHARA_FLAGS = 0x1,
+    ---保存或恢复演出前相机状态
+    SAVE_CAMERA = 0x2,
+    ---隐藏或淡回战斗 HUD 界面
+    HIDE_HUD = 0x4,
+}
+
+---战斗目标列表排序方式（用于 `btl.sort_target`）
+---@enum sora.btl_sort_mode
+sora.btl_sort_mode = {
+    ---按距发起者的水平距离由近到远排序
+    DISTANCE_ASC = 0,
+    ---按距发起者的水平距离由远到近排序
+    DISTANCE_DESC = 1,
+    ---随机打乱目标顺序
+    SHUFFLE = 2,
+    ---按角色局部坐标 X 从左到右降序排列
+    LOCAL_X_DESC = 3,
+    ---按角色局部坐标 X 从右到左升序排列
+    LOCAL_X_ASC = 4,
+}
+
+---战斗空位搜索偏好模式（用于 `btl.chr_find_position_to_put`）
+---@enum sora.btl_spot_mode
+sora.btl_spot_mode = {
+    ---优先选择距离最近的可用空位
+    NEAREST = 0x1,
+    ---优先选择距离最远的可用空位
+    FARTHEST = 0x2,
+}
+
+---战斗召唤单位生命周期标志位（用于 `btl.ai_summon`）
+---@enum sora.btl_summon_flag
+sora.btl_summon_flag = {
+    ---召唤者倒地时同步击倒召唤单位
+    DIE_WITH_SUMMONER = 0x1,
+    ---召唤单位倒地后保留地图角色实体
+    KEEP_ACTOR = 0x2,
 }
 
 ---战斗全局系统信息查询编号（用于 `btl.get_sys_info`）
@@ -6532,6 +7052,26 @@ sora.btl_sys_info = {
     MOVE_SKILL_REACHABLE = 11,
 }
 
+---相机视角计算模式（用于 `camera.set_calc_mode`）
+---@enum sora.camera_calc_mode
+sora.camera_calc_mode = {
+    ---目标环绕模式（由注视点、距离与角度反算相机位置）
+    ORBIT = 0,
+    ---自由视角模式（由相机位置、距离与角度推算注视点）
+    FREE = 1,
+}
+
+---多角色框选相机重置模式（用于 `camera.reset_fit_charas`）
+---@enum sora.camera_fit_reset_mode
+sora.camera_fit_reset_mode = {
+    ---停止追踪并释放框选状态
+    STOP = 0,
+    ---保持当前追踪结果继续维持状态
+    KEEP = 1,
+    ---仅清除碰撞体列表但保持框选追踪
+    CLEAR_COLLIDERS = 2,
+}
+
 ---相机通道位掩码（用于 `camera.wait` / `camera.pop_status`）
 ---@enum sora.camera_part
 sora.camera_part = {
@@ -6547,6 +7087,213 @@ sora.camera_part = {
     FOV = 0x10,
     ---全部相机通道
     ALL = 0xFFFF,
+}
+
+---相机震动选项标志位（用于 `camera.vibrate`）
+---@enum sora.camera_shake_flag
+sora.camera_shake_flag = {
+    ---使用固定振幅而非随机衰减方向
+    FIXED = 0x1,
+    ---循环持续震动直至手动停止
+    LOOP = 0x2,
+    ---仅震动注视点而不偏移相机机位
+    TARGET_ONLY = 0x4,
+}
+
+---角色手臂 IK 目标模式标志位（用于 `chr.set_arm_ik_target_pos`）
+---@enum sora.chr_arm_ik_mode
+sora.chr_arm_ik_mode = {
+    ---目标为末端位置加上角色旋转后的方向偏移
+    DIRECTION = 0x1,
+    ---在模型空间中以目标方向替换未锁定轴分量
+    MODEL_AXES = 0x2,
+    ---启用手臂 IK 控制器
+    ACTIVE = 0x4,
+    ---目标为挂载节点位置加上角色旋转后的偏移
+    NODE_OFFSET = 0x8,
+    ---保持末端原始 X 分量（不覆盖 X）
+    KEEP_X = 0x10,
+    ---保持末端原始 Y 分量（不覆盖 Y）
+    KEEP_Y = 0x20,
+    ---保持末端原始 Z 分量（不覆盖 Z）
+    KEEP_Z = 0x40,
+    ---目标为挂载节点上的指定局部点
+    NODE_POINT = 0x80,
+    ---目标为挂载节点上的指定局部点（备用模式）
+    NODE_POINT_ALT = 0x100,
+    ---对齐伙伴手臂末端朝向到目标节点参考点
+    PARTNER_ALIGN = 0x200,
+}
+
+---角色附加模型加载选项标志位（用于 `chr.attach_load_model`）
+---@enum sora.chr_attach_model_flag
+sora.chr_attach_model_flag = {
+    ---附加模型同步跟随角色动画状态
+    FOLLOW_ANIMATION = 0x1,
+    ---为附加模型启用碰撞体
+    COLLIDER = 0x2,
+}
+
+---玩家连击输入接受与触发掩码（用于 `chr.allow_next_attack` / `chr.allow_next_attack_input`）
+---@enum sora.chr_attack_input
+sora.chr_attack_input = {
+    ---普通攻击（同时允许联携攻击）
+    ATTACK = 0x1,
+    ---回避动作
+    AVOID = 0x2,
+    ---蓄力强击
+    HARD_ATTACK = 0x4,
+    ---联携攻击
+    COMBI_ATTACK = 0x8,
+    ---允许全部后续战斗输入
+    ALL = 0xFFFF,
+}
+
+---玩家角色动作取消许可掩码（用于 `chr.allow_controll`）
+---@enum sora.chr_cancel_flag
+sora.chr_cancel_flag = {
+    ---允许以回避取消当前动作
+    AVOID = 0x1,
+    ---允许一般操作（对话、攻击、联携、切队长等）
+    GENERAL = 0x2,
+    ---允许切入回合制指令战斗
+    ENCOUNT = 0x4,
+    ---允许以移动取消当前动作
+    MOVE = 0x8,
+    ---允许以蓄力强击取消当前动作
+    HARD_ATTACK = 0x10,
+    ---允许全部玩家控制与动作取消
+    ALL = 0xFFFF,
+}
+
+---角色节点位移跟随模式（用于 `chr.start_constrain_move`）
+---@enum sora.chr_constrain_mode
+sora.chr_constrain_mode = {
+    ---取节点相对模型根的位移
+    NODE = 0,
+    ---取节点相对模型根位移的反方向
+    NODE_NEGATE = 1,
+    ---取动画层中以节点为目标的平移曲线增量
+    CURVE = 2,
+    ---以起始位置加上平移曲线绝对值
+    CURVE_ABSOLUTE = 3,
+    ---仅对节点相对位移的水平分量取反
+    NODE_NEGATE_HORIZONTAL = 4,
+}
+
+---角色姿势复制选项标志位（用于 `chr.clone_state`）
+---@enum sora.chr_copy_pose_flag
+sora.chr_copy_pose_flag = {
+    ---复制各层当前播放动画、时间与播放速度
+    ANIMATION = 0x1,
+    ---复制位置、旋转并复位动态骨骼
+    TRANSFORM = 0x2,
+    ---复制动画后将播放速度冻结为 0
+    FREEZE = 0x4,
+}
+
+---驱动关键帧影响权重筛选标志位（用于 `chr.set_driven_key_influence`）
+---@enum sora.chr_driven_key_flag
+sora.chr_driven_key_flag = {
+    ---作用于旋转驱动关键帧
+    ROTATION = 0x1,
+    ---作用于平移驱动关键帧
+    TRANSLATION = 0x2,
+    ---作用于动态骨骼驱动关键帧
+    DYNAMIC_BONE = 0x4,
+    ---作用于全部类型的驱动关键帧
+    ALL = 0xFF,
+}
+
+---动态骨骼权重调整选项标志位（用于 `chr.set_dynamic_bone_influence`）
+---@enum sora.chr_dynamic_bone_flag
+sora.chr_dynamic_bone_flag = {
+    ---按粒子节点名称而非骨骼组名称匹配
+    BY_PARTICLE = 0x1,
+    ---递归作用于目标粒子及全部子粒子
+    RECURSIVE = 0x2,
+    ---找不到目标骨骼或节点时输出调试日志
+    REPORT_MISSING = 0x4,
+}
+
+---角色头顶气泡/表情图标编号（用于 `chr.show_emotion`）
+---@enum sora.chr_emotion
+sora.chr_emotion = {
+    ---对话图标（样式 0）
+    TALK_0 = 0,
+    ---对话图标（样式 1）
+    TALK_1 = 1,
+    ---商店图标（样式 0）
+    SHOP_0 = 2,
+    ---商店图标（样式 1）
+    SHOP_1 = 3,
+    ---报告图标（样式 0）
+    REPORT_0 = 4,
+    ---报告图标（样式 1）
+    REPORT_1 = 5,
+    ---调查图标（样式 0）
+    CHECK_0 = 6,
+    ---调查图标（样式 1）
+    CHECK_1 = 7,
+    ---钓鱼图标（样式 0）
+    FISH_0 = 8,
+    ---钓鱼图标（样式 1）
+    FISH_1 = 9,
+    ---通用循环气泡图标
+    LOOP = 10,
+    ---灵感/灵光一闪（`emo_pa`）
+    PA = 22,
+    ---冷汗（`emo_hiyaase`）
+    HIYAASE = 23,
+    ---惊疑 `!?`（`emo_bikhate`）
+    BIKHATE = 24,
+    ---疑问 `?`（`emo_hatena`）
+    HATENA = 25,
+    ---沉默 `...`（`emo_ten`）
+    TEN = 26,
+    ---惊讶 `!`（`emo_bikkuri`）
+    BIKKURI = 27,
+    ---发青/消沉黑线（`emo_aozame`）
+    AOZAME = 28,
+    ---流汗/焦急（`emo_ase`）
+    ASE = 29,
+    ---大惊 `!!`（`emo_wbikkuri`）
+    WBIKKURI = 30,
+    ---闪亮/星星（`emo_kira`）
+    KIRA = 31,
+    ---爱心（`emo_love`）
+    LOVE = 32,
+    ---郁闷/乌云（`emo_moya`）
+    MOYA = 33,
+    ---生气/青筋（`emo_muka`）
+    MUKA = 34,
+    ---开心音符（`emo_run`）
+    RUN = 35,
+    ---震惊/打击（`emo_shock`）
+    SHOCK = 36,
+    ---欢喜/兴奋（`emo_wai`）
+    WAI = 37,
+    ---害羞/脸红（`emo_tere`）
+    TERE = 38,
+    ---持续疑惑（`emo_hate_up`）
+    HATE_UP = 39,
+    ---灵光叮咚（`emo_piko`）
+    PIKO = 40,
+    ---打瞌睡 `Zzz`（`emo_zzz`）
+    ZZZ = 41,
+}
+
+---角色表情气泡显示选项标志位（用于 `chr.show_emotion`）
+---@enum sora.chr_emotion_flag
+sora.chr_emotion_flag = {
+    ---入场动画结束后切入循环保持显示
+    LOOP = 0x1,
+    ---不播放表情图标默认音效
+    SILENT = 0x2,
+    ---渲染到角色离屏视图相机
+    OFFSCREEN = 0x4,
+    ---每帧持续跟随角色头顶位置
+    FOLLOW = 0x8,
 }
 
 ---角色状态标志位（用于 `chr.set_flag` / `reset_flag` / `check_flag` / `create`）
@@ -6602,6 +7349,15 @@ sora.chr_flag = {
     NO_ACTOR_PUSH = 0x4000000,
     ---停用角色辅助碰撞体
     DISABLE_SUB_COLLIDER = 0x8000000,
+}
+
+---角色脚步声事件选项标志位（用于 `chr.add_foot_step`）
+---@enum sora.chr_footstep_flag
+sora.chr_footstep_flag = {
+    ---忽略相机距离与遮挡裁剪，强制播放脚步音效
+    NO_DISTANCE = 0x1,
+    ---仅播放音效，不生成脚步尘土/水花特效
+    NO_EFFECT = 0x2,
 }
 
 ---角色移动步态类型（用于 `chr.move_to` / `move_forward` / `jump_to` 等）
@@ -6702,6 +7458,30 @@ sora.chr_info = {
     IS_LOADED = 40,
 }
 
+---角色关节坐标查询参考空间（用于 `chr.get_joint_pos`）
+---@enum sora.chr_joint_space
+sora.chr_joint_space = {
+    ---相对角色世界矩阵的局部坐标
+    ACTOR = 0,
+    ---关节节点自身的本地平移坐标
+    LOCAL = 1,
+    ---世界空间绝对坐标
+    WORLD = 4,
+}
+
+---角色异常状态材质覆盖模式（用于 `chr.replace_material`）
+---@enum sora.chr_material_mode
+sora.chr_material_mode = {
+    ---清除异常材质覆盖，恢复原始材质
+    NONE = 0,
+    ---冰冻材质覆盖（`ice`）
+    ICE = 1,
+    ---石化材质覆盖（`stone`）
+    STONE = 2,
+    ---剪影材质覆盖（`silhouette`）
+    SILHOUETTE = 3,
+}
+
 ---角色移动行为标志位（用于 `chr.move_to` / `move_forward` / `curve_to` / `jump_to` 等）
 ---@enum sora.chr_move_flag
 sora.chr_move_flag = {
@@ -6763,6 +7543,26 @@ sora.chr_move_flag = {
     NO_END_ANIMATION = 0x8000000,
     ---移动中始终按重力吸附地面
     GRAVITY_SNAP = 0x10000000,
+}
+
+---动态骨骼平面碰撞体选项标志位（用于 `chr.create_dynamic_bone_collider_plane`）
+---@enum sora.chr_plane_collider_flag
+sora.chr_plane_collider_flag = {
+    ---不挂载到指定骨骼节点（保持脱离状态）
+    DETACHED = 0x1,
+}
+
+---角色站立贴地与重力模式（用于 `chr.set_stand_type`）
+---@enum sora.chr_stand_type
+sora.chr_stand_type = {
+    ---常规重力落地模式
+    GRAVITY = 0,
+    ---直接贴合地面高度
+    ALIGN = 1,
+    ---贴合地形法线表面
+    SURFACE = 2,
+    ---按前进方向与坡度倾斜贴合地形表面
+    SURFACE_TILT = 3,
 }
 
 ---角色转向行为标志位（用于 `chr.turn_to` / `turn_to_chr` / `turn_to_fit_chr`）
@@ -6850,6 +7650,49 @@ sora.curve = {
     SPLINE = 7,
 }
 
+---特效播放、附着与弹道运动选项标志位（用于 `effect.play` / `effect.attach_*` / `effect.set_transform_*` / `effect.move_to_*`）
+---@enum sora.effect_flag
+sora.effect_flag = {
+    ---跟随父节点旋转方向
+    FOLLOW_ROTATION = 0x1,
+    ---跟随父节点缩放比例
+    FOLLOW_SCALE = 0x2,
+    ---叠加目标角色世界旋转
+    ACTOR_ROTATION = 0x4,
+    ---朝向移动方向（双角色连线定位时表示以 Z 轴为上方向）
+    FACE_MOVE_DIRECTION = 0x8,
+    ---朝向移动方向并绕 X 轴旋转 90 度（双角色连线定位时表示沿连线定向）
+    FACE_MOVE_DIRECTION_PITCHED = 0x10,
+    ---抛物线落地时对齐碰撞体表面
+    SNAP_COLLIDER = 0x20,
+    ---不受分组隐藏控制影响
+    KEEP_VISIBLE_GROUP = 0x40,
+    ---不受全局特效隐藏控制影响
+    KEEP_VISIBLE = 0x80,
+    ---直接使用父节点完整世界矩阵
+    FOLLOW_MATRIX = 0x100,
+    ---按相对仰角绕水平轴倾斜
+    TILT = 0x200,
+    ---透明度随所属角色淡入淡出同步
+    ACTOR_ALPHA = 0x400,
+    ---透明度受地图场景淡入淡出控制
+    FIELD_ALPHA = 0x4000,
+    ---追踪弹道仅在延迟时间结束后判定命中
+    HOMING_HIT_AFTER_DELAY = 0x8000,
+    ---即使特效控制器挂起也强制播放
+    FORCE = 0x10000,
+    ---分配到强制渲染层
+    LAYER = 0x20000,
+    ---设为持久特效（不被常规批量清理）
+    PERSISTENT = 0x40000,
+    ---打开菜单或事件遮蔽时透明度归零
+    HIDE_IN_MENU = 0x80000,
+    ---追踪目标点取角色接触判定点
+    HOMING_TARGET_TOUCH = 0x100000,
+    ---追踪弹道在起止时间间按三次曲线收敛到目标
+    HOMING_CONVERGE = 0x200000,
+}
+
 ---特效资源槽位加载模式（用于 `effect.load`）
 ---@enum sora.effect_load
 sora.effect_load = {
@@ -6859,6 +7702,82 @@ sora.effect_load = {
     REPLACE = 1,
     ---等待当前槽位释放后再加载
     WAIT_FREE = 2,
+}
+
+---特效实例停止发射模式（用于 `effect.stop` / `effect.release` / `map.obj_stop_effect`）
+---@enum sora.effect_stop_mode
+sora.effect_stop_mode = {
+    ---立即清除全部发射器与粒子
+    ALL = 0,
+    ---停止循环发射器，让现有粒子自然播完
+    LOOPING = 1,
+    ---自动停止非持续发射器
+    AUTOMATIC = 2,
+    ---立即清除全部发射器并触发停止事件
+    ALL_WITH_EVENTS = 3,
+    ---停止循环发射器并触发停止事件
+    LOOPING_WITH_EVENTS = 4,
+    ---自动停止发射器并触发停止事件
+    AUTOMATIC_WITH_EVENTS = 5,
+}
+
+---角色装备与外观配饰槽位（用于 `chrstatus.set_equip` / `chrstatus.reset_equip`）
+---@enum sora.equip_slot
+sora.equip_slot = {
+    ---武器槽位
+    WEAPON = 0,
+    ---防具槽位
+    ARMOR = 1,
+    ---靴子槽位
+    BOOTS = 2,
+    ---饰品槽位 1
+    ACCESSORY_1 = 3,
+    ---饰品槽位 2
+    ACCESSORY_2 = 4,
+    ---服装外观槽位
+    COSTUME = 5,
+    ---头部/身体配饰槽位 1
+    ATTACH_1 = 6,
+    ---头部/身体配饰槽位 2
+    ATTACH_2 = 7,
+    ---头部/身体配饰槽位 3
+    ATTACH_3 = 8,
+    ---发型外观槽位
+    HAIR = 9,
+}
+
+---对话准备聚拢选项标志位（用于 `event.party_charas_ready_to_talk`）
+---@enum sora.event_gather_flag
+sora.event_gather_flag = {
+    ---保持武器拔出状态，不自动收刀
+    KEEP_WEAPON = 0x1,
+}
+
+---对话准备聚拢队伍模式（用于 `event.party_charas_ready_to_talk`）
+---@enum sora.event_gather_mode
+sora.event_gather_mode = {
+    ---常规聚拢并面向对话目标
+    NORMAL = 0,
+    ---保留队形聚拢
+    PARTY_KEEP = 2,
+    ---静默就位（跳过站位演出动作）
+    SILENT = 3,
+    ---面向指定坐标点就位
+    FACE_POINT = 4,
+}
+
+---过场动画相机绑定选项标志位（用于 `event.maya_scene_attach_camera`）
+---@enum sora.event_maya_attach_flag
+sora.event_maya_attach_flag = {
+    ---绑定时自动压入当前相机状态栈
+    PUSH_IN = 0x2,
+}
+
+---过场动画相机解绑选项标志位（用于 `event.maya_scene_detach_camera`）
+---@enum sora.event_maya_detach_flag
+sora.event_maya_detach_flag = {
+    ---解绑时将过场相机当前变换同步回主相机
+    SYNC = 0x1,
 }
 
 ---剧情事件与对话运行模式
@@ -6885,6 +7804,148 @@ sora.fade_mode = {
     WHITE = 1,
     ---截屏画面交叉混合渐变
     TARGET = 2,
+}
+
+---地图门机关预设状态（用于 `map.obj_set_door_state`）
+---@enum sora.map_door_state
+sora.map_door_state = {
+    ---关闭待机状态（`Wait`）
+    WAIT = 0,
+    ---正向敞开保持状态（`Wait1`）
+    WAIT_1 = 1,
+    ---反向敞开保持状态（`Wait2`）
+    WAIT_2 = 2,
+}
+
+---地图物体状态标志位（用于 `map.obj_set_flag` / `map.obj_reset_flag`）
+---@enum sora.map_obj_flag
+sora.map_obj_flag = {
+    ---启用近距渐隐
+    NEAR_FADE = 0x1,
+    ---阴影投射距离使用远裁剪面
+    FAR_CLIP = 0x2,
+    ---启用视锥裁剪
+    FRUSTUM_CULL = 0x4,
+    ---跟随相机位置（且不投射阴影）
+    FOLLOW_CAMERA = 0x8,
+    ---由静态网格合批管理
+    STATIC_BATCH = 0x10,
+    ---受角色碰撞产生弯曲形变
+    COLLISION_BEND = 0x20,
+    ---禁止投射阴影
+    NO_SHADOW = 0x40,
+    ---禁用近距渐隐的相机近距标记
+    CAMERA_NEAR_FADE = 0x80,
+    ---作为寻路网格动态障碍物
+    NAV_OBSTACLE = 0x100,
+    ---禁用碰撞体（并从寻路障碍中移除）
+    NO_COLLISION = 0x200,
+    ---隐藏物体渲染
+    HIDDEN = 0x400,
+    ---禁用物体（隐藏、无碰撞且停用行为）
+    DISABLED = 0x800,
+    ---已绑定可破坏/交互行为组件
+    HAS_BEHAVIOR = 0x1000,
+    ---战斗中淡出隐藏的障碍物体标记
+    BATTLE_FADED = 0x4000,
+    ---按多实例矩阵批量渲染
+    MULTI_INSTANCE = 0x8000,
+    ---镜面反射物体
+    MIRROR = 0x10000,
+    ---开关型可破坏物体（受击打开而非碎裂）
+    SWITCH = 0x400000,
+    ---角色站在其碰撞体上时随物体移动偏移
+    GROUND_OFFSET = 0x800000,
+    ---进入战斗时自动淡出隐藏的障碍物
+    BATTLE_HIDE_OBSTACLE = 0x10000000,
+    ---退出战斗时恢复此前关闭的碰撞体
+    BATTLE_RESTORE_COLLISION = 0x20000000,
+    ---静态合批物体发生位移需刷新
+    MOVED = 0x40000000,
+    ---强制每帧刷新静态合批变换
+    FORCE_BATCH_UPDATE = 0x80000000,
+}
+
+---地图区域位置检测基准模式（用于 `map.set_place_check_mode`）
+---@enum sora.map_place_check_mode
+sora.map_place_check_mode = {
+    ---以当前操作玩家角色位置为准
+    PLAYER = 0,
+    ---以当前相机位置为准
+    CAMERA = 1,
+    ---以指定角色位置为准
+    CHARA = 2,
+}
+
+---地图风场选项标志位（用于 `map.add_wind_field`）
+---@enum sora.map_wind_flag
+sora.map_wind_flag = {
+    ---风场位置随绑定角色实时移动
+    FOLLOW_CHARA = 0x1,
+    ---仅作用于同一分组编号的对象
+    GROUP_ONLY = 0x2,
+}
+
+---地图风场力方向类型（用于 `map.add_wind_field`）
+---@enum sora.map_wind_type
+sora.map_wind_type = {
+    ---中心放射状扩散风场
+    RADIAL = 0,
+    ---右旋切向涡流风场
+    SWIRL_RIGHT = 1,
+    ---左旋切向涡流风场
+    SWIRL_LEFT = 2,
+}
+
+---脚本菜单外观样式种类（用于 `menu.create`）
+---@enum sora.menu_kind
+sora.menu_kind = {
+    ---标准列表窗口样式
+    WINDOW = 0,
+    ---带装饰外框列表窗口样式
+    WINDOW_FRAMED = 1,
+    ---按钮组样式
+    BUTTON = 2,
+    ---备用按钮组样式
+    BUTTON_ALT = 3,
+}
+
+---脚本菜单交互与显示选项标志位（用于 `menu.open`）
+---@enum sora.menu_mode
+sora.menu_mode = {
+    ---允许按取消键关闭菜单（返回 -1）
+    CANCELABLE = 0x1,
+    ---禁用确认选项时的默认音效
+    SILENT_DECIDE = 0x2,
+    ---光标到达首尾时不循环回绕
+    CLAMP_ENDS = 0x4,
+    ---允许按隐藏界面键暂时隐藏菜单
+    HIDEABLE = 0x8,
+    ---显示对话履历按键提示
+    LOG_HELP = 0x10,
+    ---禁用翻页快捷键
+    NO_PAGE = 0x20,
+    ---显示上下翻页指示箭头
+    ARROW = 0x40,
+    ---禁用菜单打开与关闭淡入淡出
+    NO_FADE = 0x80,
+    ---禁用鼠标滚轮滚动选项
+    NO_WHEEL = 0x100,
+    ---禁用鼠标悬停移动焦点
+    NO_MOUSE_MOVE = 0x200,
+    ---启用备用纵向导航键位
+    ALT_VERTICAL = 0x400,
+    ---打开瞬间忽略已按住的方向输入
+    IGNORE_HELD_MOVE = 0x800,
+}
+
+---消息窗口关闭方式（用于 `mes.message_close`）
+---@enum sora.mes_close_mode
+sora.mes_close_mode = {
+    ---正常结束关闭消息窗
+    FINISH = 0,
+    ---强制中止关闭消息窗
+    ABORT = 1,
 }
 
 ---消息文本内嵌控制码（用于 `sora.mes.message` / `talk` / `popup` 变参）
@@ -6943,6 +8004,72 @@ sora.movie_flag = {
     NO_WINDOW = 0x4,
 }
 
+---记事本菜单初始打开页签（用于 `game.open_note_menu`）
+---@enum sora.note_menu_tab
+sora.note_menu_tab = {
+    ---游击士手册/委托页签
+    MAIN = 0,
+    ---战斗手册页签
+    BATTLE = 1,
+    ---料理手册页签
+    COOK = 2,
+    ---书籍收藏页签
+    BOOKS = 3,
+    ---教程帮助页签
+    HELP = 4,
+}
+
+---队伍角色刷新配置选项标志位（用于 `party.apply_charas`）
+---@enum sora.party_apply_flag
+sora.party_apply_flag = {
+    ---仅在编队发生变化时刷新
+    IF_CHANGED = 0x1,
+    ---保留现有角色站位与状态
+    KEEP = 0x4,
+    ---传送归位后统一朝向队长方向
+    WARP_FACE_LEADER = 0x8,
+    ---跳过随从归位过渡动画
+    NO_WARP_ANIMATION = 0x10,
+    ---立即同步完成编队应用
+    IMMEDIATE = 0x20,
+    ---不重建角色实体，仅同步参数
+    NO_REBUILD = 0x40,
+}
+
+---队伍成员身份与状态标志位（用于 `party.join` / `party.insert` / `party.check_flag`）
+---@enum sora.party_flag
+sora.party_flag = {
+    ---临时客座成员
+    GUEST = 0x1,
+    ---同行 NPC 成员
+    COMPANION = 0x2,
+    ---随行护卫成员
+    ACCOMPANY = 0x4,
+    ---保留队伍标志位 `0x8`
+    UNK08 = 0x8,
+    ---强制出战攻击成员
+    FORCED_ATTACKER = 0x20,
+    ---隐藏不显示在队伍模型与界面中
+    HIDDEN = 0x40,
+    ---保留队伍标志位 `0x80`
+    UNK80 = 0x80,
+    ---受护送目标成员
+    ESCORT = 0x100,
+    ---战斗中隐藏该成员状态界面
+    HIDE_BATTLE_HUD = 0x200,
+    ---非战斗成员（不参与战斗）
+    NON_COMBAT = 0x400,
+}
+
+---立绘渲染层级（用于 `portrait.set_render_layer`）
+---@enum sora.portrait_layer
+sora.portrait_layer = {
+    ---默认立绘渲染层
+    DEFAULT = 0,
+    ---前景置顶渲染层
+    FRONT = 1,
+}
+
 ---游击士任务状态标志位（用于 `quest.set_state` / `quest.check_state`）
 ---@enum sora.quest_state
 sora.quest_state = {
@@ -6956,6 +8083,111 @@ sora.quest_state = {
     SHOWN = 0x10,
     ---任务已接取/触发
     STARTED = 0x20,
+}
+
+---音频动态压缩器电平检测模式（用于 `sound.set_compressor`）
+---@enum sora.sound_compressor_mode
+sora.sound_compressor_mode = {
+    ---峰值检测模式
+    PEAK = 0,
+    ---均方根（`RMS`）检测模式
+    RMS = 1,
+}
+
+---音频双二阶滤波器类型（用于 `sound.set_filter`）
+---@enum sora.sound_filter_type
+sora.sound_filter_type = {
+    ---低通滤波
+    LOW_PASS = 0,
+    ---高通滤波
+    HIGH_PASS = 1,
+    ---带通滤波
+    BAND_PASS = 2,
+    ---陷波滤波
+    NOTCH = 3,
+}
+
+---音频 `I3DL2` 混响环境预设（用于 `sound.set_reverb_preset`）
+---@enum sora.sound_reverb_preset
+sora.sound_reverb_preset = {
+    ---默认混响
+    DEFAULT = 0,
+    ---通用室内
+    GENERIC = 1,
+    ---吸音软室
+    PADDED_CELL = 2,
+    ---普通房间
+    ROOM = 3,
+    ---浴室
+    BATHROOM = 4,
+    ---客厅
+    LIVING_ROOM = 5,
+    ---石室
+    STONE_ROOM = 6,
+    ---礼堂
+    AUDITORIUM = 7,
+    ---音乐厅
+    CONCERT_HALL = 8,
+    ---洞窟
+    CAVE = 9,
+    ---竞技场
+    ARENA = 10,
+    ---机库
+    HANGAR = 11,
+    ---地毯走廊
+    CARPETED_HALLWAY = 12,
+    ---走廊
+    HALLWAY = 13,
+    ---石砌长廊
+    STONE_CORRIDOR = 14,
+    ---小巷
+    ALLEY = 15,
+    ---森林
+    FOREST = 16,
+    ---城镇街道
+    CITY = 17,
+    ---山谷
+    MOUNTAINS = 18,
+    ---采石场
+    QUARRY = 19,
+    ---平原
+    PLAIN = 20,
+    ---停车场
+    PARKING_LOT = 21,
+    ---下水管道
+    SEWER_PIPE = 22,
+    ---水下
+    UNDERWATER = 23,
+    ---小房间
+    SMALL_ROOM = 24,
+    ---中等房间
+    MEDIUM_ROOM = 25,
+    ---大房间
+    LARGE_ROOM = 26,
+    ---中等大厅
+    MEDIUM_HALL = 27,
+    ---大型大厅
+    LARGE_HALL = 28,
+    ---金属板混响
+    PLATE = 29,
+}
+
+---音频声道状态标志位（用于 `sound.set_voice_flag` / `sound.reset_voice_flag`）
+---@enum sora.sound_voice_flag
+sora.sound_voice_flag = {
+    ---禁用该声道的 3D 空间化衰减计算
+    DISABLE_3D = 0x1,
+}
+
+---音频自定义声道类型（用于 `sound.create_voice`）
+---@enum sora.sound_voice_type
+sora.sound_voice_type = {
+    ---子混音总线声道
+    SUBMIX = 3,
+    ---混响效果声道
+    REVERB = 4,
+    ---延迟回声效果声道
+    DELAY = 5,
 }
 
 ---系统状态与输入查询编号（用于 `sys.info`）
@@ -6975,6 +8207,32 @@ sora.sys_info = {
     APPLY_COSTUME = 5,
     ---文本语言区分编号（用于字幕时长微调）
     TEXT_LANGUAGE = 6,
+}
+
+---切入贴图四边形顶点角索引（用于 `ui.set_cutin_vertex`）
+---@enum sora.ui_cutin_corner
+sora.ui_cutin_corner = {
+    ---左上角顶点
+    TOP_LEFT = 0,
+    ---右上角顶点
+    TOP_RIGHT = 1,
+    ---左下角顶点
+    BOTTOM_LEFT = 2,
+    ---右下角顶点
+    BOTTOM_RIGHT = 3,
+}
+
+---切入贴图画布尺寸规格（用于 `ui.create_cutin`）
+---@enum sora.ui_cutin_size
+sora.ui_cutin_size = {
+    ---256 x 256 尺寸规格
+    SIZE_256 = 0,
+    ---512 x 512 尺寸规格
+    SIZE_512 = 1,
+    ---1024 x 1024 尺寸规格
+    SIZE_1024 = 2,
+    ---1920 x 1080 全屏尺寸规格
+    SIZE_1920X1080 = 3,
 }
 
 ---按 CommandGroup 编号与命令号直接调用底层脚本命令。

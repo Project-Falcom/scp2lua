@@ -1077,7 +1077,8 @@
         },
         {
           "name": "loop",
-          "type": "integer"
+          "type": "integer",
+          "enum": "anime_play_flag"
         },
         {
           "name": "layer",
@@ -1470,7 +1471,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "anime_layer_mode"
         },
         {
           "name": "layer",
@@ -1599,7 +1601,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_arm_ik_mode"
         }
       ],
       "return_type": "void"
@@ -1635,7 +1638,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_constrain_mode"
         },
         {
           "name": "scale",
@@ -1956,7 +1960,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_attach_model_flag"
         }
       ],
       "return_type": "void"
@@ -2050,7 +2055,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "anime_play_flag"
         },
         {
           "name": "layer",
@@ -2357,7 +2363,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_dynamic_bone_flag"
         }
       ],
       "return_type": "void"
@@ -2549,7 +2556,8 @@
         },
         {
           "name": "cancel_mask",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_cancel_flag"
         }
       ],
       "return_type": "void"
@@ -2563,7 +2571,8 @@
         },
         {
           "name": "input",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_attack_input"
         }
       ],
       "return_type": "void"
@@ -2577,7 +2586,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_attack_input"
         }
       ],
       "return_type": "void"
@@ -2875,7 +2885,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_footstep_flag"
         },
         {
           "name": "kind",
@@ -3321,7 +3332,8 @@
       "params": [
         {
           "name": "emotion_id",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_emotion"
         },
         {
           "name": "chara_id",
@@ -3346,7 +3358,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_emotion_flag"
         }
       ],
       "return_type": "void"
@@ -3426,7 +3439,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_material_mode"
         }
       ],
       "return_type": "void"
@@ -3482,7 +3496,8 @@
         },
         {
           "name": "stand_type",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_stand_type"
         },
         {
           "name": "param_a",
@@ -3520,7 +3535,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_joint_space"
         }
       ],
       "return_type": "void"
@@ -3744,7 +3760,8 @@
         },
         {
           "name": "turn_mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "curve"
         },
         {
           "name": "blend_time",
@@ -3992,7 +4009,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_plane_collider_flag"
         }
       ],
       "return_type": "void"
@@ -4470,7 +4488,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_driven_key_flag"
         }
       ],
       "return_type": "void"
@@ -4545,7 +4564,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_copy_pose_flag"
         }
       ],
       "return_type": "void"
@@ -5016,7 +5036,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "camera_calc_mode"
         },
         {
           "name": "camera_id",
@@ -5142,7 +5163,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "camera_fit_reset_mode"
         }
       ],
       "return_type": "void"
@@ -5242,7 +5264,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "camera_shake_flag"
         },
         {
           "name": "period",
@@ -5709,7 +5732,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_maya_attach_flag"
         }
       ],
       "return_type": "void"
@@ -5722,7 +5746,8 @@
         },
         {
           "name": "sync",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_maya_detach_flag"
         }
       ],
       "return_type": "void"
@@ -5823,11 +5848,13 @@
         },
         {
           "name": "set_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         },
         {
           "name": "clear_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         }
       ],
       "return_type": "void"
@@ -5841,7 +5868,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "chr_flag"
         },
         {
           "name": "inactive",
@@ -5895,11 +5923,13 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_gather_mode"
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "event_gather_flag"
         }
       ],
       "return_type": "void"
@@ -6038,7 +6068,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "mes_close_mode"
         }
       ],
       "return_type": "void"
@@ -6177,7 +6208,8 @@
         },
         {
           "name": "type",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_voice_type"
         },
         {
           "name": "side_chain",
@@ -6248,7 +6280,8 @@
         },
         {
           "name": "filter_type",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_filter_type"
         },
         {
           "name": "frequency",
@@ -6290,7 +6323,8 @@
         },
         {
           "name": "preset",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_reverb_preset"
         }
       ],
       "return_type": "void"
@@ -6358,7 +6392,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_compressor_mode"
         },
         {
           "name": "side_chain",
@@ -6572,7 +6607,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_voice_flag"
         }
       ],
       "return_type": "void"
@@ -6585,7 +6621,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "sound_voice_flag"
         }
       ],
       "return_type": "void"
@@ -7184,7 +7221,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "anime_play_flag"
         },
         {
           "name": "layer",
@@ -7257,7 +7295,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_obj_flag"
         }
       ],
       "return_type": "void"
@@ -7270,7 +7309,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_obj_flag"
         }
       ],
       "return_type": "void"
@@ -7321,7 +7361,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_place_check_mode"
         },
         {
           "name": "chara_id",
@@ -7542,7 +7583,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_door_state"
         }
       ],
       "return_type": "void"
@@ -7619,7 +7661,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         },
         {
           "name": "start_time",
@@ -7640,7 +7683,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_stop_mode"
         }
       ],
       "return_type": "void"
@@ -7697,7 +7741,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -7831,7 +7876,8 @@
         },
         {
           "name": "type",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_wind_type"
         },
         {
           "name": "offset_x",
@@ -7883,7 +7929,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "map_wind_flag"
         }
       ],
       "return_type": "void"
@@ -8054,7 +8101,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "party_flag"
         }
       ],
       "return_type": "void"
@@ -8114,7 +8162,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "party_apply_flag"
         }
       ],
       "return_type": "void"
@@ -8200,7 +8249,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "party_flag"
         }
       ],
       "return_type": "void"
@@ -8232,7 +8282,8 @@
         },
         {
           "name": "flag_mask",
-          "type": "integer"
+          "type": "integer",
+          "enum": "party_flag"
         },
         {
           "name": "party_index",
@@ -8286,7 +8337,8 @@
         },
         {
           "name": "record_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_record_flag"
         },
         {
           "name": "scale",
@@ -8324,7 +8376,8 @@
         },
         {
           "name": "record_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_record_flag"
         }
       ],
       "return_type": "void"
@@ -8370,7 +8423,8 @@
         },
         {
           "name": "sort_mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_sort_mode"
         }
       ],
       "return_type": "void"
@@ -8419,7 +8473,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_skill_scene_flag"
         }
       ],
       "return_type": "void"
@@ -8520,7 +8575,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_flag"
         }
       ],
       "return_type": "void"
@@ -8534,7 +8590,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_arrange_mode"
         },
         {
           "name": "target_id",
@@ -8552,7 +8609,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_arrange_flag"
         }
       ],
       "return_type": "integer|number"
@@ -8566,7 +8624,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_skill_scene_flag"
         }
       ],
       "return_type": "void"
@@ -8710,11 +8769,13 @@
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_skill_kind"
         },
         {
           "name": "element",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_element"
         },
         {
           "name": "flags_str",
@@ -8867,7 +8928,8 @@
         },
         {
           "name": "cond_type",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_ai_cond"
         },
         {
           "name": "cond_param0",
@@ -8879,7 +8941,8 @@
         },
         {
           "name": "target_mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_ai_target"
         },
         {
           "name": "target_param",
@@ -8908,7 +8971,8 @@
         },
         {
           "name": "summon_flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_summon_flag"
         }
       ],
       "return_type": "void"
@@ -9091,7 +9155,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_spot_mode"
         },
         {
           "name": "occupancy_radius",
@@ -9195,7 +9260,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_pull_flag"
         }
       ],
       "return_type": "void"
@@ -9233,7 +9299,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_condition_flag"
         }
       ],
       "return_type": "void"
@@ -9315,7 +9382,8 @@
         },
         {
           "name": "filter",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_collect_flag"
         }
       ],
       "return_type": "void"
@@ -9398,7 +9466,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_chr_flag"
         }
       ],
       "return_type": "void"
@@ -9412,7 +9481,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_chr_flag"
         }
       ],
       "return_type": "void"
@@ -9426,7 +9496,8 @@
         },
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_chr_flag"
         }
       ],
       "return_type": "boolean"
@@ -9516,7 +9587,8 @@
       "params": [
         {
           "name": "bits",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_flag"
         }
       ],
       "return_type": "boolean"
@@ -9576,7 +9648,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_result_mode"
         }
       ],
       "return_type": "void"
@@ -9940,7 +10013,8 @@
       "params": [
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "btl_guide_mode"
         },
         {
           "name": "dismiss_on_decide",
@@ -9999,7 +10073,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_stop_mode"
         }
       ],
       "return_type": "void"
@@ -10021,7 +10096,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         },
         {
           "name": "start_time",
@@ -10047,7 +10123,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_stop_mode"
         },
         {
           "name": "delay",
@@ -10164,7 +10241,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10231,7 +10309,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10294,7 +10373,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10361,7 +10441,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10419,7 +10500,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         },
         {
           "name": "player_index",
@@ -10573,7 +10655,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10671,7 +10754,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10738,7 +10822,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -10798,7 +10883,8 @@
         },
         {
           "name": "flags",
-          "type": "integer"
+          "type": "integer",
+          "enum": "effect_flag"
         }
       ],
       "return_type": "void"
@@ -11102,7 +11188,8 @@
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "menu_kind"
         },
         {
           "name": "visible_count",
@@ -11148,7 +11235,8 @@
         },
         {
           "name": "mode",
-          "type": "integer"
+          "type": "integer",
+          "enum": "menu_mode"
         },
         {
           "name": "script",
@@ -11548,7 +11636,8 @@
         },
         {
           "name": "kind",
-          "type": "integer"
+          "type": "integer",
+          "enum": "portrait_layer"
         }
       ],
       "return_type": "void"
@@ -12115,7 +12204,8 @@
         },
         {
           "name": "options",
-          "type": "integer"
+          "type": "integer",
+          "enum": "avoice_option"
         }
       ],
       "return_type": "boolean"
@@ -12245,7 +12335,8 @@
         },
         {
           "name": "size",
-          "type": "integer"
+          "type": "integer",
+          "enum": "ui_cutin_size"
         },
         {
           "name": "offscreen_id",
@@ -12262,7 +12353,8 @@
         },
         {
           "name": "corner",
-          "type": "integer"
+          "type": "integer",
+          "enum": "ui_cutin_corner"
         },
         {
           "name": "x",
@@ -12703,7 +12795,8 @@
         },
         {
           "name": "slot",
-          "type": "integer"
+          "type": "integer",
+          "enum": "equip_slot"
         },
         {
           "name": "id",
@@ -12727,7 +12820,8 @@
         },
         {
           "name": "slot",
-          "type": "integer"
+          "type": "integer",
+          "enum": "equip_slot"
         }
       ],
       "return_type": "void"
@@ -13016,7 +13110,8 @@
       "params": [
         {
           "name": "key",
-          "type": "integer"
+          "type": "integer",
+          "enum": "note_menu_tab"
         },
         {
           "name": "page",

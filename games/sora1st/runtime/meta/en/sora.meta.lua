@@ -601,7 +601,7 @@ function _chr.set_specular(chara_id, red, green, blue, duration, curve, index, e
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param clip_name string Animation clip name
 ---@param blend_time number Cross-fade blend duration in seconds
----@param loop? integer Playback loop flags (0 = one-shot, non-zero = loop/options) (default 0)
+---@param loop? sora.anime_play_flag|integer Playback loop flags (0 = one-shot, non-zero = loop/options) (default 0)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.play_animeclip(chara_id, clip_name, blend_time, loop, layer) end
 
@@ -786,7 +786,7 @@ function _chr.set_animeclip_blend_easing(chara_id, curve, layer) end
 ---
 ---SCP: `chr_set_animeclip_blend_type` (`sora.cmd(1, 45)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param mode integer Animation layer blend mode ID
+---@param mode sora.anime_layer_mode|integer Animation layer blend mode ID
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.set_animeclip_blend_type(chara_id, mode, layer) end
 
@@ -843,7 +843,7 @@ function _chr.set_ik_influence(chara_id, name, weight, duration) end
 ---@param y number Target position Y
 ---@param z number Target position Z
 ---@param duration number Transition duration in seconds (0 = immediate)
----@param mode integer Coordinate space / positioning mode
+---@param mode sora.chr_arm_ik_mode|integer Coordinate space / positioning mode
 function _chr.set_arm_ik_target_pos(chara_id, name, x, y, z, duration, mode) end
 
 ---Reset a character's limb/arm IK target position back to animated pose.
@@ -859,7 +859,7 @@ function _chr.reset_arm_ik_target_pos(chara_id, name, duration) end
 ---SCP: `chr_start_constrain_move` (`sora.cmd(1, 59)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param name string Reference bone node name driving movement
----@param mode? integer Constrained movement mode ID (default 0)
+---@param mode? sora.chr_constrain_mode|integer Constrained movement mode ID (default sora.chr_constrain_mode.NODE)
 ---@param scale? number Displacement scale factor (default 1.0)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.start_constrain_move(chara_id, name, mode, scale, layer) end
@@ -982,7 +982,7 @@ function _chr.free_move_base_pos(chara_id, radius, speed, gait, flags) end
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param id integer Attachment object slot ID
 ---@param model string Attachment model asset name
----@param flags? integer Attachment load/init flags (default 0)
+---@param flags? sora.chr_attach_model_flag|integer Attachment load/init flags (default 0)
 function _chr.attach_load_model(chara_id, id, model, flags) end
 
 ---Remove and destroy the attachment object in a character's slot.
@@ -1023,7 +1023,7 @@ function _chr.attach_bind_chr_animeclip(chara_id, unused_1, unused_2) end
 ---@param attach_id integer Attachment object slot ID
 ---@param clip_name string Attachment animation clip name
 ---@param blend_time number Cross-fade blend duration in seconds
----@param flags? integer Playback loop and option flags (default 0)
+---@param flags? sora.anime_play_flag|integer Playback loop and option flags (default 0)
 ---@param layer? integer Animation layer index (0 = main motion layer) (default 0)
 function _chr.attach_play_animeclip(chara_id, attach_id, clip_name, blend_time, flags, layer) end
 
@@ -1137,7 +1137,7 @@ function _chr.face(chara_id, text) end
 ---@param value number Target physics weight (0.0 = animated only, 1.0 = full physics)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
 ---@param name? string Dynamic bone or root node name (empty = all) (default "")
----@param flags? integer Selection flags (bit 0 = match by node particle, bit 1 = recursive) (default 0)
+---@param flags? sora.chr_dynamic_bone_flag|integer Selection flags (bit 0 = match by node particle, bit 1 = recursive) (default 0)
 function _chr.set_dynamic_bone_influence(chara_id, value, duration, name, flags) end
 
 ---Enable or disable a dynamic-bone collider on a character model (empty name affects all).
@@ -1223,21 +1223,21 @@ function _chr.allow_attack_turn_rot(chara_id, turn_limit_deg) end
 ---
 ---SCP: `chr_allow_controll` (`sora.cmd(1, 101)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param cancel_mask? integer Bitmask of actions allowed to cancel the current motion (default 65535)
+---@param cancel_mask? sora.chr_cancel_flag|integer Bitmask of actions allowed to cancel the current motion (default sora.chr_cancel_flag.ALL)
 function _chr.allow_controll(chara_id, cancel_mask) end
 
 ---Open or trigger the follow-up combo attack transition window.
 ---
 ---SCP: `chr_allow_next_attack` (`sora.cmd(1, 102)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param input? integer Allowed follow-up input action type (default 65535)
+---@param input? sora.chr_attack_input|integer Allowed follow-up input action type (default sora.chr_attack_input.ALL)
 function _chr.allow_next_attack(chara_id, input) end
 
 ---Set the accepted buffered-input action flags on the controlled player character.
 ---
 ---SCP: `chr_allow_next_attack_input` (`sora.cmd(1, 103)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param flags? integer Accepted player action bitmask (default 65535)
+---@param flags? sora.chr_attack_input|integer Accepted player action bitmask (default sora.chr_attack_input.ALL)
 function _chr.allow_next_attack_input(chara_id, flags) end
 
 ---Set the invulnerability (damage-disabled) duration for the player character.
@@ -1362,7 +1362,7 @@ function _chr.get_jump_max_height_time_remain(chara_id) end
 ---@param frame integer Trigger frame number (30 FPS basis)
 ---@param layer integer Animation layer index (0 = main motion layer)
 ---@param node_name string Foot bone node name
----@param flags? integer Footstep event option flags (default 0)
+---@param flags? sora.chr_footstep_flag|integer Footstep event option flags (default 0)
 ---@param kind? integer Footstep sound/VFX kind ID (default 0)
 function _chr.add_foot_step(chara_id, frame, layer, node_name, flags, kind) end
 
@@ -1538,13 +1538,13 @@ function _chr.move_to_path(chara_id, path_name, speed, start_distance, gait, fla
 ---Show an emotion balloon icon above a character's head (exclamation, sweat, note, etc.).
 ---
 ---SCP: `chr_show_emotion` (`sora.cmd(1, 137)`)
----@param emotion_id integer Emotion balloon icon ID
+---@param emotion_id sora.chr_emotion|integer Emotion balloon icon ID
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param offset_x number Display offset X
 ---@param offset_y number Display offset Y
 ---@param offset_z number Display offset Z
 ---@param scale? number Icon scale multiplier (default 1.0)
----@param flags? integer Display option flags (default 0)
+---@param flags? sora.chr_emotion_flag|integer Display option flags (default 0)
 function _chr.show_emotion(emotion_id, chara_id, offset_x, offset_y, offset_z, scale, flags) end
 
 ---Wait until the character's active emotion balloon finishes and closes.
@@ -1581,7 +1581,7 @@ function _chr.detach_chr(chara_id, chara_id_2) end
 ---
 ---SCP: `chr_replace_material` (`sora.cmd(1, 142)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param mode integer Material replacement mode ID (0 = restore original)
+---@param mode sora.chr_material_mode|integer Material replacement mode ID (0 = restore original)
 function _chr.replace_material(chara_id, mode) end
 
 ---Configure a character's movement obstacle-avoidance sensor box and pause/resume timing.
@@ -1602,7 +1602,7 @@ function _chr.set_move_sensor(chara_id, center_x, center_y, center_z, half_exten
 ---
 ---SCP: `chr_set_stand_type` (`sora.cmd(1, 144)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param stand_type integer Standing footprint type ID
+---@param stand_type sora.chr_stand_type|integer Standing footprint type ID
 ---@param param_a? number Footprint length parameter (default 0.0)
 ---@param param_b? number Footprint width parameter (default 0.0)
 function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
@@ -1615,7 +1615,7 @@ function _chr.set_stand_type(chara_id, stand_type, param_a, param_b) end
 ---@param out_x SoraRef Output X coordinate (varout)
 ---@param out_y SoraRef Output Y coordinate (varout)
 ---@param out_z SoraRef Output Z coordinate (varout)
----@param flags? integer Coordinate space flags (bit 2 = world, bit 0 = local, else actor space) (default 0)
+---@param flags? sora.chr_joint_space|integer Coordinate space flags (bit 2 = world, bit 0 = local, else actor space) (default sora.chr_joint_space.ACTOR)
 function _chr.get_joint_pos(chara_id, node_name, out_x, out_y, out_z, flags) end
 
 ---Load and merge an additional Ani script (ani/<name>) into a character's script table.
@@ -1716,7 +1716,7 @@ function _chr.adjust_motion_speed_by_move_to_speed(chara_id, min_move_speed, max
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
 ---@param turn_angle number End-turn angle threshold in degrees
 ---@param turn_speed number End-turn angular rate / limit in degrees
----@param turn_mode? integer End-turn mode ID (default 3)
+---@param turn_mode? sora.curve|integer End-turn mode ID (default sora.curve.COSINE_IN_OUT)
 ---@param blend_time? number End-turn blend / tolerance parameter (default 1)
 function _chr.set_move_end_turn(chara_id, turn_angle, turn_speed, turn_mode, blend_time) end
 
@@ -1824,7 +1824,7 @@ function _chr.is_other_chr_nearby(chara_id, range, max_angle) end
 ---@param angle_y number Plane orientation Y in degrees
 ---@param angle_z number Plane orientation Z in degrees
 ---@param name string Bone node to attach the plane to (when bit 0 of flags is set)
----@param flags? integer Collider option flags (bit 0 = attach to bone node) (default 0)
+---@param flags? sora.chr_plane_collider_flag|integer Collider option flags (bit 0 = attach to bone node) (default 0)
 function _chr.create_dynamic_bone_collider_plane(chara_id, id, point_x, point_y, point_z, angle_x, angle_y, angle_z, name, flags) end
 
 ---Remove a custom dynamic-bone collider from a character model by ID.
@@ -2027,7 +2027,7 @@ function _chr.set_dissolve(chara_id, value, duration, curve) end
 ---@param name string Target bone node name (empty string = all driven keys)
 ---@param weight number Target influence weight (0.0 to 1.0)
 ---@param duration number Transition duration in seconds (0 = immediate)
----@param flags? integer Driven-key category filter bitmask (bit 0 = rotation, bit 1 = type 7, bit 2 = dynamic bone) (default 255)
+---@param flags? sora.chr_driven_key_flag|integer Driven-key category filter bitmask (see sora.chr_driven_key_flag) (default sora.chr_driven_key_flag.ALL)
 function _chr.set_driven_key_influence(chara_id, name, weight, duration, flags) end
 
 ---Immediately invoke one of a character's Ani script functions synchronously.
@@ -2061,7 +2061,7 @@ function _chr.node_bind_pose(chara_id, name, duration, curve) end
 ---SCP: `chr_clone_state` (`sora.cmd(1, 213)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Destination character ID
 ---@param source_id sora.chara|sora.chara_name_id|integer Source character ID
----@param flags integer Bitmask of state items to copy
+---@param flags sora.chr_copy_pose_flag|integer Bitmask of state items to copy
 function _chr.clone_state(chara_id, source_id, flags) end
 
 ---Get the horizontal angle difference in degrees between a character's facing and the direction to a target.
@@ -2275,7 +2275,7 @@ function _camera.distance2(delta, duration, curve, camera_id) end
 ---Set the camera controller calculation mode (e.g. target-plus-distance vs. eye-driven).
 ---
 ---SCP: `camera_set_calc_mode` (`sora.cmd(2, 14)`)
----@param mode integer Camera calculation mode ID
+---@param mode sora.camera_calc_mode|integer Camera calculation mode ID
 ---@param camera_id? integer Camera controller index (-1 = active main camera, 0+ = offscreen camera) (default -1)
 function _camera.set_calc_mode(mode, camera_id) end
 
@@ -2320,7 +2320,7 @@ function _camera.rotate_chr(target_id, rot_x, rot_y, rot_z, duration, curve, cam
 ---Reset the field camera's group-framing approach state or clear its framing character list.
 ---
 ---SCP: `camera_reset_fit_charas` (`sora.cmd(2, 18)`)
----@param mode? integer Reset mode (1 = no-op, 2 = clear character list only, others = stop approach and reset) (default 0)
+---@param mode? sora.camera_fit_reset_mode|integer Reset mode (see sora.camera_fit_reset_mode) (default sora.camera_fit_reset_mode.STOP)
 function _camera.reset_fit_charas(mode) end
 
 ---Add a character with a bounding radius to the field camera's framing/occlusion list.
@@ -2363,7 +2363,7 @@ function _camera.battle_neutral(clear_side_view, duration, chara_id) end
 ---@param fade_in number Fade-in duration in seconds
 ---@param duration number Sustain duration in seconds
 ---@param fade_out? number Fade-out duration in seconds (default 0.0)
----@param flags? integer Shake behavior flags (default 0)
+---@param flags? sora.camera_shake_flag|integer Shake behavior flags (default 0)
 ---@param period? number Oscillation period in seconds (defaults to 1/30 s when non-positive) (default 0.0)
 ---@param index? integer Shake channel index (0 or 1) (default 0)
 function _camera.vibrate(x, y, roll, fade_in, duration, fade_out, flags, period, index) end
@@ -2590,14 +2590,14 @@ function _event.maya_scene_set_animeclip_frame(frames, player_index) end
 ---SCP: `event_maya_scene_attach_camera` (`sora.cmd(3, 9)`)
 ---@param name string Camera node name in the Maya scene
 ---@param index? integer Maya scene player index (default 0)
----@param flags? integer Camera binding option flags (bit 2 toggles push-in flag) (default 0)
+---@param flags? sora.event_maya_attach_flag|integer Camera binding option flags (bit 2 toggles push-in flag) (default 0)
 function _event.maya_scene_attach_camera(name, index, flags) end
 
 ---Unbind and release the camera from a Maya scene player.
 ---
 ---SCP: `event_maya_scene_detach_camera` (`sora.cmd(3, 10)`)
 ---@param index? integer Maya scene player index (default 0)
----@param sync? integer Detach sync flags (bit 0 syncs active controller with render camera) (default 0)
+---@param sync? sora.event_maya_detach_flag|integer Detach sync flags (bit 0 syncs active controller with render camera) (default 0)
 function _event.maya_scene_detach_camera(index, sync) end
 
 ---Attach a character to a node inside a Maya scene player.
@@ -2670,15 +2670,15 @@ function _event.reset_allskip() end
 ---
 ---SCP: `event_entry_chr` (`sora.cmd(3, 29)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param set_flags? integer Event state flag bits to set on the character (default 0)
----@param clear_flags? integer Event state flag bits to clear on the character (default 0)
+---@param set_flags? sora.chr_flag|integer Event state flag bits to set on the character (default 0)
+---@param clear_flags? sora.chr_flag|integer Event state flag bits to clear on the character (default 0)
 function _event.entry_chr(chara_id, set_flags, clear_flags) end
 
 ---Register a character into the default talk group with state flags.
 ---
 ---SCP: `talk_entry` (`sora.cmd(3, 31)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param flags? integer Talk group state flag bits to apply (default 0)
+---@param flags? sora.chr_flag|integer Talk group state flag bits to apply (default 0)
 ---@param inactive? integer Whether to register the character as inactive (non-zero = inactive) (default 0)
 function _event.talk_entry(chara_id, flags, inactive) end
 
@@ -2710,8 +2710,8 @@ function _event.set_talk_entry_chr_flag(bits) end
 ---Gather party members into talk formation facing the active speaker.
 ---
 ---SCP: `event_party_charas_ready_to_talk` (`sora.cmd(3, 36)`)
----@param mode integer Gathering formation mode
----@param flags? integer Gathering behavior flags (default 0)
+---@param mode sora.event_gather_mode|integer Gathering formation mode
+---@param flags? sora.event_gather_flag|integer Gathering behavior flags (default 0)
 function _event.party_charas_ready_to_talk(mode, flags) end
 
 ---Check whether a character is registered in the current event or talk group.
@@ -2832,7 +2832,7 @@ function _mes.popup_close_wait(id) end
 ---
 ---SCP: `mes_message_close` (`sora.cmd(5, 3)`)
 ---@param chara_id? sora.chara|sora.chara_name_id|integer Target character ID (sora.chara.NONE targets all) (default sora.chara.NONE)
----@param mode? integer Close mode / window type selector (default 0)
+---@param mode? sora.mes_close_mode|integer Close mode / window type selector (default sora.mes_close_mode.FINISH)
 function _mes.message_close(chara_id, mode) end
 
 ---Override the screen position offset of speech bubble popups.
@@ -2937,7 +2937,7 @@ function _sound.end_setup_voice() end
 ---
 ---SCP: `sound_create_voice` (`sora.cmd(6, 2)`)
 ---@param index integer Mixer voice index
----@param type integer Voice type ID
+---@param type sora.sound_voice_type|integer Voice type ID
 ---@param side_chain integer Side-chain source voice index (-1 if none)
 ---@param name string Voice debug label
 function _sound.create_voice(index, type, side_chain, name) end
@@ -2966,7 +2966,7 @@ function _sound.set_output_mastermix_voice(index, send_index, volume, input_inde
 ---SCP: `sound_set_filter` (`sora.cmd(6, 5)`)
 ---@param voice_index integer Mixer voice index
 ---@param filter_index integer Filter slot index on the voice
----@param filter_type integer Filter type ID (low-pass, high-pass, band-pass, etc.)
+---@param filter_type sora.sound_filter_type|integer Filter type ID (low-pass, high-pass, band-pass, etc.)
 ---@param frequency number Cutoff or center frequency in Hz
 ---@param q_factor number Q factor (resonance sharpness)
 ---@param duration number Transition duration in seconds (0 = immediate)
@@ -2984,7 +2984,7 @@ function _sound.mute_filter(voice_index, filter_index, duration) end
 ---
 ---SCP: `sound_set_reverb_preset` (`sora.cmd(6, 8)`)
 ---@param index integer Mixer voice index
----@param preset integer Reverb preset ID
+---@param preset sora.sound_reverb_preset|integer Reverb preset ID
 function _sound.set_reverb_preset(index, preset) end
 
 ---Disable the reverb effect on a mixer voice.
@@ -3016,7 +3016,7 @@ function _sound.mute_delay(handle) end
 ---@param attack number Attack time
 ---@param release number Release time
 ---@param gain number Makeup output gain in dB
----@param mode integer Compressor mode
+---@param mode sora.sound_compressor_mode|integer Compressor mode
 ---@param side_chain integer Side-chain source voice index (-1 = none)
 ---@param duration number Transition duration in seconds (0 = immediate)
 function _sound.set_compressor(voice_index, threshold, ratio, attack, release, gain, mode, side_chain, duration) end
@@ -3103,14 +3103,14 @@ function _sound.set_se_volume(se_id, volume, duration) end
 ---
 ---SCP: `sound_set_voice_flag` (`sora.cmd(6, 25)`)
 ---@param index integer Mixer voice index
----@param bits integer Voice flag bitmask to set
+---@param bits sora.sound_voice_flag|integer Voice flag bitmask to set
 function _sound.set_voice_flag(index, bits) end
 
 ---Clear control flag bits on a mixer voice.
 ---
 ---SCP: `sound_reset_voice_flag` (`sora.cmd(6, 26)`)
 ---@param index integer Mixer voice index
----@param bits integer Voice flag bitmask to clear
+---@param bits sora.sound_voice_flag|integer Voice flag bitmask to clear
 function _sound.reset_voice_flag(index, bits) end
 
 ---Play a 3D spatialized sound effect at a field map object's (or node's) position.
@@ -3432,7 +3432,7 @@ function _map.play_obj_anime(object_name, anim_name, ...) end
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param anim_name string Animation clip name
 ---@param fade_time number Cross-fade blend duration in seconds
----@param flags? integer Playback loop and option flags (default 0)
+---@param flags? sora.anime_play_flag|integer Playback loop and option flags (default 0)
 ---@param layer? integer Animation layer index (default 0)
 function _map.obj_play_animeclip(name, anim_name, fade_time, flags, layer) end
 
@@ -3473,14 +3473,14 @@ function _map.mons_arrange() end
 ---
 ---SCP: `map_obj_set_flag` (`sora.cmd(11, 28)`)
 ---@param name string Map object name (empty string = thread's owning object)
----@param flags integer Map object flag bitmask to set
+---@param flags sora.map_obj_flag|integer Map object flag bitmask to set
 function _map.obj_set_flag(name, flags) end
 
 ---Clear state flag bits on a map object and record the change.
 ---
 ---SCP: `map_obj_reset_flag` (`sora.cmd(11, 29)`)
 ---@param name string Map object name (empty string = thread's owning object)
----@param flags integer Map object flag bitmask to clear
+---@param flags sora.map_obj_flag|integer Map object flag bitmask to clear
 function _map.obj_reset_flag(name, flags) end
 
 ---Set the world-space position of a map object and record the change.
@@ -3504,7 +3504,7 @@ function _map.obj_set_rot(name, x, y, z) end
 ---Set which reference target is used for current-place zone detection.
 ---
 ---SCP: `map_set_place_check_mode` (`sora.cmd(11, 33)`)
----@param mode integer Place detection mode (e.g. 0 = player, 1 = camera, 2 = specific character)
+---@param mode sora.map_place_check_mode|integer Place detection mode (e.g. 0 = player, 1 = camera, 2 = specific character)
 ---@param chara_id? sora.chara|sora.chara_name_id|integer Reference character ID when mode is 2 (default sora.chara.NONE)
 function _map.set_place_check_mode(mode, chara_id) end
 
@@ -3603,7 +3603,7 @@ function _map.set_atmosphere_param(fade_start, fade_end, intensity, duration, cu
 ---
 ---SCP: `map_obj_set_door_state` (`sora.cmd(11, 56)`)
 ---@param name string Map object name (empty string = thread's owning object)
----@param mode integer Door state mode (0 = closed, 1 = open 1, 2 = open 2)
+---@param mode sora.map_door_state|integer Door state mode (0 = closed, 1 = open 1, 2 = open 2)
 function _map.obj_set_door_state(name, mode) end
 
 ---Show or hide a specific UI part on the minimap of a place ID.
@@ -3642,7 +3642,7 @@ function _map.set_lookpoint_enable(name, enabled) end
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param slot integer Effect asset slot ID
 ---@param id integer Effect instance ID
----@param flags? integer Effect playback flags (default 0)
+---@param flags? sora.effect_flag|integer Effect playback flags (default 0)
 ---@param start_time? number Playback start time offset in seconds (default 0.0)
 function _map.obj_play_effect(name, slot, id, flags, start_time) end
 
@@ -3651,7 +3651,7 @@ function _map.obj_play_effect(name, slot, id, flags, start_time) end
 ---SCP: `map_obj_stop_effect` (`sora.cmd(11, 63)`)
 ---@param name string Map object name (empty string = thread's owning object)
 ---@param id integer Effect instance ID to stop
----@param mode? integer Stop mode (0 = graceful stop, non-zero = immediate/kill) (default 1)
+---@param mode? sora.effect_stop_mode|integer Stop mode (0 = graceful stop, non-zero = immediate/kill) (default sora.effect_stop_mode.LOOPING)
 function _map.obj_stop_effect(name, id, mode) end
 
 ---Attach a VFX instance to a map object node with local transform offsets.
@@ -3669,7 +3669,7 @@ function _map.obj_stop_effect(name, id, mode) end
 ---@param scale_y number Local scale Y
 ---@param scale_z number Local scale Z
 ---@param node_name? string Node name on the map object (empty = root) (default "")
----@param flags? integer Attachment transform flags (default 3)
+---@param flags? sora.effect_flag|integer Attachment transform flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 function _map.obj_attach_effect(object_name, effect_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Enable or disable a pre-placed field VFX object by name.
@@ -3754,7 +3754,7 @@ function _map.get_event_box_index(name) end
 ---
 ---SCP: `map_add_wind_field` (`sora.cmd(11, 87)`)
 ---@param target sora.chara|sora.chara_name_id|integer Target character or battle target ID (supports sora.chara.*)
----@param type integer Wind field shape type (radial, directional, vortex, etc.)
+---@param type sora.map_wind_type|integer Wind field shape type (radial, directional, vortex, etc.)
 ---@param offset_x number Target-local offset X
 ---@param offset_y number Target-local offset Y
 ---@param offset_z number Target-local offset Z
@@ -3767,7 +3767,7 @@ function _map.get_event_box_index(name) end
 ---@param fade_in number Fade-in duration in seconds
 ---@param sustain number Sustain duration in seconds
 ---@param fade_out number Fade-out duration in seconds
----@param flags? integer Wind field behavior flags (default 0)
+---@param flags? sora.map_wind_flag|integer Wind field behavior flags (default 0)
 function _map.add_wind_field(target, type, offset_x, offset_y, offset_z, radius, falloff, strength, frequency, speed, lift, fade_in, sustain, fade_out, flags) end
 
 ---Fade out and remove active dynamic wind fields.
@@ -3863,7 +3863,7 @@ function _party.clear(party_index) end
 ---SCP: `party_join` (`sora.cmd(12, 1)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to add
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
----@param flags? integer Party member attribute flags (e.g. locked, guest, forced) (default 0)
+---@param flags? sora.party_flag|integer Party member attribute flags (e.g. locked, guest, forced) (default 0)
 function _party.join(chara_id, party_index, flags) end
 
 ---Remove a character from a party and reassign the leader if necessary.
@@ -3897,7 +3897,7 @@ function _party.is_join(chara_id, party_index) end
 ---Rebuild field party character actors and battle HUD rosters from the current party lineup.
 ---
 ---SCP: `party_apply_charas` (`sora.cmd(12, 6)`)
----@param mode? integer Rebuild mode flags (immediate vs. async field state apply) (default 0)
+---@param mode? sora.party_apply_flag|integer Rebuild mode flags (immediate vs. async field state apply) (default 0)
 function _party.apply_charas(mode) end
 
 ---Get the character ID at a given party slot index (returns 65535 if empty/out of range).
@@ -3945,7 +3945,7 @@ function _party.is_leader(chara_id, party_index) end
 ---@param chara_id sora.chara|sora.chara_name_id|integer Character ID to insert or move
 ---@param position integer Target lineup position (0-based)
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
----@param flags? integer Party member attribute flags (default 0)
+---@param flags? sora.party_flag|integer Party member attribute flags (default 0)
 function _party.insert(chara_id, position, party_index, flags) end
 
 ---Mark a party member as non-playable / hidden in party control.
@@ -3960,7 +3960,7 @@ function _party.set_no_playable(chara_id, hidden, party_index) end
 ---
 ---SCP: `party_check_flag` (`sora.cmd(12, 21)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID
----@param flag_mask integer Member flag bitmask to test
+---@param flag_mask sora.party_flag|integer Member flag bitmask to test
 ---@param party_index? integer Party index (-1 = active party, 0-3 = specific party slot) (default -1)
 ---@return integer Bitwise AND result (non-zero if any masked bit is set)
 function _party.check_flag(chara_id, flag_mask, party_index) end
@@ -3992,7 +3992,7 @@ local _btl = {}
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
 ---@param targets sora.chara|sora.chara_name_id|integer Target character or target set ID (supports sora.chara.BATTLE_TARGETS)
 ---@param source_id sora.chara|sora.chara_name_id|integer Attacking / casting character ID
----@param record_flags? integer Hit recording and presentation flags (default 0)
+---@param record_flags? sora.btl_record_flag|integer Hit recording and presentation flags (default 0)
 ---@param scale? integer Damage percentage multiplier (100 = 100% baseline) (default 100)
 function _btl.damage(targets, source_id, record_flags, scale) end
 
@@ -4008,7 +4008,7 @@ function _btl.damage_0(targets, source_id) end
 ---SCP: `btl_damage` (`sora.cmd(13, 0)`)
 ---@param targets sora.chara|sora.chara_name_id|integer Target character or target set ID
 ---@param source_id sora.chara|sora.chara_name_id|integer Attacking / casting character ID
----@param record_flags? integer Hit recording and presentation flags (default 0)
+---@param record_flags? sora.btl_record_flag|integer Hit recording and presentation flags (default 0)
 function _btl.damage_0_2(targets, source_id, record_flags) end
 
 ---Trigger a hit-reaction animation on a battle character.
@@ -4030,7 +4030,7 @@ function _btl.damage_knockdown(chara_id, duration, multiplier) end
 ---
 ---SCP: `btl_sort_target` (`sora.cmd(13, 3)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param sort_mode integer Target list sort mode ID (e.g. nearest first)
+---@param sort_mode sora.btl_sort_mode|integer Target list sort mode ID (e.g. nearest first)
 function _btl.sort_target(chara_id, sort_mode) end
 
 ---Get the number of unprocessed targets remaining in a character's action target list.
@@ -4058,7 +4058,7 @@ function _btl.is_target(chara_id, chara_id_2) end
 ---
 ---SCP: `btl_skill_begin` (`sora.cmd(13, 9)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param flags? integer Skill-begin behavior flags (default 0)
+---@param flags? sora.btl_skill_scene_flag|integer Skill-begin behavior flags (default 0)
 function _btl.skill_begin(chara_id, flags) end
 
 ---End a character's battle skill presentation sequence.
@@ -4116,18 +4116,18 @@ function _btl.monster_dead_release() end
 ---SCP: `btl_start` (`sora.cmd(13, 21)`)
 ---@param name string Battle setup table key
 ---@param script_name? string Custom battle script name (empty = default) (default "")
----@param flags? integer Battle rules and trigger flags (e.g. no-escape, advantage) (default 0)
+---@param flags? sora.btl_flag|integer Battle rules and trigger flags (e.g. no-escape, advantage) (default 0)
 function _btl.start(name, script_name, flags) end
 
 ---Reposition battle characters according to an arrangement mode and spacing.
 ---
 ---SCP: `btl_arrange_chr` (`sora.cmd(13, 22)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Primary reference character ID
----@param mode integer Formation arrangement mode ID
+---@param mode sora.btl_arrange_mode|integer Formation arrangement mode ID
 ---@param target_id sora.chara|sora.chara_name_id|integer Opposing target character ID
 ---@param center_target sora.chara|sora.chara_name_id|integer Center anchor target ID
 ---@param spacing number Spacing between characters
----@param flags? integer Arrangement option flags (default 0)
+---@param flags? sora.btl_arrange_flag|integer Arrangement option flags (default 0)
 ---@return integer|number Arrangement result value
 function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, flags) end
 
@@ -4135,7 +4135,7 @@ function _btl.arrange_chr(chara_id, mode, target_id, center_target, spacing, fla
 ---
 ---SCP: `btl_skill_pre_end` (`sora.cmd(13, 23)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param flags? integer Pre-end option flags (default 0)
+---@param flags? sora.btl_skill_scene_flag|integer Pre-end option flags (default 0)
 function _btl.skill_pre_end(chara_id, flags) end
 
 ---Load a dedicated S-Craft background space scene (scene/<name>), unloading any prior one.
@@ -4211,8 +4211,8 @@ function _btl.set_pre_rot(chara_id) end
 ---SCP: `btl_ai_skill` (`sora.cmd(13, 33)`)
 ---@param skill_id sora.skill_id|integer AI skill ID
 ---@param effect_flags_str string Skill effect/type flags string
----@param kind integer Skill category (physical, arts, support, etc.)
----@param element integer Elemental affinity ID
+---@param kind sora.btl_skill_kind|integer Skill category (physical, arts, support, etc.)
+---@param element sora.btl_element|integer Elemental affinity ID
 ---@param flags_str string Skill attribute flags string
 ---@param range_type integer Area-of-effect shape type (single, circle, line, fan, all)
 ---@param range_distance number Maximum cast range distance
@@ -4254,10 +4254,10 @@ function _btl.ai_skill(skill_id, effect_flags_str, kind, element, flags_str, ran
 ---@param flags_str string AI rule flags string
 ---@param probability integer Selection weight / probability
 ---@param max_uses integer Maximum use count limit (0 = unlimited)
----@param cond_type integer Trigger condition type ID (HP ratio, turn count, etc.)
+---@param cond_type sora.btl_ai_cond|integer Trigger condition type ID (HP ratio, turn count, etc.)
 ---@param cond_param0 integer Condition parameter 1
 ---@param cond_param1 integer Condition parameter 2
----@param target_mode integer Target selection strategy ID
+---@param target_mode sora.btl_ai_target|integer Target selection strategy ID
 ---@param target_param integer Target selection parameter
 ---@param unk_param integer Additional rule parameter
 function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, cond_param0, cond_param1, target_mode, target_param, unk_param) end
@@ -4268,7 +4268,7 @@ function _btl.ai_algo(action_id, flags_str, probability, max_uses, cond_type, co
 ---@param summon_kind integer Summon category / slot ID
 ---@param monster_name string Monster status table key to summon
 ---@param unk_param integer Additional summon parameter
----@param summon_flags integer Summon behavior flags
+---@param summon_flags sora.btl_summon_flag|integer Summon behavior flags
 function _btl.ai_summon(summon_kind, monster_name, unk_param, summon_flags) end
 
 ---Knock out a battle character immediately (either silently or with full knockout handling).
@@ -4348,7 +4348,7 @@ function _btl.chr_keep_distance_from_wall(chara_id, angle, distance) end
 ---@param target sora.chara|sora.chara_name_id|integer Center anchor target character ID
 ---@param start_radius number Inner search radius
 ---@param max_radius number Outer maximum search radius
----@param mode? integer Spot search mode ID (default 0)
+---@param mode? sora.btl_spot_mode|integer Spot search mode ID (default 0)
 ---@param occupancy_radius? number Required clearance radius (default -1)
 ---@return integer 1 if a valid placement spot was found, otherwise 0
 function _btl.chr_find_position_to_put(chara_id, target, start_radius, max_radius, mode, occupancy_radius) end
@@ -4393,7 +4393,7 @@ function _btl.set_field_monster_omen_turn(chara_id, turn_start_time, turn_end_ti
 ---@param duration number Pull duration in seconds
 ---@param angle0? number Angular offset parameter 1 in degrees (default 0)
 ---@param angle1? number Angular offset parameter 2 in degrees (default 0)
----@param flags? integer Pull behavior flags (default 0)
+---@param flags? sora.btl_pull_flag|integer Pull behavior flags (default 0)
 function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, flags) end
 
 ---Apply or update a status ailment, buff, or AI condition entry on a battle character.
@@ -4406,7 +4406,7 @@ function _btl.absorb(chara_id, center_target, speed, duration, angle0, angle1, f
 ---@param rate? integer Application probability percentage (default 0)
 ---@param effect_value? integer Effect magnitude value (default 0)
 ---@param unk18? integer Extended effect parameter (default 0)
----@param flags? integer Condition application flags (default 0)
+---@param flags? sora.btl_condition_flag|integer Condition application flags (default 0)
 function _btl.set_condition(chara_id, key, value, turns, rate, effect_value, unk18, flags) end
 
 ---Query the current value of a status / AI condition key on a battle character.
@@ -4445,7 +4445,7 @@ function _btl.change_sub_skill(chara_id, kind, use_targets) end
 ---
 ---SCP: `btl_chr_list_init` (`sora.cmd(13, 60)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param filter integer Character filter bitmask (allies, enemies, alive, etc.)
+---@param filter sora.btl_collect_flag|integer Character filter bitmask (allies, enemies, alive, etc.)
 function _btl.chr_list_init(chara_id, filter) end
 
 ---Reset the iteration cursor of a combatant's battle-character list to index 0.
@@ -4493,21 +4493,21 @@ function _btl.chr_is_need_weak_motion(chara_id) end
 ---
 ---SCP: `btl_chr_set_flag` (`sora.cmd(13, 71)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param bits integer Battle character flag bitmask to set
+---@param bits sora.btl_chr_flag|integer Battle character flag bitmask to set
 function _btl.chr_set_flag(chara_id, bits) end
 
 ---Clear battle-object state flag bits on a combatant.
 ---
 ---SCP: `btl_chr_reset_flag` (`sora.cmd(13, 72)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param bits integer Battle character flag bitmask to clear
+---@param bits sora.btl_chr_flag|integer Battle character flag bitmask to clear
 function _btl.chr_reset_flag(chara_id, bits) end
 
 ---Check whether any of the specified battle-object flag bits are set on a combatant.
 ---
 ---SCP: `btl_chr_check_flag` (`sora.cmd(13, 73)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param bits integer Battle character flag bitmask to test
+---@param bits sora.btl_chr_flag|integer Battle character flag bitmask to test
 ---@return boolean True if any masked battle flag bit is set
 function _btl.chr_check_flag(chara_id, bits) end
 
@@ -4557,7 +4557,7 @@ function _btl.unlock_enemy_note_flag(name) end
 ---Check whether any of the specified global battle manager flags are set.
 ---
 ---SCP: `btl_check_flag` (`sora.cmd(13, 88)`)
----@param bits integer Global battle flag bitmask to test
+---@param bits sora.btl_flag|integer Global battle flag bitmask to test
 ---@return boolean True if any masked global battle flag is set
 function _btl.check_flag(bits) end
 
@@ -4597,7 +4597,7 @@ function _btl.chr_look_controller_set_enable(chara_id, value) end
 ---Force-end the current command battle with the specified result mode (victory, retreat, abort).
 ---
 ---SCP: `btl_force_end` (`sora.cmd(13, 97)`)
----@param mode integer Forced battle end mode (1/2 = result mode, 5 = special abort, 0 = clear)
+---@param mode sora.btl_result_mode|integer Forced battle end mode (1/2 = result mode, 5 = special abort, 0 = clear)
 function _btl.force_end(mode) end
 
 ---Check whether the battle results screen is scheduled to open.
@@ -4802,7 +4802,7 @@ function _btl.chr_register_scraft_space(chara_id) end
 ---Highlight a battle UI element with a tutorial button guide overlay.
 ---
 ---SCP: `btl_high_light_ui` (`sora.cmd(13, 130)`)
----@param mode integer UI highlight / tutorial guide ID
+---@param mode sora.btl_guide_mode|integer UI highlight / tutorial guide ID
 ---@param dismiss_on_decide integer Wait for confirm input to dismiss (non-zero = wait)
 function _btl.high_light_ui(mode, dismiss_on_decide) end
 
@@ -4830,7 +4830,7 @@ function _effect.load(owner, id, name, mode) end
 ---SCP: `effect_release` (`sora.cmd(14, 1)`)
 ---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect resource slot ID to release
----@param mode? integer Release / stop mode (default 0)
+---@param mode? sora.effect_stop_mode|integer Release / stop mode (default sora.effect_stop_mode.ALL)
 function _effect.release(owner, id, mode) end
 
 ---Spawn and play a VFX instance from a loaded effect slot.
@@ -4839,7 +4839,7 @@ function _effect.release(owner, id, mode) end
 ---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param slot integer Loaded effect resource slot ID
 ---@param id? integer Effect instance ID to assign (default -2)
----@param flags? integer Playback option flags (default 0)
+---@param flags? sora.effect_flag|integer Playback option flags (default 0)
 ---@param start_time? number Start time offset in seconds (0 = beginning) (default 0.0)
 ---@param layer? integer Render layer index (-1 = auto from owner) (default -1)
 function _effect.play(owner, slot, id, flags, start_time, layer) end
@@ -4849,7 +4849,7 @@ function _effect.play(owner, slot, id, flags, start_time, layer) end
 ---SCP: `effect_stop` (`sora.cmd(14, 3)`)
 ---@param owner sora.chara|sora.chara_name_id|integer Effect owner ID (supports sora.chara.*, sora.chara.NONE = field map)
 ---@param id integer Effect instance ID to stop
----@param mode? integer Stop mode (0 = stop emission naturally, non-zero = immediate kill) (default 1)
+---@param mode? sora.effect_stop_mode|integer Stop mode (0 = stop emission naturally, non-zero = immediate kill) (default sora.effect_stop_mode.LOOPING)
 ---@param delay? number Delay before stopping in seconds (0 = immediate) (default 0.0)
 function _effect.stop(owner, id, mode, delay) end
 
@@ -4885,7 +4885,7 @@ function _effect.set_transform(owner_id, effect_id, x, y, z, rot_x, rot_y, rot_z
 ---@param scale_y number Scale Y
 ---@param scale_z number Scale Z
 ---@param node_name? string Bone node name on target (empty = actor origin) (default "")
----@param flags? integer Transform inheritance flags (default 3)
+---@param flags? sora.effect_flag|integer Transform inheritance flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Position a VFX instance relative to a character's attachment/weapon without ongoing follow.
@@ -4905,7 +4905,7 @@ function _effect.set_transform_chr(owner_id, effect_id, target_id, offset_x, off
 ---@param scale_y number Scale Y
 ---@param scale_z number Scale Z
 ---@param node_name? string Node name on the attachment model (empty = root) (default "")
----@param flags? integer Transform inheritance flags (default 3)
+---@param flags? sora.effect_flag|integer Transform inheritance flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to continuously follow a character or one of its bone nodes.
@@ -4924,7 +4924,7 @@ function _effect.set_transform_equip(owner_id, effect_id, target_id, attach_id, 
 ---@param scale_y number Scale Y
 ---@param scale_z number Scale Z
 ---@param node_name? string Bone node name on target (empty = root) (default "")
----@param flags? integer Attachment inheritance flags (default 3)
+---@param flags? sora.effect_flag|integer Attachment inheritance flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to continuously follow a character's attachment/weapon node.
@@ -4944,7 +4944,7 @@ function _effect.attach_chr(owner_id, effect_id, target_id, offset_x, offset_y, 
 ---@param scale_y number Scale Y
 ---@param scale_z number Scale Z
 ---@param node_name? string Node name on attachment (empty = root) (default "")
----@param flags? integer Attachment inheritance flags (default 3)
+---@param flags? sora.effect_flag|integer Attachment inheritance flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_name, flags) end
 
 ---Attach a VFX instance to follow a node inside a Maya cutscene scene player.
@@ -4962,7 +4962,7 @@ function _effect.attach_equip(owner_id, effect_id, target_id, attach_id, offset_
 ---@param scale_x? number Scale X (default 1.0)
 ---@param scale_y? number Scale Y (default 1.0)
 ---@param scale_z? number Scale Z (default 1.0)
----@param flags? integer Attachment inheritance flags (default 3)
+---@param flags? sora.effect_flag|integer Attachment inheritance flags (default sora.effect_flag.FOLLOW_ROTATION | sora.effect_flag.FOLLOW_SCALE)
 ---@param player_index? integer Maya scene player index (default 0)
 function _effect.attach_maya_scene_node(owner_id, effect_id, node_name, offset_x, offset_y, offset_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, flags, player_index) end
 
@@ -5007,7 +5007,7 @@ function _effect.set_transform_chr_close_collision(owner_id, effect_id, target_i
 ---@param offset_b_z number Character B reference offset Z
 ---@param distance number Distance or ratio along the line from A to B
 ---@param node_b_name string Bone node name on character B (empty = root)
----@param flags integer Placement and orientation flags
+---@param flags sora.effect_flag|integer Placement and orientation flags
 function _effect.set_transform_chr_sphere(chara_a_id, effect_id, chara_b_id, offset_a_x, offset_a_y, offset_a_z, rot_x, rot_y, rot_z, scale_x, scale_y, scale_z, node_a_name, attach_a_id, offset_b_x, offset_b_y, offset_b_z, distance, node_b_name, flags) end
 
 ---Play a field-action attack VFX carrying skill hit/stun metadata.
@@ -5038,7 +5038,7 @@ function _effect.play_fattack(chara_id, slot, skill_id, hit_effect_id, stun_effe
 ---@param offset_y number Target offset Y
 ---@param offset_z number Target offset Z
 ---@param node_name string Target bone node name (empty = actor center)
----@param flags? integer Trajectory flags (e.g. snap to collider, target touched object) (default 8)
+---@param flags? sora.effect_flag|integer Trajectory flags (e.g. snap to collider, target touched object) (default sora.effect_flag.FACE_MOVE_DIRECTION)
 function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, gravity, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Launch a VFX instance along a homing missile trajectory toward a target character.
@@ -5058,7 +5058,7 @@ function _effect.move_to_chr_parabolic(owner_id, effect_id, target_id, height, g
 ---@param offset_y number Target aim offset Y
 ---@param offset_z number Target aim offset Z
 ---@param node_name string Target bone node name (empty = actor center)
----@param flags? integer Homing behavior flags (default 8)
+---@param flags? sora.effect_flag|integer Homing behavior flags (default sora.effect_flag.FACE_MOVE_DIRECTION)
 function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, acceleration, roll, pitch, turn_rate, delay, end_time, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Move a VFX instance along a curved revolving arc to reach a target character in a fixed duration.
@@ -5076,7 +5076,7 @@ function _effect.move_to_chr_homing(owner_id, effect_id, target_id, speed, accel
 ---@param offset_y number Target aim offset Y
 ---@param offset_z number Target aim offset Z
 ---@param node_name string Target bone node name (empty = actor center)
----@param flags? integer Curved trajectory flags (default 0)
+---@param flags? sora.effect_flag|integer Curved trajectory flags (default 0)
 function _effect.move_to_chr_revolve_homing(owner_id, effect_id, target_id, duration, euler_x, euler_y, roll, curve, offset_x, offset_y, offset_z, node_name, flags) end
 
 ---Wait until a VFX instance finishes its active projectile/homing movement.
@@ -5206,7 +5206,7 @@ local _menu = {}
 ---
 ---SCP: `menu_create` (`sora.cmd(15, 12)`)
 ---@param slot integer Menu slot index
----@param kind integer Menu style kind ID
+---@param kind sora.menu_kind|integer Menu style kind ID
 ---@param visible_count? integer Maximum visible item rows per page (default 0)
 ---@param font_size? integer Item label font size (default 32)
 function _menu.create(slot, kind, visible_count, font_size) end
@@ -5225,7 +5225,7 @@ function _menu.additem(slot, text, value) end
 ---@param slot integer Menu slot index
 ---@param x integer Menu screen X position
 ---@param y integer Menu screen Y position
----@param mode? integer Open/cancel behavior mode (e.g. allow cancel) (default 1)
+---@param mode? sora.menu_mode|integer Open/cancel behavior mode (e.g. allow cancel) (default sora.menu_mode.CANCELABLE)
 ---@param script? string Optional callback script name (empty if none) (default "")
 function _menu.open(slot, x, y, mode, script) end
 
@@ -5454,7 +5454,7 @@ function _portrait.set_scale(id, x, y, duration, curve) end
 ---
 ---SCP: `portrait_set_render_layer` (`sora.cmd(18, 13)`)
 ---@param id integer Portrait slot ID
----@param kind integer Render layer kind ID
+---@param kind sora.portrait_layer|integer Render layer kind ID
 function _portrait.set_render_layer(id, kind) end
 
 ---@class sora.screen
@@ -5701,7 +5701,7 @@ function _avoice.wait(avoice_id) end
 ---
 ---SCP: `avoice_play_general` (`sora.cmd(20, 2)`)
 ---@param kind integer Generic Active Voice category ID
----@param options? integer Trigger option flags (default 0)
+---@param options? sora.avoice_option|integer Trigger option flags (default 0)
 ---@return boolean True if an Active Voice request was accepted
 function _avoice.play_general(kind, options) end
 
@@ -5799,7 +5799,7 @@ function _ui.wait_button(x, y, show_icon, se_id, text) end
 ---
 ---SCP: `ui_create_cutin` (`sora.cmd(22, 11)`)
 ---@param id integer Cut-in window slot ID
----@param size integer Render buffer size preset ID
+---@param size sora.ui_cutin_size|integer Render buffer size preset ID
 ---@param offscreen_id? integer Offscreen renderer view index (default -1)
 function _ui.create_cutin(id, size, offscreen_id) end
 
@@ -5807,7 +5807,7 @@ function _ui.create_cutin(id, size, offscreen_id) end
 ---
 ---SCP: `ui_set_cutin_vertex` (`sora.cmd(22, 12)`)
 ---@param id integer Cut-in window slot ID
----@param corner integer Corner vertex index (0-3)
+---@param corner sora.ui_cutin_corner|integer Corner vertex index (0-3)
 ---@param x number Target corner screen X
 ---@param y number Target corner screen Y
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0.0)
@@ -6052,7 +6052,7 @@ function _chrstatus.check_arts(chara_id, item_id) end
 ---
 ---SCP: `chr_status_set_equip` (`sora.cmd(24, 8)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param slot integer Equipment slot index (weapon, armor, boots, accessory)
+---@param slot sora.equip_slot|integer Equipment slot index (weapon, armor, boots, accessory)
 ---@param id sora.item_id|integer Equipment item ID
 ---@param free? integer Grant free flag (non-zero = do not consume inventory, 0 = use inventory) (default 0)
 function _chrstatus.set_equip(chara_id, slot, id, free) end
@@ -6061,7 +6061,7 @@ function _chrstatus.set_equip(chara_id, slot, id, free) end
 ---
 ---SCP: `chr_status_reset_equip` (`sora.cmd(24, 9)`)
 ---@param chara_id sora.chara|sora.chara_name_id|integer Target character ID (supports sora.chara.*)
----@param slot integer Equipment slot index
+---@param slot sora.equip_slot|integer Equipment slot index
 function _chrstatus.reset_equip(chara_id, slot) end
 
 ---Check whether a character currently has a specific item equipped.
@@ -6248,7 +6248,7 @@ function _game.set_pause(paused) end
 ---Open a notebook menu (bestiary, recipes, bracer notebook, etc.) and wait until closed.
 ---
 ---SCP: `game_open_note_menu` (`sora.cmd(27, 11)`)
----@param key integer Notebook menu mode ID
+---@param key sora.note_menu_tab|integer Notebook menu mode ID
 ---@param page? integer Initial tab or page index (default -1)
 function _game.open_note_menu(key, page) end
 
@@ -6278,25 +6278,90 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@class sora
 ---@field id sora.id Multi-locale read-only name-to-ID lookup tables (item / skill / quest / chara / bgm)
 ---@field chara sora.chara Special character ID constants
+---@field anime_layer_mode sora.anime_layer_mode Animation layer blend channel mode flags for chr.set_animeclip_blend_type
+---@field anime_play_flag sora.anime_play_flag Animation clip playback option flags for chr.play_animeclip / chr.attach_play_animeclip / map.obj_play_animeclip
 ---@field async_mode sora.async_mode Script asynchronous block execution modes for sys.begin_async
+---@field avoice_option sora.avoice_option Active voice trigger option flags for avoice.play_general
+---@field btl_ai_cond sora.btl_ai_cond Battle AI action trigger condition types for btl.ai_algo
+---@field btl_ai_target sora.btl_ai_target Battle AI target selection modes for btl.ai_algo
+---@field btl_arrange_flag sora.btl_arrange_flag Battle character arrangement option flags for btl.arrange_chr
+---@field btl_arrange_mode sora.btl_arrange_mode Battle character arrangement formation modes for btl.arrange_chr
+---@field btl_chr_flag sora.btl_chr_flag Battle character object behavior flags for btl.chr_set_flag / btl.chr_reset_flag / btl.chr_check_flag
 ---@field btl_chr_info sora.btl_chr_info Battle character runtime info query IDs for btl.get_chr_info
+---@field btl_collect_flag sora.btl_collect_flag Battle character collection filter flags for btl.chr_list_init
+---@field btl_condition_flag sora.btl_condition_flag Battle condition application flags for btl.set_condition
+---@field btl_element sora.btl_element Septium element types for btl.ai_skill
+---@field btl_flag sora.btl_flag Global battle rules and state flags for btl.start / btl.check_flag
+---@field btl_guide_mode sora.btl_guide_mode Battle command button highlight guide modes for btl.high_light_ui
 ---@field btl_mode sora.btl_mode Combat mode bitmask for btl.is_battle
+---@field btl_pull_flag sora.btl_pull_flag Battle pull/attract option flags for btl.absorb
+---@field btl_record_flag sora.btl_record_flag Battle skill apply action-record flags for btl.damage / btl.damage_0_2
+---@field btl_result_mode sora.btl_result_mode Forced battle outcome modes for btl.force_end
+---@field btl_skill_kind sora.btl_skill_kind Battle skill categories for btl.ai_skill
+---@field btl_skill_scene_flag sora.btl_skill_scene_flag Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end
+---@field btl_sort_mode sora.btl_sort_mode Battle target list sort modes for btl.sort_target
+---@field btl_spot_mode sora.btl_spot_mode Battle free-spot search preference flags for btl.chr_find_position_to_put
+---@field btl_summon_flag sora.btl_summon_flag Battle summoned unit lifecycle flags for btl.ai_summon
 ---@field btl_sys_info sora.btl_sys_info Global battle system info query IDs for btl.get_sys_info
+---@field camera_calc_mode sora.camera_calc_mode Camera calculation modes for camera.set_calc_mode
+---@field camera_fit_reset_mode sora.camera_fit_reset_mode Multi-character camera fit reset modes for camera.reset_fit_charas
 ---@field camera_part sora.camera_part Camera channel bitmask for camera.wait and camera.pop_status
+---@field camera_shake_flag sora.camera_shake_flag Camera vibration flags for camera.vibrate
+---@field chr_arm_ik_mode sora.chr_arm_ik_mode Character arm IK target mode flags for chr.set_arm_ik_target_pos
+---@field chr_attach_model_flag sora.chr_attach_model_flag Character attachment model load flags for chr.attach_load_model
+---@field chr_attack_input sora.chr_attack_input Player follow-up attack input flags for chr.allow_next_attack / chr.allow_next_attack_input
+---@field chr_cancel_flag sora.chr_cancel_flag Player action cancel permission mask for chr.allow_controll
+---@field chr_constrain_mode sora.chr_constrain_mode Character node offset follower modes for chr.start_constrain_move
+---@field chr_copy_pose_flag sora.chr_copy_pose_flag Character pose copy flags for chr.clone_state
+---@field chr_driven_key_flag sora.chr_driven_key_flag Driven key influence channel filter flags for chr.set_driven_key_influence
+---@field chr_dynamic_bone_flag sora.chr_dynamic_bone_flag Dynamic bone influence options for chr.set_dynamic_bone_influence
+---@field chr_emotion sora.chr_emotion Character overhead balloon and emotion icon IDs for chr.show_emotion
+---@field chr_emotion_flag sora.chr_emotion_flag Character emotion balloon open flags for chr.show_emotion
 ---@field chr_flag sora.chr_flag Character actor state flag bits
+---@field chr_footstep_flag sora.chr_footstep_flag Character footstep event option flags for chr.add_foot_step
 ---@field chr_gait sora.chr_gait Character movement gait animation types
 ---@field chr_info sora.chr_info Character runtime property query IDs for chr.info
+---@field chr_joint_space sora.chr_joint_space Character joint position query coordinate space for chr.get_joint_pos
+---@field chr_material_mode sora.chr_material_mode Character condition material override modes for chr.replace_material
 ---@field chr_move_flag sora.chr_move_flag Character movement controller behavior flags
+---@field chr_plane_collider_flag sora.chr_plane_collider_flag Dynamic bone plane collider flags for chr.create_dynamic_bone_collider_plane
+---@field chr_stand_type sora.chr_stand_type Character ground alignment and gravity modes for chr.set_stand_type
 ---@field chr_turn_flag sora.chr_turn_flag Character turn controller behavior flags
 ---@field chrstatus_kind sora.chrstatus_kind Character stat/effect kinds for chrstatus.set and chrstatus.get
 ---@field curve sora.curve Interpolation easing curve types
+---@field effect_flag sora.effect_flag VFX playback, attachment, transform, and trajectory flags for effect.* and map.obj_*_effect
 ---@field effect_load sora.effect_load VFX resource slot load modes for effect.load
+---@field effect_stop_mode sora.effect_stop_mode VFX instance emitter stop modes for effect.stop / effect.release / map.obj_stop_effect
+---@field equip_slot sora.equip_slot Character equipment and costume attachment slots for chrstatus.set_equip / chrstatus.reset_equip
+---@field event_gather_flag sora.event_gather_flag Party talk-ready gathering option flags for event.party_charas_ready_to_talk
+---@field event_gather_mode sora.event_gather_mode Party talk-ready gathering modes for event.party_charas_ready_to_talk
+---@field event_maya_attach_flag sora.event_maya_attach_flag Cutscene camera attach option flags for event.maya_scene_attach_camera
+---@field event_maya_detach_flag sora.event_maya_detach_flag Cutscene camera detach option flags for event.maya_scene_detach_camera
 ---@field event_mode sora.event_mode Scripted event and talk modes
 ---@field fade_mode sora.fade_mode Screen fade style modes
+---@field map_door_state sora.map_door_state Map door object preset states for map.obj_set_door_state
+---@field map_obj_flag sora.map_obj_flag Map object state flags for map.obj_set_flag / map.obj_reset_flag
+---@field map_place_check_mode sora.map_place_check_mode Map place/region check anchor modes for map.set_place_check_mode
+---@field map_wind_flag sora.map_wind_flag Map wind field option flags for map.add_wind_field
+---@field map_wind_type sora.map_wind_type Map wind field force types for map.add_wind_field
+---@field menu_kind sora.menu_kind Script menu visual kinds for menu.create
+---@field menu_mode sora.menu_mode Script menu input and display mode flags for menu.open
+---@field mes_close_mode sora.mes_close_mode Message window close modes for mes.message_close
 ---@field mes_code sora.mes_code Inline message control codes for sora.mes.message / talk / popup variadic arguments
 ---@field movie_flag sora.movie_flag Cutscene movie playback option flags for movie.play
+---@field note_menu_tab sora.note_menu_tab Notebook menu initial tab keys for game.open_note_menu
+---@field party_apply_flag sora.party_apply_flag Field party character rebuild flags for party.apply_charas
+---@field party_flag sora.party_flag Party member role and state flags for party.join / party.insert / party.check_flag
+---@field portrait_layer sora.portrait_layer Portrait render layers for portrait.set_render_layer
 ---@field quest_state sora.quest_state Quest state flag bits for quest.set_state and quest.check_state
+---@field sound_compressor_mode sora.sound_compressor_mode Audio compressor level detection modes for sound.set_compressor
+---@field sound_filter_type sora.sound_filter_type Audio biquad filter types for sound.set_filter
+---@field sound_reverb_preset sora.sound_reverb_preset Audio I3DL2 reverb environment presets for sound.set_reverb_preset
+---@field sound_voice_flag sora.sound_voice_flag Audio voice state flags for sound.set_voice_flag / sound.reset_voice_flag
+---@field sound_voice_type sora.sound_voice_type Custom audio voice bus types for sound.create_voice
 ---@field sys_info sora.sys_info System state and input query IDs for sys.info
+---@field ui_cutin_corner sora.ui_cutin_corner Cut-in quad vertex corner indices for ui.set_cutin_vertex
+---@field ui_cutin_size sora.ui_cutin_size Cut-in sprite texture size presets for ui.create_cutin
 ---@field sys sora.sys System flags, threads, timers, global work, and math commands
 ---@field chr sora.chr Character transform, movement, animation, attachments, and visuals
 ---@field camera sora.camera Camera target, eye, orbit, FOV, follow, and keyframe path commands
@@ -6464,6 +6529,36 @@ sora.chara = {
     OWNED_11 = 22011,
 }
 
+---Animation layer blend channel mode flags for chr.set_animeclip_blend_type
+---@enum sora.anime_layer_mode
+sora.anime_layer_mode = {
+    ---Override blend mode
+    OVERRIDE = 0x1,
+    ---Blend rotation channels
+    ROTATION = 0x2,
+    ---Blend translation channels
+    TRANSLATION = 0x4,
+    ---Blend scale channels
+    SCALE = 0x8,
+}
+
+---Animation clip playback option flags for chr.play_animeclip / chr.attach_play_animeclip / map.obj_play_animeclip
+---@enum sora.anime_play_flag
+sora.anime_play_flag = {
+    ---Loop playback
+    LOOP = 0x1,
+    ---Restart playback from time zero
+    RESTART = 0x2,
+    ---Remove active alternate animation
+    REMOVE_ALTERNATE = 0x4,
+    ---Quantize sampling time to 30 fps frames
+    QUANTIZE = 0x8,
+    ---Immediately stop other animations on the same layer without fade-out
+    CUT_LAYER = 0x10,
+    ---Use loop flag from model-embedded animation metadata
+    MODEL_LOOP = 0x20,
+}
+
 ---Script asynchronous block execution modes for sys.begin_async
 ---@enum sora.async_mode
 sora.async_mode = {
@@ -6473,6 +6568,206 @@ sora.async_mode = {
     NORMAL = 1,
     ---Loading-phase asynchronous execution
     LOADING = 2,
+}
+
+---Active voice trigger option flags for avoice.play_general
+---@enum sora.avoice_option
+sora.avoice_option = {
+    ---Bypass field state, battle, and block-flag checks
+    ALWAYS = 0x4,
+}
+
+---Battle AI action trigger condition types for btl.ai_algo
+---@enum sora.btl_ai_cond
+sora.btl_ai_cond = {
+    ---Random probability
+    RANDOM = 0,
+    ---Turn count condition
+    TURN = 1,
+    ---Self HP percentage threshold
+    HP = 2,
+    ---Ally HP percentage threshold
+    FRIEND_HP = 3,
+    ---Triggered after taking damage
+    AFTER_DAMAGE = 4,
+    ---Self has specified condition
+    SELF_CONDITION = 5,
+    ---Self does not have specified condition
+    SELF_NOT_CONDITION = 6,
+    ---Living ally count condition
+    FRIEND_NUM = 7,
+    ---Current turn has specified AT bonus
+    AT_BONUS = 8,
+    ---Summoned unit count condition
+    SUMMON_COUNT = 9,
+    ---Evaluate custom script check function
+    CHECK_FUNCTION = 10,
+    ---Specified summon is present
+    SUMMONED_THERE = 12,
+    ---Specified summon is absent
+    SUMMONED_NOT_THERE = 13,
+    ---Hostile turn count condition
+    HOSTILE_TURN = 14,
+    ---Turns elapsed since last use
+    WAIT_TURN = 15,
+    ---Triggered on S-Break interrupt
+    WHEN_SBREAK = 16,
+    ---AI counter greater than or equal to threshold
+    COUNTER_AT_LEAST = 17,
+    ---AI counter less than or equal to threshold
+    COUNTER_AT_MOST = 18,
+    ---Specified global script flag is set
+    SCRIPT_FLAG = 19,
+    ---Turn-end self HP threshold
+    TURN_END_HP = 20,
+    ---Turn-end count condition
+    TURN_END_COUNT = 21,
+    ---Battle start timing
+    BATTLE_STARTING = 22,
+    ---Total battle turn count condition
+    AFTER_ALL_TURN = 23,
+    ---Turn-end self HP absolute value threshold
+    TURN_END_HP_NUM = 24,
+    ---Post-slip-damage HP percentage threshold
+    TURN_END_HP_SLIP = 25,
+    ---Triggered upon defeat/down
+    TURN_END_DIE = 26,
+    ---Turn-end triggered after being attacked
+    TURN_END_ATTACKED = 27,
+    ---Post-slip-damage HP absolute value threshold
+    TURN_END_HP_SLIP_NUM = 29,
+    ---Turn-end AI counter at least threshold
+    TURN_END_COUNTER_AT_LEAST = 30,
+    ---Turn-end AI counter at most threshold
+    TURN_END_COUNTER_AT_MOST = 31,
+    ---Turn-end self has specified condition
+    TURN_END_SELF_CONDITION = 32,
+}
+
+---Battle AI target selection modes for btl.ai_algo
+---@enum sora.btl_ai_target
+sora.btl_ai_target = {
+    ---Random valid target
+    RAND = 0,
+    ---Nearest target
+    NEAR = 1,
+    ---Farthest target
+    FAR = 2,
+    ---Target currently casting Arts
+    ARIA = 3,
+    ---Position hitting the most targets
+    MANY = 4,
+    ---Target self
+    SELF = 5,
+    ---Target with specified condition
+    COND = 7,
+    ---Target without specified condition
+    NOT_COND = 8,
+    ---Target matching HP threshold
+    HP = 9,
+    ---No target required
+    NONE = 10,
+    ---Target own summoned unit
+    SUMMON = 11,
+    ---Target with highest HP
+    MOST_HP = 13,
+    ---Target with lowest HP
+    LEAST_HP = 14,
+    ---Lock onto a random target for focused fire
+    CONCENTRATE_RANDOM = 15,
+    ---Prefer female target
+    FEMALE = 16,
+    ---Prefer male target
+    MALE = 17,
+    ---Target with earliest AT order
+    AT_FAST = 18,
+    ---Target with latest AT order
+    AT_DELAY = 19,
+    ---Target incapacitated ally unit
+    DEAD_ENEMY = 20,
+    ---Target with highest CP
+    MOST_CP = 21,
+    ---Target specific character ID
+    CHR = 22,
+    ---Target selected by turn order
+    TURN = 23,
+}
+
+---Battle character arrangement option flags for btl.arrange_chr
+---@enum sora.btl_arrange_flag
+sora.btl_arrange_flag = {
+    ---Use custom starting yaw angle
+    START_ANGLE = 0x1,
+    ---Keep fixed facing yaw instead of facing center
+    FIXED_YAW = 0x2,
+    ---Snap arranged positions to ground via raycast
+    GROUND = 0x4,
+    ---Skip unoccupied formation slots
+    SKIP_SLOT = 0x8,
+}
+
+---Battle character arrangement formation modes for btl.arrange_chr
+---@enum sora.btl_arrange_mode
+sora.btl_arrange_mode = {
+    ---First character at center, remaining arranged in a circle
+    CIRCLE_CENTER = 0,
+    ---Arrange all characters evenly around center circle
+    CIRCLE = 1,
+    ---Arrange in circle with free-spot collision avoidance
+    CIRCLE_FREE = 2,
+    ---Arrange in a horizontal line alternating left and right from center
+    LINE_ALTERNATE = 3,
+    ---Arrange sequentially centered in a line
+    LINE = 4,
+}
+
+---Battle character object behavior flags for btl.chr_set_flag / btl.chr_reset_flag / btl.chr_check_flag
+---@enum sora.btl_chr_flag
+sora.btl_chr_flag = {
+    ---Evade invincibility active
+    AVOID_INVINCIBLE = 0x1,
+    ---Evade block window active
+    AVOID_BLOCK = 0x2,
+    ---Character has escaped battle
+    ESCAPED = 0x4,
+    ---Character is defending
+    DEFENDING = 0x8,
+    ---Damage reaction requested
+    DAMAGE_REQUESTED = 0x10,
+    ---Overdrive ready effect already played
+    OVERDRIVE_READY_EFFECT_PLAYED = 0x20,
+    ---Disable natural stun gauge decay
+    NO_STUN_DECAY = 0x40,
+    ---Playing hit-damage animation
+    DAMAGE_ANIMATION = 0x200,
+    ---Eligible for bonus respawn
+    BONUS_RESPAWN = 0x800,
+    ---Skip knock-out defeat sequence
+    SKIP_KNOCK_OUT = 0x2000,
+    ---Retain stunned state on battle end
+    STUNNED_ON_BATTLE_END = 0x4000,
+    ---Warp directly back to standby position
+    DIRECT_WARP_BACK = 0x10000,
+    ---Prevent automatic incapacitation at zero HP
+    NO_AUTO_DOWN = 0x20000,
+    ---Pause field-action stun timer
+    PAUSE_FIELD_STUN = 0x40000,
+    ---Restrict targeting to summoner only
+    SUMMONER_ONLY_TARGET = 0x100000,
+    ---Clamp stun gauge below maximum to prevent break
+    KEEP_STUN_BELOW_MAX = 0x200000,
+    ---Force all incoming attacks to miss
+    ALWAYS_MISS = 0x400000,
+    ---Suppress field-action condition VFX
+    NO_FIELD_CONDITION_EFFECT = 0x800000,
+    ---Disable automatic look-at targeting
+    DISABLE_LOOK = 0x1000000,
+    ---Deathblow effect triggered
+    DEATHBLOW_TRIGGERED = 0x2000000,
+    ---Force battle encounter on contact
+    ALWAYS_ENCOUNTER = 0x4000000,
+    ---Disable field monster battle object
+    MONSTER_DISABLED = 0x8000000,
 }
 
 ---Battle character runtime info query IDs for btl.get_chr_info
@@ -6498,6 +6793,125 @@ sora.btl_chr_info = {
     UNLOCKED_RECIPE_ITEM_ID = 16,
 }
 
+---Battle character collection filter flags for btl.chr_list_init
+---@enum sora.btl_collect_flag
+sora.btl_collect_flag = {
+    ---Include active party members
+    PARTY = 0x1,
+    ---Include reserve party members
+    RESERVE = 0x2,
+    ---Include opposing side characters
+    OPPONENTS = 0x4,
+    ---Include same-side characters
+    SAME_SIDE = 0x8,
+    ---Include currently selected targets
+    SELF_TARGETS = 0x10,
+    ---Include self
+    SELF = 0x20,
+    ---Include guest characters
+    GUESTS = 0x40,
+    ---Include living opposing characters
+    LIVING_OPPONENTS = 0x80,
+    ---Exclude downed characters unless revivable
+    SKIP_DOWNED_UNLESS_REVIVABLE = 0x100,
+    ---Include summoned units
+    SUMMONED = 0x200,
+    ---Include units summoned in current action
+    SUMMONED_NOW = 0x400,
+    ---Include sub-units
+    SUB_UNITS = 0x800,
+    ---Exclude all incapacitated characters
+    SKIP_INCAPACITATED = 0x8000,
+}
+
+---Battle condition application flags for btl.set_condition
+---@enum sora.btl_condition_flag
+sora.btl_condition_flag = {
+    ---Do not propagate to linked units
+    NO_LINK = 0x1,
+    ---Apply condition effect immediately
+    IMMEDIATE = 0x2,
+    ---Hide remaining turn count on HUD
+    HIDE_TURNS = 0x10,
+    ---Do not skip the first turn-tick decrement
+    NO_SKIP_TICK = 0x20,
+    ---Mark condition entry as applied
+    APPLIED = 0x80,
+}
+
+---Septium element types for btl.ai_skill
+---@enum sora.btl_element
+sora.btl_element = {
+    ---None
+    NONE = 0,
+    ---Earth
+    EARTH = 1,
+    ---Water
+    WATER = 2,
+    ---Fire
+    FIRE = 3,
+    ---Wind
+    WIND = 4,
+    ---Time
+    TIME = 5,
+    ---Space
+    SPACE = 6,
+    ---Mirage
+    MIRAGE = 7,
+}
+
+---Global battle rules and state flags for btl.start / btl.check_flag
+---@enum sora.btl_flag
+sora.btl_flag = {
+    ---Player first-strike advantage
+    FIRST_STRIKE = 0x1,
+    ---Grant overdrive gauge bonus on start
+    OVERDRIVE_BONUS = 0x2,
+    ---Enter battle directly in standby formation
+    DIRECT_STAND_BY = 0x4,
+    ---Story event battle
+    EVENT_BATTLE = 0x8,
+    ---Allow escaping from battle
+    ALLOW_ESCAPE = 0x10,
+    ---Enemy ambush disadvantage
+    AMBUSH = 0x20,
+    ---Keep ally field positions on battle start
+    KEEP_ALLY_POSITIONS = 0x40,
+    ---Keep enemy field positions on battle start
+    KEEP_ENEMY_POSITIONS = 0x80,
+    ---Skip saving field party positions before battle
+    SKIP_FIELD_PARTY_SAVE = 0x100,
+    ---Skip post-battle result screen
+    NO_RESULT = 0x200,
+    ---Mute battle sound effects
+    MUTE_SE = 0x1000,
+    ---Allow continue/retry on defeat
+    ALLOW_CONTINUE = 0x2000,
+    ---Preserve previous battle weakness and state
+    KEEP_BATTLE_STATE = 0x4000,
+    ---Demo battle mode
+    DEMO_BATTLE = 0x80000,
+    ---Skip fade-out transition on battle end
+    NO_END_FADE = 0x100000,
+    ---Force showing battle result screen
+    SHOW_RESULT = 0x200000,
+}
+
+---Battle command button highlight guide modes for btl.high_light_ui
+---@enum sora.btl_guide_mode
+sora.btl_guide_mode = {
+    ---Highlight Attack command only
+    ATTACK_ONLY = 0,
+    ---Highlight Craft command only
+    CRAFT_ONLY = 1,
+    ---Highlight Attack and Craft commands only
+    ATTACK_CRAFT_ONLY = 2,
+    ---Highlight Arts command only
+    ARTS_ONLY = 3,
+    ---Highlight Overdrive command only
+    OVERDRIVE_ONLY = 4,
+}
+
 ---Combat mode bitmask for btl.is_battle
 ---@enum sora.btl_mode
 sora.btl_mode = {
@@ -6505,6 +6919,112 @@ sora.btl_mode = {
     TURN_BATTLE = 0x1,
     ---Field action combat
     FIELD_ACTION = 0x2,
+}
+
+---Battle pull/attract option flags for btl.absorb
+---@enum sora.btl_pull_flag
+sora.btl_pull_flag = {
+    ---Trigger target hit reaction when pull lands
+    HIT_REACTION = 0x1,
+}
+
+---Battle skill apply action-record flags for btl.damage / btl.damage_0_2
+---@enum sora.btl_record_flag
+sora.btl_record_flag = {
+    ---Probability roll already evaluated
+    RATE_ROLLED = 0x1,
+    ---Mark record as critical hit
+    CRITICAL = 0x2,
+    ---Mark record as orbment-triggered
+    ORBMENT = 0x10,
+    ---Mark record as follower attack (enlarged popup)
+    FOLLOWER_ATTACK = 0x20,
+    ---Mark record as absorbed
+    ABSORBED = 0x40,
+    ---Suppress buff/debuff popup visual effect
+    NO_BUFF_EFFECT = 0x80,
+    ---Defer popup until attacker signals release
+    WAIT_ATTACKER = 0x100,
+    ---Mark record as arts damage
+    ARTS = 0x200,
+}
+
+---Forced battle outcome modes for btl.force_end
+---@enum sora.btl_result_mode
+sora.btl_result_mode = {
+    ---Clear forced result mode
+    NONE = 0,
+    ---Force battle victory
+    VICTORY = 1,
+    ---Force game over
+    GAME_OVER = 2,
+    ---Force battle escape
+    ESCAPE = 3,
+    ---Force story event defeat without game over
+    EVENT_DEFEAT = 5,
+}
+
+---Battle skill categories for btl.ai_skill
+---@enum sora.btl_skill_kind
+sora.btl_skill_kind = {
+    ---None / basic attack
+    NONE = 0,
+    ---Craft
+    CRAFT = 1,
+    ---Arts
+    ARTS = 2,
+    ---S-Craft
+    SCRAFT = 3,
+    ---Orbment special skill
+    ORBMENT = 4,
+    ---Item use
+    ITEM = 5,
+    ---Item-triggered skill
+    ITEM_SKILL = 6,
+}
+
+---Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end
+---@enum sora.btl_skill_scene_flag
+sora.btl_skill_scene_flag = {
+    ---Save or restore field character state flags
+    SAVE_CHARA_FLAGS = 0x1,
+    ---Save or restore pre-cutscene camera state
+    SAVE_CAMERA = 0x2,
+    ---Hide or restore battle HUD
+    HIDE_HUD = 0x4,
+}
+
+---Battle target list sort modes for btl.sort_target
+---@enum sora.btl_sort_mode
+sora.btl_sort_mode = {
+    ---Sort by horizontal distance ascending (nearest first)
+    DISTANCE_ASC = 0,
+    ---Sort by horizontal distance descending (farthest first)
+    DISTANCE_DESC = 1,
+    ---Shuffle target list randomly
+    SHUFFLE = 2,
+    ---Sort by actor-local X descending
+    LOCAL_X_DESC = 3,
+    ---Sort by actor-local X ascending
+    LOCAL_X_ASC = 4,
+}
+
+---Battle free-spot search preference flags for btl.chr_find_position_to_put
+---@enum sora.btl_spot_mode
+sora.btl_spot_mode = {
+    ---Prefer the nearest valid free spot
+    NEAREST = 0x1,
+    ---Prefer the farthest valid free spot
+    FARTHEST = 0x2,
+}
+
+---Battle summoned unit lifecycle flags for btl.ai_summon
+---@enum sora.btl_summon_flag
+sora.btl_summon_flag = {
+    ---Defeat summoned unit when summoner is incapacitated
+    DIE_WITH_SUMMONER = 0x1,
+    ---Keep field actor instance after summoned unit is defeated
+    KEEP_ACTOR = 0x2,
 }
 
 ---Global battle system info query IDs for btl.get_sys_info
@@ -6532,6 +7052,26 @@ sora.btl_sys_info = {
     MOVE_SKILL_REACHABLE = 11,
 }
 
+---Camera calculation modes for camera.set_calc_mode
+---@enum sora.camera_calc_mode
+sora.camera_calc_mode = {
+    ---Orbit mode around target point
+    ORBIT = 0,
+    ---Free camera mode computing target from eye position
+    FREE = 1,
+}
+
+---Multi-character camera fit reset modes for camera.reset_fit_charas
+---@enum sora.camera_fit_reset_mode
+sora.camera_fit_reset_mode = {
+    ---Stop fitting and clear target tracking
+    STOP = 0,
+    ---Keep current fit camera state
+    KEEP = 1,
+    ---Clear registered fit colliders while retaining fit
+    CLEAR_COLLIDERS = 2,
+}
+
 ---Camera channel bitmask for camera.wait and camera.pop_status
 ---@enum sora.camera_part
 sora.camera_part = {
@@ -6547,6 +7087,213 @@ sora.camera_part = {
     FOV = 0x10,
     ---All camera channels
     ALL = 0xFFFF,
+}
+
+---Camera vibration flags for camera.vibrate
+---@enum sora.camera_shake_flag
+sora.camera_shake_flag = {
+    ---Use fixed amplitude vector instead of randomized impulses
+    FIXED = 0x1,
+    ---Loop vibration continuously until stopped
+    LOOP = 0x2,
+    ---Shake camera target point only without shifting eye position
+    TARGET_ONLY = 0x4,
+}
+
+---Character arm IK target mode flags for chr.set_arm_ik_target_pos
+---@enum sora.chr_arm_ik_mode
+sora.chr_arm_ik_mode = {
+    ---Target effector position plus actor-rotated direction offset
+    DIRECTION = 0x1,
+    ---Replace unlocked axes with target direction in model space
+    MODEL_AXES = 0x2,
+    ---Activate arm IK controller
+    ACTIVE = 0x4,
+    ---Target attached node position plus actor-rotated offset
+    NODE_OFFSET = 0x8,
+    ---Keep original effector X component
+    KEEP_X = 0x10,
+    ---Keep original effector Y component
+    KEEP_Y = 0x20,
+    ---Keep original effector Z component
+    KEEP_Z = 0x40,
+    ---Target local point on attached node
+    NODE_POINT = 0x80,
+    ---Target local point on attached node (alternate mode)
+    NODE_POINT_ALT = 0x100,
+    ---Align partner arm effector orientation to node reference point
+    PARTNER_ALIGN = 0x200,
+}
+
+---Character attachment model load flags for chr.attach_load_model
+---@enum sora.chr_attach_model_flag
+sora.chr_attach_model_flag = {
+    ---Synchronize attachment with actor animation state
+    FOLLOW_ANIMATION = 0x1,
+    ---Enable collider on attached model
+    COLLIDER = 0x2,
+}
+
+---Player follow-up attack input flags for chr.allow_next_attack / chr.allow_next_attack_input
+---@enum sora.chr_attack_input
+sora.chr_attack_input = {
+    ---Normal attack (also enables combi attack)
+    ATTACK = 0x1,
+    ---Dodge/evade action
+    AVOID = 0x2,
+    ---Charged strong attack
+    HARD_ATTACK = 0x4,
+    ---Combi attack
+    COMBI_ATTACK = 0x8,
+    ---Allow all follow-up combat inputs
+    ALL = 0xFFFF,
+}
+
+---Player action cancel permission mask for chr.allow_controll
+---@enum sora.chr_cancel_flag
+sora.chr_cancel_flag = {
+    ---Allow canceling with dodge/evade
+    AVOID = 0x1,
+    ---Allow general actions (talk, attack, combi, leader switch, menus)
+    GENERAL = 0x2,
+    ---Allow initiating turn-based shard battle
+    ENCOUNT = 0x4,
+    ---Allow canceling with movement
+    MOVE = 0x8,
+    ---Allow canceling with charged strong attack
+    HARD_ATTACK = 0x10,
+    ---Allow all player controls and cancels
+    ALL = 0xFFFF,
+}
+
+---Character node offset follower modes for chr.start_constrain_move
+---@enum sora.chr_constrain_mode
+sora.chr_constrain_mode = {
+    ---Offset from node relative to model root
+    NODE = 0,
+    ---Negated offset from node relative to model root
+    NODE_NEGATE = 1,
+    ---Delta from animation layer translation curve targeting node
+    CURVE = 2,
+    ---Start position plus absolute translation curve value
+    CURVE_ABSOLUTE = 3,
+    ---Negate horizontal components of node offset relative to model root
+    NODE_NEGATE_HORIZONTAL = 4,
+}
+
+---Character pose copy flags for chr.clone_state
+---@enum sora.chr_copy_pose_flag
+sora.chr_copy_pose_flag = {
+    ---Copy active animation clips, times, and playback speeds across layers
+    ANIMATION = 0x1,
+    ---Copy position and rotation and reset dynamic bones
+    TRANSFORM = 0x2,
+    ---Freeze copied animation speed to zero
+    FREEZE = 0x4,
+}
+
+---Driven key influence channel filter flags for chr.set_driven_key_influence
+---@enum sora.chr_driven_key_flag
+sora.chr_driven_key_flag = {
+    ---Apply to rotation driven keys
+    ROTATION = 0x1,
+    ---Apply to translation driven keys
+    TRANSLATION = 0x2,
+    ---Apply to dynamic bone driven keys
+    DYNAMIC_BONE = 0x4,
+    ---Apply to all driven key types
+    ALL = 0xFF,
+}
+
+---Dynamic bone influence options for chr.set_dynamic_bone_influence
+---@enum sora.chr_dynamic_bone_flag
+sora.chr_dynamic_bone_flag = {
+    ---Match by particle node name instead of dynamic bone group name
+    BY_PARTICLE = 0x1,
+    ---Apply recursively to target particle and descendants
+    RECURSIVE = 0x2,
+    ---Log debug warning when target bone or node is missing
+    REPORT_MISSING = 0x4,
+}
+
+---Character overhead balloon and emotion icon IDs for chr.show_emotion
+---@enum sora.chr_emotion
+sora.chr_emotion = {
+    ---Talk icon (style 0)
+    TALK_0 = 0,
+    ---Talk icon (style 1)
+    TALK_1 = 1,
+    ---Shop icon (style 0)
+    SHOP_0 = 2,
+    ---Shop icon (style 1)
+    SHOP_1 = 3,
+    ---Report icon (style 0)
+    REPORT_0 = 4,
+    ---Report icon (style 1)
+    REPORT_1 = 5,
+    ---Inspect icon (style 0)
+    CHECK_0 = 6,
+    ---Inspect icon (style 1)
+    CHECK_1 = 7,
+    ---Fishing icon (style 0)
+    FISH_0 = 8,
+    ---Fishing icon (style 1)
+    FISH_1 = 9,
+    ---Generic looping balloon icon
+    LOOP = 10,
+    ---Idea flash emotion (emo_pa)
+    PA = 22,
+    ---Cold sweat emotion (emo_hiyaase)
+    HIYAASE = 23,
+    ---Surprised question !? emotion (emo_bikhate)
+    BIKHATE = 24,
+    ---Question ? emotion (emo_hatena)
+    HATENA = 25,
+    ---Silence ellipsis ... emotion (emo_ten)
+    TEN = 26,
+    ---Exclamation ! emotion (emo_bikkuri)
+    BIKKURI = 27,
+    ---Gloom/pale lines emotion (emo_aozame)
+    AOZAME = 28,
+    ---Sweat drop emotion (emo_ase)
+    ASE = 29,
+    ---Double exclamation !! emotion (emo_wbikkuri)
+    WBIKKURI = 30,
+    ---Sparkle emotion (emo_kira)
+    KIRA = 31,
+    ---Heart/love emotion (emo_love)
+    LOVE = 32,
+    ---Gloomy cloud emotion (emo_moya)
+    MOYA = 33,
+    ---Anger vein emotion (emo_muka)
+    MUKA = 34,
+    ---Happy music note emotion (emo_run)
+    RUN = 35,
+    ---Shock emotion (emo_shock)
+    SHOCK = 36,
+    ---Excited/joy emotion (emo_wai)
+    WAI = 37,
+    ---Blush/shy emotion (emo_tere)
+    TERE = 38,
+    ---Sustained question emotion (emo_hate_up)
+    HATE_UP = 39,
+    ---Lightbulb ping emotion (emo_piko)
+    PIKO = 40,
+    ---Sleeping Zzz emotion (emo_zzz)
+    ZZZ = 41,
+}
+
+---Character emotion balloon open flags for chr.show_emotion
+---@enum sora.chr_emotion_flag
+sora.chr_emotion_flag = {
+    ---Transition to looping clip and remain visible
+    LOOP = 0x1,
+    ---Suppress default emotion sound effect
+    SILENT = 0x2,
+    ---Render on the character's offscreen view camera
+    OFFSCREEN = 0x4,
+    ---Continuously follow character position every frame
+    FOLLOW = 0x8,
 }
 
 ---Character actor state flag bits
@@ -6602,6 +7349,15 @@ sora.chr_flag = {
     NO_ACTOR_PUSH = 0x4000000,
     ---Disable secondary character collider
     DISABLE_SUB_COLLIDER = 0x8000000,
+}
+
+---Character footstep event option flags for chr.add_foot_step
+---@enum sora.chr_footstep_flag
+sora.chr_footstep_flag = {
+    ---Skip camera distance and occlusion culling
+    NO_DISTANCE = 0x1,
+    ---Suppress footstep VFX while still playing sound
+    NO_EFFECT = 0x2,
 }
 
 ---Character movement gait animation types
@@ -6702,6 +7458,30 @@ sora.chr_info = {
     IS_LOADED = 40,
 }
 
+---Character joint position query coordinate space for chr.get_joint_pos
+---@enum sora.chr_joint_space
+sora.chr_joint_space = {
+    ---Position relative to the actor's world transform
+    ACTOR = 0,
+    ---Node's own local translation
+    LOCAL = 1,
+    ---World-space position
+    WORLD = 4,
+}
+
+---Character condition material override modes for chr.replace_material
+---@enum sora.chr_material_mode
+sora.chr_material_mode = {
+    ---Clear material override and restore original materials
+    NONE = 0,
+    ---Freeze ice material override
+    ICE = 1,
+    ---Petrify stone material override
+    STONE = 2,
+    ---Silhouette material override
+    SILHOUETTE = 3,
+}
+
 ---Character movement controller behavior flags
 ---@enum sora.chr_move_flag
 sora.chr_move_flag = {
@@ -6763,6 +7543,26 @@ sora.chr_move_flag = {
     NO_END_ANIMATION = 0x8000000,
     ---Always snap to ground under gravity
     GRAVITY_SNAP = 0x10000000,
+}
+
+---Dynamic bone plane collider flags for chr.create_dynamic_bone_collider_plane
+---@enum sora.chr_plane_collider_flag
+sora.chr_plane_collider_flag = {
+    ---Create plane collider detached from any bone node
+    DETACHED = 0x1,
+}
+
+---Character ground alignment and gravity modes for chr.set_stand_type
+---@enum sora.chr_stand_type
+sora.chr_stand_type = {
+    ---Standard gravity ground mode
+    GRAVITY = 0,
+    ---Align height directly to ground
+    ALIGN = 1,
+    ---Align rotation to terrain surface normal
+    SURFACE = 2,
+    ---Tilt-blended terrain surface alignment
+    SURFACE_TILT = 3,
 }
 
 ---Character turn controller behavior flags
@@ -6850,6 +7650,49 @@ sora.curve = {
     SPLINE = 7,
 }
 
+---VFX playback, attachment, transform, and trajectory flags for effect.* and map.obj_*_effect
+---@enum sora.effect_flag
+sora.effect_flag = {
+    ---Follow parent node rotation
+    FOLLOW_ROTATION = 0x1,
+    ---Follow parent node scale
+    FOLLOW_SCALE = 0x2,
+    ---Apply actor world rotation
+    ACTOR_ROTATION = 0x4,
+    ---Face movement direction (or up-Z in between-charas placement)
+    FACE_MOVE_DIRECTION = 0x8,
+    ---Face movement direction pitched 90 deg around X (or orient along line)
+    FACE_MOVE_DIRECTION_PITCHED = 0x10,
+    ---Snap parabolic landing to collider surface
+    SNAP_COLLIDER = 0x20,
+    ---Remain visible despite group hide
+    KEEP_VISIBLE_GROUP = 0x40,
+    ---Remain visible despite global hide
+    KEEP_VISIBLE = 0x80,
+    ---Inherit full parent world matrix directly
+    FOLLOW_MATRIX = 0x100,
+    ---Tilt around horizontal axis toward target elevation
+    TILT = 0x200,
+    ---Modulate opacity by actor fade and culling
+    ACTOR_ALPHA = 0x400,
+    ---Modulate opacity by field alpha
+    FIELD_ALPHA = 0x4000,
+    ---Evaluate homing hit only after tracking delay
+    HOMING_HIT_AFTER_DELAY = 0x8000,
+    ---Force playback even when effect controller is suspended
+    FORCE = 0x10000,
+    ---Assign to forced render layer
+    LAYER = 0x20000,
+    ---Mark effect as persistent
+    PERSISTENT = 0x40000,
+    ---Hide effect while in menus or events
+    HIDE_IN_MENU = 0x80000,
+    ---Aim homing/jump trajectory at target touch point
+    HOMING_TARGET_TOUCH = 0x100000,
+    ---Converge homing trajectory cubically onto target
+    HOMING_CONVERGE = 0x200000,
+}
+
 ---VFX resource slot load modes for effect.load
 ---@enum sora.effect_load
 sora.effect_load = {
@@ -6859,6 +7702,82 @@ sora.effect_load = {
     REPLACE = 1,
     ---Wait until slot is free before loading
     WAIT_FREE = 2,
+}
+
+---VFX instance emitter stop modes for effect.stop / effect.release / map.obj_stop_effect
+---@enum sora.effect_stop_mode
+sora.effect_stop_mode = {
+    ---Immediately destroy all emitters and particles
+    ALL = 0,
+    ---Stop looping emitters and let active particles finish
+    LOOPING = 1,
+    ---Stop automatic emitters
+    AUTOMATIC = 2,
+    ---Destroy all emitters and trigger stop events
+    ALL_WITH_EVENTS = 3,
+    ---Stop looping emitters and trigger stop events
+    LOOPING_WITH_EVENTS = 4,
+    ---Stop automatic emitters and trigger stop events
+    AUTOMATIC_WITH_EVENTS = 5,
+}
+
+---Character equipment and costume attachment slots for chrstatus.set_equip / chrstatus.reset_equip
+---@enum sora.equip_slot
+sora.equip_slot = {
+    ---Weapon slot
+    WEAPON = 0,
+    ---Armor slot
+    ARMOR = 1,
+    ---Boots slot
+    BOOTS = 2,
+    ---Accessory slot 1
+    ACCESSORY_1 = 3,
+    ---Accessory slot 2
+    ACCESSORY_2 = 4,
+    ---Costume slot
+    COSTUME = 5,
+    ---Attachment slot 1
+    ATTACH_1 = 6,
+    ---Attachment slot 2
+    ATTACH_2 = 7,
+    ---Attachment slot 3
+    ATTACH_3 = 8,
+    ---Hairstyle slot
+    HAIR = 9,
+}
+
+---Party talk-ready gathering option flags for event.party_charas_ready_to_talk
+---@enum sora.event_gather_flag
+sora.event_gather_flag = {
+    ---Keep weapons drawn instead of sheathing
+    KEEP_WEAPON = 0x1,
+}
+
+---Party talk-ready gathering modes for event.party_charas_ready_to_talk
+---@enum sora.event_gather_mode
+sora.event_gather_mode = {
+    ---Standard gather facing talk target
+    NORMAL = 0,
+    ---Gather while preserving party formation
+    PARTY_KEEP = 2,
+    ---Silent gather without movement transitions
+    SILENT = 3,
+    ---Gather facing the specified point
+    FACE_POINT = 4,
+}
+
+---Cutscene camera attach option flags for event.maya_scene_attach_camera
+---@enum sora.event_maya_attach_flag
+sora.event_maya_attach_flag = {
+    ---Push current camera state onto stack before attaching
+    PUSH_IN = 0x2,
+}
+
+---Cutscene camera detach option flags for event.maya_scene_detach_camera
+---@enum sora.event_maya_detach_flag
+sora.event_maya_detach_flag = {
+    ---Synchronize final cutscene camera transform back to main camera
+    SYNC = 0x1,
 }
 
 ---Scripted event and talk modes
@@ -6885,6 +7804,148 @@ sora.fade_mode = {
     WHITE = 1,
     ---Cross-fade using captured screen target
     TARGET = 2,
+}
+
+---Map door object preset states for map.obj_set_door_state
+---@enum sora.map_door_state
+sora.map_door_state = {
+    ---Closed idle state (Wait)
+    WAIT = 0,
+    ---Open side-1 hold state (Wait1)
+    WAIT_1 = 1,
+    ---Open side-2 hold state (Wait2)
+    WAIT_2 = 2,
+}
+
+---Map object state flags for map.obj_set_flag / map.obj_reset_flag
+---@enum sora.map_obj_flag
+sora.map_obj_flag = {
+    ---Enable near-distance fade
+    NEAR_FADE = 0x1,
+    ---Use far clip distance for shadow casting
+    FAR_CLIP = 0x2,
+    ---Enable frustum culling
+    FRUSTUM_CULL = 0x4,
+    ---Follow camera position (excluded from shadows)
+    FOLLOW_CAMERA = 0x8,
+    ---Managed by static mesh batching
+    STATIC_BATCH = 0x10,
+    ---Bend on character collision
+    COLLISION_BEND = 0x20,
+    ---Disable shadow casting
+    NO_SHADOW = 0x40,
+    ---Camera near-fade suppression flag
+    CAMERA_NEAR_FADE = 0x80,
+    ---Register collider as navigation obstacle
+    NAV_OBSTACLE = 0x100,
+    ---Disable collision and exclude from nav obstacles
+    NO_COLLISION = 0x200,
+    ---Hide object rendering
+    HIDDEN = 0x400,
+    ---Disable object (hidden, no collision, inactive)
+    DISABLED = 0x800,
+    ---Attached to an interactive/breakable behavior component
+    HAS_BEHAVIOR = 0x1000,
+    ---Faded out as battle-hidden obstacle
+    BATTLE_FADED = 0x4000,
+    ---Render multiple instances via matrix list
+    MULTI_INSTANCE = 0x8000,
+    ---Mirror reflection surface object
+    MIRROR = 0x10000,
+    ---Switch-type breakable object (triggers open instead of shattering)
+    SWITCH = 0x400000,
+    ---Carry standing characters with object movement
+    GROUND_OFFSET = 0x800000,
+    ---Automatically fade out obstacle when entering battle
+    BATTLE_HIDE_OBSTACLE = 0x10000000,
+    ---Restore collision cleared on battle entry
+    BATTLE_RESTORE_COLLISION = 0x20000000,
+    ---Static batch object moved and needs update
+    MOVED = 0x40000000,
+    ---Force per-frame static batch transform update
+    FORCE_BATCH_UPDATE = 0x80000000,
+}
+
+---Map place/region check anchor modes for map.set_place_check_mode
+---@enum sora.map_place_check_mode
+sora.map_place_check_mode = {
+    ---Track active player character position
+    PLAYER = 0,
+    ---Track active camera position
+    CAMERA = 1,
+    ---Track specified character position
+    CHARA = 2,
+}
+
+---Map wind field option flags for map.add_wind_field
+---@enum sora.map_wind_flag
+sora.map_wind_flag = {
+    ---Follow bound character position and rotation
+    FOLLOW_CHARA = 0x1,
+    ---Affect only queries matching the wind group ID
+    GROUP_ONLY = 0x2,
+}
+
+---Map wind field force types for map.add_wind_field
+---@enum sora.map_wind_type
+sora.map_wind_type = {
+    ---Radial outward wind force
+    RADIAL = 0,
+    ---Clockwise tangential swirl wind
+    SWIRL_RIGHT = 1,
+    ---Counter-clockwise tangential swirl wind
+    SWIRL_LEFT = 2,
+}
+
+---Script menu visual kinds for menu.create
+---@enum sora.menu_kind
+sora.menu_kind = {
+    ---Standard list window style
+    WINDOW = 0,
+    ---Framed list window style
+    WINDOW_FRAMED = 1,
+    ---Button list style
+    BUTTON = 2,
+    ---Alternate button list style
+    BUTTON_ALT = 3,
+}
+
+---Script menu input and display mode flags for menu.open
+---@enum sora.menu_mode
+sora.menu_mode = {
+    ---Allow canceling menu with cancel button (returns -1)
+    CANCELABLE = 0x1,
+    ---Mute confirm sound effect
+    SILENT_DECIDE = 0x2,
+    ---Clamp cursor at top/bottom ends without wrapping
+    CLAMP_ENDS = 0x4,
+    ---Allow toggling menu visibility
+    HIDEABLE = 0x8,
+    ---Show message log key help
+    LOG_HELP = 0x10,
+    ---Disable page-up/page-down scrolling
+    NO_PAGE = 0x20,
+    ---Show scroll arrows
+    ARROW = 0x40,
+    ---Disable open/close fade transition
+    NO_FADE = 0x80,
+    ---Disable mouse wheel scrolling
+    NO_WHEEL = 0x100,
+    ---Disable mouse hover selection
+    NO_MOUSE_MOVE = 0x200,
+    ---Enable alternate vertical navigation keys
+    ALT_VERTICAL = 0x400,
+    ---Ignore held directional input on open
+    IGNORE_HELD_MOVE = 0x800,
+}
+
+---Message window close modes for mes.message_close
+---@enum sora.mes_close_mode
+sora.mes_close_mode = {
+    ---Close message window normally
+    FINISH = 0,
+    ---Force-abort and close message window
+    ABORT = 1,
 }
 
 ---Inline message control codes for sora.mes.message / talk / popup variadic arguments
@@ -6943,6 +8004,72 @@ sora.movie_flag = {
     NO_WINDOW = 0x4,
 }
 
+---Notebook menu initial tab keys for game.open_note_menu
+---@enum sora.note_menu_tab
+sora.note_menu_tab = {
+    ---Main / Quest notebook tab
+    MAIN = 0,
+    ---Battle notebook tab
+    BATTLE = 1,
+    ---Recipe / Cooking notebook tab
+    COOK = 2,
+    ---Books notebook tab
+    BOOKS = 3,
+    ---Help / Tutorials tab
+    HELP = 4,
+}
+
+---Field party character rebuild flags for party.apply_charas
+---@enum sora.party_apply_flag
+sora.party_apply_flag = {
+    ---Rebuild only if party composition changed
+    IF_CHANGED = 0x1,
+    ---Keep existing character positions and states
+    KEEP = 0x4,
+    ---Align warped followers to leader facing
+    WARP_FACE_LEADER = 0x8,
+    ---Skip follower warp transition animation
+    NO_WARP_ANIMATION = 0x10,
+    ---Apply party changes immediately
+    IMMEDIATE = 0x20,
+    ---Skip rebuilding character actors
+    NO_REBUILD = 0x40,
+}
+
+---Party member role and state flags for party.join / party.insert / party.check_flag
+---@enum sora.party_flag
+sora.party_flag = {
+    ---Temporary guest member
+    GUEST = 0x1,
+    ---Companion NPC member
+    COMPANION = 0x2,
+    ---Accompanying follower
+    ACCOMPANY = 0x4,
+    ---Reserved party flag 0x8
+    UNK08 = 0x8,
+    ---Forced active attacker
+    FORCED_ATTACKER = 0x20,
+    ---Hidden from field party display
+    HIDDEN = 0x40,
+    ---Reserved party flag 0x80
+    UNK80 = 0x80,
+    ---Escort target member
+    ESCORT = 0x100,
+    ---Hide member status on battle HUD
+    HIDE_BATTLE_HUD = 0x200,
+    ---Non-combat member excluded from battles
+    NON_COMBAT = 0x400,
+}
+
+---Portrait render layers for portrait.set_render_layer
+---@enum sora.portrait_layer
+sora.portrait_layer = {
+    ---Default portrait render layer
+    DEFAULT = 0,
+    ---Foreground top render layer
+    FRONT = 1,
+}
+
 ---Quest state flag bits for quest.set_state and quest.check_state
 ---@enum sora.quest_state
 sora.quest_state = {
@@ -6956,6 +8083,111 @@ sora.quest_state = {
     SHOWN = 0x10,
     ---Quest started / accepted
     STARTED = 0x20,
+}
+
+---Audio compressor level detection modes for sound.set_compressor
+---@enum sora.sound_compressor_mode
+sora.sound_compressor_mode = {
+    ---Peak detection mode
+    PEAK = 0,
+    ---RMS detection mode
+    RMS = 1,
+}
+
+---Audio biquad filter types for sound.set_filter
+---@enum sora.sound_filter_type
+sora.sound_filter_type = {
+    ---Low-pass filter
+    LOW_PASS = 0,
+    ---High-pass filter
+    HIGH_PASS = 1,
+    ---Band-pass filter
+    BAND_PASS = 2,
+    ---Notch filter
+    NOTCH = 3,
+}
+
+---Audio I3DL2 reverb environment presets for sound.set_reverb_preset
+---@enum sora.sound_reverb_preset
+sora.sound_reverb_preset = {
+    ---Default preset
+    DEFAULT = 0,
+    ---Generic environment
+    GENERIC = 1,
+    ---Padded cell
+    PADDED_CELL = 2,
+    ---Room
+    ROOM = 3,
+    ---Bathroom
+    BATHROOM = 4,
+    ---Living room
+    LIVING_ROOM = 5,
+    ---Stone room
+    STONE_ROOM = 6,
+    ---Auditorium
+    AUDITORIUM = 7,
+    ---Concert hall
+    CONCERT_HALL = 8,
+    ---Cave
+    CAVE = 9,
+    ---Arena
+    ARENA = 10,
+    ---Hangar
+    HANGAR = 11,
+    ---Carpeted hallway
+    CARPETED_HALLWAY = 12,
+    ---Hallway
+    HALLWAY = 13,
+    ---Stone corridor
+    STONE_CORRIDOR = 14,
+    ---Alley
+    ALLEY = 15,
+    ---Forest
+    FOREST = 16,
+    ---City
+    CITY = 17,
+    ---Mountains
+    MOUNTAINS = 18,
+    ---Quarry
+    QUARRY = 19,
+    ---Plain
+    PLAIN = 20,
+    ---Parking lot
+    PARKING_LOT = 21,
+    ---Sewer pipe
+    SEWER_PIPE = 22,
+    ---Underwater
+    UNDERWATER = 23,
+    ---Small room
+    SMALL_ROOM = 24,
+    ---Medium room
+    MEDIUM_ROOM = 25,
+    ---Large room
+    LARGE_ROOM = 26,
+    ---Medium hall
+    MEDIUM_HALL = 27,
+    ---Large hall
+    LARGE_HALL = 28,
+    ---Plate reverb
+    PLATE = 29,
+}
+
+---Audio voice state flags for sound.set_voice_flag / sound.reset_voice_flag
+---@enum sora.sound_voice_flag
+sora.sound_voice_flag = {
+    ---Disable 3D spatialization on this voice
+    DISABLE_3D = 0x1,
+}
+
+---Custom audio voice bus types for sound.create_voice
+---@enum sora.sound_voice_type
+sora.sound_voice_type = {
+    ---Submix bus voice
+    SUBMIX = 3,
+    ---Reverb effect voice
+    REVERB = 4,
+    ---Delay echo effect voice
+    DELAY = 5,
 }
 
 ---System state and input query IDs for sys.info
@@ -6975,6 +8207,32 @@ sora.sys_info = {
     APPLY_COSTUME = 5,
     ---Text language category ID (used for subtitle timing)
     TEXT_LANGUAGE = 6,
+}
+
+---Cut-in quad vertex corner indices for ui.set_cutin_vertex
+---@enum sora.ui_cutin_corner
+sora.ui_cutin_corner = {
+    ---Top-left vertex
+    TOP_LEFT = 0,
+    ---Top-right vertex
+    TOP_RIGHT = 1,
+    ---Bottom-left vertex
+    BOTTOM_LEFT = 2,
+    ---Bottom-right vertex
+    BOTTOM_RIGHT = 3,
+}
+
+---Cut-in sprite texture size presets for ui.create_cutin
+---@enum sora.ui_cutin_size
+sora.ui_cutin_size = {
+    ---256 x 256 texture preset
+    SIZE_256 = 0,
+    ---512 x 512 texture preset
+    SIZE_512 = 1,
+    ---1024 x 1024 texture preset
+    SIZE_1024 = 2,
+    ---1920 x 1080 fullscreen texture preset
+    SIZE_1920X1080 = 3,
 }
 
 ---Invoke a raw script command directly by group and command ID.

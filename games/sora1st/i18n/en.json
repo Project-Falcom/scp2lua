@@ -385,6 +385,765 @@
       "values": {
         "NO_WINDOW": "Decode without opening the fullscreen movie window"
       }
+    },
+    "anime_play_flag": {
+      "doc": "Animation clip playback option flags for chr.play_animeclip / chr.attach_play_animeclip / map.obj_play_animeclip",
+      "values": {
+        "LOOP": "Loop playback",
+        "RESTART": "Restart playback from time zero",
+        "REMOVE_ALTERNATE": "Remove active alternate animation",
+        "QUANTIZE": "Quantize sampling time to 30 fps frames",
+        "CUT_LAYER": "Immediately stop other animations on the same layer without fade-out",
+        "MODEL_LOOP": "Use loop flag from model-embedded animation metadata"
+      }
+    },
+    "anime_layer_mode": {
+      "doc": "Animation layer blend channel mode flags for chr.set_animeclip_blend_type",
+      "values": {
+        "OVERRIDE": "Override blend mode",
+        "ROTATION": "Blend rotation channels",
+        "TRANSLATION": "Blend translation channels",
+        "SCALE": "Blend scale channels"
+      }
+    },
+    "chr_arm_ik_mode": {
+      "doc": "Character arm IK target mode flags for chr.set_arm_ik_target_pos",
+      "values": {
+        "DIRECTION": "Target effector position plus actor-rotated direction offset",
+        "MODEL_AXES": "Replace unlocked axes with target direction in model space",
+        "ACTIVE": "Activate arm IK controller",
+        "NODE_OFFSET": "Target attached node position plus actor-rotated offset",
+        "KEEP_X": "Keep original effector X component",
+        "KEEP_Y": "Keep original effector Y component",
+        "KEEP_Z": "Keep original effector Z component",
+        "NODE_POINT": "Target local point on attached node",
+        "NODE_POINT_ALT": "Target local point on attached node (alternate mode)",
+        "PARTNER_ALIGN": "Align partner arm effector orientation to node reference point"
+      }
+    },
+    "chr_constrain_mode": {
+      "doc": "Character node offset follower modes for chr.start_constrain_move",
+      "values": {
+        "NODE": "Offset from node relative to model root",
+        "NODE_NEGATE": "Negated offset from node relative to model root",
+        "CURVE": "Delta from animation layer translation curve targeting node",
+        "CURVE_ABSOLUTE": "Start position plus absolute translation curve value",
+        "NODE_NEGATE_HORIZONTAL": "Negate horizontal components of node offset relative to model root"
+      }
+    },
+    "chr_attach_model_flag": {
+      "doc": "Character attachment model load flags for chr.attach_load_model",
+      "values": {
+        "FOLLOW_ANIMATION": "Synchronize attachment with actor animation state",
+        "COLLIDER": "Enable collider on attached model"
+      }
+    },
+    "chr_dynamic_bone_flag": {
+      "doc": "Dynamic bone influence options for chr.set_dynamic_bone_influence",
+      "values": {
+        "BY_PARTICLE": "Match by particle node name instead of dynamic bone group name",
+        "RECURSIVE": "Apply recursively to target particle and descendants",
+        "REPORT_MISSING": "Log debug warning when target bone or node is missing"
+      }
+    },
+    "chr_plane_collider_flag": {
+      "doc": "Dynamic bone plane collider flags for chr.create_dynamic_bone_collider_plane",
+      "values": {
+        "DETACHED": "Create plane collider detached from any bone node"
+      }
+    },
+    "chr_driven_key_flag": {
+      "doc": "Driven key influence channel filter flags for chr.set_driven_key_influence",
+      "values": {
+        "ROTATION": "Apply to rotation driven keys",
+        "TRANSLATION": "Apply to translation driven keys",
+        "DYNAMIC_BONE": "Apply to dynamic bone driven keys",
+        "ALL": "Apply to all driven key types"
+      }
+    },
+    "chr_cancel_flag": {
+      "doc": "Player action cancel permission mask for chr.allow_controll",
+      "values": {
+        "AVOID": "Allow canceling with dodge/evade",
+        "GENERAL": "Allow general actions (talk, attack, combi, leader switch, menus)",
+        "ENCOUNT": "Allow initiating turn-based shard battle",
+        "MOVE": "Allow canceling with movement",
+        "HARD_ATTACK": "Allow canceling with charged strong attack",
+        "ALL": "Allow all player controls and cancels"
+      }
+    },
+    "chr_attack_input": {
+      "doc": "Player follow-up attack input flags for chr.allow_next_attack / chr.allow_next_attack_input",
+      "values": {
+        "ATTACK": "Normal attack (also enables combi attack)",
+        "AVOID": "Dodge/evade action",
+        "HARD_ATTACK": "Charged strong attack",
+        "COMBI_ATTACK": "Combi attack",
+        "ALL": "Allow all follow-up combat inputs"
+      }
+    },
+    "chr_footstep_flag": {
+      "doc": "Character footstep event option flags for chr.add_foot_step",
+      "values": {
+        "NO_DISTANCE": "Skip camera distance and occlusion culling",
+        "NO_EFFECT": "Suppress footstep VFX while still playing sound"
+      }
+    },
+    "chr_joint_space": {
+      "doc": "Character joint position query coordinate space for chr.get_joint_pos",
+      "values": {
+        "ACTOR": "Position relative to the actor's world transform",
+        "LOCAL": "Node's own local translation",
+        "WORLD": "World-space position"
+      }
+    },
+    "chr_emotion": {
+      "doc": "Character overhead balloon and emotion icon IDs for chr.show_emotion",
+      "values": {
+        "TALK_0": "Talk icon (style 0)",
+        "TALK_1": "Talk icon (style 1)",
+        "SHOP_0": "Shop icon (style 0)",
+        "SHOP_1": "Shop icon (style 1)",
+        "REPORT_0": "Report icon (style 0)",
+        "REPORT_1": "Report icon (style 1)",
+        "CHECK_0": "Inspect icon (style 0)",
+        "CHECK_1": "Inspect icon (style 1)",
+        "FISH_0": "Fishing icon (style 0)",
+        "FISH_1": "Fishing icon (style 1)",
+        "LOOP": "Generic looping balloon icon",
+        "PA": "Idea flash emotion (emo_pa)",
+        "HIYAASE": "Cold sweat emotion (emo_hiyaase)",
+        "BIKHATE": "Surprised question !? emotion (emo_bikhate)",
+        "HATENA": "Question ? emotion (emo_hatena)",
+        "TEN": "Silence ellipsis ... emotion (emo_ten)",
+        "BIKKURI": "Exclamation ! emotion (emo_bikkuri)",
+        "AOZAME": "Gloom/pale lines emotion (emo_aozame)",
+        "ASE": "Sweat drop emotion (emo_ase)",
+        "WBIKKURI": "Double exclamation !! emotion (emo_wbikkuri)",
+        "KIRA": "Sparkle emotion (emo_kira)",
+        "LOVE": "Heart/love emotion (emo_love)",
+        "MOYA": "Gloomy cloud emotion (emo_moya)",
+        "MUKA": "Anger vein emotion (emo_muka)",
+        "RUN": "Happy music note emotion (emo_run)",
+        "SHOCK": "Shock emotion (emo_shock)",
+        "WAI": "Excited/joy emotion (emo_wai)",
+        "TERE": "Blush/shy emotion (emo_tere)",
+        "HATE_UP": "Sustained question emotion (emo_hate_up)",
+        "PIKO": "Lightbulb ping emotion (emo_piko)",
+        "ZZZ": "Sleeping Zzz emotion (emo_zzz)"
+      }
+    },
+    "chr_emotion_flag": {
+      "doc": "Character emotion balloon open flags for chr.show_emotion",
+      "values": {
+        "LOOP": "Transition to looping clip and remain visible",
+        "SILENT": "Suppress default emotion sound effect",
+        "OFFSCREEN": "Render on the character's offscreen view camera",
+        "FOLLOW": "Continuously follow character position every frame"
+      }
+    },
+    "chr_material_mode": {
+      "doc": "Character condition material override modes for chr.replace_material",
+      "values": {
+        "NONE": "Clear material override and restore original materials",
+        "ICE": "Freeze ice material override",
+        "STONE": "Petrify stone material override",
+        "SILHOUETTE": "Silhouette material override"
+      }
+    },
+    "chr_stand_type": {
+      "doc": "Character ground alignment and gravity modes for chr.set_stand_type",
+      "values": {
+        "GRAVITY": "Standard gravity ground mode",
+        "ALIGN": "Align height directly to ground",
+        "SURFACE": "Align rotation to terrain surface normal",
+        "SURFACE_TILT": "Tilt-blended terrain surface alignment"
+      }
+    },
+    "chr_copy_pose_flag": {
+      "doc": "Character pose copy flags for chr.clone_state",
+      "values": {
+        "ANIMATION": "Copy active animation clips, times, and playback speeds across layers",
+        "TRANSFORM": "Copy position and rotation and reset dynamic bones",
+        "FREEZE": "Freeze copied animation speed to zero"
+      }
+    },
+    "camera_calc_mode": {
+      "doc": "Camera calculation modes for camera.set_calc_mode",
+      "values": {
+        "ORBIT": "Orbit mode around target point",
+        "FREE": "Free camera mode computing target from eye position"
+      }
+    },
+    "camera_fit_reset_mode": {
+      "doc": "Multi-character camera fit reset modes for camera.reset_fit_charas",
+      "values": {
+        "STOP": "Stop fitting and clear target tracking",
+        "KEEP": "Keep current fit camera state",
+        "CLEAR_COLLIDERS": "Clear registered fit colliders while retaining fit"
+      }
+    },
+    "camera_shake_flag": {
+      "doc": "Camera vibration flags for camera.vibrate",
+      "values": {
+        "FIXED": "Use fixed amplitude vector instead of randomized impulses",
+        "LOOP": "Loop vibration continuously until stopped",
+        "TARGET_ONLY": "Shake camera target point only without shifting eye position"
+      }
+    },
+    "event_maya_attach_flag": {
+      "doc": "Cutscene camera attach option flags for event.maya_scene_attach_camera",
+      "values": {
+        "PUSH_IN": "Push current camera state onto stack before attaching"
+      }
+    },
+    "event_maya_detach_flag": {
+      "doc": "Cutscene camera detach option flags for event.maya_scene_detach_camera",
+      "values": {
+        "SYNC": "Synchronize final cutscene camera transform back to main camera"
+      }
+    },
+    "event_gather_mode": {
+      "doc": "Party talk-ready gathering modes for event.party_charas_ready_to_talk",
+      "values": {
+        "NORMAL": "Standard gather facing talk target",
+        "PARTY_KEEP": "Gather while preserving party formation",
+        "SILENT": "Silent gather without movement transitions",
+        "FACE_POINT": "Gather facing the specified point"
+      }
+    },
+    "event_gather_flag": {
+      "doc": "Party talk-ready gathering option flags for event.party_charas_ready_to_talk",
+      "values": {
+        "KEEP_WEAPON": "Keep weapons drawn instead of sheathing"
+      }
+    },
+    "mes_close_mode": {
+      "doc": "Message window close modes for mes.message_close",
+      "values": {
+        "FINISH": "Close message window normally",
+        "ABORT": "Force-abort and close message window"
+      }
+    },
+    "sound_voice_type": {
+      "doc": "Custom audio voice bus types for sound.create_voice",
+      "values": {
+        "SUBMIX": "Submix bus voice",
+        "REVERB": "Reverb effect voice",
+        "DELAY": "Delay echo effect voice"
+      }
+    },
+    "sound_filter_type": {
+      "doc": "Audio biquad filter types for sound.set_filter",
+      "values": {
+        "LOW_PASS": "Low-pass filter",
+        "HIGH_PASS": "High-pass filter",
+        "BAND_PASS": "Band-pass filter",
+        "NOTCH": "Notch filter"
+      }
+    },
+    "sound_reverb_preset": {
+      "doc": "Audio I3DL2 reverb environment presets for sound.set_reverb_preset",
+      "values": {
+        "DEFAULT": "Default preset",
+        "GENERIC": "Generic environment",
+        "PADDED_CELL": "Padded cell",
+        "ROOM": "Room",
+        "BATHROOM": "Bathroom",
+        "LIVING_ROOM": "Living room",
+        "STONE_ROOM": "Stone room",
+        "AUDITORIUM": "Auditorium",
+        "CONCERT_HALL": "Concert hall",
+        "CAVE": "Cave",
+        "ARENA": "Arena",
+        "HANGAR": "Hangar",
+        "CARPETED_HALLWAY": "Carpeted hallway",
+        "HALLWAY": "Hallway",
+        "STONE_CORRIDOR": "Stone corridor",
+        "ALLEY": "Alley",
+        "FOREST": "Forest",
+        "CITY": "City",
+        "MOUNTAINS": "Mountains",
+        "QUARRY": "Quarry",
+        "PLAIN": "Plain",
+        "PARKING_LOT": "Parking lot",
+        "SEWER_PIPE": "Sewer pipe",
+        "UNDERWATER": "Underwater",
+        "SMALL_ROOM": "Small room",
+        "MEDIUM_ROOM": "Medium room",
+        "LARGE_ROOM": "Large room",
+        "MEDIUM_HALL": "Medium hall",
+        "LARGE_HALL": "Large hall",
+        "PLATE": "Plate reverb"
+      }
+    },
+    "sound_compressor_mode": {
+      "doc": "Audio compressor level detection modes for sound.set_compressor",
+      "values": {
+        "PEAK": "Peak detection mode",
+        "RMS": "RMS detection mode"
+      }
+    },
+    "sound_voice_flag": {
+      "doc": "Audio voice state flags for sound.set_voice_flag / sound.reset_voice_flag",
+      "values": {
+        "DISABLE_3D": "Disable 3D spatialization on this voice"
+      }
+    },
+    "map_obj_flag": {
+      "doc": "Map object state flags for map.obj_set_flag / map.obj_reset_flag",
+      "values": {
+        "NEAR_FADE": "Enable near-distance fade",
+        "FAR_CLIP": "Use far clip distance for shadow casting",
+        "FRUSTUM_CULL": "Enable frustum culling",
+        "FOLLOW_CAMERA": "Follow camera position (excluded from shadows)",
+        "STATIC_BATCH": "Managed by static mesh batching",
+        "COLLISION_BEND": "Bend on character collision",
+        "NO_SHADOW": "Disable shadow casting",
+        "CAMERA_NEAR_FADE": "Camera near-fade suppression flag",
+        "NAV_OBSTACLE": "Register collider as navigation obstacle",
+        "NO_COLLISION": "Disable collision and exclude from nav obstacles",
+        "HIDDEN": "Hide object rendering",
+        "DISABLED": "Disable object (hidden, no collision, inactive)",
+        "HAS_BEHAVIOR": "Attached to an interactive/breakable behavior component",
+        "BATTLE_FADED": "Faded out as battle-hidden obstacle",
+        "MULTI_INSTANCE": "Render multiple instances via matrix list",
+        "MIRROR": "Mirror reflection surface object",
+        "SWITCH": "Switch-type breakable object (triggers open instead of shattering)",
+        "GROUND_OFFSET": "Carry standing characters with object movement",
+        "BATTLE_HIDE_OBSTACLE": "Automatically fade out obstacle when entering battle",
+        "BATTLE_RESTORE_COLLISION": "Restore collision cleared on battle entry",
+        "MOVED": "Static batch object moved and needs update",
+        "FORCE_BATCH_UPDATE": "Force per-frame static batch transform update"
+      }
+    },
+    "map_place_check_mode": {
+      "doc": "Map place/region check anchor modes for map.set_place_check_mode",
+      "values": {
+        "PLAYER": "Track active player character position",
+        "CAMERA": "Track active camera position",
+        "CHARA": "Track specified character position"
+      }
+    },
+    "map_door_state": {
+      "doc": "Map door object preset states for map.obj_set_door_state",
+      "values": {
+        "WAIT": "Closed idle state (Wait)",
+        "WAIT_1": "Open side-1 hold state (Wait1)",
+        "WAIT_2": "Open side-2 hold state (Wait2)"
+      }
+    },
+    "map_wind_type": {
+      "doc": "Map wind field force types for map.add_wind_field",
+      "values": {
+        "RADIAL": "Radial outward wind force",
+        "SWIRL_RIGHT": "Clockwise tangential swirl wind",
+        "SWIRL_LEFT": "Counter-clockwise tangential swirl wind"
+      }
+    },
+    "map_wind_flag": {
+      "doc": "Map wind field option flags for map.add_wind_field",
+      "values": {
+        "FOLLOW_CHARA": "Follow bound character position and rotation",
+        "GROUP_ONLY": "Affect only queries matching the wind group ID"
+      }
+    },
+    "party_flag": {
+      "doc": "Party member role and state flags for party.join / party.insert / party.check_flag",
+      "values": {
+        "GUEST": "Temporary guest member",
+        "COMPANION": "Companion NPC member",
+        "ACCOMPANY": "Accompanying follower",
+        "UNK08": "Reserved party flag 0x8",
+        "FORCED_ATTACKER": "Forced active attacker",
+        "HIDDEN": "Hidden from field party display",
+        "UNK80": "Reserved party flag 0x80",
+        "ESCORT": "Escort target member",
+        "HIDE_BATTLE_HUD": "Hide member status on battle HUD",
+        "NON_COMBAT": "Non-combat member excluded from battles"
+      }
+    },
+    "party_apply_flag": {
+      "doc": "Field party character rebuild flags for party.apply_charas",
+      "values": {
+        "IF_CHANGED": "Rebuild only if party composition changed",
+        "KEEP": "Keep existing character positions and states",
+        "WARP_FACE_LEADER": "Align warped followers to leader facing",
+        "NO_WARP_ANIMATION": "Skip follower warp transition animation",
+        "IMMEDIATE": "Apply party changes immediately",
+        "NO_REBUILD": "Skip rebuilding character actors"
+      }
+    },
+    "btl_flag": {
+      "doc": "Global battle rules and state flags for btl.start / btl.check_flag",
+      "values": {
+        "FIRST_STRIKE": "Player first-strike advantage",
+        "OVERDRIVE_BONUS": "Grant overdrive gauge bonus on start",
+        "DIRECT_STAND_BY": "Enter battle directly in standby formation",
+        "EVENT_BATTLE": "Story event battle",
+        "ALLOW_ESCAPE": "Allow escaping from battle",
+        "AMBUSH": "Enemy ambush disadvantage",
+        "KEEP_ALLY_POSITIONS": "Keep ally field positions on battle start",
+        "KEEP_ENEMY_POSITIONS": "Keep enemy field positions on battle start",
+        "SKIP_FIELD_PARTY_SAVE": "Skip saving field party positions before battle",
+        "NO_RESULT": "Skip post-battle result screen",
+        "MUTE_SE": "Mute battle sound effects",
+        "ALLOW_CONTINUE": "Allow continue/retry on defeat",
+        "KEEP_BATTLE_STATE": "Preserve previous battle weakness and state",
+        "DEMO_BATTLE": "Demo battle mode",
+        "NO_END_FADE": "Skip fade-out transition on battle end",
+        "SHOW_RESULT": "Force showing battle result screen"
+      }
+    },
+    "btl_chr_flag": {
+      "doc": "Battle character object behavior flags for btl.chr_set_flag / btl.chr_reset_flag / btl.chr_check_flag",
+      "values": {
+        "AVOID_INVINCIBLE": "Evade invincibility active",
+        "AVOID_BLOCK": "Evade block window active",
+        "ESCAPED": "Character has escaped battle",
+        "DEFENDING": "Character is defending",
+        "DAMAGE_REQUESTED": "Damage reaction requested",
+        "OVERDRIVE_READY_EFFECT_PLAYED": "Overdrive ready effect already played",
+        "NO_STUN_DECAY": "Disable natural stun gauge decay",
+        "DAMAGE_ANIMATION": "Playing hit-damage animation",
+        "BONUS_RESPAWN": "Eligible for bonus respawn",
+        "SKIP_KNOCK_OUT": "Skip knock-out defeat sequence",
+        "STUNNED_ON_BATTLE_END": "Retain stunned state on battle end",
+        "DIRECT_WARP_BACK": "Warp directly back to standby position",
+        "NO_AUTO_DOWN": "Prevent automatic incapacitation at zero HP",
+        "PAUSE_FIELD_STUN": "Pause field-action stun timer",
+        "SUMMONER_ONLY_TARGET": "Restrict targeting to summoner only",
+        "KEEP_STUN_BELOW_MAX": "Clamp stun gauge below maximum to prevent break",
+        "ALWAYS_MISS": "Force all incoming attacks to miss",
+        "NO_FIELD_CONDITION_EFFECT": "Suppress field-action condition VFX",
+        "DISABLE_LOOK": "Disable automatic look-at targeting",
+        "DEATHBLOW_TRIGGERED": "Deathblow effect triggered",
+        "ALWAYS_ENCOUNTER": "Force battle encounter on contact",
+        "MONSTER_DISABLED": "Disable field monster battle object"
+      }
+    },
+    "btl_collect_flag": {
+      "doc": "Battle character collection filter flags for btl.chr_list_init",
+      "values": {
+        "PARTY": "Include active party members",
+        "RESERVE": "Include reserve party members",
+        "OPPONENTS": "Include opposing side characters",
+        "SAME_SIDE": "Include same-side characters",
+        "SELF_TARGETS": "Include currently selected targets",
+        "SELF": "Include self",
+        "GUESTS": "Include guest characters",
+        "LIVING_OPPONENTS": "Include living opposing characters",
+        "SKIP_DOWNED_UNLESS_REVIVABLE": "Exclude downed characters unless revivable",
+        "SUMMONED": "Include summoned units",
+        "SUMMONED_NOW": "Include units summoned in current action",
+        "SUB_UNITS": "Include sub-units",
+        "SKIP_INCAPACITATED": "Exclude all incapacitated characters"
+      }
+    },
+    "btl_record_flag": {
+      "doc": "Battle skill apply action-record flags for btl.damage / btl.damage_0_2",
+      "values": {
+        "RATE_ROLLED": "Probability roll already evaluated",
+        "CRITICAL": "Mark record as critical hit",
+        "ORBMENT": "Mark record as orbment-triggered",
+        "FOLLOWER_ATTACK": "Mark record as follower attack (enlarged popup)",
+        "ABSORBED": "Mark record as absorbed",
+        "NO_BUFF_EFFECT": "Suppress buff/debuff popup visual effect",
+        "WAIT_ATTACKER": "Defer popup until attacker signals release",
+        "ARTS": "Mark record as arts damage"
+      }
+    },
+    "btl_sort_mode": {
+      "doc": "Battle target list sort modes for btl.sort_target",
+      "values": {
+        "DISTANCE_ASC": "Sort by horizontal distance ascending (nearest first)",
+        "DISTANCE_DESC": "Sort by horizontal distance descending (farthest first)",
+        "SHUFFLE": "Shuffle target list randomly",
+        "LOCAL_X_DESC": "Sort by actor-local X descending",
+        "LOCAL_X_ASC": "Sort by actor-local X ascending"
+      }
+    },
+    "btl_skill_scene_flag": {
+      "doc": "Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end",
+      "values": {
+        "SAVE_CHARA_FLAGS": "Save or restore field character state flags",
+        "SAVE_CAMERA": "Save or restore pre-cutscene camera state",
+        "HIDE_HUD": "Hide or restore battle HUD"
+      }
+    },
+    "btl_arrange_mode": {
+      "doc": "Battle character arrangement formation modes for btl.arrange_chr",
+      "values": {
+        "CIRCLE_CENTER": "First character at center, remaining arranged in a circle",
+        "CIRCLE": "Arrange all characters evenly around center circle",
+        "CIRCLE_FREE": "Arrange in circle with free-spot collision avoidance",
+        "LINE_ALTERNATE": "Arrange in a horizontal line alternating left and right from center",
+        "LINE": "Arrange sequentially centered in a line"
+      }
+    },
+    "btl_arrange_flag": {
+      "doc": "Battle character arrangement option flags for btl.arrange_chr",
+      "values": {
+        "START_ANGLE": "Use custom starting yaw angle",
+        "FIXED_YAW": "Keep fixed facing yaw instead of facing center",
+        "GROUND": "Snap arranged positions to ground via raycast",
+        "SKIP_SLOT": "Skip unoccupied formation slots"
+      }
+    },
+    "btl_spot_mode": {
+      "doc": "Battle free-spot search preference flags for btl.chr_find_position_to_put",
+      "values": {
+        "NEAREST": "Prefer the nearest valid free spot",
+        "FARTHEST": "Prefer the farthest valid free spot"
+      }
+    },
+    "btl_pull_flag": {
+      "doc": "Battle pull/attract option flags for btl.absorb",
+      "values": {
+        "HIT_REACTION": "Trigger target hit reaction when pull lands"
+      }
+    },
+    "btl_condition_flag": {
+      "doc": "Battle condition application flags for btl.set_condition",
+      "values": {
+        "NO_LINK": "Do not propagate to linked units",
+        "IMMEDIATE": "Apply condition effect immediately",
+        "HIDE_TURNS": "Hide remaining turn count on HUD",
+        "NO_SKIP_TICK": "Do not skip the first turn-tick decrement",
+        "APPLIED": "Mark condition entry as applied"
+      }
+    },
+    "btl_result_mode": {
+      "doc": "Forced battle outcome modes for btl.force_end",
+      "values": {
+        "NONE": "Clear forced result mode",
+        "VICTORY": "Force battle victory",
+        "GAME_OVER": "Force game over",
+        "ESCAPE": "Force battle escape",
+        "EVENT_DEFEAT": "Force story event defeat without game over"
+      }
+    },
+    "btl_guide_mode": {
+      "doc": "Battle command button highlight guide modes for btl.high_light_ui",
+      "values": {
+        "ATTACK_ONLY": "Highlight Attack command only",
+        "CRAFT_ONLY": "Highlight Craft command only",
+        "ATTACK_CRAFT_ONLY": "Highlight Attack and Craft commands only",
+        "ARTS_ONLY": "Highlight Arts command only",
+        "OVERDRIVE_ONLY": "Highlight Overdrive command only"
+      }
+    },
+    "btl_skill_kind": {
+      "doc": "Battle skill categories for btl.ai_skill",
+      "values": {
+        "NONE": "None / basic attack",
+        "CRAFT": "Craft",
+        "ARTS": "Arts",
+        "SCRAFT": "S-Craft",
+        "ORBMENT": "Orbment special skill",
+        "ITEM": "Item use",
+        "ITEM_SKILL": "Item-triggered skill"
+      }
+    },
+    "btl_element": {
+      "doc": "Septium element types for btl.ai_skill",
+      "values": {
+        "NONE": "None",
+        "EARTH": "Earth",
+        "WATER": "Water",
+        "FIRE": "Fire",
+        "WIND": "Wind",
+        "TIME": "Time",
+        "SPACE": "Space",
+        "MIRAGE": "Mirage"
+      }
+    },
+    "btl_ai_cond": {
+      "doc": "Battle AI action trigger condition types for btl.ai_algo",
+      "values": {
+        "RANDOM": "Random probability",
+        "TURN": "Turn count condition",
+        "HP": "Self HP percentage threshold",
+        "FRIEND_HP": "Ally HP percentage threshold",
+        "AFTER_DAMAGE": "Triggered after taking damage",
+        "SELF_CONDITION": "Self has specified condition",
+        "SELF_NOT_CONDITION": "Self does not have specified condition",
+        "FRIEND_NUM": "Living ally count condition",
+        "AT_BONUS": "Current turn has specified AT bonus",
+        "SUMMON_COUNT": "Summoned unit count condition",
+        "CHECK_FUNCTION": "Evaluate custom script check function",
+        "SUMMONED_THERE": "Specified summon is present",
+        "SUMMONED_NOT_THERE": "Specified summon is absent",
+        "HOSTILE_TURN": "Hostile turn count condition",
+        "WAIT_TURN": "Turns elapsed since last use",
+        "WHEN_SBREAK": "Triggered on S-Break interrupt",
+        "COUNTER_AT_LEAST": "AI counter greater than or equal to threshold",
+        "COUNTER_AT_MOST": "AI counter less than or equal to threshold",
+        "SCRIPT_FLAG": "Specified global script flag is set",
+        "TURN_END_HP": "Turn-end self HP threshold",
+        "TURN_END_COUNT": "Turn-end count condition",
+        "BATTLE_STARTING": "Battle start timing",
+        "AFTER_ALL_TURN": "Total battle turn count condition",
+        "TURN_END_HP_NUM": "Turn-end self HP absolute value threshold",
+        "TURN_END_HP_SLIP": "Post-slip-damage HP percentage threshold",
+        "TURN_END_DIE": "Triggered upon defeat/down",
+        "TURN_END_ATTACKED": "Turn-end triggered after being attacked",
+        "TURN_END_HP_SLIP_NUM": "Post-slip-damage HP absolute value threshold",
+        "TURN_END_COUNTER_AT_LEAST": "Turn-end AI counter at least threshold",
+        "TURN_END_COUNTER_AT_MOST": "Turn-end AI counter at most threshold",
+        "TURN_END_SELF_CONDITION": "Turn-end self has specified condition"
+      }
+    },
+    "btl_ai_target": {
+      "doc": "Battle AI target selection modes for btl.ai_algo",
+      "values": {
+        "RAND": "Random valid target",
+        "NEAR": "Nearest target",
+        "FAR": "Farthest target",
+        "ARIA": "Target currently casting Arts",
+        "MANY": "Position hitting the most targets",
+        "SELF": "Target self",
+        "COND": "Target with specified condition",
+        "NOT_COND": "Target without specified condition",
+        "HP": "Target matching HP threshold",
+        "NONE": "No target required",
+        "SUMMON": "Target own summoned unit",
+        "MOST_HP": "Target with highest HP",
+        "LEAST_HP": "Target with lowest HP",
+        "CONCENTRATE_RANDOM": "Lock onto a random target for focused fire",
+        "FEMALE": "Prefer female target",
+        "MALE": "Prefer male target",
+        "AT_FAST": "Target with earliest AT order",
+        "AT_DELAY": "Target with latest AT order",
+        "DEAD_ENEMY": "Target incapacitated ally unit",
+        "MOST_CP": "Target with highest CP",
+        "CHR": "Target specific character ID",
+        "TURN": "Target selected by turn order"
+      }
+    },
+    "btl_summon_flag": {
+      "doc": "Battle summoned unit lifecycle flags for btl.ai_summon",
+      "values": {
+        "DIE_WITH_SUMMONER": "Defeat summoned unit when summoner is incapacitated",
+        "KEEP_ACTOR": "Keep field actor instance after summoned unit is defeated"
+      }
+    },
+    "effect_stop_mode": {
+      "doc": "VFX instance emitter stop modes for effect.stop / effect.release / map.obj_stop_effect",
+      "values": {
+        "ALL": "Immediately destroy all emitters and particles",
+        "LOOPING": "Stop looping emitters and let active particles finish",
+        "AUTOMATIC": "Stop automatic emitters",
+        "ALL_WITH_EVENTS": "Destroy all emitters and trigger stop events",
+        "LOOPING_WITH_EVENTS": "Stop looping emitters and trigger stop events",
+        "AUTOMATIC_WITH_EVENTS": "Stop automatic emitters and trigger stop events"
+      }
+    },
+    "effect_flag": {
+      "doc": "VFX playback, attachment, transform, and trajectory flags for effect.* and map.obj_*_effect",
+      "values": {
+        "FOLLOW_ROTATION": "Follow parent node rotation",
+        "FOLLOW_SCALE": "Follow parent node scale",
+        "ACTOR_ROTATION": "Apply actor world rotation",
+        "FACE_MOVE_DIRECTION": "Face movement direction (or up-Z in between-charas placement)",
+        "FACE_MOVE_DIRECTION_PITCHED": "Face movement direction pitched 90 deg around X (or orient along line)",
+        "SNAP_COLLIDER": "Snap parabolic landing to collider surface",
+        "KEEP_VISIBLE_GROUP": "Remain visible despite group hide",
+        "KEEP_VISIBLE": "Remain visible despite global hide",
+        "FOLLOW_MATRIX": "Inherit full parent world matrix directly",
+        "TILT": "Tilt around horizontal axis toward target elevation",
+        "ACTOR_ALPHA": "Modulate opacity by actor fade and culling",
+        "FIELD_ALPHA": "Modulate opacity by field alpha",
+        "HOMING_HIT_AFTER_DELAY": "Evaluate homing hit only after tracking delay",
+        "FORCE": "Force playback even when effect controller is suspended",
+        "LAYER": "Assign to forced render layer",
+        "PERSISTENT": "Mark effect as persistent",
+        "HIDE_IN_MENU": "Hide effect while in menus or events",
+        "HOMING_TARGET_TOUCH": "Aim homing/jump trajectory at target touch point",
+        "HOMING_CONVERGE": "Converge homing trajectory cubically onto target"
+      }
+    },
+    "menu_kind": {
+      "doc": "Script menu visual kinds for menu.create",
+      "values": {
+        "WINDOW": "Standard list window style",
+        "WINDOW_FRAMED": "Framed list window style",
+        "BUTTON": "Button list style",
+        "BUTTON_ALT": "Alternate button list style"
+      }
+    },
+    "menu_mode": {
+      "doc": "Script menu input and display mode flags for menu.open",
+      "values": {
+        "CANCELABLE": "Allow canceling menu with cancel button (returns -1)",
+        "SILENT_DECIDE": "Mute confirm sound effect",
+        "CLAMP_ENDS": "Clamp cursor at top/bottom ends without wrapping",
+        "HIDEABLE": "Allow toggling menu visibility",
+        "LOG_HELP": "Show message log key help",
+        "NO_PAGE": "Disable page-up/page-down scrolling",
+        "ARROW": "Show scroll arrows",
+        "NO_FADE": "Disable open/close fade transition",
+        "NO_WHEEL": "Disable mouse wheel scrolling",
+        "NO_MOUSE_MOVE": "Disable mouse hover selection",
+        "ALT_VERTICAL": "Enable alternate vertical navigation keys",
+        "IGNORE_HELD_MOVE": "Ignore held directional input on open"
+      }
+    },
+    "portrait_layer": {
+      "doc": "Portrait render layers for portrait.set_render_layer",
+      "values": {
+        "DEFAULT": "Default portrait render layer",
+        "FRONT": "Foreground top render layer"
+      }
+    },
+    "avoice_option": {
+      "doc": "Active voice trigger option flags for avoice.play_general",
+      "values": {
+        "ALWAYS": "Bypass field state, battle, and block-flag checks"
+      }
+    },
+    "ui_cutin_size": {
+      "doc": "Cut-in sprite texture size presets for ui.create_cutin",
+      "values": {
+        "SIZE_256": "256 x 256 texture preset",
+        "SIZE_512": "512 x 512 texture preset",
+        "SIZE_1024": "1024 x 1024 texture preset",
+        "SIZE_1920X1080": "1920 x 1080 fullscreen texture preset"
+      }
+    },
+    "ui_cutin_corner": {
+      "doc": "Cut-in quad vertex corner indices for ui.set_cutin_vertex",
+      "values": {
+        "TOP_LEFT": "Top-left vertex",
+        "TOP_RIGHT": "Top-right vertex",
+        "BOTTOM_LEFT": "Bottom-left vertex",
+        "BOTTOM_RIGHT": "Bottom-right vertex"
+      }
+    },
+    "equip_slot": {
+      "doc": "Character equipment and costume attachment slots for chrstatus.set_equip / chrstatus.reset_equip",
+      "values": {
+        "WEAPON": "Weapon slot",
+        "ARMOR": "Armor slot",
+        "BOOTS": "Boots slot",
+        "ACCESSORY_1": "Accessory slot 1",
+        "ACCESSORY_2": "Accessory slot 2",
+        "COSTUME": "Costume slot",
+        "ATTACH_1": "Attachment slot 1",
+        "ATTACH_2": "Attachment slot 2",
+        "ATTACH_3": "Attachment slot 3",
+        "HAIR": "Hairstyle slot"
+      }
+    },
+    "note_menu_tab": {
+      "doc": "Notebook menu initial tab keys for game.open_note_menu",
+      "values": {
+        "MAIN": "Main / Quest notebook tab",
+        "BATTLE": "Battle notebook tab",
+        "COOK": "Recipe / Cooking notebook tab",
+        "BOOKS": "Books notebook tab",
+        "HELP": "Help / Tutorials tab"
+      }
     }
   },
   "groups": {
@@ -2536,7 +3295,7 @@
         "name": "Target bone node name (empty string = all driven keys)",
         "weight": "Target influence weight (0.0 to 1.0)",
         "duration": "Transition duration in seconds (0 = immediate)",
-        "flags": "Driven-key category filter bitmask (bit 0 = rotation, bit 1 = type 7, bit 2 = dynamic bone)"
+        "flags": "Driven-key category filter bitmask (see sora.chr_driven_key_flag)"
       }
     },
     "sora.chr.set_node_anim_var": {
@@ -2826,7 +3585,7 @@
     "sora.camera.reset_fit_charas": {
       "doc": "Reset the field camera's group-framing approach state or clear its framing character list.",
       "params": {
-        "mode": "Reset mode (1 = no-op, 2 = clear character list only, others = stop approach and reset)"
+        "mode": "Reset mode (see sora.camera_fit_reset_mode)"
       }
     },
     "sora.camera.add_fit_chara": {

@@ -943,6 +943,2067 @@
           "value": 4
         }
       ]
+    },
+    "anime_play_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "LOOP",
+          "value": 1
+        },
+        {
+          "name": "RESTART",
+          "value": 2
+        },
+        {
+          "name": "REMOVE_ALTERNATE",
+          "value": 4
+        },
+        {
+          "name": "QUANTIZE",
+          "value": 8
+        },
+        {
+          "name": "CUT_LAYER",
+          "value": 16
+        },
+        {
+          "name": "MODEL_LOOP",
+          "value": 32
+        }
+      ]
+    },
+    "anime_layer_mode": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "OVERRIDE",
+          "value": 1
+        },
+        {
+          "name": "ROTATION",
+          "value": 2
+        },
+        {
+          "name": "TRANSLATION",
+          "value": 4
+        },
+        {
+          "name": "SCALE",
+          "value": 8
+        }
+      ]
+    },
+    "chr_arm_ik_mode": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "DIRECTION",
+          "value": 1
+        },
+        {
+          "name": "MODEL_AXES",
+          "value": 2
+        },
+        {
+          "name": "ACTIVE",
+          "value": 4
+        },
+        {
+          "name": "NODE_OFFSET",
+          "value": 8
+        },
+        {
+          "name": "KEEP_X",
+          "value": 16
+        },
+        {
+          "name": "KEEP_Y",
+          "value": 32
+        },
+        {
+          "name": "KEEP_Z",
+          "value": 64
+        },
+        {
+          "name": "NODE_POINT",
+          "value": 128
+        },
+        {
+          "name": "NODE_POINT_ALT",
+          "value": 256
+        },
+        {
+          "name": "PARTNER_ALIGN",
+          "value": 512
+        }
+      ]
+    },
+    "chr_constrain_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NODE",
+          "value": 0
+        },
+        {
+          "name": "NODE_NEGATE",
+          "value": 1
+        },
+        {
+          "name": "CURVE",
+          "value": 2
+        },
+        {
+          "name": "CURVE_ABSOLUTE",
+          "value": 3
+        },
+        {
+          "name": "NODE_NEGATE_HORIZONTAL",
+          "value": 4
+        }
+      ]
+    },
+    "chr_attach_model_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "FOLLOW_ANIMATION",
+          "value": 1
+        },
+        {
+          "name": "COLLIDER",
+          "value": 2
+        }
+      ]
+    },
+    "chr_dynamic_bone_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "BY_PARTICLE",
+          "value": 1
+        },
+        {
+          "name": "RECURSIVE",
+          "value": 2
+        },
+        {
+          "name": "REPORT_MISSING",
+          "value": 4
+        }
+      ]
+    },
+    "chr_plane_collider_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "DETACHED",
+          "value": 1
+        }
+      ]
+    },
+    "chr_driven_key_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "ROTATION",
+          "value": 1
+        },
+        {
+          "name": "TRANSLATION",
+          "value": 2
+        },
+        {
+          "name": "DYNAMIC_BONE",
+          "value": 4
+        },
+        {
+          "name": "ALL",
+          "value": 255
+        }
+      ]
+    },
+    "chr_cancel_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "AVOID",
+          "value": 1
+        },
+        {
+          "name": "GENERAL",
+          "value": 2
+        },
+        {
+          "name": "ENCOUNT",
+          "value": 4
+        },
+        {
+          "name": "MOVE",
+          "value": 8
+        },
+        {
+          "name": "HARD_ATTACK",
+          "value": 16
+        },
+        {
+          "name": "ALL",
+          "value": 65535
+        }
+      ]
+    },
+    "chr_attack_input": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "ATTACK",
+          "value": 1
+        },
+        {
+          "name": "AVOID",
+          "value": 2
+        },
+        {
+          "name": "HARD_ATTACK",
+          "value": 4
+        },
+        {
+          "name": "COMBI_ATTACK",
+          "value": 8
+        },
+        {
+          "name": "ALL",
+          "value": 65535
+        }
+      ]
+    },
+    "chr_footstep_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "NO_DISTANCE",
+          "value": 1
+        },
+        {
+          "name": "NO_EFFECT",
+          "value": 2
+        }
+      ]
+    },
+    "chr_joint_space": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "ACTOR",
+          "value": 0
+        },
+        {
+          "name": "LOCAL",
+          "value": 1
+        },
+        {
+          "name": "WORLD",
+          "value": 4
+        }
+      ]
+    },
+    "chr_emotion": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "TALK_0",
+          "value": 0
+        },
+        {
+          "name": "TALK_1",
+          "value": 1
+        },
+        {
+          "name": "SHOP_0",
+          "value": 2
+        },
+        {
+          "name": "SHOP_1",
+          "value": 3
+        },
+        {
+          "name": "REPORT_0",
+          "value": 4
+        },
+        {
+          "name": "REPORT_1",
+          "value": 5
+        },
+        {
+          "name": "CHECK_0",
+          "value": 6
+        },
+        {
+          "name": "CHECK_1",
+          "value": 7
+        },
+        {
+          "name": "FISH_0",
+          "value": 8
+        },
+        {
+          "name": "FISH_1",
+          "value": 9
+        },
+        {
+          "name": "LOOP",
+          "value": 10
+        },
+        {
+          "name": "PA",
+          "value": 22
+        },
+        {
+          "name": "HIYAASE",
+          "value": 23
+        },
+        {
+          "name": "BIKHATE",
+          "value": 24
+        },
+        {
+          "name": "HATENA",
+          "value": 25
+        },
+        {
+          "name": "TEN",
+          "value": 26
+        },
+        {
+          "name": "BIKKURI",
+          "value": 27
+        },
+        {
+          "name": "AOZAME",
+          "value": 28
+        },
+        {
+          "name": "ASE",
+          "value": 29
+        },
+        {
+          "name": "WBIKKURI",
+          "value": 30
+        },
+        {
+          "name": "KIRA",
+          "value": 31
+        },
+        {
+          "name": "LOVE",
+          "value": 32
+        },
+        {
+          "name": "MOYA",
+          "value": 33
+        },
+        {
+          "name": "MUKA",
+          "value": 34
+        },
+        {
+          "name": "RUN",
+          "value": 35
+        },
+        {
+          "name": "SHOCK",
+          "value": 36
+        },
+        {
+          "name": "WAI",
+          "value": 37
+        },
+        {
+          "name": "TERE",
+          "value": 38
+        },
+        {
+          "name": "HATE_UP",
+          "value": 39
+        },
+        {
+          "name": "PIKO",
+          "value": 40
+        },
+        {
+          "name": "ZZZ",
+          "value": 41
+        }
+      ]
+    },
+    "chr_emotion_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "LOOP",
+          "value": 1
+        },
+        {
+          "name": "SILENT",
+          "value": 2
+        },
+        {
+          "name": "OFFSCREEN",
+          "value": 4
+        },
+        {
+          "name": "FOLLOW",
+          "value": 8
+        }
+      ]
+    },
+    "chr_material_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "ICE",
+          "value": 1
+        },
+        {
+          "name": "STONE",
+          "value": 2
+        },
+        {
+          "name": "SILHOUETTE",
+          "value": 3
+        }
+      ]
+    },
+    "chr_stand_type": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "GRAVITY",
+          "value": 0
+        },
+        {
+          "name": "ALIGN",
+          "value": 1
+        },
+        {
+          "name": "SURFACE",
+          "value": 2
+        },
+        {
+          "name": "SURFACE_TILT",
+          "value": 3
+        }
+      ]
+    },
+    "chr_copy_pose_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "ANIMATION",
+          "value": 1
+        },
+        {
+          "name": "TRANSFORM",
+          "value": 2
+        },
+        {
+          "name": "FREEZE",
+          "value": 4
+        }
+      ]
+    },
+    "camera_calc_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "ORBIT",
+          "value": 0
+        },
+        {
+          "name": "FREE",
+          "value": 1
+        }
+      ]
+    },
+    "camera_fit_reset_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "STOP",
+          "value": 0
+        },
+        {
+          "name": "KEEP",
+          "value": 1
+        },
+        {
+          "name": "CLEAR_COLLIDERS",
+          "value": 2
+        }
+      ]
+    },
+    "camera_shake_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "FIXED",
+          "value": 1
+        },
+        {
+          "name": "LOOP",
+          "value": 2
+        },
+        {
+          "name": "TARGET_ONLY",
+          "value": 4
+        }
+      ]
+    },
+    "event_maya_attach_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "PUSH_IN",
+          "value": 2
+        }
+      ]
+    },
+    "event_maya_detach_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "SYNC",
+          "value": 1
+        }
+      ]
+    },
+    "event_gather_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NORMAL",
+          "value": 0
+        },
+        {
+          "name": "PARTY_KEEP",
+          "value": 2
+        },
+        {
+          "name": "SILENT",
+          "value": 3
+        },
+        {
+          "name": "FACE_POINT",
+          "value": 4
+        }
+      ]
+    },
+    "event_gather_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "KEEP_WEAPON",
+          "value": 1
+        }
+      ]
+    },
+    "mes_close_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "FINISH",
+          "value": 0
+        },
+        {
+          "name": "ABORT",
+          "value": 1
+        }
+      ]
+    },
+    "sound_voice_type": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "SUBMIX",
+          "value": 3
+        },
+        {
+          "name": "REVERB",
+          "value": 4
+        },
+        {
+          "name": "DELAY",
+          "value": 5
+        }
+      ]
+    },
+    "sound_filter_type": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "LOW_PASS",
+          "value": 0
+        },
+        {
+          "name": "HIGH_PASS",
+          "value": 1
+        },
+        {
+          "name": "BAND_PASS",
+          "value": 2
+        },
+        {
+          "name": "NOTCH",
+          "value": 3
+        }
+      ]
+    },
+    "sound_reverb_preset": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "DEFAULT",
+          "value": 0
+        },
+        {
+          "name": "GENERIC",
+          "value": 1
+        },
+        {
+          "name": "PADDED_CELL",
+          "value": 2
+        },
+        {
+          "name": "ROOM",
+          "value": 3
+        },
+        {
+          "name": "BATHROOM",
+          "value": 4
+        },
+        {
+          "name": "LIVING_ROOM",
+          "value": 5
+        },
+        {
+          "name": "STONE_ROOM",
+          "value": 6
+        },
+        {
+          "name": "AUDITORIUM",
+          "value": 7
+        },
+        {
+          "name": "CONCERT_HALL",
+          "value": 8
+        },
+        {
+          "name": "CAVE",
+          "value": 9
+        },
+        {
+          "name": "ARENA",
+          "value": 10
+        },
+        {
+          "name": "HANGAR",
+          "value": 11
+        },
+        {
+          "name": "CARPETED_HALLWAY",
+          "value": 12
+        },
+        {
+          "name": "HALLWAY",
+          "value": 13
+        },
+        {
+          "name": "STONE_CORRIDOR",
+          "value": 14
+        },
+        {
+          "name": "ALLEY",
+          "value": 15
+        },
+        {
+          "name": "FOREST",
+          "value": 16
+        },
+        {
+          "name": "CITY",
+          "value": 17
+        },
+        {
+          "name": "MOUNTAINS",
+          "value": 18
+        },
+        {
+          "name": "QUARRY",
+          "value": 19
+        },
+        {
+          "name": "PLAIN",
+          "value": 20
+        },
+        {
+          "name": "PARKING_LOT",
+          "value": 21
+        },
+        {
+          "name": "SEWER_PIPE",
+          "value": 22
+        },
+        {
+          "name": "UNDERWATER",
+          "value": 23
+        },
+        {
+          "name": "SMALL_ROOM",
+          "value": 24
+        },
+        {
+          "name": "MEDIUM_ROOM",
+          "value": 25
+        },
+        {
+          "name": "LARGE_ROOM",
+          "value": 26
+        },
+        {
+          "name": "MEDIUM_HALL",
+          "value": 27
+        },
+        {
+          "name": "LARGE_HALL",
+          "value": 28
+        },
+        {
+          "name": "PLATE",
+          "value": 29
+        }
+      ]
+    },
+    "sound_compressor_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "PEAK",
+          "value": 0
+        },
+        {
+          "name": "RMS",
+          "value": 1
+        }
+      ]
+    },
+    "sound_voice_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "DISABLE_3D",
+          "value": 1
+        }
+      ]
+    },
+    "map_obj_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "NEAR_FADE",
+          "value": 1
+        },
+        {
+          "name": "FAR_CLIP",
+          "value": 2
+        },
+        {
+          "name": "FRUSTUM_CULL",
+          "value": 4
+        },
+        {
+          "name": "FOLLOW_CAMERA",
+          "value": 8
+        },
+        {
+          "name": "STATIC_BATCH",
+          "value": 16
+        },
+        {
+          "name": "COLLISION_BEND",
+          "value": 32
+        },
+        {
+          "name": "NO_SHADOW",
+          "value": 64
+        },
+        {
+          "name": "CAMERA_NEAR_FADE",
+          "value": 128
+        },
+        {
+          "name": "NAV_OBSTACLE",
+          "value": 256
+        },
+        {
+          "name": "NO_COLLISION",
+          "value": 512
+        },
+        {
+          "name": "HIDDEN",
+          "value": 1024
+        },
+        {
+          "name": "DISABLED",
+          "value": 2048
+        },
+        {
+          "name": "HAS_BEHAVIOR",
+          "value": 4096
+        },
+        {
+          "name": "BATTLE_FADED",
+          "value": 16384
+        },
+        {
+          "name": "MULTI_INSTANCE",
+          "value": 32768
+        },
+        {
+          "name": "MIRROR",
+          "value": 65536
+        },
+        {
+          "name": "SWITCH",
+          "value": 4194304
+        },
+        {
+          "name": "GROUND_OFFSET",
+          "value": 8388608
+        },
+        {
+          "name": "BATTLE_HIDE_OBSTACLE",
+          "value": 268435456
+        },
+        {
+          "name": "BATTLE_RESTORE_COLLISION",
+          "value": 536870912
+        },
+        {
+          "name": "MOVED",
+          "value": 1073741824
+        },
+        {
+          "name": "FORCE_BATCH_UPDATE",
+          "value": 2147483648
+        }
+      ]
+    },
+    "map_place_check_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "PLAYER",
+          "value": 0
+        },
+        {
+          "name": "CAMERA",
+          "value": 1
+        },
+        {
+          "name": "CHARA",
+          "value": 2
+        }
+      ]
+    },
+    "map_door_state": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "WAIT",
+          "value": 0
+        },
+        {
+          "name": "WAIT_1",
+          "value": 1
+        },
+        {
+          "name": "WAIT_2",
+          "value": 2
+        }
+      ]
+    },
+    "map_wind_type": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "RADIAL",
+          "value": 0
+        },
+        {
+          "name": "SWIRL_RIGHT",
+          "value": 1
+        },
+        {
+          "name": "SWIRL_LEFT",
+          "value": 2
+        }
+      ]
+    },
+    "map_wind_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "FOLLOW_CHARA",
+          "value": 1
+        },
+        {
+          "name": "GROUP_ONLY",
+          "value": 2
+        }
+      ]
+    },
+    "party_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "GUEST",
+          "value": 1
+        },
+        {
+          "name": "COMPANION",
+          "value": 2
+        },
+        {
+          "name": "ACCOMPANY",
+          "value": 4
+        },
+        {
+          "name": "UNK08",
+          "value": 8
+        },
+        {
+          "name": "FORCED_ATTACKER",
+          "value": 32
+        },
+        {
+          "name": "HIDDEN",
+          "value": 64
+        },
+        {
+          "name": "UNK80",
+          "value": 128
+        },
+        {
+          "name": "ESCORT",
+          "value": 256
+        },
+        {
+          "name": "HIDE_BATTLE_HUD",
+          "value": 512
+        },
+        {
+          "name": "NON_COMBAT",
+          "value": 1024
+        }
+      ]
+    },
+    "party_apply_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "IF_CHANGED",
+          "value": 1
+        },
+        {
+          "name": "KEEP",
+          "value": 4
+        },
+        {
+          "name": "WARP_FACE_LEADER",
+          "value": 8
+        },
+        {
+          "name": "NO_WARP_ANIMATION",
+          "value": 16
+        },
+        {
+          "name": "IMMEDIATE",
+          "value": 32
+        },
+        {
+          "name": "NO_REBUILD",
+          "value": 64
+        }
+      ]
+    },
+    "btl_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "FIRST_STRIKE",
+          "value": 1
+        },
+        {
+          "name": "OVERDRIVE_BONUS",
+          "value": 2
+        },
+        {
+          "name": "DIRECT_STAND_BY",
+          "value": 4
+        },
+        {
+          "name": "EVENT_BATTLE",
+          "value": 8
+        },
+        {
+          "name": "ALLOW_ESCAPE",
+          "value": 16
+        },
+        {
+          "name": "AMBUSH",
+          "value": 32
+        },
+        {
+          "name": "KEEP_ALLY_POSITIONS",
+          "value": 64
+        },
+        {
+          "name": "KEEP_ENEMY_POSITIONS",
+          "value": 128
+        },
+        {
+          "name": "SKIP_FIELD_PARTY_SAVE",
+          "value": 256
+        },
+        {
+          "name": "NO_RESULT",
+          "value": 512
+        },
+        {
+          "name": "MUTE_SE",
+          "value": 4096
+        },
+        {
+          "name": "ALLOW_CONTINUE",
+          "value": 8192
+        },
+        {
+          "name": "KEEP_BATTLE_STATE",
+          "value": 16384
+        },
+        {
+          "name": "DEMO_BATTLE",
+          "value": 524288
+        },
+        {
+          "name": "NO_END_FADE",
+          "value": 1048576
+        },
+        {
+          "name": "SHOW_RESULT",
+          "value": 2097152
+        }
+      ]
+    },
+    "btl_chr_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "AVOID_INVINCIBLE",
+          "value": 1
+        },
+        {
+          "name": "AVOID_BLOCK",
+          "value": 2
+        },
+        {
+          "name": "ESCAPED",
+          "value": 4
+        },
+        {
+          "name": "DEFENDING",
+          "value": 8
+        },
+        {
+          "name": "DAMAGE_REQUESTED",
+          "value": 16
+        },
+        {
+          "name": "OVERDRIVE_READY_EFFECT_PLAYED",
+          "value": 32
+        },
+        {
+          "name": "NO_STUN_DECAY",
+          "value": 64
+        },
+        {
+          "name": "DAMAGE_ANIMATION",
+          "value": 512
+        },
+        {
+          "name": "BONUS_RESPAWN",
+          "value": 2048
+        },
+        {
+          "name": "SKIP_KNOCK_OUT",
+          "value": 8192
+        },
+        {
+          "name": "STUNNED_ON_BATTLE_END",
+          "value": 16384
+        },
+        {
+          "name": "DIRECT_WARP_BACK",
+          "value": 65536
+        },
+        {
+          "name": "NO_AUTO_DOWN",
+          "value": 131072
+        },
+        {
+          "name": "PAUSE_FIELD_STUN",
+          "value": 262144
+        },
+        {
+          "name": "SUMMONER_ONLY_TARGET",
+          "value": 1048576
+        },
+        {
+          "name": "KEEP_STUN_BELOW_MAX",
+          "value": 2097152
+        },
+        {
+          "name": "ALWAYS_MISS",
+          "value": 4194304
+        },
+        {
+          "name": "NO_FIELD_CONDITION_EFFECT",
+          "value": 8388608
+        },
+        {
+          "name": "DISABLE_LOOK",
+          "value": 16777216
+        },
+        {
+          "name": "DEATHBLOW_TRIGGERED",
+          "value": 33554432
+        },
+        {
+          "name": "ALWAYS_ENCOUNTER",
+          "value": 67108864
+        },
+        {
+          "name": "MONSTER_DISABLED",
+          "value": 134217728
+        }
+      ]
+    },
+    "btl_collect_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "PARTY",
+          "value": 1
+        },
+        {
+          "name": "RESERVE",
+          "value": 2
+        },
+        {
+          "name": "OPPONENTS",
+          "value": 4
+        },
+        {
+          "name": "SAME_SIDE",
+          "value": 8
+        },
+        {
+          "name": "SELF_TARGETS",
+          "value": 16
+        },
+        {
+          "name": "SELF",
+          "value": 32
+        },
+        {
+          "name": "GUESTS",
+          "value": 64
+        },
+        {
+          "name": "LIVING_OPPONENTS",
+          "value": 128
+        },
+        {
+          "name": "SKIP_DOWNED_UNLESS_REVIVABLE",
+          "value": 256
+        },
+        {
+          "name": "SUMMONED",
+          "value": 512
+        },
+        {
+          "name": "SUMMONED_NOW",
+          "value": 1024
+        },
+        {
+          "name": "SUB_UNITS",
+          "value": 2048
+        },
+        {
+          "name": "SKIP_INCAPACITATED",
+          "value": 32768
+        }
+      ]
+    },
+    "btl_record_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "RATE_ROLLED",
+          "value": 1
+        },
+        {
+          "name": "CRITICAL",
+          "value": 2
+        },
+        {
+          "name": "ORBMENT",
+          "value": 16
+        },
+        {
+          "name": "FOLLOWER_ATTACK",
+          "value": 32
+        },
+        {
+          "name": "ABSORBED",
+          "value": 64
+        },
+        {
+          "name": "NO_BUFF_EFFECT",
+          "value": 128
+        },
+        {
+          "name": "WAIT_ATTACKER",
+          "value": 256
+        },
+        {
+          "name": "ARTS",
+          "value": 512
+        }
+      ]
+    },
+    "btl_sort_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "DISTANCE_ASC",
+          "value": 0
+        },
+        {
+          "name": "DISTANCE_DESC",
+          "value": 1
+        },
+        {
+          "name": "SHUFFLE",
+          "value": 2
+        },
+        {
+          "name": "LOCAL_X_DESC",
+          "value": 3
+        },
+        {
+          "name": "LOCAL_X_ASC",
+          "value": 4
+        }
+      ]
+    },
+    "btl_skill_scene_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "SAVE_CHARA_FLAGS",
+          "value": 1
+        },
+        {
+          "name": "SAVE_CAMERA",
+          "value": 2
+        },
+        {
+          "name": "HIDE_HUD",
+          "value": 4
+        }
+      ]
+    },
+    "btl_arrange_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "CIRCLE_CENTER",
+          "value": 0
+        },
+        {
+          "name": "CIRCLE",
+          "value": 1
+        },
+        {
+          "name": "CIRCLE_FREE",
+          "value": 2
+        },
+        {
+          "name": "LINE_ALTERNATE",
+          "value": 3
+        },
+        {
+          "name": "LINE",
+          "value": 4
+        }
+      ]
+    },
+    "btl_arrange_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "START_ANGLE",
+          "value": 1
+        },
+        {
+          "name": "FIXED_YAW",
+          "value": 2
+        },
+        {
+          "name": "GROUND",
+          "value": 4
+        },
+        {
+          "name": "SKIP_SLOT",
+          "value": 8
+        }
+      ]
+    },
+    "btl_spot_mode": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "NEAREST",
+          "value": 1
+        },
+        {
+          "name": "FARTHEST",
+          "value": 2
+        }
+      ]
+    },
+    "btl_pull_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "HIT_REACTION",
+          "value": 1
+        }
+      ]
+    },
+    "btl_condition_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "NO_LINK",
+          "value": 1
+        },
+        {
+          "name": "IMMEDIATE",
+          "value": 2
+        },
+        {
+          "name": "HIDE_TURNS",
+          "value": 16
+        },
+        {
+          "name": "NO_SKIP_TICK",
+          "value": 32
+        },
+        {
+          "name": "APPLIED",
+          "value": 128
+        }
+      ]
+    },
+    "btl_result_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "VICTORY",
+          "value": 1
+        },
+        {
+          "name": "GAME_OVER",
+          "value": 2
+        },
+        {
+          "name": "ESCAPE",
+          "value": 3
+        },
+        {
+          "name": "EVENT_DEFEAT",
+          "value": 5
+        }
+      ]
+    },
+    "btl_guide_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "ATTACK_ONLY",
+          "value": 0
+        },
+        {
+          "name": "CRAFT_ONLY",
+          "value": 1
+        },
+        {
+          "name": "ATTACK_CRAFT_ONLY",
+          "value": 2
+        },
+        {
+          "name": "ARTS_ONLY",
+          "value": 3
+        },
+        {
+          "name": "OVERDRIVE_ONLY",
+          "value": 4
+        }
+      ]
+    },
+    "btl_skill_kind": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "CRAFT",
+          "value": 1
+        },
+        {
+          "name": "ARTS",
+          "value": 2
+        },
+        {
+          "name": "SCRAFT",
+          "value": 3
+        },
+        {
+          "name": "ORBMENT",
+          "value": 4
+        },
+        {
+          "name": "ITEM",
+          "value": 5
+        },
+        {
+          "name": "ITEM_SKILL",
+          "value": 6
+        }
+      ]
+    },
+    "btl_element": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "EARTH",
+          "value": 1
+        },
+        {
+          "name": "WATER",
+          "value": 2
+        },
+        {
+          "name": "FIRE",
+          "value": 3
+        },
+        {
+          "name": "WIND",
+          "value": 4
+        },
+        {
+          "name": "TIME",
+          "value": 5
+        },
+        {
+          "name": "SPACE",
+          "value": 6
+        },
+        {
+          "name": "MIRAGE",
+          "value": 7
+        }
+      ]
+    },
+    "btl_ai_cond": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "RANDOM",
+          "value": 0
+        },
+        {
+          "name": "TURN",
+          "value": 1
+        },
+        {
+          "name": "HP",
+          "value": 2
+        },
+        {
+          "name": "FRIEND_HP",
+          "value": 3
+        },
+        {
+          "name": "AFTER_DAMAGE",
+          "value": 4
+        },
+        {
+          "name": "SELF_CONDITION",
+          "value": 5
+        },
+        {
+          "name": "SELF_NOT_CONDITION",
+          "value": 6
+        },
+        {
+          "name": "FRIEND_NUM",
+          "value": 7
+        },
+        {
+          "name": "AT_BONUS",
+          "value": 8
+        },
+        {
+          "name": "SUMMON_COUNT",
+          "value": 9
+        },
+        {
+          "name": "CHECK_FUNCTION",
+          "value": 10
+        },
+        {
+          "name": "SUMMONED_THERE",
+          "value": 12
+        },
+        {
+          "name": "SUMMONED_NOT_THERE",
+          "value": 13
+        },
+        {
+          "name": "HOSTILE_TURN",
+          "value": 14
+        },
+        {
+          "name": "WAIT_TURN",
+          "value": 15
+        },
+        {
+          "name": "WHEN_SBREAK",
+          "value": 16
+        },
+        {
+          "name": "COUNTER_AT_LEAST",
+          "value": 17
+        },
+        {
+          "name": "COUNTER_AT_MOST",
+          "value": 18
+        },
+        {
+          "name": "SCRIPT_FLAG",
+          "value": 19
+        },
+        {
+          "name": "TURN_END_HP",
+          "value": 20
+        },
+        {
+          "name": "TURN_END_COUNT",
+          "value": 21
+        },
+        {
+          "name": "BATTLE_STARTING",
+          "value": 22
+        },
+        {
+          "name": "AFTER_ALL_TURN",
+          "value": 23
+        },
+        {
+          "name": "TURN_END_HP_NUM",
+          "value": 24
+        },
+        {
+          "name": "TURN_END_HP_SLIP",
+          "value": 25
+        },
+        {
+          "name": "TURN_END_DIE",
+          "value": 26
+        },
+        {
+          "name": "TURN_END_ATTACKED",
+          "value": 27
+        },
+        {
+          "name": "TURN_END_HP_SLIP_NUM",
+          "value": 29
+        },
+        {
+          "name": "TURN_END_COUNTER_AT_LEAST",
+          "value": 30
+        },
+        {
+          "name": "TURN_END_COUNTER_AT_MOST",
+          "value": 31
+        },
+        {
+          "name": "TURN_END_SELF_CONDITION",
+          "value": 32
+        }
+      ]
+    },
+    "btl_ai_target": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "RAND",
+          "value": 0
+        },
+        {
+          "name": "NEAR",
+          "value": 1
+        },
+        {
+          "name": "FAR",
+          "value": 2
+        },
+        {
+          "name": "ARIA",
+          "value": 3
+        },
+        {
+          "name": "MANY",
+          "value": 4
+        },
+        {
+          "name": "SELF",
+          "value": 5
+        },
+        {
+          "name": "COND",
+          "value": 7
+        },
+        {
+          "name": "NOT_COND",
+          "value": 8
+        },
+        {
+          "name": "HP",
+          "value": 9
+        },
+        {
+          "name": "NONE",
+          "value": 10
+        },
+        {
+          "name": "SUMMON",
+          "value": 11
+        },
+        {
+          "name": "MOST_HP",
+          "value": 13
+        },
+        {
+          "name": "LEAST_HP",
+          "value": 14
+        },
+        {
+          "name": "CONCENTRATE_RANDOM",
+          "value": 15
+        },
+        {
+          "name": "FEMALE",
+          "value": 16
+        },
+        {
+          "name": "MALE",
+          "value": 17
+        },
+        {
+          "name": "AT_FAST",
+          "value": 18
+        },
+        {
+          "name": "AT_DELAY",
+          "value": 19
+        },
+        {
+          "name": "DEAD_ENEMY",
+          "value": 20
+        },
+        {
+          "name": "MOST_CP",
+          "value": 21
+        },
+        {
+          "name": "CHR",
+          "value": 22
+        },
+        {
+          "name": "TURN",
+          "value": 23
+        }
+      ]
+    },
+    "btl_summon_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "DIE_WITH_SUMMONER",
+          "value": 1
+        },
+        {
+          "name": "KEEP_ACTOR",
+          "value": 2
+        }
+      ]
+    },
+    "effect_stop_mode": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "ALL",
+          "value": 0
+        },
+        {
+          "name": "LOOPING",
+          "value": 1
+        },
+        {
+          "name": "AUTOMATIC",
+          "value": 2
+        },
+        {
+          "name": "ALL_WITH_EVENTS",
+          "value": 3
+        },
+        {
+          "name": "LOOPING_WITH_EVENTS",
+          "value": 4
+        },
+        {
+          "name": "AUTOMATIC_WITH_EVENTS",
+          "value": 5
+        }
+      ]
+    },
+    "effect_flag": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "FOLLOW_ROTATION",
+          "value": 1
+        },
+        {
+          "name": "FOLLOW_SCALE",
+          "value": 2
+        },
+        {
+          "name": "ACTOR_ROTATION",
+          "value": 4
+        },
+        {
+          "name": "FACE_MOVE_DIRECTION",
+          "value": 8
+        },
+        {
+          "name": "FACE_MOVE_DIRECTION_PITCHED",
+          "value": 16
+        },
+        {
+          "name": "SNAP_COLLIDER",
+          "value": 32
+        },
+        {
+          "name": "KEEP_VISIBLE_GROUP",
+          "value": 64
+        },
+        {
+          "name": "KEEP_VISIBLE",
+          "value": 128
+        },
+        {
+          "name": "FOLLOW_MATRIX",
+          "value": 256
+        },
+        {
+          "name": "TILT",
+          "value": 512
+        },
+        {
+          "name": "ACTOR_ALPHA",
+          "value": 1024
+        },
+        {
+          "name": "FIELD_ALPHA",
+          "value": 16384
+        },
+        {
+          "name": "HOMING_HIT_AFTER_DELAY",
+          "value": 32768
+        },
+        {
+          "name": "FORCE",
+          "value": 65536
+        },
+        {
+          "name": "LAYER",
+          "value": 131072
+        },
+        {
+          "name": "PERSISTENT",
+          "value": 262144
+        },
+        {
+          "name": "HIDE_IN_MENU",
+          "value": 524288
+        },
+        {
+          "name": "HOMING_TARGET_TOUCH",
+          "value": 1048576
+        },
+        {
+          "name": "HOMING_CONVERGE",
+          "value": 2097152
+        }
+      ]
+    },
+    "menu_kind": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "WINDOW",
+          "value": 0
+        },
+        {
+          "name": "WINDOW_FRAMED",
+          "value": 1
+        },
+        {
+          "name": "BUTTON",
+          "value": 2
+        },
+        {
+          "name": "BUTTON_ALT",
+          "value": 3
+        }
+      ]
+    },
+    "menu_mode": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "CANCELABLE",
+          "value": 1
+        },
+        {
+          "name": "SILENT_DECIDE",
+          "value": 2
+        },
+        {
+          "name": "CLAMP_ENDS",
+          "value": 4
+        },
+        {
+          "name": "HIDEABLE",
+          "value": 8
+        },
+        {
+          "name": "LOG_HELP",
+          "value": 16
+        },
+        {
+          "name": "NO_PAGE",
+          "value": 32
+        },
+        {
+          "name": "ARROW",
+          "value": 64
+        },
+        {
+          "name": "NO_FADE",
+          "value": 128
+        },
+        {
+          "name": "NO_WHEEL",
+          "value": 256
+        },
+        {
+          "name": "NO_MOUSE_MOVE",
+          "value": 512
+        },
+        {
+          "name": "ALT_VERTICAL",
+          "value": 1024
+        },
+        {
+          "name": "IGNORE_HELD_MOVE",
+          "value": 2048
+        }
+      ]
+    },
+    "portrait_layer": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "DEFAULT",
+          "value": 0
+        },
+        {
+          "name": "FRONT",
+          "value": 1
+        }
+      ]
+    },
+    "avoice_option": {
+      "is_flags": true,
+      "values": [
+        {
+          "name": "ALWAYS",
+          "value": 4
+        }
+      ]
+    },
+    "ui_cutin_size": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "SIZE_256",
+          "value": 0
+        },
+        {
+          "name": "SIZE_512",
+          "value": 1
+        },
+        {
+          "name": "SIZE_1024",
+          "value": 2
+        },
+        {
+          "name": "SIZE_1920X1080",
+          "value": 3
+        }
+      ]
+    },
+    "ui_cutin_corner": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "TOP_LEFT",
+          "value": 0
+        },
+        {
+          "name": "TOP_RIGHT",
+          "value": 1
+        },
+        {
+          "name": "BOTTOM_LEFT",
+          "value": 2
+        },
+        {
+          "name": "BOTTOM_RIGHT",
+          "value": 3
+        }
+      ]
+    },
+    "equip_slot": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "WEAPON",
+          "value": 0
+        },
+        {
+          "name": "ARMOR",
+          "value": 1
+        },
+        {
+          "name": "BOOTS",
+          "value": 2
+        },
+        {
+          "name": "ACCESSORY_1",
+          "value": 3
+        },
+        {
+          "name": "ACCESSORY_2",
+          "value": 4
+        },
+        {
+          "name": "COSTUME",
+          "value": 5
+        },
+        {
+          "name": "ATTACH_1",
+          "value": 6
+        },
+        {
+          "name": "ATTACH_2",
+          "value": 7
+        },
+        {
+          "name": "ATTACH_3",
+          "value": 8
+        },
+        {
+          "name": "HAIR",
+          "value": 9
+        }
+      ]
+    },
+    "note_menu_tab": {
+      "is_flags": false,
+      "values": [
+        {
+          "name": "MAIN",
+          "value": 0
+        },
+        {
+          "name": "BATTLE",
+          "value": 1
+        },
+        {
+          "name": "COOK",
+          "value": 2
+        },
+        {
+          "name": "BOOKS",
+          "value": 3
+        },
+        {
+          "name": "HELP",
+          "value": 4
+        }
+      ]
     }
   }
 }

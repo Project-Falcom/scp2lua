@@ -208,11 +208,138 @@ sora.id = {
     bgm = {},
 }
 
+-- Animation layer blend channel mode flags for chr.set_animeclip_blend_type
+sora.anime_layer_mode = {
+    OVERRIDE = 0x1, -- Override blend mode
+    ROTATION = 0x2, -- Blend rotation channels
+    TRANSLATION = 0x4, -- Blend translation channels
+    SCALE = 0x8, -- Blend scale channels
+}
+
+-- Animation clip playback option flags for chr.play_animeclip / chr.attach_play_animeclip / map.obj_play_animeclip
+sora.anime_play_flag = {
+    LOOP = 0x1, -- Loop playback
+    RESTART = 0x2, -- Restart playback from time zero
+    REMOVE_ALTERNATE = 0x4, -- Remove active alternate animation
+    QUANTIZE = 0x8, -- Quantize sampling time to 30 fps frames
+    CUT_LAYER = 0x10, -- Immediately stop other animations on the same layer without fade-out
+    MODEL_LOOP = 0x20, -- Use loop flag from model-embedded animation metadata
+}
+
 -- Script asynchronous block execution modes for sys.begin_async
 sora.async_mode = {
     NONE = 0, -- Synchronous (non-async)
     NORMAL = 1, -- Normal asynchronous execution
     LOADING = 2, -- Loading-phase asynchronous execution
+}
+
+-- Active voice trigger option flags for avoice.play_general
+sora.avoice_option = {
+    ALWAYS = 0x4, -- Bypass field state, battle, and block-flag checks
+}
+
+-- Battle AI action trigger condition types for btl.ai_algo
+sora.btl_ai_cond = {
+    RANDOM = 0, -- Random probability
+    TURN = 1, -- Turn count condition
+    HP = 2, -- Self HP percentage threshold
+    FRIEND_HP = 3, -- Ally HP percentage threshold
+    AFTER_DAMAGE = 4, -- Triggered after taking damage
+    SELF_CONDITION = 5, -- Self has specified condition
+    SELF_NOT_CONDITION = 6, -- Self does not have specified condition
+    FRIEND_NUM = 7, -- Living ally count condition
+    AT_BONUS = 8, -- Current turn has specified AT bonus
+    SUMMON_COUNT = 9, -- Summoned unit count condition
+    CHECK_FUNCTION = 10, -- Evaluate custom script check function
+    SUMMONED_THERE = 12, -- Specified summon is present
+    SUMMONED_NOT_THERE = 13, -- Specified summon is absent
+    HOSTILE_TURN = 14, -- Hostile turn count condition
+    WAIT_TURN = 15, -- Turns elapsed since last use
+    WHEN_SBREAK = 16, -- Triggered on S-Break interrupt
+    COUNTER_AT_LEAST = 17, -- AI counter greater than or equal to threshold
+    COUNTER_AT_MOST = 18, -- AI counter less than or equal to threshold
+    SCRIPT_FLAG = 19, -- Specified global script flag is set
+    TURN_END_HP = 20, -- Turn-end self HP threshold
+    TURN_END_COUNT = 21, -- Turn-end count condition
+    BATTLE_STARTING = 22, -- Battle start timing
+    AFTER_ALL_TURN = 23, -- Total battle turn count condition
+    TURN_END_HP_NUM = 24, -- Turn-end self HP absolute value threshold
+    TURN_END_HP_SLIP = 25, -- Post-slip-damage HP percentage threshold
+    TURN_END_DIE = 26, -- Triggered upon defeat/down
+    TURN_END_ATTACKED = 27, -- Turn-end triggered after being attacked
+    TURN_END_HP_SLIP_NUM = 29, -- Post-slip-damage HP absolute value threshold
+    TURN_END_COUNTER_AT_LEAST = 30, -- Turn-end AI counter at least threshold
+    TURN_END_COUNTER_AT_MOST = 31, -- Turn-end AI counter at most threshold
+    TURN_END_SELF_CONDITION = 32, -- Turn-end self has specified condition
+}
+
+-- Battle AI target selection modes for btl.ai_algo
+sora.btl_ai_target = {
+    RAND = 0, -- Random valid target
+    NEAR = 1, -- Nearest target
+    FAR = 2, -- Farthest target
+    ARIA = 3, -- Target currently casting Arts
+    MANY = 4, -- Position hitting the most targets
+    SELF = 5, -- Target self
+    COND = 7, -- Target with specified condition
+    NOT_COND = 8, -- Target without specified condition
+    HP = 9, -- Target matching HP threshold
+    NONE = 10, -- No target required
+    SUMMON = 11, -- Target own summoned unit
+    MOST_HP = 13, -- Target with highest HP
+    LEAST_HP = 14, -- Target with lowest HP
+    CONCENTRATE_RANDOM = 15, -- Lock onto a random target for focused fire
+    FEMALE = 16, -- Prefer female target
+    MALE = 17, -- Prefer male target
+    AT_FAST = 18, -- Target with earliest AT order
+    AT_DELAY = 19, -- Target with latest AT order
+    DEAD_ENEMY = 20, -- Target incapacitated ally unit
+    MOST_CP = 21, -- Target with highest CP
+    CHR = 22, -- Target specific character ID
+    TURN = 23, -- Target selected by turn order
+}
+
+-- Battle character arrangement option flags for btl.arrange_chr
+sora.btl_arrange_flag = {
+    START_ANGLE = 0x1, -- Use custom starting yaw angle
+    FIXED_YAW = 0x2, -- Keep fixed facing yaw instead of facing center
+    GROUND = 0x4, -- Snap arranged positions to ground via raycast
+    SKIP_SLOT = 0x8, -- Skip unoccupied formation slots
+}
+
+-- Battle character arrangement formation modes for btl.arrange_chr
+sora.btl_arrange_mode = {
+    CIRCLE_CENTER = 0, -- First character at center, remaining arranged in a circle
+    CIRCLE = 1, -- Arrange all characters evenly around center circle
+    CIRCLE_FREE = 2, -- Arrange in circle with free-spot collision avoidance
+    LINE_ALTERNATE = 3, -- Arrange in a horizontal line alternating left and right from center
+    LINE = 4, -- Arrange sequentially centered in a line
+}
+
+-- Battle character object behavior flags for btl.chr_set_flag / btl.chr_reset_flag / btl.chr_check_flag
+sora.btl_chr_flag = {
+    AVOID_INVINCIBLE = 0x1, -- Evade invincibility active
+    AVOID_BLOCK = 0x2, -- Evade block window active
+    ESCAPED = 0x4, -- Character has escaped battle
+    DEFENDING = 0x8, -- Character is defending
+    DAMAGE_REQUESTED = 0x10, -- Damage reaction requested
+    OVERDRIVE_READY_EFFECT_PLAYED = 0x20, -- Overdrive ready effect already played
+    NO_STUN_DECAY = 0x40, -- Disable natural stun gauge decay
+    DAMAGE_ANIMATION = 0x200, -- Playing hit-damage animation
+    BONUS_RESPAWN = 0x800, -- Eligible for bonus respawn
+    SKIP_KNOCK_OUT = 0x2000, -- Skip knock-out defeat sequence
+    STUNNED_ON_BATTLE_END = 0x4000, -- Retain stunned state on battle end
+    DIRECT_WARP_BACK = 0x10000, -- Warp directly back to standby position
+    NO_AUTO_DOWN = 0x20000, -- Prevent automatic incapacitation at zero HP
+    PAUSE_FIELD_STUN = 0x40000, -- Pause field-action stun timer
+    SUMMONER_ONLY_TARGET = 0x100000, -- Restrict targeting to summoner only
+    KEEP_STUN_BELOW_MAX = 0x200000, -- Clamp stun gauge below maximum to prevent break
+    ALWAYS_MISS = 0x400000, -- Force all incoming attacks to miss
+    NO_FIELD_CONDITION_EFFECT = 0x800000, -- Suppress field-action condition VFX
+    DISABLE_LOOK = 0x1000000, -- Disable automatic look-at targeting
+    DEATHBLOW_TRIGGERED = 0x2000000, -- Deathblow effect triggered
+    ALWAYS_ENCOUNTER = 0x4000000, -- Force battle encounter on contact
+    MONSTER_DISABLED = 0x8000000, -- Disable field monster battle object
 }
 
 -- Battle character runtime info query IDs for btl.get_chr_info
@@ -228,10 +355,142 @@ sora.btl_chr_info = {
     UNLOCKED_RECIPE_ITEM_ID = 16, -- Unlocked recipe item ID
 }
 
+-- Battle character collection filter flags for btl.chr_list_init
+sora.btl_collect_flag = {
+    PARTY = 0x1, -- Include active party members
+    RESERVE = 0x2, -- Include reserve party members
+    OPPONENTS = 0x4, -- Include opposing side characters
+    SAME_SIDE = 0x8, -- Include same-side characters
+    SELF_TARGETS = 0x10, -- Include currently selected targets
+    SELF = 0x20, -- Include self
+    GUESTS = 0x40, -- Include guest characters
+    LIVING_OPPONENTS = 0x80, -- Include living opposing characters
+    SKIP_DOWNED_UNLESS_REVIVABLE = 0x100, -- Exclude downed characters unless revivable
+    SUMMONED = 0x200, -- Include summoned units
+    SUMMONED_NOW = 0x400, -- Include units summoned in current action
+    SUB_UNITS = 0x800, -- Include sub-units
+    SKIP_INCAPACITATED = 0x8000, -- Exclude all incapacitated characters
+}
+
+-- Battle condition application flags for btl.set_condition
+sora.btl_condition_flag = {
+    NO_LINK = 0x1, -- Do not propagate to linked units
+    IMMEDIATE = 0x2, -- Apply condition effect immediately
+    HIDE_TURNS = 0x10, -- Hide remaining turn count on HUD
+    NO_SKIP_TICK = 0x20, -- Do not skip the first turn-tick decrement
+    APPLIED = 0x80, -- Mark condition entry as applied
+}
+
+-- Septium element types for btl.ai_skill
+sora.btl_element = {
+    NONE = 0, -- None
+    EARTH = 1, -- Earth
+    WATER = 2, -- Water
+    FIRE = 3, -- Fire
+    WIND = 4, -- Wind
+    TIME = 5, -- Time
+    SPACE = 6, -- Space
+    MIRAGE = 7, -- Mirage
+}
+
+-- Global battle rules and state flags for btl.start / btl.check_flag
+sora.btl_flag = {
+    FIRST_STRIKE = 0x1, -- Player first-strike advantage
+    OVERDRIVE_BONUS = 0x2, -- Grant overdrive gauge bonus on start
+    DIRECT_STAND_BY = 0x4, -- Enter battle directly in standby formation
+    EVENT_BATTLE = 0x8, -- Story event battle
+    ALLOW_ESCAPE = 0x10, -- Allow escaping from battle
+    AMBUSH = 0x20, -- Enemy ambush disadvantage
+    KEEP_ALLY_POSITIONS = 0x40, -- Keep ally field positions on battle start
+    KEEP_ENEMY_POSITIONS = 0x80, -- Keep enemy field positions on battle start
+    SKIP_FIELD_PARTY_SAVE = 0x100, -- Skip saving field party positions before battle
+    NO_RESULT = 0x200, -- Skip post-battle result screen
+    MUTE_SE = 0x1000, -- Mute battle sound effects
+    ALLOW_CONTINUE = 0x2000, -- Allow continue/retry on defeat
+    KEEP_BATTLE_STATE = 0x4000, -- Preserve previous battle weakness and state
+    DEMO_BATTLE = 0x80000, -- Demo battle mode
+    NO_END_FADE = 0x100000, -- Skip fade-out transition on battle end
+    SHOW_RESULT = 0x200000, -- Force showing battle result screen
+}
+
+-- Battle command button highlight guide modes for btl.high_light_ui
+sora.btl_guide_mode = {
+    ATTACK_ONLY = 0, -- Highlight Attack command only
+    CRAFT_ONLY = 1, -- Highlight Craft command only
+    ATTACK_CRAFT_ONLY = 2, -- Highlight Attack and Craft commands only
+    ARTS_ONLY = 3, -- Highlight Arts command only
+    OVERDRIVE_ONLY = 4, -- Highlight Overdrive command only
+}
+
 -- Combat mode bitmask for btl.is_battle
 sora.btl_mode = {
     TURN_BATTLE = 0x1, -- Command turn-based battle
     FIELD_ACTION = 0x2, -- Field action combat
+}
+
+-- Battle pull/attract option flags for btl.absorb
+sora.btl_pull_flag = {
+    HIT_REACTION = 0x1, -- Trigger target hit reaction when pull lands
+}
+
+-- Battle skill apply action-record flags for btl.damage / btl.damage_0_2
+sora.btl_record_flag = {
+    RATE_ROLLED = 0x1, -- Probability roll already evaluated
+    CRITICAL = 0x2, -- Mark record as critical hit
+    ORBMENT = 0x10, -- Mark record as orbment-triggered
+    FOLLOWER_ATTACK = 0x20, -- Mark record as follower attack (enlarged popup)
+    ABSORBED = 0x40, -- Mark record as absorbed
+    NO_BUFF_EFFECT = 0x80, -- Suppress buff/debuff popup visual effect
+    WAIT_ATTACKER = 0x100, -- Defer popup until attacker signals release
+    ARTS = 0x200, -- Mark record as arts damage
+}
+
+-- Forced battle outcome modes for btl.force_end
+sora.btl_result_mode = {
+    NONE = 0, -- Clear forced result mode
+    VICTORY = 1, -- Force battle victory
+    GAME_OVER = 2, -- Force game over
+    ESCAPE = 3, -- Force battle escape
+    EVENT_DEFEAT = 5, -- Force story event defeat without game over
+}
+
+-- Battle skill categories for btl.ai_skill
+sora.btl_skill_kind = {
+    NONE = 0, -- None / basic attack
+    CRAFT = 1, -- Craft
+    ARTS = 2, -- Arts
+    SCRAFT = 3, -- S-Craft
+    ORBMENT = 4, -- Orbment special skill
+    ITEM = 5, -- Item use
+    ITEM_SKILL = 6, -- Item-triggered skill
+}
+
+-- Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end
+sora.btl_skill_scene_flag = {
+    SAVE_CHARA_FLAGS = 0x1, -- Save or restore field character state flags
+    SAVE_CAMERA = 0x2, -- Save or restore pre-cutscene camera state
+    HIDE_HUD = 0x4, -- Hide or restore battle HUD
+}
+
+-- Battle target list sort modes for btl.sort_target
+sora.btl_sort_mode = {
+    DISTANCE_ASC = 0, -- Sort by horizontal distance ascending (nearest first)
+    DISTANCE_DESC = 1, -- Sort by horizontal distance descending (farthest first)
+    SHUFFLE = 2, -- Shuffle target list randomly
+    LOCAL_X_DESC = 3, -- Sort by actor-local X descending
+    LOCAL_X_ASC = 4, -- Sort by actor-local X ascending
+}
+
+-- Battle free-spot search preference flags for btl.chr_find_position_to_put
+sora.btl_spot_mode = {
+    NEAREST = 0x1, -- Prefer the nearest valid free spot
+    FARTHEST = 0x2, -- Prefer the farthest valid free spot
+}
+
+-- Battle summoned unit lifecycle flags for btl.ai_summon
+sora.btl_summon_flag = {
+    DIE_WITH_SUMMONER = 0x1, -- Defeat summoned unit when summoner is incapacitated
+    KEEP_ACTOR = 0x2, -- Keep field actor instance after summoned unit is defeated
 }
 
 -- Global battle system info query IDs for btl.get_sys_info
@@ -248,6 +507,19 @@ sora.btl_sys_info = {
     MOVE_SKILL_REACHABLE = 11, -- Whether target is reachable after skill approach
 }
 
+-- Camera calculation modes for camera.set_calc_mode
+sora.camera_calc_mode = {
+    ORBIT = 0, -- Orbit mode around target point
+    FREE = 1, -- Free camera mode computing target from eye position
+}
+
+-- Multi-character camera fit reset modes for camera.reset_fit_charas
+sora.camera_fit_reset_mode = {
+    STOP = 0, -- Stop fitting and clear target tracking
+    KEEP = 1, -- Keep current fit camera state
+    CLEAR_COLLIDERS = 2, -- Clear registered fit colliders while retaining fit
+}
+
 -- Camera channel bitmask for camera.wait and camera.pop_status
 sora.camera_part = {
     TARGET = 0x1, -- Look-at target position
@@ -256,6 +528,126 @@ sora.camera_part = {
     DISTANCE = 0x8, -- Camera distance
     FOV = 0x10, -- Camera field of view
     ALL = 0xFFFF, -- All camera channels
+}
+
+-- Camera vibration flags for camera.vibrate
+sora.camera_shake_flag = {
+    FIXED = 0x1, -- Use fixed amplitude vector instead of randomized impulses
+    LOOP = 0x2, -- Loop vibration continuously until stopped
+    TARGET_ONLY = 0x4, -- Shake camera target point only without shifting eye position
+}
+
+-- Character arm IK target mode flags for chr.set_arm_ik_target_pos
+sora.chr_arm_ik_mode = {
+    DIRECTION = 0x1, -- Target effector position plus actor-rotated direction offset
+    MODEL_AXES = 0x2, -- Replace unlocked axes with target direction in model space
+    ACTIVE = 0x4, -- Activate arm IK controller
+    NODE_OFFSET = 0x8, -- Target attached node position plus actor-rotated offset
+    KEEP_X = 0x10, -- Keep original effector X component
+    KEEP_Y = 0x20, -- Keep original effector Y component
+    KEEP_Z = 0x40, -- Keep original effector Z component
+    NODE_POINT = 0x80, -- Target local point on attached node
+    NODE_POINT_ALT = 0x100, -- Target local point on attached node (alternate mode)
+    PARTNER_ALIGN = 0x200, -- Align partner arm effector orientation to node reference point
+}
+
+-- Character attachment model load flags for chr.attach_load_model
+sora.chr_attach_model_flag = {
+    FOLLOW_ANIMATION = 0x1, -- Synchronize attachment with actor animation state
+    COLLIDER = 0x2, -- Enable collider on attached model
+}
+
+-- Player follow-up attack input flags for chr.allow_next_attack / chr.allow_next_attack_input
+sora.chr_attack_input = {
+    ATTACK = 0x1, -- Normal attack (also enables combi attack)
+    AVOID = 0x2, -- Dodge/evade action
+    HARD_ATTACK = 0x4, -- Charged strong attack
+    COMBI_ATTACK = 0x8, -- Combi attack
+    ALL = 0xFFFF, -- Allow all follow-up combat inputs
+}
+
+-- Player action cancel permission mask for chr.allow_controll
+sora.chr_cancel_flag = {
+    AVOID = 0x1, -- Allow canceling with dodge/evade
+    GENERAL = 0x2, -- Allow general actions (talk, attack, combi, leader switch, menus)
+    ENCOUNT = 0x4, -- Allow initiating turn-based shard battle
+    MOVE = 0x8, -- Allow canceling with movement
+    HARD_ATTACK = 0x10, -- Allow canceling with charged strong attack
+    ALL = 0xFFFF, -- Allow all player controls and cancels
+}
+
+-- Character node offset follower modes for chr.start_constrain_move
+sora.chr_constrain_mode = {
+    NODE = 0, -- Offset from node relative to model root
+    NODE_NEGATE = 1, -- Negated offset from node relative to model root
+    CURVE = 2, -- Delta from animation layer translation curve targeting node
+    CURVE_ABSOLUTE = 3, -- Start position plus absolute translation curve value
+    NODE_NEGATE_HORIZONTAL = 4, -- Negate horizontal components of node offset relative to model root
+}
+
+-- Character pose copy flags for chr.clone_state
+sora.chr_copy_pose_flag = {
+    ANIMATION = 0x1, -- Copy active animation clips, times, and playback speeds across layers
+    TRANSFORM = 0x2, -- Copy position and rotation and reset dynamic bones
+    FREEZE = 0x4, -- Freeze copied animation speed to zero
+}
+
+-- Driven key influence channel filter flags for chr.set_driven_key_influence
+sora.chr_driven_key_flag = {
+    ROTATION = 0x1, -- Apply to rotation driven keys
+    TRANSLATION = 0x2, -- Apply to translation driven keys
+    DYNAMIC_BONE = 0x4, -- Apply to dynamic bone driven keys
+    ALL = 0xFF, -- Apply to all driven key types
+}
+
+-- Dynamic bone influence options for chr.set_dynamic_bone_influence
+sora.chr_dynamic_bone_flag = {
+    BY_PARTICLE = 0x1, -- Match by particle node name instead of dynamic bone group name
+    RECURSIVE = 0x2, -- Apply recursively to target particle and descendants
+    REPORT_MISSING = 0x4, -- Log debug warning when target bone or node is missing
+}
+
+-- Character overhead balloon and emotion icon IDs for chr.show_emotion
+sora.chr_emotion = {
+    TALK_0 = 0, -- Talk icon (style 0)
+    TALK_1 = 1, -- Talk icon (style 1)
+    SHOP_0 = 2, -- Shop icon (style 0)
+    SHOP_1 = 3, -- Shop icon (style 1)
+    REPORT_0 = 4, -- Report icon (style 0)
+    REPORT_1 = 5, -- Report icon (style 1)
+    CHECK_0 = 6, -- Inspect icon (style 0)
+    CHECK_1 = 7, -- Inspect icon (style 1)
+    FISH_0 = 8, -- Fishing icon (style 0)
+    FISH_1 = 9, -- Fishing icon (style 1)
+    LOOP = 10, -- Generic looping balloon icon
+    PA = 22, -- Idea flash emotion (emo_pa)
+    HIYAASE = 23, -- Cold sweat emotion (emo_hiyaase)
+    BIKHATE = 24, -- Surprised question !? emotion (emo_bikhate)
+    HATENA = 25, -- Question ? emotion (emo_hatena)
+    TEN = 26, -- Silence ellipsis ... emotion (emo_ten)
+    BIKKURI = 27, -- Exclamation ! emotion (emo_bikkuri)
+    AOZAME = 28, -- Gloom/pale lines emotion (emo_aozame)
+    ASE = 29, -- Sweat drop emotion (emo_ase)
+    WBIKKURI = 30, -- Double exclamation !! emotion (emo_wbikkuri)
+    KIRA = 31, -- Sparkle emotion (emo_kira)
+    LOVE = 32, -- Heart/love emotion (emo_love)
+    MOYA = 33, -- Gloomy cloud emotion (emo_moya)
+    MUKA = 34, -- Anger vein emotion (emo_muka)
+    RUN = 35, -- Happy music note emotion (emo_run)
+    SHOCK = 36, -- Shock emotion (emo_shock)
+    WAI = 37, -- Excited/joy emotion (emo_wai)
+    TERE = 38, -- Blush/shy emotion (emo_tere)
+    HATE_UP = 39, -- Sustained question emotion (emo_hate_up)
+    PIKO = 40, -- Lightbulb ping emotion (emo_piko)
+    ZZZ = 41, -- Sleeping Zzz emotion (emo_zzz)
+}
+
+-- Character emotion balloon open flags for chr.show_emotion
+sora.chr_emotion_flag = {
+    LOOP = 0x1, -- Transition to looping clip and remain visible
+    SILENT = 0x2, -- Suppress default emotion sound effect
+    OFFSCREEN = 0x4, -- Render on the character's offscreen view camera
+    FOLLOW = 0x8, -- Continuously follow character position every frame
 }
 
 -- Character actor state flag bits
@@ -285,6 +677,12 @@ sora.chr_flag = {
     SKIP_TALKED = 0x800000, -- Skip this character when batch-marking talked flags
     NO_ACTOR_PUSH = 0x4000000, -- Disable actor-to-actor push separation
     DISABLE_SUB_COLLIDER = 0x8000000, -- Disable secondary character collider
+}
+
+-- Character footstep event option flags for chr.add_foot_step
+sora.chr_footstep_flag = {
+    NO_DISTANCE = 0x1, -- Skip camera distance and occlusion culling
+    NO_EFFECT = 0x2, -- Suppress footstep VFX while still playing sound
 }
 
 -- Character movement gait animation types
@@ -339,6 +737,21 @@ sora.chr_info = {
     IS_LOADED = 40, -- Whether character model assets are loaded
 }
 
+-- Character joint position query coordinate space for chr.get_joint_pos
+sora.chr_joint_space = {
+    ACTOR = 0, -- Position relative to the actor's world transform
+    LOCAL = 1, -- Node's own local translation
+    WORLD = 4, -- World-space position
+}
+
+-- Character condition material override modes for chr.replace_material
+sora.chr_material_mode = {
+    NONE = 0, -- Clear material override and restore original materials
+    ICE = 1, -- Freeze ice material override
+    STONE = 2, -- Petrify stone material override
+    SILHOUETTE = 3, -- Silhouette material override
+}
+
 -- Character movement controller behavior flags
 sora.chr_move_flag = {
     TARGET = 0x1, -- Move toward target position
@@ -370,6 +783,19 @@ sora.chr_move_flag = {
     NO_WALK_START = 0x4000000, -- Skip walk-start and walk-turn animations
     NO_END_ANIMATION = 0x8000000, -- Skip stop-end animation on arrival
     GRAVITY_SNAP = 0x10000000, -- Always snap to ground under gravity
+}
+
+-- Dynamic bone plane collider flags for chr.create_dynamic_bone_collider_plane
+sora.chr_plane_collider_flag = {
+    DETACHED = 0x1, -- Create plane collider detached from any bone node
+}
+
+-- Character ground alignment and gravity modes for chr.set_stand_type
+sora.chr_stand_type = {
+    GRAVITY = 0, -- Standard gravity ground mode
+    ALIGN = 1, -- Align height directly to ground
+    SURFACE = 2, -- Align rotation to terrain surface normal
+    SURFACE_TILT = 3, -- Tilt-blended terrain surface alignment
 }
 
 -- Character turn controller behavior flags
@@ -419,11 +845,81 @@ sora.curve = {
     SPLINE = 7, -- Spline curve (camera keyframe path)
 }
 
+-- VFX playback, attachment, transform, and trajectory flags for effect.* and map.obj_*_effect
+sora.effect_flag = {
+    FOLLOW_ROTATION = 0x1, -- Follow parent node rotation
+    FOLLOW_SCALE = 0x2, -- Follow parent node scale
+    ACTOR_ROTATION = 0x4, -- Apply actor world rotation
+    FACE_MOVE_DIRECTION = 0x8, -- Face movement direction (or up-Z in between-charas placement)
+    FACE_MOVE_DIRECTION_PITCHED = 0x10, -- Face movement direction pitched 90 deg around X (or orient along line)
+    SNAP_COLLIDER = 0x20, -- Snap parabolic landing to collider surface
+    KEEP_VISIBLE_GROUP = 0x40, -- Remain visible despite group hide
+    KEEP_VISIBLE = 0x80, -- Remain visible despite global hide
+    FOLLOW_MATRIX = 0x100, -- Inherit full parent world matrix directly
+    TILT = 0x200, -- Tilt around horizontal axis toward target elevation
+    ACTOR_ALPHA = 0x400, -- Modulate opacity by actor fade and culling
+    FIELD_ALPHA = 0x4000, -- Modulate opacity by field alpha
+    HOMING_HIT_AFTER_DELAY = 0x8000, -- Evaluate homing hit only after tracking delay
+    FORCE = 0x10000, -- Force playback even when effect controller is suspended
+    LAYER = 0x20000, -- Assign to forced render layer
+    PERSISTENT = 0x40000, -- Mark effect as persistent
+    HIDE_IN_MENU = 0x80000, -- Hide effect while in menus or events
+    HOMING_TARGET_TOUCH = 0x100000, -- Aim homing/jump trajectory at target touch point
+    HOMING_CONVERGE = 0x200000, -- Converge homing trajectory cubically onto target
+}
+
 -- VFX resource slot load modes for effect.load
 sora.effect_load = {
     NORMAL = 0, -- Normal load
     REPLACE = 1, -- Force unload existing slot and replace
     WAIT_FREE = 2, -- Wait until slot is free before loading
+}
+
+-- VFX instance emitter stop modes for effect.stop / effect.release / map.obj_stop_effect
+sora.effect_stop_mode = {
+    ALL = 0, -- Immediately destroy all emitters and particles
+    LOOPING = 1, -- Stop looping emitters and let active particles finish
+    AUTOMATIC = 2, -- Stop automatic emitters
+    ALL_WITH_EVENTS = 3, -- Destroy all emitters and trigger stop events
+    LOOPING_WITH_EVENTS = 4, -- Stop looping emitters and trigger stop events
+    AUTOMATIC_WITH_EVENTS = 5, -- Stop automatic emitters and trigger stop events
+}
+
+-- Character equipment and costume attachment slots for chrstatus.set_equip / chrstatus.reset_equip
+sora.equip_slot = {
+    WEAPON = 0, -- Weapon slot
+    ARMOR = 1, -- Armor slot
+    BOOTS = 2, -- Boots slot
+    ACCESSORY_1 = 3, -- Accessory slot 1
+    ACCESSORY_2 = 4, -- Accessory slot 2
+    COSTUME = 5, -- Costume slot
+    ATTACH_1 = 6, -- Attachment slot 1
+    ATTACH_2 = 7, -- Attachment slot 2
+    ATTACH_3 = 8, -- Attachment slot 3
+    HAIR = 9, -- Hairstyle slot
+}
+
+-- Party talk-ready gathering option flags for event.party_charas_ready_to_talk
+sora.event_gather_flag = {
+    KEEP_WEAPON = 0x1, -- Keep weapons drawn instead of sheathing
+}
+
+-- Party talk-ready gathering modes for event.party_charas_ready_to_talk
+sora.event_gather_mode = {
+    NORMAL = 0, -- Standard gather facing talk target
+    PARTY_KEEP = 2, -- Gather while preserving party formation
+    SILENT = 3, -- Silent gather without movement transitions
+    FACE_POINT = 4, -- Gather facing the specified point
+}
+
+-- Cutscene camera attach option flags for event.maya_scene_attach_camera
+sora.event_maya_attach_flag = {
+    PUSH_IN = 0x2, -- Push current camera state onto stack before attaching
+}
+
+-- Cutscene camera detach option flags for event.maya_scene_detach_camera
+sora.event_maya_detach_flag = {
+    SYNC = 0x1, -- Synchronize final cutscene camera transform back to main camera
 }
 
 -- Scripted event and talk modes
@@ -440,6 +936,89 @@ sora.fade_mode = {
     BLACK = 0, -- Fade to/from black
     WHITE = 1, -- Fade to/from white
     TARGET = 2, -- Cross-fade using captured screen target
+}
+
+-- Map door object preset states for map.obj_set_door_state
+sora.map_door_state = {
+    WAIT = 0, -- Closed idle state (Wait)
+    WAIT_1 = 1, -- Open side-1 hold state (Wait1)
+    WAIT_2 = 2, -- Open side-2 hold state (Wait2)
+}
+
+-- Map object state flags for map.obj_set_flag / map.obj_reset_flag
+sora.map_obj_flag = {
+    NEAR_FADE = 0x1, -- Enable near-distance fade
+    FAR_CLIP = 0x2, -- Use far clip distance for shadow casting
+    FRUSTUM_CULL = 0x4, -- Enable frustum culling
+    FOLLOW_CAMERA = 0x8, -- Follow camera position (excluded from shadows)
+    STATIC_BATCH = 0x10, -- Managed by static mesh batching
+    COLLISION_BEND = 0x20, -- Bend on character collision
+    NO_SHADOW = 0x40, -- Disable shadow casting
+    CAMERA_NEAR_FADE = 0x80, -- Camera near-fade suppression flag
+    NAV_OBSTACLE = 0x100, -- Register collider as navigation obstacle
+    NO_COLLISION = 0x200, -- Disable collision and exclude from nav obstacles
+    HIDDEN = 0x400, -- Hide object rendering
+    DISABLED = 0x800, -- Disable object (hidden, no collision, inactive)
+    HAS_BEHAVIOR = 0x1000, -- Attached to an interactive/breakable behavior component
+    BATTLE_FADED = 0x4000, -- Faded out as battle-hidden obstacle
+    MULTI_INSTANCE = 0x8000, -- Render multiple instances via matrix list
+    MIRROR = 0x10000, -- Mirror reflection surface object
+    SWITCH = 0x400000, -- Switch-type breakable object (triggers open instead of shattering)
+    GROUND_OFFSET = 0x800000, -- Carry standing characters with object movement
+    BATTLE_HIDE_OBSTACLE = 0x10000000, -- Automatically fade out obstacle when entering battle
+    BATTLE_RESTORE_COLLISION = 0x20000000, -- Restore collision cleared on battle entry
+    MOVED = 0x40000000, -- Static batch object moved and needs update
+    FORCE_BATCH_UPDATE = 0x80000000, -- Force per-frame static batch transform update
+}
+
+-- Map place/region check anchor modes for map.set_place_check_mode
+sora.map_place_check_mode = {
+    PLAYER = 0, -- Track active player character position
+    CAMERA = 1, -- Track active camera position
+    CHARA = 2, -- Track specified character position
+}
+
+-- Map wind field option flags for map.add_wind_field
+sora.map_wind_flag = {
+    FOLLOW_CHARA = 0x1, -- Follow bound character position and rotation
+    GROUP_ONLY = 0x2, -- Affect only queries matching the wind group ID
+}
+
+-- Map wind field force types for map.add_wind_field
+sora.map_wind_type = {
+    RADIAL = 0, -- Radial outward wind force
+    SWIRL_RIGHT = 1, -- Clockwise tangential swirl wind
+    SWIRL_LEFT = 2, -- Counter-clockwise tangential swirl wind
+}
+
+-- Script menu visual kinds for menu.create
+sora.menu_kind = {
+    WINDOW = 0, -- Standard list window style
+    WINDOW_FRAMED = 1, -- Framed list window style
+    BUTTON = 2, -- Button list style
+    BUTTON_ALT = 3, -- Alternate button list style
+}
+
+-- Script menu input and display mode flags for menu.open
+sora.menu_mode = {
+    CANCELABLE = 0x1, -- Allow canceling menu with cancel button (returns -1)
+    SILENT_DECIDE = 0x2, -- Mute confirm sound effect
+    CLAMP_ENDS = 0x4, -- Clamp cursor at top/bottom ends without wrapping
+    HIDEABLE = 0x8, -- Allow toggling menu visibility
+    LOG_HELP = 0x10, -- Show message log key help
+    NO_PAGE = 0x20, -- Disable page-up/page-down scrolling
+    ARROW = 0x40, -- Show scroll arrows
+    NO_FADE = 0x80, -- Disable open/close fade transition
+    NO_WHEEL = 0x100, -- Disable mouse wheel scrolling
+    NO_MOUSE_MOVE = 0x200, -- Disable mouse hover selection
+    ALT_VERTICAL = 0x400, -- Enable alternate vertical navigation keys
+    IGNORE_HELD_MOVE = 0x800, -- Ignore held directional input on open
+}
+
+-- Message window close modes for mes.message_close
+sora.mes_close_mode = {
+    FINISH = 0, -- Close message window normally
+    ABORT = 1, -- Force-abort and close message window
 }
 
 -- Inline message control codes for sora.mes.message / talk / popup variadic arguments
@@ -473,6 +1052,45 @@ sora.movie_flag = {
     NO_WINDOW = 0x4, -- Decode without opening the fullscreen movie window
 }
 
+-- Notebook menu initial tab keys for game.open_note_menu
+sora.note_menu_tab = {
+    MAIN = 0, -- Main / Quest notebook tab
+    BATTLE = 1, -- Battle notebook tab
+    COOK = 2, -- Recipe / Cooking notebook tab
+    BOOKS = 3, -- Books notebook tab
+    HELP = 4, -- Help / Tutorials tab
+}
+
+-- Field party character rebuild flags for party.apply_charas
+sora.party_apply_flag = {
+    IF_CHANGED = 0x1, -- Rebuild only if party composition changed
+    KEEP = 0x4, -- Keep existing character positions and states
+    WARP_FACE_LEADER = 0x8, -- Align warped followers to leader facing
+    NO_WARP_ANIMATION = 0x10, -- Skip follower warp transition animation
+    IMMEDIATE = 0x20, -- Apply party changes immediately
+    NO_REBUILD = 0x40, -- Skip rebuilding character actors
+}
+
+-- Party member role and state flags for party.join / party.insert / party.check_flag
+sora.party_flag = {
+    GUEST = 0x1, -- Temporary guest member
+    COMPANION = 0x2, -- Companion NPC member
+    ACCOMPANY = 0x4, -- Accompanying follower
+    UNK08 = 0x8, -- Reserved party flag 0x8
+    FORCED_ATTACKER = 0x20, -- Forced active attacker
+    HIDDEN = 0x40, -- Hidden from field party display
+    UNK80 = 0x80, -- Reserved party flag 0x80
+    ESCORT = 0x100, -- Escort target member
+    HIDE_BATTLE_HUD = 0x200, -- Hide member status on battle HUD
+    NON_COMBAT = 0x400, -- Non-combat member excluded from battles
+}
+
+-- Portrait render layers for portrait.set_render_layer
+sora.portrait_layer = {
+    DEFAULT = 0, -- Default portrait render layer
+    FRONT = 1, -- Foreground top render layer
+}
+
 -- Quest state flag bits for quest.set_state and quest.check_state
 sora.quest_state = {
     ACTIVE = 0x2, -- Quest active / in progress
@@ -480,6 +1098,66 @@ sora.quest_state = {
     FAILED = 0x8, -- Quest failed / expired
     SHOWN = 0x10, -- Viewed on the quest notice board
     STARTED = 0x20, -- Quest started / accepted
+}
+
+-- Audio compressor level detection modes for sound.set_compressor
+sora.sound_compressor_mode = {
+    PEAK = 0, -- Peak detection mode
+    RMS = 1, -- RMS detection mode
+}
+
+-- Audio biquad filter types for sound.set_filter
+sora.sound_filter_type = {
+    LOW_PASS = 0, -- Low-pass filter
+    HIGH_PASS = 1, -- High-pass filter
+    BAND_PASS = 2, -- Band-pass filter
+    NOTCH = 3, -- Notch filter
+}
+
+-- Audio I3DL2 reverb environment presets for sound.set_reverb_preset
+sora.sound_reverb_preset = {
+    DEFAULT = 0, -- Default preset
+    GENERIC = 1, -- Generic environment
+    PADDED_CELL = 2, -- Padded cell
+    ROOM = 3, -- Room
+    BATHROOM = 4, -- Bathroom
+    LIVING_ROOM = 5, -- Living room
+    STONE_ROOM = 6, -- Stone room
+    AUDITORIUM = 7, -- Auditorium
+    CONCERT_HALL = 8, -- Concert hall
+    CAVE = 9, -- Cave
+    ARENA = 10, -- Arena
+    HANGAR = 11, -- Hangar
+    CARPETED_HALLWAY = 12, -- Carpeted hallway
+    HALLWAY = 13, -- Hallway
+    STONE_CORRIDOR = 14, -- Stone corridor
+    ALLEY = 15, -- Alley
+    FOREST = 16, -- Forest
+    CITY = 17, -- City
+    MOUNTAINS = 18, -- Mountains
+    QUARRY = 19, -- Quarry
+    PLAIN = 20, -- Plain
+    PARKING_LOT = 21, -- Parking lot
+    SEWER_PIPE = 22, -- Sewer pipe
+    UNDERWATER = 23, -- Underwater
+    SMALL_ROOM = 24, -- Small room
+    MEDIUM_ROOM = 25, -- Medium room
+    LARGE_ROOM = 26, -- Large room
+    MEDIUM_HALL = 27, -- Medium hall
+    LARGE_HALL = 28, -- Large hall
+    PLATE = 29, -- Plate reverb
+}
+
+-- Audio voice state flags for sound.set_voice_flag / sound.reset_voice_flag
+sora.sound_voice_flag = {
+    DISABLE_3D = 0x1, -- Disable 3D spatialization on this voice
+}
+
+-- Custom audio voice bus types for sound.create_voice
+sora.sound_voice_type = {
+    SUBMIX = 3, -- Submix bus voice
+    REVERB = 4, -- Reverb effect voice
+    DELAY = 5, -- Delay echo effect voice
 }
 
 -- System state and input query IDs for sys.info
@@ -491,6 +1169,22 @@ sora.sys_info = {
     VOICE_LANGUAGE = 4, -- Current voice language setting ID
     APPLY_COSTUME = 5, -- Current costume application setting
     TEXT_LANGUAGE = 6, -- Text language category ID (used for subtitle timing)
+}
+
+-- Cut-in quad vertex corner indices for ui.set_cutin_vertex
+sora.ui_cutin_corner = {
+    TOP_LEFT = 0, -- Top-left vertex
+    TOP_RIGHT = 1, -- Top-right vertex
+    BOTTOM_LEFT = 2, -- Bottom-left vertex
+    BOTTOM_RIGHT = 3, -- Bottom-right vertex
+}
+
+-- Cut-in sprite texture size presets for ui.create_cutin
+sora.ui_cutin_size = {
+    SIZE_256 = 0, -- 256 x 256 texture preset
+    SIZE_512 = 1, -- 512 x 512 texture preset
+    SIZE_1024 = 2, -- 1024 x 1024 texture preset
+    SIZE_1920X1080 = 3, -- 1920 x 1080 fullscreen texture preset
 }
 
 sora.sys = {}

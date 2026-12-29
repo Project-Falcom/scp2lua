@@ -463,7 +463,7 @@ _RAW_COMMANDS = {
     "sora.camera.reset_fit_charas": cmd(
         "重置地图相机的多角色同框接近状态或清空待避让角色列表。",
         "Reset the field camera's group-framing approach state or clear its framing character list.",
-        {"mode": ("重置模式（1 保持不变、2 仅清空角色列表、其余停止接近并重置）", "Reset mode (1 = no-op, 2 = clear character list only, others = stop approach and reset)")},
+        {"mode": ("重置模式（参见 sora.camera_fit_reset_mode）", "Reset mode (see sora.camera_fit_reset_mode)")},
     ),
     "sora.camera.add_fit_chara": cmd(
         "将指定角色加入地图相机的同框构图/防遮挡角色列表。",
