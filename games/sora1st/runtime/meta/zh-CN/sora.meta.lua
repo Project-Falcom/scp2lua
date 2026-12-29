@@ -1181,7 +1181,7 @@ function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 ---@param x number 光照俯仰角 X
 ---@param y? number 光照偏航角 Y（默认 0.0）
 ---@param duration? number 插值过渡时长（秒，0 为立即生效）（默认 0）
----@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 -1）
+---@param curve? sora.curve|integer 缓动曲线类型（0 为线性，其余为缓入/缓出曲线）（默认 sora.curve.KEEP）
 function _chr.set_light_rot_99(chara_id, x, y, duration, curve) end
 
 ---将角色或场景渲染器的光照方向重置回默认值。
@@ -6981,6 +6981,8 @@ sora.btl_skill_kind = {
     ITEM = 5,
     ---道具触发技能
     ITEM_SKILL = 6,
+    ---派生子技能/追击技能
+    SUB_SKILL = 9,
 }
 
 ---战技演出会话开始/结束选项标志位（用于 `btl.skill_begin` / `btl.skill_pre_end`）
@@ -7219,28 +7221,28 @@ sora.chr_dynamic_bone_flag = {
 ---角色头顶气泡/表情图标编号（用于 `chr.show_emotion`）
 ---@enum sora.chr_emotion
 sora.chr_emotion = {
-    ---对话图标（样式 0）
-    TALK_0 = 0,
-    ---对话图标（样式 1）
-    TALK_1 = 1,
-    ---商店图标（样式 0）
-    SHOP_0 = 2,
-    ---商店图标（样式 1）
-    SHOP_1 = 3,
-    ---报告图标（样式 0）
-    REPORT_0 = 4,
-    ---报告图标（样式 1）
-    REPORT_1 = 5,
-    ---调查图标（样式 0）
-    CHECK_0 = 6,
-    ---调查图标（样式 1）
-    CHECK_1 = 7,
-    ---钓鱼图标（样式 0）
-    FISH_0 = 8,
-    ---钓鱼图标（样式 1）
-    FISH_1 = 9,
-    ---通用循环气泡图标
-    LOOP = 10,
+    ---对话图标（已交谈/已读）
+    TALK_READ = 0,
+    ---对话图标（未交谈/新对话）
+    TALK_UNREAD = 1,
+    ---商店图标（已交谈/已读）
+    SHOP_READ = 2,
+    ---商店图标（未交谈/新对话）
+    SHOP_UNREAD = 3,
+    ---报告/委托图标（已读）
+    REPORT_READ = 4,
+    ---报告/委托图标（未读）
+    REPORT_UNREAD = 5,
+    ---调查图标（已查看）
+    CHECK_READ = 6,
+    ---调查图标（未查看）
+    CHECK_UNREAD = 7,
+    ---钓鱼图标（已读）
+    FISH_READ = 8,
+    ---钓鱼图标（未读）
+    FISH_UNREAD = 9,
+    ---路人寒暄/自动聊天气泡（`gaya_icon`）
+    GREETING = 10,
     ---灵感/灵光一闪（`emo_pa`）
     PA = 22,
     ---冷汗（`emo_hiyaase`）
@@ -7632,6 +7634,8 @@ sora.chrstatus_kind = {
 ---插值缓动曲线类型
 ---@enum sora.curve
 sora.curve = {
+    ---保持当前插值缓动曲线不变
+    KEEP = -1,
     ---线性匀速插值
     LINEAR = 0,
     ---缓入（先慢后快）
@@ -7809,12 +7813,12 @@ sora.fade_mode = {
 ---地图门机关预设状态（用于 `map.obj_set_door_state`）
 ---@enum sora.map_door_state
 sora.map_door_state = {
-    ---关闭待机状态（`Wait`）
-    WAIT = 0,
-    ---正向敞开保持状态（`Wait1`）
-    WAIT_1 = 1,
-    ---反向敞开保持状态（`Wait2`）
-    WAIT_2 = 2,
+    ---关闭待机状态（`AniWait`）
+    CLOSED = 0,
+    ---正面（+Z 侧）推开保持状态（`AniDoorWait1`）
+    OPEN_FRONT = 1,
+    ---背面（-Z 侧）推开保持状态（`AniDoorWait2`）
+    OPEN_BACK = 2,
 }
 
 ---地图物体状态标志位（用于 `map.obj_set_flag` / `map.obj_reset_flag`）
@@ -7846,12 +7850,18 @@ sora.map_obj_flag = {
     DISABLED = 0x800,
     ---已绑定可破坏/交互行为组件
     HAS_BEHAVIOR = 0x1000,
+    ---门开启后保持敞开，不自动关闭
+    DOOR_KEEP_OPEN = 0x2000,
     ---战斗中淡出隐藏的障碍物体标记
     BATTLE_FADED = 0x4000,
     ---按多实例矩阵批量渲染
     MULTI_INSTANCE = 0x8000,
     ---镜面反射物体
     MIRROR = 0x10000,
+    ---禁止从正面（+Z 侧）推开门
+    DOOR_NO_FRONT_OPEN = 0x20000,
+    ---禁止从背面（-Z 侧）推开门
+    DOOR_NO_BACK_OPEN = 0x40000,
     ---开关型可破坏物体（受击打开而非碎裂）
     SWITCH = 0x400000,
     ---角色站在其碰撞体上时随物体移动偏移
@@ -7900,14 +7910,14 @@ sora.map_wind_type = {
 ---脚本菜单外观样式种类（用于 `menu.create`）
 ---@enum sora.menu_kind
 sora.menu_kind = {
-    ---标准列表窗口样式
-    WINDOW = 0,
-    ---带装饰外框列表窗口样式
-    WINDOW_FRAMED = 1,
-    ---按钮组样式
+    ---浅色（米白底）列表窗口，配深灰文字
+    WINDOW_LIGHT = 0,
+    ---深色（黑底半透明）列表窗口，配白色文字
+    WINDOW_DARK = 1,
+    ---常规棕色选项按钮，选中金橙高亮
     BUTTON = 2,
-    ---备用按钮组样式
-    BUTTON_ALT = 3,
+    ---BP 加分专用红色选项按钮（左侧带 `BP` 徽章）
+    BUTTON_BP = 3,
 }
 
 ---脚本菜单交互与显示选项标志位（用于 `menu.open`）
@@ -7989,12 +7999,12 @@ sora.mes_code = {
     CENTERED = 24,
     ---气泡开合过渡标志
     OPEN_CLOSE = 25,
-    ---切换备用样式 1（气泡白字；后续 ITEM 改用颜色 6）
-    FRAME_ALT = 26,
+    ---切换深黑半透明底窗口样式（与 `menu_kind.WINDOW_DARK` 同框，气泡白字；后续 ITEM 改用颜色 6）
+    FRAME_DARK = 26,
     ---气泡关闭后保留角色头顶图标
     KEEP_ICON = 27,
-    ---切换备用样式 2（禁用自动推进；后续 ITEM 改用颜色 6）
-    FRAME_ALT2 = 28,
+    ---切换深灰不透明底窗口样式（禁用自动推进；后续 ITEM 改用颜色 6）
+    FRAME_GRAY = 28,
 }
 
 ---过场视频播放选项标志位（用于 `movie.play`）

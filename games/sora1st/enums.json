@@ -82,7 +82,7 @@
           "value": 25
         },
         {
-          "name": "FRAME_ALT",
+          "name": "FRAME_DARK",
           "value": 26
         },
         {
@@ -90,7 +90,7 @@
           "value": 27
         },
         {
-          "name": "FRAME_ALT2",
+          "name": "FRAME_GRAY",
           "value": 28
         }
       ],
@@ -109,6 +109,10 @@
     "curve": {
       "is_flags": false,
       "values": [
+        {
+          "name": "KEEP",
+          "value": -1
+        },
         {
           "name": "LINEAR",
           "value": 0
@@ -1212,47 +1216,47 @@
       "is_flags": false,
       "values": [
         {
-          "name": "TALK_0",
+          "name": "TALK_READ",
           "value": 0
         },
         {
-          "name": "TALK_1",
+          "name": "TALK_UNREAD",
           "value": 1
         },
         {
-          "name": "SHOP_0",
+          "name": "SHOP_READ",
           "value": 2
         },
         {
-          "name": "SHOP_1",
+          "name": "SHOP_UNREAD",
           "value": 3
         },
         {
-          "name": "REPORT_0",
+          "name": "REPORT_READ",
           "value": 4
         },
         {
-          "name": "REPORT_1",
+          "name": "REPORT_UNREAD",
           "value": 5
         },
         {
-          "name": "CHECK_0",
+          "name": "CHECK_READ",
           "value": 6
         },
         {
-          "name": "CHECK_1",
+          "name": "CHECK_UNREAD",
           "value": 7
         },
         {
-          "name": "FISH_0",
+          "name": "FISH_READ",
           "value": 8
         },
         {
-          "name": "FISH_1",
+          "name": "FISH_UNREAD",
           "value": 9
         },
         {
-          "name": "LOOP",
+          "name": "GREETING",
           "value": 10
         },
         {
@@ -1766,6 +1770,10 @@
           "value": 4096
         },
         {
+          "name": "DOOR_KEEP_OPEN",
+          "value": 8192
+        },
+        {
           "name": "BATTLE_FADED",
           "value": 16384
         },
@@ -1776,6 +1784,14 @@
         {
           "name": "MIRROR",
           "value": 65536
+        },
+        {
+          "name": "DOOR_NO_FRONT_OPEN",
+          "value": 131072
+        },
+        {
+          "name": "DOOR_NO_BACK_OPEN",
+          "value": 262144
         },
         {
           "name": "SWITCH",
@@ -1824,15 +1840,15 @@
       "is_flags": false,
       "values": [
         {
-          "name": "WAIT",
+          "name": "CLOSED",
           "value": 0
         },
         {
-          "name": "WAIT_1",
+          "name": "OPEN_FRONT",
           "value": 1
         },
         {
-          "name": "WAIT_2",
+          "name": "OPEN_BACK",
           "value": 2
         }
       ]
@@ -2412,6 +2428,10 @@
         {
           "name": "ITEM_SKILL",
           "value": 6
+        },
+        {
+          "name": "SUB_SKILL",
+          "value": 9
         }
       ]
     },
@@ -2801,11 +2821,11 @@
       "is_flags": false,
       "values": [
         {
-          "name": "WINDOW",
+          "name": "WINDOW_LIGHT",
           "value": 0
         },
         {
-          "name": "WINDOW_FRAMED",
+          "name": "WINDOW_DARK",
           "value": 1
         },
         {
@@ -2813,7 +2833,7 @@
           "value": 2
         },
         {
-          "name": "BUTTON_ALT",
+          "name": "BUTTON_BP",
           "value": 3
         }
       ]

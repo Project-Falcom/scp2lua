@@ -1181,7 +1181,7 @@ function _chr.set_light_rot(chara_id, x, y, duration, curve, view) end
 ---@param x number Light pitch angle X
 ---@param y? number Light yaw angle Y (default 0.0)
 ---@param duration? number Transition duration in seconds (0 = immediate) (default 0)
----@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default -1)
+---@param curve? sora.curve|integer Easing curve type (0 = linear, others = ease-in/out) (default sora.curve.KEEP)
 function _chr.set_light_rot_99(chara_id, x, y, duration, curve) end
 
 ---Reset directional light angles to default for a character or scene view.
@@ -6981,6 +6981,8 @@ sora.btl_skill_kind = {
     ITEM = 5,
     ---Item-triggered skill
     ITEM_SKILL = 6,
+    ---Follow-up / sub-skill
+    SUB_SKILL = 9,
 }
 
 ---Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end
@@ -7219,28 +7221,28 @@ sora.chr_dynamic_bone_flag = {
 ---Character overhead balloon and emotion icon IDs for chr.show_emotion
 ---@enum sora.chr_emotion
 sora.chr_emotion = {
-    ---Talk icon (style 0)
-    TALK_0 = 0,
-    ---Talk icon (style 1)
-    TALK_1 = 1,
-    ---Shop icon (style 0)
-    SHOP_0 = 2,
-    ---Shop icon (style 1)
-    SHOP_1 = 3,
-    ---Report icon (style 0)
-    REPORT_0 = 4,
-    ---Report icon (style 1)
-    REPORT_1 = 5,
-    ---Inspect icon (style 0)
-    CHECK_0 = 6,
-    ---Inspect icon (style 1)
-    CHECK_1 = 7,
-    ---Fishing icon (style 0)
-    FISH_0 = 8,
-    ---Fishing icon (style 1)
-    FISH_1 = 9,
-    ---Generic looping balloon icon
-    LOOP = 10,
+    ---Talk icon (already talked)
+    TALK_READ = 0,
+    ---Talk icon (not yet talked)
+    TALK_UNREAD = 1,
+    ---Shop icon (already talked)
+    SHOP_READ = 2,
+    ---Shop icon (not yet talked)
+    SHOP_UNREAD = 3,
+    ---Report/quest icon (already talked)
+    REPORT_READ = 4,
+    ---Report/quest icon (not yet talked)
+    REPORT_UNREAD = 5,
+    ---Inspect icon (checked)
+    CHECK_READ = 6,
+    ---Inspect icon (unchecked)
+    CHECK_UNREAD = 7,
+    ---Fishing icon (checked)
+    FISH_READ = 8,
+    ---Fishing icon (unchecked)
+    FISH_UNREAD = 9,
+    ---Ambient NPC greeting loop balloon (gaya_icon)
+    GREETING = 10,
     ---Idea flash emotion (emo_pa)
     PA = 22,
     ---Cold sweat emotion (emo_hiyaase)
@@ -7632,6 +7634,8 @@ sora.chrstatus_kind = {
 ---Interpolation easing curve types
 ---@enum sora.curve
 sora.curve = {
+    ---Keep current interpolation curve unchanged
+    KEEP = -1,
     ---Linear interpolation
     LINEAR = 0,
     ---Ease-in (slow start)
@@ -7809,12 +7813,12 @@ sora.fade_mode = {
 ---Map door object preset states for map.obj_set_door_state
 ---@enum sora.map_door_state
 sora.map_door_state = {
-    ---Closed idle state (Wait)
-    WAIT = 0,
-    ---Open side-1 hold state (Wait1)
-    WAIT_1 = 1,
-    ---Open side-2 hold state (Wait2)
-    WAIT_2 = 2,
+    ---Closed idle state (AniWait)
+    CLOSED = 0,
+    ---Open from front (+Z) hold state (AniDoorWait1)
+    OPEN_FRONT = 1,
+    ---Open from back (-Z) hold state (AniDoorWait2)
+    OPEN_BACK = 2,
 }
 
 ---Map object state flags for map.obj_set_flag / map.obj_reset_flag
@@ -7846,12 +7850,18 @@ sora.map_obj_flag = {
     DISABLED = 0x800,
     ---Attached to an interactive/breakable behavior component
     HAS_BEHAVIOR = 0x1000,
+    ---Keep door open without auto-closing
+    DOOR_KEEP_OPEN = 0x2000,
     ---Faded out as battle-hidden obstacle
     BATTLE_FADED = 0x4000,
     ---Render multiple instances via matrix list
     MULTI_INSTANCE = 0x8000,
     ---Mirror reflection surface object
     MIRROR = 0x10000,
+    ---Block opening door from the front (+Z) side
+    DOOR_NO_FRONT_OPEN = 0x20000,
+    ---Block opening door from the back (-Z) side
+    DOOR_NO_BACK_OPEN = 0x40000,
     ---Switch-type breakable object (triggers open instead of shattering)
     SWITCH = 0x400000,
     ---Carry standing characters with object movement
@@ -7900,14 +7910,14 @@ sora.map_wind_type = {
 ---Script menu visual kinds for menu.create
 ---@enum sora.menu_kind
 sora.menu_kind = {
-    ---Standard list window style
-    WINDOW = 0,
-    ---Framed list window style
-    WINDOW_FRAMED = 1,
-    ---Button list style
+    ---Light cream-background list window with dark text
+    WINDOW_LIGHT = 0,
+    ---Dark translucent list window with white text
+    WINDOW_DARK = 1,
+    ---Standard brown choice button bar
     BUTTON = 2,
-    ---Alternate button list style
-    BUTTON_ALT = 3,
+    ---Red BP-choice button bar with left BP emblem
+    BUTTON_BP = 3,
 }
 
 ---Script menu input and display mode flags for menu.open
@@ -7989,12 +7999,12 @@ sora.mes_code = {
     CENTERED = 24,
     ---Popup open/close transition flag
     OPEN_CLOSE = 25,
-    ---Alternate frame style 1 (white popup text; subsequent ITEM uses color 6)
-    FRAME_ALT = 26,
+    ---Dark translucent frame style (white text; subsequent ITEM uses color 6)
+    FRAME_DARK = 26,
     ---Keep overhead icon after popup closes
     KEEP_ICON = 27,
-    ---Alternate frame style 2 (disables auto-advance; subsequent ITEM uses color 6)
-    FRAME_ALT2 = 28,
+    ---Opaque dark-gray frame style (disables auto-advance; subsequent ITEM uses color 6)
+    FRAME_GRAY = 28,
 }
 
 ---Cutscene movie playback option flags for movie.play

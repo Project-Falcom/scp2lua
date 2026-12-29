@@ -104,14 +104,15 @@
         "FULLWIDTH_NUMBER": "Insert full-width decimal number except Korean (consumes next integer: value)",
         "CENTERED": "Center-align message text",
         "OPEN_CLOSE": "Popup open/close transition flag",
-        "FRAME_ALT": "Alternate frame style 1 (white popup text; subsequent ITEM uses color 6)",
+        "FRAME_DARK": "Dark translucent frame style (white text; subsequent ITEM uses color 6)",
         "KEEP_ICON": "Keep overhead icon after popup closes",
-        "FRAME_ALT2": "Alternate frame style 2 (disables auto-advance; subsequent ITEM uses color 6)"
+        "FRAME_GRAY": "Opaque dark-gray frame style (disables auto-advance; subsequent ITEM uses color 6)"
       }
     },
     "curve": {
       "doc": "Interpolation easing curve types",
       "values": {
+        "KEEP": "Keep current interpolation curve unchanged",
         "LINEAR": "Linear interpolation",
         "EASE_IN": "Ease-in (slow start)",
         "EASE_OUT": "Ease-out (slow finish)",
@@ -500,17 +501,17 @@
     "chr_emotion": {
       "doc": "Character overhead balloon and emotion icon IDs for chr.show_emotion",
       "values": {
-        "TALK_0": "Talk icon (style 0)",
-        "TALK_1": "Talk icon (style 1)",
-        "SHOP_0": "Shop icon (style 0)",
-        "SHOP_1": "Shop icon (style 1)",
-        "REPORT_0": "Report icon (style 0)",
-        "REPORT_1": "Report icon (style 1)",
-        "CHECK_0": "Inspect icon (style 0)",
-        "CHECK_1": "Inspect icon (style 1)",
-        "FISH_0": "Fishing icon (style 0)",
-        "FISH_1": "Fishing icon (style 1)",
-        "LOOP": "Generic looping balloon icon",
+        "TALK_READ": "Talk icon (already talked)",
+        "TALK_UNREAD": "Talk icon (not yet talked)",
+        "SHOP_READ": "Shop icon (already talked)",
+        "SHOP_UNREAD": "Shop icon (not yet talked)",
+        "REPORT_READ": "Report/quest icon (already talked)",
+        "REPORT_UNREAD": "Report/quest icon (not yet talked)",
+        "CHECK_READ": "Inspect icon (checked)",
+        "CHECK_UNREAD": "Inspect icon (unchecked)",
+        "FISH_READ": "Fishing icon (checked)",
+        "FISH_UNREAD": "Fishing icon (unchecked)",
+        "GREETING": "Ambient NPC greeting loop balloon (gaya_icon)",
         "PA": "Idea flash emotion (emo_pa)",
         "HIYAASE": "Cold sweat emotion (emo_hiyaase)",
         "BIKHATE": "Surprised question !? emotion (emo_bikhate)",
@@ -706,9 +707,12 @@
         "HIDDEN": "Hide object rendering",
         "DISABLED": "Disable object (hidden, no collision, inactive)",
         "HAS_BEHAVIOR": "Attached to an interactive/breakable behavior component",
+        "DOOR_KEEP_OPEN": "Keep door open without auto-closing",
         "BATTLE_FADED": "Faded out as battle-hidden obstacle",
         "MULTI_INSTANCE": "Render multiple instances via matrix list",
         "MIRROR": "Mirror reflection surface object",
+        "DOOR_NO_FRONT_OPEN": "Block opening door from the front (+Z) side",
+        "DOOR_NO_BACK_OPEN": "Block opening door from the back (-Z) side",
         "SWITCH": "Switch-type breakable object (triggers open instead of shattering)",
         "GROUND_OFFSET": "Carry standing characters with object movement",
         "BATTLE_HIDE_OBSTACLE": "Automatically fade out obstacle when entering battle",
@@ -728,9 +732,9 @@
     "map_door_state": {
       "doc": "Map door object preset states for map.obj_set_door_state",
       "values": {
-        "WAIT": "Closed idle state (Wait)",
-        "WAIT_1": "Open side-1 hold state (Wait1)",
-        "WAIT_2": "Open side-2 hold state (Wait2)"
+        "CLOSED": "Closed idle state (AniWait)",
+        "OPEN_FRONT": "Open from front (+Z) hold state (AniDoorWait1)",
+        "OPEN_BACK": "Open from back (-Z) hold state (AniDoorWait2)"
       }
     },
     "map_wind_type": {
@@ -942,7 +946,8 @@
         "SCRAFT": "S-Craft",
         "ORBMENT": "Orbment special skill",
         "ITEM": "Item use",
-        "ITEM_SKILL": "Item-triggered skill"
+        "ITEM_SKILL": "Item-triggered skill",
+        "SUB_SKILL": "Follow-up / sub-skill"
       }
     },
     "btl_element": {
@@ -1066,10 +1071,10 @@
     "menu_kind": {
       "doc": "Script menu visual kinds for menu.create",
       "values": {
-        "WINDOW": "Standard list window style",
-        "WINDOW_FRAMED": "Framed list window style",
-        "BUTTON": "Button list style",
-        "BUTTON_ALT": "Alternate button list style"
+        "WINDOW_LIGHT": "Light cream-background list window with dark text",
+        "WINDOW_DARK": "Dark translucent list window with white text",
+        "BUTTON": "Standard brown choice button bar",
+        "BUTTON_BP": "Red BP-choice button bar with left BP emblem"
       }
     },
     "menu_mode": {

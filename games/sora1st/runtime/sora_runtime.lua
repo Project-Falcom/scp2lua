@@ -463,6 +463,7 @@ sora.btl_skill_kind = {
     ORBMENT = 4, -- Orbment special skill
     ITEM = 5, -- Item use
     ITEM_SKILL = 6, -- Item-triggered skill
+    SUB_SKILL = 9, -- Follow-up / sub-skill
 }
 
 -- Battle skill cutscene session flags for btl.skill_begin / btl.skill_pre_end
@@ -609,17 +610,17 @@ sora.chr_dynamic_bone_flag = {
 
 -- Character overhead balloon and emotion icon IDs for chr.show_emotion
 sora.chr_emotion = {
-    TALK_0 = 0, -- Talk icon (style 0)
-    TALK_1 = 1, -- Talk icon (style 1)
-    SHOP_0 = 2, -- Shop icon (style 0)
-    SHOP_1 = 3, -- Shop icon (style 1)
-    REPORT_0 = 4, -- Report icon (style 0)
-    REPORT_1 = 5, -- Report icon (style 1)
-    CHECK_0 = 6, -- Inspect icon (style 0)
-    CHECK_1 = 7, -- Inspect icon (style 1)
-    FISH_0 = 8, -- Fishing icon (style 0)
-    FISH_1 = 9, -- Fishing icon (style 1)
-    LOOP = 10, -- Generic looping balloon icon
+    TALK_READ = 0, -- Talk icon (already talked)
+    TALK_UNREAD = 1, -- Talk icon (not yet talked)
+    SHOP_READ = 2, -- Shop icon (already talked)
+    SHOP_UNREAD = 3, -- Shop icon (not yet talked)
+    REPORT_READ = 4, -- Report/quest icon (already talked)
+    REPORT_UNREAD = 5, -- Report/quest icon (not yet talked)
+    CHECK_READ = 6, -- Inspect icon (checked)
+    CHECK_UNREAD = 7, -- Inspect icon (unchecked)
+    FISH_READ = 8, -- Fishing icon (checked)
+    FISH_UNREAD = 9, -- Fishing icon (unchecked)
+    GREETING = 10, -- Ambient NPC greeting loop balloon (gaya_icon)
     PA = 22, -- Idea flash emotion (emo_pa)
     HIYAASE = 23, -- Cold sweat emotion (emo_hiyaase)
     BIKHATE = 24, -- Surprised question !? emotion (emo_bikhate)
@@ -835,6 +836,7 @@ sora.chrstatus_kind = {
 
 -- Interpolation easing curve types
 sora.curve = {
+    KEEP = -1, -- Keep current interpolation curve unchanged
     LINEAR = 0, -- Linear interpolation
     EASE_IN = 1, -- Ease-in (slow start)
     EASE_OUT = 2, -- Ease-out (slow finish)
@@ -940,9 +942,9 @@ sora.fade_mode = {
 
 -- Map door object preset states for map.obj_set_door_state
 sora.map_door_state = {
-    WAIT = 0, -- Closed idle state (Wait)
-    WAIT_1 = 1, -- Open side-1 hold state (Wait1)
-    WAIT_2 = 2, -- Open side-2 hold state (Wait2)
+    CLOSED = 0, -- Closed idle state (AniWait)
+    OPEN_FRONT = 1, -- Open from front (+Z) hold state (AniDoorWait1)
+    OPEN_BACK = 2, -- Open from back (-Z) hold state (AniDoorWait2)
 }
 
 -- Map object state flags for map.obj_set_flag / map.obj_reset_flag
@@ -960,9 +962,12 @@ sora.map_obj_flag = {
     HIDDEN = 0x400, -- Hide object rendering
     DISABLED = 0x800, -- Disable object (hidden, no collision, inactive)
     HAS_BEHAVIOR = 0x1000, -- Attached to an interactive/breakable behavior component
+    DOOR_KEEP_OPEN = 0x2000, -- Keep door open without auto-closing
     BATTLE_FADED = 0x4000, -- Faded out as battle-hidden obstacle
     MULTI_INSTANCE = 0x8000, -- Render multiple instances via matrix list
     MIRROR = 0x10000, -- Mirror reflection surface object
+    DOOR_NO_FRONT_OPEN = 0x20000, -- Block opening door from the front (+Z) side
+    DOOR_NO_BACK_OPEN = 0x40000, -- Block opening door from the back (-Z) side
     SWITCH = 0x400000, -- Switch-type breakable object (triggers open instead of shattering)
     GROUND_OFFSET = 0x800000, -- Carry standing characters with object movement
     BATTLE_HIDE_OBSTACLE = 0x10000000, -- Automatically fade out obstacle when entering battle
@@ -993,10 +998,10 @@ sora.map_wind_type = {
 
 -- Script menu visual kinds for menu.create
 sora.menu_kind = {
-    WINDOW = 0, -- Standard list window style
-    WINDOW_FRAMED = 1, -- Framed list window style
-    BUTTON = 2, -- Button list style
-    BUTTON_ALT = 3, -- Alternate button list style
+    WINDOW_LIGHT = 0, -- Light cream-background list window with dark text
+    WINDOW_DARK = 1, -- Dark translucent list window with white text
+    BUTTON = 2, -- Standard brown choice button bar
+    BUTTON_BP = 3, -- Red BP-choice button bar with left BP emblem
 }
 
 -- Script menu input and display mode flags for menu.open
@@ -1042,9 +1047,9 @@ sora.mes_code = {
     FULLWIDTH_NUMBER = 23, -- Insert full-width decimal number except Korean (consumes next integer: value)
     CENTERED = 24, -- Center-align message text
     OPEN_CLOSE = 25, -- Popup open/close transition flag
-    FRAME_ALT = 26, -- Alternate frame style 1 (white popup text; subsequent ITEM uses color 6)
+    FRAME_DARK = 26, -- Dark translucent frame style (white text; subsequent ITEM uses color 6)
     KEEP_ICON = 27, -- Keep overhead icon after popup closes
-    FRAME_ALT2 = 28, -- Alternate frame style 2 (disables auto-advance; subsequent ITEM uses color 6)
+    FRAME_GRAY = 28, -- Opaque dark-gray frame style (disables auto-advance; subsequent ITEM uses color 6)
 }
 
 -- Cutscene movie playback option flags for movie.play
