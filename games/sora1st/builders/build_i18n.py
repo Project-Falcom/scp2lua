@@ -230,6 +230,45 @@ BUILTINS_EN: Dict[str, Dict[str, Any]] = {
         "params": {"a": "Operand"},
         "return_doc": "30-bit signed bitwise NOT result",
     },
+    "sora.task.spawn": {
+        "doc": "Spawn a Lua closure on a target character or manager script thread slot, returning an ABA-safe handle.",
+        "params": {
+            "chara_id": "Target actor ID (or sora.chara.NONE for manager thread slots)",
+            "slot": "Thread slot (0-4 for actor threads, 0xF0-0xFA for manager threads)",
+            "fn": "Closure to execute on the target thread",
+            "...": "Arguments passed directly to fn (supports arbitrary Lua values)",
+        },
+        "return_doc": "Task handle providing :wait(), :stop(), and :is_running()",
+    },
+    "sora.task.all": {
+        "doc": "Spawn multiple closures on distinct target thread slots in parallel and wait for all to complete.",
+        "params": {"specs": "List of { chara_id, slot, fn, ... } task descriptors (max 16)"},
+        "return_doc": "True if all spawned tasks completed normally",
+    },
+    "sora.task.on_end": {
+        "doc": "Register a synchronous LIFO cleanup closure executed when the current script thread ends or is stopped.",
+        "params": {"fn": "Non-yielding cleanup closure (max 16 per thread)"},
+        "return_doc": "Hook handle providing :cancel() to suppress execution",
+    },
+    "sora.task.run_as": {
+        "doc": "Execute a closure (yield-safe) with the current thread owner temporarily switched to chara_id, restoring on exit or stop.",
+        "params": {
+            "chara_id": "Temporary owner actor ID (or sora.chara.NONE)",
+            "fn": "Closure executed under the temporary owner",
+            "...": "Arguments forwarded to fn",
+        },
+        "return_doc": "All return values produced by fn",
+    },
+    "sora.task.async": {
+        "doc": "Execute fn inside a paired sora.sys.begin_async(mode) / sora.sys.end_async() block with guaranteed cleanup on error.",
+        "params": {"mode": "Async execution mode", "fn": "Closure executed inside the async block"},
+        "return_doc": "All return values produced by fn",
+    },
+    "sora.task.event": {
+        "doc": "Execute fn inside a paired sora.event.begin(mode) / sora.event.end_(mode) block with guaranteed cleanup on error.",
+        "params": {"mode": "Event mode", "fn": "Closure executed while the event is active"},
+        "return_doc": "All return values produced by fn",
+    },
 }
 
 BUILTINS_ZH: Dict[str, Dict[str, Any]] = {
@@ -306,6 +345,45 @@ BUILTINS_ZH: Dict[str, Dict[str, Any]] = {
         "doc": "执行 30 位有符号按位非。",
         "params": {"a": "操作数"},
         "return_doc": "30 位有符号按位非结果",
+    },
+    "sora.task.spawn": {
+        "doc": "在指定角色或系统线程槽上直接启动 Lua 闭包，并返回防 ABA/UAF 的任务句柄。",
+        "params": {
+            "chara_id": "目标角色编号（管理器槽位可传 sora.chara.NONE）",
+            "slot": "线程槽位（角色槽 0..4，管理器槽 0xF0..0xFA）",
+            "fn": "要在目标线程上执行的闭包函数",
+            "...": "直接传给闭包的任意 Lua 参数",
+        },
+        "return_doc": "任务句柄，支持 :wait()、:stop() 与 :is_running()",
+    },
+    "sora.task.all": {
+        "doc": "在多个互不冲突的目标线程槽上并行启动闭包，并等待全部结束（任一启动失败自动回滚）。",
+        "params": {"specs": "任务描述数组 { { chara_id, slot, fn, ... }, ... }（最多 16 项）"},
+        "return_doc": "所有子任务均正常结束时返回 true",
+    },
+    "sora.task.on_end": {
+        "doc": "为当前线程注册退出收尾闭包（按 LIFO 逆序同步执行，禁止跨帧 yield，每线程最多 16 条）。",
+        "params": {"fn": "无参同步清理闭包"},
+        "return_doc": "钩子句柄，可调用 :cancel() 主动取消",
+    },
+    "sora.task.run_as": {
+        "doc": "临时切换当前线程的 owner_ 为 chara_id 并执行闭包（支持跨帧 yield），退出、报错或强停时自动还原。",
+        "params": {
+            "chara_id": "临时所有者角色编号（允许 sora.chara.NONE）",
+            "fn": "在临时所有者上下文下执行的闭包",
+            "...": "透传给闭包的实参",
+        },
+        "return_doc": "透传闭包的全部返回值",
+    },
+    "sora.task.async": {
+        "doc": "在成对的 sora.sys.begin_async(mode) / sora.sys.end_async() 内执行闭包，报错时自动补齐 end_async。",
+        "params": {"mode": "异步模式（sora.async_mode）", "fn": "异步块内执行的闭包"},
+        "return_doc": "透传闭包的全部返回值",
+    },
+    "sora.task.event": {
+        "doc": "在成对的 sora.event.begin(mode) / sora.event.end_(mode) 内执行闭包，报错时自动补齐 event.end_。",
+        "params": {"mode": "事件模式（sora.event_mode）", "fn": "事件期间执行的闭包"},
+        "return_doc": "透传闭包的全部返回值",
     },
 }
 

@@ -4,6 +4,26 @@
 ---@class SoraRef<T>
 ---@field v any
 
+---@class SoraTaskHandle
+local _SoraTaskHandle = {}
+---Wait until the spawned task finishes (yields caller coroutine).
+---@return boolean completed_normally True if the task finished without error/stop
+function _SoraTaskHandle:wait() end
+---Stop the spawned task if it is still running at its original generation.
+function _SoraTaskHandle:stop() end
+---Check whether the spawned task is still running at its original generation.
+---@return boolean
+function _SoraTaskHandle:is_running() end
+
+---@class SoraEndHookHandle
+local _SoraEndHookHandle = {}
+---Cancel this end-hook so it will not execute when the thread stops.
+---@return boolean canceled True if the hook was active and canceled
+function _SoraEndHookHandle:cancel() end
+
+---@class sora.task
+local _task = {}
+
 ---@class sora.sys
 local _sys = {}
 
@@ -6278,6 +6298,7 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@class sora
 ---@field id sora.id 多语言只读名称查 ID 映射表（item / skill / quest / chara / bgm）
 ---@field chara sora.chara 特殊角色 ID 常量表
+---@field task sora.task Lua-exclusive closure task, concurrency, and lifecycle helpers
 ---@field anime_layer_mode sora.anime_layer_mode 动画层混合通道模式标志位（用于 `chr.set_animeclip_blend_type`）
 ---@field anime_play_flag sora.anime_play_flag 动画片段播放选项标志位（用于 `chr.play_animeclip` / `chr.attach_play_animeclip` / `map.obj_play_animeclip`）
 ---@field async_mode sora.async_mode 脚本异步块执行模式（用于 `sys.begin_async`）
@@ -6391,6 +6412,7 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@field minigame sora.minigame 小游戏控制命令
 ---@field game sora.game 全局游戏模式、暂停、奖杯开关与系统杂项命令
 sora = {}
+sora.task = _task
 
 ---特殊角色 ID 常量表
 ---@enum sora.chara
@@ -8332,3 +8354,40 @@ function sora.bor(a, b) end
 ---@param a number 操作数
 ---@return integer 30 位有符号按位非结果
 function sora.bnot(a) end
+
+---在指定角色或系统线程槽上直接启动 Lua 闭包，并返回防 ABA/UAF 的任务句柄。
+---@param chara_id sora.chara|integer 目标角色编号（管理器槽位可传 sora.chara.NONE）
+---@param slot integer 线程槽位（角色槽 0..4，管理器槽 0xF0..0xFA）
+---@param fn fun(...: any) 要在目标线程上执行的闭包函数
+---@param ... any 直接传给闭包的任意 Lua 参数
+---@return SoraTaskHandle 任务句柄，支持 :wait()、:stop() 与 :is_running()
+function sora.task.spawn(chara_id, slot, fn, ...) end
+
+---在多个互不冲突的目标线程槽上并行启动闭包，并等待全部结束（任一启动失败自动回滚）。
+---@param specs table[] 任务描述数组 { { chara_id, slot, fn, ... }, ... }（最多 16 项）
+---@return boolean 所有子任务均正常结束时返回 true
+function sora.task.all(specs) end
+
+---为当前线程注册退出收尾闭包（按 LIFO 逆序同步执行，禁止跨帧 yield，每线程最多 16 条）。
+---@param fn fun() 无参同步清理闭包
+---@return SoraEndHookHandle 钩子句柄，可调用 :cancel() 主动取消
+function sora.task.on_end(fn) end
+
+---临时切换当前线程的 owner_ 为 chara_id 并执行闭包（支持跨帧 yield），退出、报错或强停时自动还原。
+---@param chara_id sora.chara|integer 临时所有者角色编号（允许 sora.chara.NONE）
+---@param fn fun(...: any): ... 在临时所有者上下文下执行的闭包
+---@param ... any 透传给闭包的实参
+---@return ... 透传闭包的全部返回值
+function sora.task.run_as(chara_id, fn, ...) end
+
+---在成对的 sora.sys.begin_async(mode) / sora.sys.end_async() 内执行闭包，报错时自动补齐 end_async。
+---@param mode sora.async_mode|integer 异步模式（sora.async_mode）
+---@param fn fun(): ... 异步块内执行的闭包
+---@return ... 透传闭包的全部返回值
+function sora.task.async(mode, fn) end
+
+---在成对的 sora.event.begin(mode) / sora.event.end_(mode) 内执行闭包，报错时自动补齐 event.end_。
+---@param mode sora.event_mode|integer 事件模式（sora.event_mode）
+---@param fn fun(): ... 事件期间执行的闭包
+---@return ... 透传闭包的全部返回值
+function sora.task.event(mode, fn) end

@@ -4,6 +4,26 @@
 ---@class SoraRef<T>
 ---@field v any
 
+---@class SoraTaskHandle
+local _SoraTaskHandle = {}
+---Wait until the spawned task finishes (yields caller coroutine).
+---@return boolean completed_normally True if the task finished without error/stop
+function _SoraTaskHandle:wait() end
+---Stop the spawned task if it is still running at its original generation.
+function _SoraTaskHandle:stop() end
+---Check whether the spawned task is still running at its original generation.
+---@return boolean
+function _SoraTaskHandle:is_running() end
+
+---@class SoraEndHookHandle
+local _SoraEndHookHandle = {}
+---Cancel this end-hook so it will not execute when the thread stops.
+---@return boolean canceled True if the hook was active and canceled
+function _SoraEndHookHandle:cancel() end
+
+---@class sora.task
+local _task = {}
+
 ---@class sora.sys
 local _sys = {}
 
@@ -6278,6 +6298,7 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@class sora
 ---@field id sora.id Multi-locale read-only name-to-ID lookup tables (item / skill / quest / chara / bgm)
 ---@field chara sora.chara Special character ID constants
+---@field task sora.task Lua-exclusive closure task, concurrency, and lifecycle helpers
 ---@field anime_layer_mode sora.anime_layer_mode Animation layer blend channel mode flags for chr.set_animeclip_blend_type
 ---@field anime_play_flag sora.anime_play_flag Animation clip playback option flags for chr.play_animeclip / chr.attach_play_animeclip / map.obj_play_animeclip
 ---@field async_mode sora.async_mode Script asynchronous block execution modes for sys.begin_async
@@ -6391,6 +6412,7 @@ function _game.set_high_speed_mode_input_disable(active) end
 ---@field minigame sora.minigame Minigame control commands
 ---@field game sora.game Global game mode, pause, trophy checks, and system utility commands
 sora = {}
+sora.task = _task
 
 ---Special character ID constants
 ---@enum sora.chara
@@ -8332,3 +8354,40 @@ function sora.bor(a, b) end
 ---@param a number Operand
 ---@return integer 30-bit signed bitwise NOT result
 function sora.bnot(a) end
+
+---Spawn a Lua closure on a target character or manager script thread slot, returning an ABA-safe handle.
+---@param chara_id sora.chara|integer Target actor ID (or sora.chara.NONE for manager thread slots)
+---@param slot integer Thread slot (0-4 for actor threads, 0xF0-0xFA for manager threads)
+---@param fn fun(...: any) Closure to execute on the target thread
+---@param ... any Arguments passed directly to fn (supports arbitrary Lua values)
+---@return SoraTaskHandle Task handle providing :wait(), :stop(), and :is_running()
+function sora.task.spawn(chara_id, slot, fn, ...) end
+
+---Spawn multiple closures on distinct target thread slots in parallel and wait for all to complete.
+---@param specs table[] List of { chara_id, slot, fn, ... } task descriptors (max 16)
+---@return boolean True if all spawned tasks completed normally
+function sora.task.all(specs) end
+
+---Register a synchronous LIFO cleanup closure executed when the current script thread ends or is stopped.
+---@param fn fun() Non-yielding cleanup closure (max 16 per thread)
+---@return SoraEndHookHandle Hook handle providing :cancel() to suppress execution
+function sora.task.on_end(fn) end
+
+---Execute a closure (yield-safe) with the current thread owner temporarily switched to chara_id, restoring on exit or stop.
+---@param chara_id sora.chara|integer Temporary owner actor ID (or sora.chara.NONE)
+---@param fn fun(...: any): ... Closure executed under the temporary owner
+---@param ... any Arguments forwarded to fn
+---@return ... All return values produced by fn
+function sora.task.run_as(chara_id, fn, ...) end
+
+---Execute fn inside a paired sora.sys.begin_async(mode) / sora.sys.end_async() block with guaranteed cleanup on error.
+---@param mode sora.async_mode|integer Async execution mode
+---@param fn fun(): ... Closure executed inside the async block
+---@return ... All return values produced by fn
+function sora.task.async(mode, fn) end
+
+---Execute fn inside a paired sora.event.begin(mode) / sora.event.end_(mode) block with guaranteed cleanup on error.
+---@param mode sora.event_mode|integer Event mode
+---@param fn fun(): ... Closure executed while the event is active
+---@return ... All return values produced by fn
+function sora.task.event(mode, fn) end

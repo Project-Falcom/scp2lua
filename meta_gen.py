@@ -153,6 +153,67 @@ DEFAULT_BUILTINS_EN: List[Dict[str, Any]] = [
         "return": ("integer", ""),
         "signature": "function sora.bnot(a) end",
     },
+    {
+        "name": "sora.task.spawn",
+        "doc": "Spawn a Lua closure on a target character or manager script thread slot.",
+        "params": [
+            ("chara_id", "sora.chara|integer", "Target actor ID (or sora.chara.NONE for manager slots)"),
+            ("slot", "integer", "Thread slot (0-4 for actor threads, 0xF0-0xFA for manager threads)"),
+            ("fn", "fun(...: any)", "Closure to run on the target thread"),
+            ("...", "any", "Arguments forwarded directly to fn"),
+        ],
+        "return": ("SoraTaskHandle", "ABA-safe handle for waiting, polling, or stopping the spawned task"),
+        "signature": "function sora.task.spawn(chara_id, slot, fn, ...) end",
+    },
+    {
+        "name": "sora.task.all",
+        "doc": "Spawn multiple closures on distinct target thread slots in parallel and wait for all to finish.",
+        "params": [
+            ("specs", "table[]", "Array of { chara_id, slot, fn, ... } task descriptors (max 16)"),
+        ],
+        "return": ("boolean", "True if every spawned task completed normally"),
+        "signature": "function sora.task.all(specs) end",
+    },
+    {
+        "name": "sora.task.on_end",
+        "doc": "Register a synchronous LIFO cleanup closure executed when the current script thread ends or is stopped.",
+        "params": [
+            ("fn", "fun()", "Non-yielding cleanup closure (max 16 per thread)"),
+        ],
+        "return": ("SoraEndHookHandle", "Handle whose :cancel() suppresses the cleanup hook"),
+        "signature": "function sora.task.on_end(fn) end",
+    },
+    {
+        "name": "sora.task.run_as",
+        "doc": "Execute a closure synchronously (yield-safe) with the current thread owner temporarily switched to chara_id.",
+        "params": [
+            ("chara_id", "sora.chara|integer", "Temporary owner actor ID (or sora.chara.NONE)"),
+            ("fn", "fun(...: any): ...", "Closure to execute under the temporary owner"),
+            ("...", "any", "Arguments forwarded to fn"),
+        ],
+        "return": ("...", "All return values produced by fn"),
+        "signature": "function sora.task.run_as(chara_id, fn, ...) end",
+    },
+    {
+        "name": "sora.task.async",
+        "doc": "Run fn inside a paired sora.sys.begin_async(mode) / sora.sys.end_async() block, ensuring end_async on error.",
+        "params": [
+            ("mode", "sora.async_mode|integer", "Async execution mode"),
+            ("fn", "fun(): ...", "Closure executed inside the async block"),
+        ],
+        "return": ("...", "All return values produced by fn"),
+        "signature": "function sora.task.async(mode, fn) end",
+    },
+    {
+        "name": "sora.task.event",
+        "doc": "Run fn inside a paired sora.event.begin(mode) / sora.event.end_(mode) block, ensuring cleanup on error.",
+        "params": [
+            ("mode", "sora.event_mode|integer", "Event mode"),
+            ("fn", "fun(): ...", "Closure executed while the event is active"),
+        ],
+        "return": ("...", "All return values produced by fn"),
+        "signature": "function sora.task.event(mode, fn) end",
+    },
 ]
 
 
@@ -446,6 +507,74 @@ def generate_sora_runtime_lua(
         "    error(string.format('sora.goto_script(%s, %s) hook not installed', tostring(script_name), tostring(func_name)))",
         "end",
         "",
+        "sora.task = {}",
+        "",
+        "function sora.task.spawn(chara_id, slot, fn, ...)",
+        "    error('sora.task.spawn hook not installed')",
+        "end",
+        "",
+        "function sora.task.on_end(fn)",
+        "    error('sora.task.on_end hook not installed')",
+        "end",
+        "",
+        "function sora.task.run_as(chara_id, fn, ...)",
+        "    error('sora.task.run_as hook not installed')",
+        "end",
+        "",
+        "function sora.task._validate_batch(specs)",
+        "    error('sora.task._validate_batch hook not installed')",
+        "end",
+        "",
+        "function sora.task.all(specs)",
+        "    sora.task._validate_batch(specs)",
+        "    local handles = {}",
+        "    local count = #specs",
+        "    for i = 1, count do",
+        "        local spec = specs[i]",
+        "        local ok, res = pcall(sora.task.spawn, table.unpack(spec, 1, #spec))",
+        "        if not ok then",
+        "            for j = 1, #handles do",
+        "                handles[j]:stop()",
+        "            end",
+        "            error(res, 0)",
+        "        end",
+        "        handles[i] = res",
+        "    end",
+        "    local all_ok = true",
+        "    for i = 1, count do",
+        "        if not handles[i]:wait() then",
+        "            all_ok = false",
+        "        end",
+        "    end",
+        "    return all_ok",
+        "end",
+        "",
+        "function sora.task.async(mode, fn)",
+        "    if type(fn) ~= 'function' then",
+        "        error('sora.task.async expects (mode, function)', 2)",
+        "    end",
+        "    sora.sys.begin_async(mode)",
+        "    local results = table.pack(pcall(fn))",
+        "    sora.sys.end_async()",
+        "    if not results[1] then",
+        "        error(results[2], 0)",
+        "    end",
+        "    return table.unpack(results, 2, results.n)",
+        "end",
+        "",
+        "function sora.task.event(mode, fn)",
+        "    if type(fn) ~= 'function' then",
+        "        error('sora.task.event expects (mode, function)', 2)",
+        "    end",
+        "    sora.event.begin(mode)",
+        "    local results = table.pack(pcall(fn))",
+        "    sora.event.end_(mode)",
+        "    if not results[1] then",
+        "        error(results[2], 0)",
+        "    end",
+        "    return table.unpack(results, 2, results.n)",
+        "end",
+        "",
         "sora.chara = {",
     ]
     for cc in chara_constants:
@@ -625,6 +754,26 @@ def generate_sora_meta_lua(
         "---@class SoraRef<T>",
         "---@field v any",
         "",
+        "---@class SoraTaskHandle",
+        "local _SoraTaskHandle = {}",
+        "---Wait until the spawned task finishes (yields caller coroutine).",
+        "---@return boolean completed_normally True if the task finished without error/stop",
+        "function _SoraTaskHandle:wait() end",
+        "---Stop the spawned task if it is still running at its original generation.",
+        "function _SoraTaskHandle:stop() end",
+        "---Check whether the spawned task is still running at its original generation.",
+        "---@return boolean",
+        "function _SoraTaskHandle:is_running() end",
+        "",
+        "---@class SoraEndHookHandle",
+        "local _SoraEndHookHandle = {}",
+        "---Cancel this end-hook so it will not execute when the thread stops.",
+        "---@return boolean canceled True if the hook was active and canceled",
+        "function _SoraEndHookHandle:cancel() end",
+        "",
+        "---@class sora.task",
+        "local _task = {}",
+        "",
     ]
 
     by_group: Dict[int, List[CommandEntry]] = {gid: [] for gid in groups}
@@ -736,6 +885,7 @@ def generate_sora_meta_lua(
     lines.append("---@class sora")
     lines.append(f"---@field id sora.id {id_table_doc}")
     lines.append(f"---@field chara sora.chara {chara_table_doc}")
+    lines.append("---@field task sora.task Lua-exclusive closure task, concurrency, and lifecycle helpers")
     for ename in sorted(enum_map):
         edoc, _ = _lookup_enum_doc(ename, locale, fallback_locale)
         esuffix = f" {edoc}" if edoc else ""
@@ -751,6 +901,7 @@ def generate_sora_meta_lua(
             gdoc = group_table_fmt.format(gid=gid, count=len(by_group.get(gid, [])))
         lines.append(f"---@field {gname} sora.{gname} {gdoc}")
     lines.append("sora = {}")
+    lines.append("sora.task = _task")
     lines.append("")
 
     lines.append(f"---{chara_table_doc}")

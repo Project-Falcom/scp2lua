@@ -1298,6 +1298,55 @@
         "a": "Operand"
       },
       "return_doc": "30-bit signed bitwise NOT result"
+    },
+    "sora.task.spawn": {
+      "doc": "Spawn a Lua closure on a target character or manager script thread slot, returning an ABA-safe handle.",
+      "params": {
+        "chara_id": "Target actor ID (or sora.chara.NONE for manager thread slots)",
+        "slot": "Thread slot (0-4 for actor threads, 0xF0-0xFA for manager threads)",
+        "fn": "Closure to execute on the target thread",
+        "...": "Arguments passed directly to fn (supports arbitrary Lua values)"
+      },
+      "return_doc": "Task handle providing :wait(), :stop(), and :is_running()"
+    },
+    "sora.task.all": {
+      "doc": "Spawn multiple closures on distinct target thread slots in parallel and wait for all to complete.",
+      "params": {
+        "specs": "List of { chara_id, slot, fn, ... } task descriptors (max 16)"
+      },
+      "return_doc": "True if all spawned tasks completed normally"
+    },
+    "sora.task.on_end": {
+      "doc": "Register a synchronous LIFO cleanup closure executed when the current script thread ends or is stopped.",
+      "params": {
+        "fn": "Non-yielding cleanup closure (max 16 per thread)"
+      },
+      "return_doc": "Hook handle providing :cancel() to suppress execution"
+    },
+    "sora.task.run_as": {
+      "doc": "Execute a closure (yield-safe) with the current thread owner temporarily switched to chara_id, restoring on exit or stop.",
+      "params": {
+        "chara_id": "Temporary owner actor ID (or sora.chara.NONE)",
+        "fn": "Closure executed under the temporary owner",
+        "...": "Arguments forwarded to fn"
+      },
+      "return_doc": "All return values produced by fn"
+    },
+    "sora.task.async": {
+      "doc": "Execute fn inside a paired sora.sys.begin_async(mode) / sora.sys.end_async() block with guaranteed cleanup on error.",
+      "params": {
+        "mode": "Async execution mode",
+        "fn": "Closure executed inside the async block"
+      },
+      "return_doc": "All return values produced by fn"
+    },
+    "sora.task.event": {
+      "doc": "Execute fn inside a paired sora.event.begin(mode) / sora.event.end_(mode) block with guaranteed cleanup on error.",
+      "params": {
+        "mode": "Event mode",
+        "fn": "Closure executed while the event is active"
+      },
+      "return_doc": "All return values produced by fn"
     }
   },
   "commands": {

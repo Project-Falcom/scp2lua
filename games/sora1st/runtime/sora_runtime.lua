@@ -130,6 +130,74 @@ function sora.goto_script(script_name, func_name, ...)
     error(string.format('sora.goto_script(%s, %s) hook not installed', tostring(script_name), tostring(func_name)))
 end
 
+sora.task = {}
+
+function sora.task.spawn(chara_id, slot, fn, ...)
+    error('sora.task.spawn hook not installed')
+end
+
+function sora.task.on_end(fn)
+    error('sora.task.on_end hook not installed')
+end
+
+function sora.task.run_as(chara_id, fn, ...)
+    error('sora.task.run_as hook not installed')
+end
+
+function sora.task._validate_batch(specs)
+    error('sora.task._validate_batch hook not installed')
+end
+
+function sora.task.all(specs)
+    sora.task._validate_batch(specs)
+    local handles = {}
+    local count = #specs
+    for i = 1, count do
+        local spec = specs[i]
+        local ok, res = pcall(sora.task.spawn, table.unpack(spec, 1, #spec))
+        if not ok then
+            for j = 1, #handles do
+                handles[j]:stop()
+            end
+            error(res, 0)
+        end
+        handles[i] = res
+    end
+    local all_ok = true
+    for i = 1, count do
+        if not handles[i]:wait() then
+            all_ok = false
+        end
+    end
+    return all_ok
+end
+
+function sora.task.async(mode, fn)
+    if type(fn) ~= 'function' then
+        error('sora.task.async expects (mode, function)', 2)
+    end
+    sora.sys.begin_async(mode)
+    local results = table.pack(pcall(fn))
+    sora.sys.end_async()
+    if not results[1] then
+        error(results[2], 0)
+    end
+    return table.unpack(results, 2, results.n)
+end
+
+function sora.task.event(mode, fn)
+    if type(fn) ~= 'function' then
+        error('sora.task.event expects (mode, function)', 2)
+    end
+    sora.event.begin(mode)
+    local results = table.pack(pcall(fn))
+    sora.event.end_(mode)
+    if not results[1] then
+        error(results[2], 0)
+    end
+    return table.unpack(results, 2, results.n)
+end
+
 sora.chara = {
     OWNER = 65534, -- Character owning the current script (65534)
     PLAYER = 65533, -- Currently controlled player character (65533)
