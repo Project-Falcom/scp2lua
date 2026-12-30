@@ -1255,6 +1255,96 @@ class TestLoopStructuringAndFormatting(unittest.TestCase):
         self.assertIn("function MyCallback(wrong_a, wrong_b, wrong_c, wrong_d)", src_bare)
         self.assertIn("function ShadowTest(arg0, arg1)", src_bare)
 
+    def test_local_declaration_blank_line_spacing(self) -> None:
+        """Verify blank lines around inline local declarations except at the start of a function/block."""
+        fn_head = IrFunction(
+            scp=self._dummy_scp_fn("HeadLocal"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={
+                0x00: BasicBlock(
+                    0x00,
+                    0x10,
+                    0,
+                    [
+                        AssignStmt("v0", self._int_lit(1)),
+                        EvalCallStmt(CallExpr(kind="func", target="Use", args=(VarExpr("v0"),))),
+                        ReturnStmt(None),
+                    ],
+                    [],
+                    [],
+                )
+            },
+            block_order=[0x00],
+            entry_pc=0x00,
+        )
+        self.assertEqual(
+            "\n".join(generate_lua_function(fn_head)),
+            "function HeadLocal()\n    local v0 = 1\n\n    Use(v0)\nend",
+        )
+
+        fn_mid = IrFunction(
+            scp=self._dummy_scp_fn("MidLocal"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0", "v1"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={
+                0x00: BasicBlock(
+                    0x00,
+                    0x10,
+                    0,
+                    [
+                        EvalCallStmt(CallExpr(kind="func", target="Before", args=())),
+                        AssignStmt("v0", self._int_lit(1)),
+                        AssignStmt("v1", self._int_lit(2)),
+                        EvalCallStmt(CallExpr(kind="func", target="After", args=(VarExpr("v0"), VarExpr("v1")))),
+                        ReturnStmt(None),
+                    ],
+                    [],
+                    [],
+                )
+            },
+            block_order=[0x00],
+            entry_pc=0x00,
+        )
+        self.assertEqual(
+            "\n".join(generate_lua_function(fn_mid)),
+            "function MidLocal()\n    Before()\n\n    local v0 = 1\n    local v1 = 2\n\n    After(v0, v1)\nend",
+        )
+
+        fn_only = IrFunction(
+            scp=self._dummy_scp_fn("OnlyLocal"),
+            params=[],
+            varout_params=set(),
+            local_vars=["v0"],
+            ref_box_vars=set(),
+            used_regs=set(),
+            blocks={
+                0x00: BasicBlock(
+                    0x00,
+                    0x10,
+                    0,
+                    [
+                        AssignStmt("v0", self._int_lit(1)),
+                        ReturnStmt(None),
+                    ],
+                    [],
+                    [],
+                )
+            },
+            block_order=[0x00],
+            entry_pc=0x00,
+        )
+        self.assertEqual(
+            "\n".join(generate_lua_function(fn_only)),
+            "function OnlyLocal()\n    local v0 = 1\nend",
+        )
+
 
 class TestLua54Validator(unittest.TestCase):
     def test_rejects_goto_into_nested_block(self) -> None:
@@ -1651,6 +1741,11 @@ class TestTraceEquivalence(unittest.TestCase):
         _, btl_lua = self._get_script("script_sc/ani/btlcom.dat")
         self.assertNotIn("sora.truthy(", btl_lua)
         self.assertNotRegex(btl_lua, r"\b(?:and|or)\s+sora\.btl\.check_hit\(")
+        # Mid-block inline local declaration is separated by blank lines before and after
+        self.assertIn(
+            "    AniBtlPauseFilterOff(0.2)\n\n    local v0 = 1\n\n    sora.camera.reset_fit_charas(",
+            btl_lua,
+        )
 
 
 if __name__ == "__main__":

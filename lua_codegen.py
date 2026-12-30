@@ -1565,7 +1565,7 @@ def _emit_nodes(
 ) -> List[str]:
     indent = "    " * level
     lines: List[str] = []
-    # prev_kind: None | "label" | "stmt" | "block" | "switch_setup" | "beat"
+    # prev_kind: None | "label" | "stmt" | "block" | "switch_setup" | "beat" | "local"
     prev_kind: Optional[str] = None
 
     for idx, node in enumerate(nodes):
@@ -1615,6 +1615,8 @@ def _emit_nodes(
                 is_line = isinstance(st, LineStmt)
                 is_ret = isinstance(st, (ReturnStmt, GotoScriptStmt))
                 is_beat = _is_beat_break_stmt(st)
+                decl_loc = bool(is_fn_top and inline_local_sites and (idx, s_idx) in inline_local_sites)
+                is_local = decl_loc and isinstance(st, AssignStmt) and not st.is_ref_box
                 # Detect `_r0 = expr` immediately preceding `if _r0 == ... then`
                 is_switch_setup = (
                     isinstance(st, RegAssignStmt)
@@ -1629,10 +1631,13 @@ def _emit_nodes(
                         _append_blank(lines)
                     elif prev_kind == "beat" and not is_beat:
                         _append_blank(lines)
+                    elif prev_kind == "local" and not is_local:
+                        _append_blank(lines)
+                    elif is_local and prev_kind not in (None, "label", "local"):
+                        _append_blank(lines)
                     elif (is_ret or is_switch_setup) and prev_kind not in (None, "label"):
                         _append_blank(lines)
 
-                decl_loc = bool(is_fn_top and inline_local_sites and (idx, s_idx) in inline_local_sites)
                 emitted_st = _emit_stmt(
                     st,
                     indent,
@@ -1645,6 +1650,8 @@ def _emit_nodes(
                     if not is_line:
                         if is_switch_setup:
                             prev_kind = "switch_setup"
+                        elif is_local:
+                            prev_kind = "local"
                         elif is_beat:
                             prev_kind = "beat"
                         else:
